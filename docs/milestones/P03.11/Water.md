@@ -2,7 +2,7 @@
 
 **Tree Building · Rainwater harvesting, overflow and irrigation · 14 December 2026**
 
-[Open the interactive water study](../../../apps/architectural-viewer/dist/index.html#water) · [Landscape](../../../apps/architectural-viewer/dist/index.html#landscape) · [Lighting](../../../apps/architectural-viewer/dist/index.html#lighting)
+[Run the viewer](../../../README.md#run-locally) with `#water`. Related views include `#landscape` and `#lighting`.
 
 In the 60 mm reference storm, **all 31.40 m³ of cistern overflow stays on site**. The planted gallery holds 8.40 m³. A new lined vault holds the remaining 23.00 m³ and a return pump feeds the cistern as the 38 planting beds draw it down. This example starts with the cistern at 40% and both overflow stores empty.
 
@@ -68,4 +68,4 @@ The route register records all bends as XYZ points. Traces share collector segme
 
 ## Relation to the Climate layer
 
-[Climate](../../../apps/architectural-viewer/dist/index.html#climate) advances a separate shared history. It uses the same building, geometry and solar clock, and recalculates the weather, heat, electricity and water budgets together every ten minutes. Changing this standalone study leaves the Climate history intact.
+[Climate](README.md) (`#climate`) advances a separate shared history. It uses the same building, geometry and solar clock, and recalculates the weather, heat, electricity and water budgets together every ten minutes. Changing this standalone study leaves the Climate history intact.

@@ -6,7 +6,7 @@
 
 The historical screenshots remain in the original Eco Campus archive under `output/EC-P03.11/views/`.
 
-[Open Climate](../../../apps/architectural-viewer/dist/index.html#climate) · [Energy](../../../apps/architectural-viewer/dist/index.html#energy) · [Water](../../../apps/architectural-viewer/dist/index.html#water) · [Lighting](../../../apps/architectural-viewer/dist/index.html#lighting)
+[Run the viewer](../../../README.md#run-locally) with `#climate`. Use `#energy`, `#water` or `#lighting` for individual studies.
 
 At 14:00 the roof array produces 100.2 kW and the battery is full. By 16:20 rain has closed the windows. Solar output falls to 4.1 kW and the building draws on both storage and the grid. Move to **Evening** to see the vents reopen as the air cools.
 
@@ -80,6 +80,6 @@ The model supports concept review. It uses illustrative weather, simplified airf
 
 ## Review files
 
-[Building and schedules](Building.md) · [Lighting study](Lighting.md) · [Circulation](../../../apps/architectural-viewer/dist/EC-P03.11-Circulation.html) · [Verification](Verification.md) · [Frozen P03.10 checksums](P03.10-frozen.sha256)
+[Building and schedules](Building.md) · [Lighting study](Lighting.md) · [Build the circulation viewer](../../../README.md#open-the-offline-viewers) · [Verification](Verification.md) · [Frozen P03.10 checksums](P03.10-frozen.sha256)
 
 Use the [workspace instructions](../../../README.md) for this build. The HTML viewer opens offline in a WebGL 2 browser.

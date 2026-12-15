@@ -4,6 +4,15 @@ This private Vite application consumes the compiled `@aesircodeworks/eco-campus`
 
 From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` for the standalone viewer at `dist/index.html` within this app.
 
+## Terrain, rainforest and circulation · MP-X02
+
+Open `dist/MP-X02.html` offline or use `#terrain` in development. The central campus and 33 expansion footprints use the original EC-LOCAL plan. The outer terrain, planting and water levels are design studies.
+
+- **Site layers** controls 2 m contours, upper canopy, palms and understory, seasonal water and circulation. Choose **Forest wetland** to compare low and high water against the same banks. **North approach** highlights the two proposed lanes.
+- In **Journeys**, select a route. The chart shows deck height along the route and the steepest grade. Distances follow the plan. **Walk** defaults to visitor arrival, with a 1.64 m eye height. Play or scrub to move, then drag to look around.
+- **Explore freely** uses WASD or the directional buttons on the connected decks. An access label describes the intended use of a path. The viewer does not enforce staff permissions or simulate traffic. **Back to route** returns to the last guided position. Press Escape or choose Orbit to leave Walk.
+- After building, run `npm run test:terrain -w apps/architectural-viewer` from the repository root. The browser check opens the standalone file, exercises desktop and mobile controls and checks the original viewer entries.
+
 ## Expanded site · MP-X01
 
 Open `dist/MP-X01.html` offline or append `#expansion` to the development URL. **Tree building** opens the original P03.11 interior. Select the **Eco Campus** wordmark in the original viewer to return to the master plan. Switching workspaces reloads the page and resets local view state.

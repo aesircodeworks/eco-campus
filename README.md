@@ -17,7 +17,9 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite with `#expansion` for the 30 ha master plan. After a build, open `apps/architectural-viewer/dist/MP-X01.html` offline. The standard entry still opens P03.11. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
+Append `#terrain` to the Vite URL for the MP-X02 terrain, rainforest and circulation study. Select **Site layers** to compare water levels or **Walk** to follow a route. Use `#expansion` for the original 30 ha layout. After `npm run build` the corresponding offline files are `MP-X02.html` and `MP-X01.html` under `apps/architectural-viewer/dist/`. The [MP-X01 milestone](docs/milestones/MP-X01/README.md) records the frozen source and plan checksums.
+
+The standard entry still opens P03.11. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
 
 | Goal | Command |
 | --- | --- |

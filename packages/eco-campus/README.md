@@ -50,6 +50,35 @@ function unload() {
 
 The initial campus shows the white model with the exterior dome hidden by default. Visibility options include `dome`, `people`, `trees`, `furniture` and `facade`. They control visibility, not geometry creation. Creation in Node omits canvas-based physical signs.
 
+## MP-X02 terrain study
+
+The source build exposes `@aesircodeworks/eco-campus/terrain`. Attach a single site extension beside the exterior campus. The MP-X02 extension already includes the expansion buildings.
+
+```ts
+import { createCampus } from '@aesircodeworks/eco-campus'
+import { createTerrainSite, terrainJourneys, deckLevel } from '@aesircodeworks/eco-campus/terrain'
+
+const campus = createCampus({}, { openDomeSills: true, omit: ['people'] })
+const site = createTerrainSite()
+scene.add(campus.root, site.root)
+site.terrain.contours.visible = true
+site.terrain.season(false) // Low water. The default is high.
+const [x, y] = terrainJourneys.visitor.at(50)
+const z = deckLevel('visitor', y, x)
+const ground = site.terrain.heightAt(x, y)
+// When the host removes the study
+site.dispose()
+campus.dispose()
+```
+
+The optional `openDomeSills` setting interrupts the two base rings at the existing D01 portal jambs. The default campus keeps the continuous rings. The terrain viewer also omits static scale figures that would stand in the proposed cart lane.
+
+Coordinates use EC-LOCAL metres, east, north and up. The root maps these to Three.js as `(x, z, -y)`. The 2 m grid has a cutout around P01. Within the cutout, use P01 geometry for ground queries. Elsewhere on the site, `heightAt` interpolates the rendered triangles. Both seasonal water elevations (−1.38 and −0.36 m) are illustrative and independent of the building water model.
+
+`walkNetwork` describes deck spans with plan length, signed grade, width, access, four corners and neighbor indices. Connect corners 0–1–2 and 0–2–3 to draw the surface. `stepOnDeck(index, x, y, dx, dy, radius)` moves a walker on connected spans with a rail margin. Supply the current span and position. The result includes the next index and EC-LOCAL coordinates. Individual steps are limited to 20 m. The four guided journeys use horizontal distances. The 60 m north approach reserves a 1.8 m resident lane and a 2.8 m cart lane within the existing 5 m corridor. These dimensions are proposals pending vehicle and clearance checks.
+
+This study has no surveyed elevations, flood prediction, access enforcement or vehicle dynamics. The original campus navigation, collision and saved state remain independent.
+
 ## Optional MP-X01 site
 
 The current source build exposes a separate `@aesircodeworks/eco-campus/expansion` import. Use it alongside the normal campus in its exterior view. Existing releases and previously packed archives predate this entry point.

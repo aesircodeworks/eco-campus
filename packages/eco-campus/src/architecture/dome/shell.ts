@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { Batch, group, mesh, clay, stone, ring, disc } from '../../three/primitives.js'
+import { Batch, group, mesh, clay, stone, ring, splitRing, disc } from '../../three/primitives.js'
 import { type XYZ, site, TAU, polar } from '../../core/site.js'
 import { each, table } from '../buildings/furniture.js'
 
 // Triangular struts on successively smaller latitude rings. The envelope
 // is an upper ellipsoid, cut only at the illustrative twin portal frames.
-export function shell(parent: T.Group, main: boolean) {
+export function shell(parent: T.Group, main: boolean, openSills = false) {
   const {
     x,
     y,
@@ -71,7 +71,8 @@ export function shell(parent: T.Group, main: boolean) {
       }
     }
   }
-  ring(parentShell, stone, x, y, 0.23, r, 0.46, 0.25)
+  if (main && openSills) splitRing(parentShell, stone, x, y, 0.23, r, 0.46, 0.25, 3.18)
+  else ring(parentShell, stone, x, y, 0.23, r, 0.46, 0.25)
   if (!main) {
     disc(parentShell, stone, x, y, 0.12, r, 0.23)
     disc(parentShell, clay, x, y, 0.56, r * 0.47, 0.44)

@@ -92,6 +92,7 @@ try {
     `
     ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
     import { createCampus, type Campus, type RenderOptions, type FocusOptions } from '@aesircodeworks/eco-campus'
+    import { createTerrainSite, terrainJourneys, walkNetwork } from '@aesircodeworks/eco-campus/terrain'
     import { createExpansion, expansionPlan, journeys } from '@aesircodeworks/eco-campus/expansion'
     import { plates } from '@aesircodeworks/eco-campus/core'
     import { world } from '@aesircodeworks/eco-campus/three'
@@ -105,6 +106,9 @@ try {
     const scene = new Scene()
     const site = createExpansion()
     scene.add(campus.root, site.root)
+    const study = createTerrainSite()
+    if (study.footprints.size !== 33 || walkNetwork.length < 100 || terrainJourneys.field.length !== 73) throw Error('MP-X02 unavailable')
+    study.dispose()
     if (site.footprints.size !== 33 || expansionPlan.issue !== 'MP-X01' || journeys.freight.length !== 778) throw Error('MP-X01 unavailable')
     site.dispose()
     if (campus.root.parent !== scene) throw Error('Scene attachment failed')

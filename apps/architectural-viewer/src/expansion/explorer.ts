@@ -43,7 +43,7 @@ import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
 import {
   createExpansion,
   expansionPlan as plan,
-  journeys,
+  journeys as originalJourneys,
   dimensions,
   type ZoneId,
   type FootprintId,
@@ -52,6 +52,15 @@ import {
 import { studio } from '../rendering/studio'
 import { siteViews } from './views'
 import './explorer.css'
+import './terrain.css'
+import {
+  createTerrainSite,
+  terrainJourneys,
+  deckLevel,
+  levels,
+} from '@aesircodeworks/eco-campus/terrain'
+import { fieldWalk } from './fieldWalk'
+import { studyControls, areas, profile, studyAreas, type Area } from './terrainPanel'
 
 const zones: Record<ZoneId, [string, IconNode, string]> = {
   C: [
@@ -165,17 +174,25 @@ const extent = (pts: number[][]) => {
   return [Math.min(...x) - 14, Math.min(...y) - 14, Math.max(...x) + 14, Math.max(...y) + 14]
 }
 
-export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading: HTMLElement) {
+export function explorer(
+  canvas: HTMLCanvasElement,
+  viewer: HTMLElement,
+  loading: HTMLElement,
+  relief = false,
+) {
+  const revision = relief ? 'MP-X02' : 'MP-X01'
+  const journeys = relief ? terrainJourneys : originalJourneys
+  let area: Area | undefined
   document.body.classList.add('mp')
-  document.title = 'Eco Campus · MP-X01 Master plan'
+  document.title = 'Eco Campus · ' + revision + ' Master plan'
   const head = document.querySelector('header')!
   const mark = head.querySelector('.mark')!.outerHTML
-  head.innerHTML = `<div class="mp-identity">${mark}<h1>Eco Campus</h1><b>MP-X01</b></div>
-    <div class="mp-toggle" id="mp-views">${control('orbit', 'Orbit view', Orbit, 'Orbit')}${control('plan', 'North-up plan', Map, 'Plan')}</div>
+  head.innerHTML = `<div class="mp-identity">${mark}<h1>Eco Campus</h1><b>${revision}</b></div>
+    <div class="mp-toggle" id="mp-views">${control('orbit', 'Orbit view', Orbit, 'Orbit')}${control('plan', 'North-up plan', Map, 'Plan')}${relief ? control('walk', 'Ground view', Footprints, 'Walk') : ''}</div>
     <div class="mp-actions">${control('capture', 'Capture white model', Camera)}${control('fullscreen', 'Full screen', Maximize)}
     <a href="#interior" title="Open the original P03.11 viewer">Tree building ${glyph(ArrowUpRight)}</a></div>`
-  viewer.dataset.mode = 'expansion'
-  viewer.setAttribute('aria-label', 'MP-X01 master plan')
+  viewer.dataset.mode = relief ? 'terrain' : 'expansion'
+  viewer.setAttribute('aria-label', revision + ' master plan')
   canvas.setAttribute(
     'aria-label',
     'Expanded site. Drag to orbit, right drag to pan, scroll to zoom. Select a place or use the site index.',
@@ -209,8 +226,16 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
   viewer.append(loading)
   const scene = new T.Scene()
   const light = studio(scene, canvas)
-  const model = createCampus()
-  const expansion = createExpansion()
+  // Static scale figures in P01 stand on the proposed cart lane.
+  const model = relief
+    ? createCampus({}, { openDomeSills: true, omit: ['people'] })
+    : createCampus()
+  const site = relief ? createTerrainSite() : undefined
+  const expansion = site ?? createExpansion()
+  if (site) {
+    byId('note').textContent = 'EC-LOCAL  /  Illustrative terrain'
+    viewer.classList.add('tx')
+  }
   scene.add(model.root, expansion.root)
   // Fit a single fixed directional shadow volume to the whole 600 × 500 m tabletop.
   light.sun.position.set(-420, 670, 350)
@@ -240,17 +265,69 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     dirty = true
   }
   const views = siteViews(canvas, draw)
+  const walk = site ? fieldWalk(viewer, canvas, draw, () => ground(false)) : undefined
+  const panel = site
+    ? studyControls(viewer, site, sync, (key) => {
+        ground(false)
+        showTrips = playing = follow = false
+        zone = lot = trip = undefined
+        area = key
+        open = !compact
+        renderIndex()
+        size(false)
+      })
+    : undefined
+  function ground(on: boolean) {
+    if (!walk || walk.active === on) return
+    views.cancel()
+    views.orbit.enabled = !on
+    walk.enable(on)
+    press('walk', on)
+    press('orbit', !on && !views.plan)
+    press('plan', !on && views.plan)
+    if (on) {
+      panel?.open(false)
+      if (!trip) throw new Error('Choose a journey first')
+      if (site) site.circulation.visible = false
+      panel?.sync()
+      follow = playing = false
+      open = true
+      index.hidden = false
+      byId('open').hidden = true
+      updateTravel()
+    } else {
+      playing = false
+      updateTravel()
+      size(true)
+    }
+    draw()
+  }
+  if (walk) {
+    press('walk', false)
+    bind('walk', () => {
+      if (!trip) selectTrip('visitor')
+      ground(!walk.active)
+    })
+    walk.action.onclick = () => {
+      playing = false
+      walk.setFree(!walk.free)
+      if (!walk.free) updateTravel()
+      draw()
+    }
+  }
   const pins = byId('pins')
   const map = byId('map')
   const travel = () => (trip ? journeys[trip] : undefined)
   const rect = () =>
-    lot
-      ? plan.footprints[lot].rect
-      : zone
-        ? plan.zones[zone].rect
-        : trip
-          ? extent(journeys[trip].points)
-          : bounds
+    area
+      ? studyAreas[area]
+      : lot
+        ? plan.footprints[lot].rect
+        : zone
+          ? plan.zones[zone].rect
+          : trip
+            ? extent(journeys[trip].points)
+            : bounds
   const sticky = () => compact && !!trip && open
   function fit(now = false, reset = false) {
     if (follow && trip) views.follow(journeys[trip].at(metres))
@@ -262,7 +339,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     const small = w <= 800 || h <= 490
     if (small !== compact) {
       compact = small
-      open = !compact
+      open = walk?.active || !compact
     }
     index.hidden = !open
     const side = !compact && open ? index.offsetWidth + 32 : 0
@@ -273,7 +350,10 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     byId('open').querySelector('span')!.textContent =
       compact && zone ? (lot ? lot + ' · ' + measurement(rect()) : zones[zone][0]) : 'Master plan'
     views.resize(w, h, side, compact ? 64 : 22, bottom)
-    fit(instant)
+    if (walk?.active) {
+      if (!walk.free) updateTravel()
+      draw()
+    } else fit(instant)
   }
   function toggleIndex(on: boolean) {
     open = on
@@ -282,6 +362,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
   }
   function sync() {
     model.sync('campus', layers, 0)
+    panel?.sync()
     light.relight()
     press('forest', expansion.trees.visible)
     press('roofs', expansion.canopies.visible)
@@ -290,6 +371,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     draw()
   }
   function camera(planView: boolean) {
+    ground(false)
     views.setPlan(planView)
     press('plan', planView)
     press('orbit', !planView)
@@ -300,6 +382,9 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     fit(false, true)
   }
   function choose(z?: ZoneId, f?: FootprintId) {
+    ground(false)
+    area = undefined
+    panel?.open(false)
     trip = undefined
     playing = follow = showTrips = false
     zone = z
@@ -309,6 +394,9 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     size(false)
   }
   function selectTrip(key: JourneyId) {
+    ground(false)
+    area = undefined
+    panel?.open(false)
     zone = lot = undefined
     playing = follow = false
     metres = 0
@@ -319,6 +407,9 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     size(false)
   }
   function list(routes: boolean) {
+    ground(false)
+    area = undefined
+    panel?.open(false)
     playing = follow = false
     zone = lot = trip = undefined
     showTrips = routes
@@ -349,8 +440,30 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     press('routes', showTrips)
     content.scrollTop = 0
     let html = ''
-    if (trip) {
-      const [name, , ends, desc, stops] = trips[trip]
+    if (area) {
+      const [name, text] = areas[area]
+      html =
+        control('back', 'All places', ChevronLeft, 'All places') +
+        '<h2>' +
+        name +
+        '</h2><p>' +
+        text +
+        '</p>' +
+        (area === 'approach'
+          ? row(Users, 'Resident route', 'West lane', 'data-trip="resident"') +
+            row(Truck, 'Cart route', 'East lane', 'data-trip="freight"')
+          : area === 'walk'
+            ? row(Footprints, 'Visitor arrival', 'T1 to E01', 'data-trip="visitor"')
+            : '') +
+        control('layers', 'Study layers', Layers, 'Site layers')
+    } else if (trip) {
+      const [name, , ends, brief, stops] = trips[trip]
+      const desc =
+        relief && trip === 'resident'
+          ? 'R1 drops from the village to a dedicated western pedestrian lane on the final 60 m.'
+          : relief && trip === 'freight'
+            ? 'Transfer supplies to a small cart. Stay in the 2.8 m east lane from the north junction to E08.'
+            : brief
       const len = journeys[trip].length
       html =
         control('back', 'All journeys', ChevronLeft, 'All journeys') +
@@ -367,7 +480,9 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
         len +
         '" step="any" value="0">' +
         control('follow', 'Follow marker', Focus) +
-        '</div><output id="mp-distance"></output></div><p class="mp-desc">' +
+        '</div><output id="mp-distance"></output></div>' +
+        (relief ? profile(trip) : '') +
+        '<p class="mp-desc">' +
         desc +
         '</p>'
     } else if (zone) {
@@ -429,8 +544,9 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
         '20.69 ha forest reserve</div>'
     }
     content.innerHTML = html
-    if (zone || trip) bind('back', () => (lot ? choose(zone) : list(showTrips)))
-    if (!showTrips && !zone)
+    if (area) bind('layers', () => panel?.open(true))
+    if (zone || trip || area) bind('back', () => (lot ? choose(zone) : list(showTrips)))
+    if (!showTrips && !zone && !area)
       bind('all', () => {
         choose()
         fit(false, true)
@@ -446,6 +562,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
         updateTravel()
         fit()
       })
+      if (walk) byId('follow').toggleAttribute('disabled', walk.active)
       const seek = byId('seek') as HTMLInputElement
       seek.oninput = () => {
         playing = false
@@ -487,15 +604,30 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     press('follow', follow)
     ;(byId('seek') as HTMLInputElement).value = String(metres)
     byId('distance').textContent = fmt(metres) + ' / ' + fmt(current.length) + ' m'
+    if (trip && walk) {
+      byId('follow').toggleAttribute('disabled', walk.active)
+      walk.sample(trip, metres)
+      const [x, y] = current.at(metres)
+      document.getElementById('tx-level')!.textContent =
+        'Z ' + deckLevel(trip, y, x).toFixed(2) + ' m'
+      document
+        .getElementById('tx-chain')!
+        .setAttribute('transform', 'translate(' + (200 * metres) / current.length + ' 0)')
+    }
     if (follow) views.follow(current.at(metres))
     overlayDirty = true
   }
   function updatePins() {
     pins.replaceChildren()
+    if (area) return
     const pin = (label: string, x: number, y: number, z: number, click?: () => void) => {
       const el = document.createElement('button')
       el.textContent = label
-      el.dataset.xyz = [x, y, z].join(',')
+      el.dataset.xyz = [
+        x,
+        y,
+        z + (site ? (trip ? deckLevel(trip, y, x) : zone ? levels[zone] : 0) : 0),
+      ].join(',')
       if (click) el.onclick = click
       else el.disabled = true
       pins.append(el)
@@ -533,8 +665,13 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
       }
   }
   function annotate(moved: boolean) {
+    if (walk?.active) return
     const project = ([x, y]: number[]) => {
-      const p = views.project(x, y)
+      const p = views.project(
+        x,
+        y,
+        trip && site ? deckLevel(trip, y, x) : site && zone ? levels[zone] : 0,
+      )
       return p.x.toFixed(1) + ',' + p.y.toFixed(1)
     }
     map.style.display = trip || zone ? 'block' : 'none'
@@ -552,7 +689,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
         'progress',
         current ? [...current.points.filter((_, i) => current.distances[i] < metres), at] : [],
       )
-      const { x, y } = views.project(at[0], at[1])
+      const { x, y } = views.project(at[0], at[1], trip && site ? deckLevel(trip, at[1], at[0]) : 0)
       byId('marker').style.display = trip ? '' : 'none'
       byId('marker').setAttribute('cx', String(x))
       byId('marker').setAttribute('cy', String(y))
@@ -636,6 +773,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
   })
   bind('forest', () => {
     expansion.trees.visible = !expansion.trees.visible
+    if (site) site.forest.tall.visible = site.forest.levels.visible = expansion.trees.visible
     sync()
   })
   bind('roofs', () => {
@@ -655,6 +793,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
   bind('routes', () => list(true))
   bind('open', () => toggleIndex(true))
   bind('close', () => {
+    ground(false)
     playing = false
     follow = false
     updateTravel()
@@ -674,7 +813,7 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
   bind('orbit', () => camera(false))
   bind('capture', () => {
     const link = document.createElement('a')
-    link.download = 'Eco-Campus-MP-X01-' + (lot ?? zone ?? trip ?? 'site') + '.png'
+    link.download = 'Eco-Campus-' + revision + '-' + (lot ?? zone ?? trip ?? 'site') + '.png'
     link.href = canvas.toDataURL()
     link.click()
   })
@@ -686,10 +825,19 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
     byId('fullscreen').innerHTML = glyph(document.fullscreenElement ? Minimize : Maximize)
   })
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
+    if (e.key === 'Escape' && walk?.active) {
+      ground(false)
+      return
+    }
+    if (e.key === 'Escape' && panel?.visible) {
+      panel.open(false)
+      return
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement || walk?.active)
+      return
     if (e.key === 'Escape') {
       if (lot) choose(zone)
-      else if (zone || trip) list(showTrips)
+      else if (zone || trip || area) list(showTrips)
       else toggleIndex(!open)
     }
     if (e.key.toLowerCase() === 'r') byId('fit').click()
@@ -721,15 +869,18 @@ export function explorer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading
   function frame(time: number) {
     const dt = Math.min(Math.max(time - last, 0) / 1000, 1)
     last = time
-    views.tick(time)
+    if (walk?.active) walk.step(dt)
+    else views.tick(time)
     if (playing && trip) {
-      metres += (dt * journeys[trip].length) / 18
+      metres += walk?.active
+        ? dt * (trip === 'freight' ? 6 : 2.4)
+        : (dt * journeys[trip].length) / 18
       updateTravel()
     }
     const moved = dirty
     if (dirty && !light.renderer.getContext().isContextLost()) {
       dirty = false
-      light.draw(views.camera, true, 415)
+      light.draw(walk?.active ? walk.camera : views.camera, true, 415)
       overlayDirty = true
       loading.hidden = true
       canvas.dataset.ready = 'true'

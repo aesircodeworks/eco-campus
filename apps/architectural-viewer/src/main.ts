@@ -1495,17 +1495,31 @@ function run() {
   canvas.dataset.ready = 'true'
   requestAnimationFrame(frame)
 }
-// MP-X01 owns its controls and scene. Swapping workspaces resets WebGL and all input handlers.
-const expanded = () =>
-  location.hash === '#expansion' ||
-  (!location.hash && document.body.hasAttribute('data-master-plan'))
+// Keep the frozen plan and the relief study separately addressable.
+const expanded = () => {
+  if (
+    location.hash === '#terrain' ||
+    (!location.hash && document.body.hasAttribute('data-terrain'))
+  )
+    return 'terrain'
+  if (
+    location.hash === '#expansion' ||
+    (!location.hash && document.body.hasAttribute('data-master-plan'))
+  )
+    return 'expansion'
+  return undefined
+}
 const showingExpansion = expanded()
 window.addEventListener('hashchange', () => {
   if (showingExpansion !== expanded()) location.reload()
 })
 try {
-  if (showingExpansion) explorer(canvas, viewer, overlay)
-  else run()
+  if (showingExpansion) explorer(canvas, viewer, overlay, showingExpansion === 'terrain')
+  else {
+    if (document.body.hasAttribute('data-terrain'))
+      document.querySelector<HTMLAnchorElement>('a.identity')!.href = '#terrain'
+    run()
+  }
 } catch (e) {
   console.error(e)
   errorScreen(

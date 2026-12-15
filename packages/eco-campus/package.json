@@ -32,6 +32,10 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
     },
+    "./terrain": {
+      "types": "./dist/src/terrain/index.d.ts",
+      "import": "./dist/src/terrain/index.js"
+    },
     "./expansion": {
       "types": "./dist/src/expansion/index.d.ts",
       "import": "./dist/src/expansion/index.js"

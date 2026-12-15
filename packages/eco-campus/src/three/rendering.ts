@@ -6,6 +6,8 @@ import type { Position } from '../spatial/world.js'
 export type RenderOptions = {
   omit?: readonly ('pavilions' | 'groves' | 'people' | 'dome')[]
   distantMassing?: boolean
+  /** Leave both D01 base rings open between the existing portal jambs for MP-X02. */
+  openDomeSills?: boolean
 }
 export type FocusOptions = { detailDistance?: number; farDistance?: number; floorRadius?: number }
 

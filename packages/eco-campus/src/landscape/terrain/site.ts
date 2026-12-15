@@ -22,6 +22,7 @@ import {
   mesh,
   matte,
   ring,
+  splitRing,
   clay,
   porcelain,
   stone,
@@ -42,7 +43,7 @@ function rectangle(x1: number, y1: number, x2: number, y2: number) {
 function outline(points: number[][]) {
   return points.map(([x, y]) => new T.Vector2(x, y))
 }
-export function makeGround(parent: T.Group, includeDome = true) {
+export function makeGround(parent: T.Group, includeDome = true, openSills = false) {
   const base = group(parent, 'Site')
   const lawn = rectangle(west, south, east, north)
   for (const b of buildings.filter((it) => it.id === 'B06' || it.id.startsWith('W'))) {
@@ -95,7 +96,10 @@ export function makeGround(parent: T.Group, includeDome = true) {
       paths.box(clay, ...polar(x, y, d, angle), 0.18, 0.24, 0.53, 0.4, angle)
   }
   paths.finish()
-  if (includeDome) ring(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055)
+  if (includeDome) {
+    if (openSills) splitRing(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055, 3.18)
+    else ring(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055)
+  }
   // The foam base sits on a continuous studio floor.
   const desk = mesh(base, new T.PlaneGeometry(2400, 2400), matte(0xe7e8e5), false)
   desk.position.z = -2.36

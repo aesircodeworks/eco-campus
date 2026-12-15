@@ -99,6 +99,32 @@ export function ring(
   obj.position.set(x, y, z - h)
   return obj
 }
+// End the inner and outer arcs on the same two jamb planes, leaving north and south clear.
+export function splitRing(
+  parent: T.Object3D,
+  mat: T.Material,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  t: number,
+  h: number,
+  halfWidth: number,
+) {
+  const shape = new T.Shape()
+  const outer = Math.acos(halfWidth / r),
+    inner = Math.acos(halfWidth / (r - t))
+  shape.absarc(0, 0, r, -outer, outer, false)
+  shape.absarc(0, 0, r - t, inner, -inner, true)
+  shape.closePath()
+  const geo = new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 64 })
+  for (const angle of [0, Math.PI]) {
+    const side = mesh(parent, geo, mat)
+    side.position.set(x, y, z - h)
+    side.rotation.z = angle
+  }
+}
+
 export function tube(parent: T.Object3D, mat: T.Material, points: XYZ[], radius: number) {
   const curve = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)))
   return mesh(

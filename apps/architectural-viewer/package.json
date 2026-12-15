@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
+    "test:terrain": "node tests/terrain.mjs",
     "test:expansion": "node tests/expansion.mjs",
     "test:browser": "node tests/browser.mjs",
     "plans": "node scripts/plans.mjs",

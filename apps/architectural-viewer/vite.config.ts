@@ -26,10 +26,14 @@ export default defineConfig({
     viteSingleFile(),
     {
       name: 'include-distribution-notices',
-      // Both portable entries retain all of the original deep links.
+      // The portable entries retain all of the original deep links.
       writeBundle(options) {
         if (!options.dir) return
         const html = readFileSync(join(options.dir, 'index.html'), 'utf8')
+        writeFileSync(
+          join(options.dir, 'MP-X02.html'),
+          html.replace('<body>', '<body data-terrain>'),
+        )
         writeFileSync(
           join(options.dir, 'MP-X01.html'),
           html.replace('<body>', '<body data-master-plan>'),

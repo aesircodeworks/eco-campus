@@ -39,13 +39,15 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
   root.rotation.x = -Math.PI / 2
   const exterior = group(root, 'Campus')
   const omit = new Set(renderOptions.omit)
-  const ground = makeGround(exterior, !omit.has('dome'))
+  const ground = makeGround(exterior, !omit.has('dome'), renderOptions.openDomeSills)
   buildingsModel(exterior, !omit.has('pavilions'))
   const { tree, slice, caps, leaves, buttresses, sectionRoots } = centralTree(root)
   const botany = { section: false, foliage: true, roots: true, planting: true }
   const trees = omit.has('groves') ? group(exterior, 'groves (omitted)') : landscape(exterior)
   const people = omit.has('people') ? group(exterior, 'people (omitted)') : peopleModel(exterior)
-  const dome = omit.has('dome') ? group(exterior, 'dome (omitted)') : shell(exterior, true)
+  const dome = omit.has('dome')
+    ? group(exterior, 'dome (omitted)')
+    : shell(exterior, true, renderOptions.openDomeSills)
   const layout = collisionMap()
   const levels = buildFrame(root, layout)
   const landingCuts = levels.slice(0, -1).map((l) => l.getObjectByName('Upper landing section')!)

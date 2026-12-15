@@ -12,7 +12,7 @@ export function dimensions(rect: number[]) {
 }
 
 // Keep chainage analytic on the forum arc, including when the viewer scrubs backwards.
-function journey(...sections: { points: number[][]; arcLength?: number }[]) {
+export function journey(...sections: { points: number[][]; arcLength?: number }[]) {
   const points: number[][] = []
   const distances: number[] = []
   let length = 0

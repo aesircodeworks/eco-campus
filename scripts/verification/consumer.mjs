@@ -129,7 +129,7 @@ try {
     'check.ts',
   ])
   run(process.execPath, ['check.js'])
-  for (const example of ['interactions', 'environmental-systems']) {
+  for (const example of ['interactions', 'environmental-systems', 'navigation']) {
     copyFileSync('examples/' + example + '/index.mjs', join(dir, 'example.mjs'))
     run(process.execPath, ['example.mjs'])
   }

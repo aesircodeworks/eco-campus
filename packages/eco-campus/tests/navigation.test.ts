@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createCampus } from '@aesircodeworks/eco-campus'
+import type { NavigationMesh, Transition } from '@aesircodeworks/eco-campus/navigation'
+
+// Test reachability only. Hosts decide routes, movement and who occupies a link.
+function connected(mesh: NavigationMesh, root: number, links: Transition[]) {
+  const seen = new Set([root])
+  for (const region of seen)
+    for (const l of links) {
+      const a = mesh.polygons[l.from].region,
+        b = mesh.polygons[l.to].region
+      if (a === region) seen.add(b)
+      if (b === region) seen.add(a)
+    }
+  return seen
+}
+test('P03.11 doors, stairs, stops and all 70 destination anchors are linked', () => {
+  const c = createCampus()
+  try {
+    const m = c.navigation.build()
+    const entrance = m.at(c.spawns.get('south-entrance')!.position)!
+    const lobby = m.at(c.entities.get('lift:L00')!.position)!
+    const roof = m.at(c.entities.get('stairs:RF:down')!.position)!
+    assert.equal(m.at({ x: 0, y: 0, z: 5 }), undefined)
+    assert.equal(m.links.filter((l) => l.kind === 'door').length, 24)
+    assert.equal(m.links.filter((l) => l.kind === 'stairs').length, 4)
+    assert.equal(m.links.filter((l) => l.kind === 'elevator').length, 6)
+    assert.ok(!connected(m, entrance.region, m.available()).has(lobby.region))
+    c.interact('E01', 'open')
+    c.update(1)
+    const stepFree = connected(m, entrance.region, m.available({ stepFree: true }))
+    assert.ok(stepFree.has(m.at(c.entities.get('lift:L03')!.position)!.region))
+    assert.ok(!stepFree.has(roof.region))
+    assert.ok(connected(m, entrance.region, m.available()).has(roof.region))
+    c.interact('E01', 'close')
+    c.update(2)
+    assert.ok(!m.available().some((l) => l.id === 'E01'))
+    const all = connected(m, entrance.region, m.available({ allowClosedDoors: true }))
+    assert.equal(m.destinations.length, 70)
+    for (const d of m.destinations)
+      assert.ok(d.access && all.has(m.polygons[d.access.polygon].region), d.id)
+    for (const p of m.polygons)
+      for (const n of p.neighbors) {
+        assert.equal(m.polygons[n].region, p.region)
+        assert.ok(m.polygons[n].neighbors.includes(p.id))
+      }
+    const room = c.entities.get('zone-54')!
+    assert.equal(c.navigation.occupancy([room.position, room.position]).get(room.id), 2)
+    assert.equal(c.navigation.occupancy([]).get(room.id), 0)
+    assert.throws(() => c.navigation.build({ cellSize: 0 }))
+  } finally {
+    c.dispose()
+  }
+})
+test('Wide agents use a finer default raster around the lift and terrace approaches', () => {
+  const c = createCampus()
+  try {
+    for (const radius of [0.38, 0.39, 0.45]) {
+      const body = { radius, height: 1.8 }
+      const includeSite = radius === 0.39
+      const mesh = c.navigation.build({ body, includeSite })
+      assert.equal(mesh.cellSize, 0.1)
+      assert.equal(mesh.outerCellSize, includeSite ? 0.5 : 0.1)
+      const start = mesh.at(c.spawns.get('south-entrance')!.position)!
+      const all = connected(mesh, start.region, mesh.available({ allowClosedDoors: true }))
+      for (const d of mesh.destinations)
+        assert.ok(d.access && all.has(mesh.polygons[d.access.polygon].region), d.id)
+      assert.equal(mesh.links.filter((l) => l.kind === 'door').length, 24)
+      if (includeSite) {
+        const outside = mesh.at({ x: 0, y: -27, z: 0 })
+        assert.equal(outside?.region, start.region)
+        assert.ok(mesh.at({ x: 0, y: -80, z: 0 }))
+        assert.ok(mesh.links.some((l) => l.kind === 'step'))
+      }
+    }
+  } finally {
+    c.dispose()
+  }
+})
+test('Site extension includes the forum and marks steps separately', () => {
+  const c = createCampus()
+  try {
+    const m = c.navigation.build({ includeSite: true, cellSize: 0.5 })
+    for (const id of ['D21', 'D23']) {
+      const link = m.links.find((l) => l.kind === 'door' && l.id === id)
+      assert.ok(link, id)
+      assert.equal(m.at(link.entry)?.id, link.from)
+      assert.equal(m.at(link.exit)?.id, link.to)
+    }
+    assert.ok(m.links.some((l) => l.kind === 'step'))
+    assert.ok(
+      !m.available({ stepFree: true }).some((l) => l.kind === 'step' || l.kind === 'stairs'),
+    )
+    assert.ok(m.at({ x: 0, y: -80, z: 0 }))
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Tall profiles cannot use a stair link through the soffit of a stacked flight', () => {
+  const c = createCampus()
+  try {
+    const body = { radius: 0.217, height: 4.5 }
+    const mesh = c.navigation.build({ body })
+    assert.ok(mesh.at(c.entities.get('stairs:L00:up')!.position))
+    assert.ok(mesh.at(c.entities.get('stairs:L01:down')!.position))
+    const stairs = mesh.available().filter((l) => l.kind === 'stairs')
+    // The roof flight has no overhead flight, but the RF slab lip still projects
+    // over the body at the first tread.
+    assert.deepEqual(stairs, [])
+    assert.equal(
+      mesh.links.some((l) => l.id === 'stairs:L00:up'),
+      false,
+    )
+  } finally {
+    c.dispose()
+  }
+})

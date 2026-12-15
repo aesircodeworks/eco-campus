@@ -34,6 +34,10 @@ The standard entry still opens P03.11. For specific building views, append `#cli
 
 Build the package once before running either Node example. The root and viewer are private. Only the library is configured for npm distribution. See the [npm release checklist](docs/npm-release.md) for local installation and verification.
 
+### Review the tree building · P03.12
+
+Run `npm run build` and open `apps/architectural-viewer/dist/P03.12.html`, or use `#safety` during development. The [Safety layer](apps/architectural-viewer/README.md#safety--p0312) traces the furnished building to each ground threshold, checks turning and boarding space, and inspects the shared stair. Compare the east and west stairs, inspect assisted routes, or select **6 resolved** to see the revised clearances. The [P03.12 milestone](docs/milestones/P03.12/README.md) records the frozen design and its open engineering questions.
+
 ### Open the offline viewers
 
 With Node 24 and Chrome installed, run `npm ci` and `npm run build:offline` from the repository root. Open the files in `apps/architectural-viewer/dist/` in a WebGL 2 browser.

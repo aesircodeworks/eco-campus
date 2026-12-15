@@ -1,5 +1,5 @@
 import { advance, firstState, steps } from '../systems/climate/climate.js'
-import type { Slide } from '../interactions/doors/entrances.js'
+import { Door, type Slide } from '../interactions/doors/entrances.js'
 import { validControls, type Controls, type commands } from '../interactions/commands.js'
 import type { Elevator, LiftState } from '../interactions/elevators/elevator.js'
 
@@ -8,7 +8,7 @@ type Climate = ReturnType<typeof firstState>
 export type CampusState = {
   schema: 1
   revision: typeof modelRevision
-  doors: Record<string, { progress: number; requested: boolean }>
+  doors: Record<string, { progress: number; requested: boolean; held?: boolean }>
   lift: LiftState
   controls: Controls
   climate: Climate
@@ -52,7 +52,14 @@ export function persistence(
       ...(timeError ? { timeError } : {}),
       climate: structuredClone(climate),
       doors: Object.fromEntries(
-        [...doors].map(([key, d]) => [key, { progress: d.progress, requested: d.requested }]),
+        [...doors].map(([key, d]) => [
+          key,
+          {
+            progress: d.progress,
+            requested: d.requested,
+            ...(d instanceof Door && d.held ? { held: true } : {}),
+          },
+        ]),
       ),
     }
   }
@@ -79,6 +86,10 @@ export function persistence(
       if (
         !d ||
         typeof d.requested !== 'boolean' ||
+        (d.held !== undefined &&
+          (typeof d.held !== 'boolean' ||
+            !(doors.get(id) instanceof Door) ||
+            (d.held && !d.requested))) ||
         !Number.isFinite(d.progress) ||
         d.progress < 0 ||
         d.progress > 1
@@ -88,6 +99,10 @@ export function persistence(
     // Validate the lift before touching any door, scene object or study.
     lift.restore(s.lift)
     for (const [id, d] of doors) {
+      if (d instanceof Door) {
+        d.close()
+        if (s.doors[id].held) d.open()
+      }
       d.progress = s.doors[id].progress
       d.requested = s.doors[id].requested
     }

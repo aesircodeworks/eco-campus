@@ -73,7 +73,7 @@ export class Elevator {
     this.target = target
     this.aboard = aboard
     this.queued = queued
-    this.start(phase, duration)
+    this.start(phase, duration, true)
     this.time = time
     this.z = liftStops[stop].z
     this.door = ['open', 'boarding', 'inside', 'leaving'].includes(phase) ? 1 : 0

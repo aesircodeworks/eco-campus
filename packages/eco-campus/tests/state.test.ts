@@ -49,3 +49,29 @@ test('Reject corrupt snapshots without partial updates', () => {
   }
   c.dispose()
 })
+
+test('Fractional host deltas and serialized partial intervals preserve climate ticks', () => {
+  const c = createCampus()
+  try {
+    const start = c.getState()
+    c.advanceEnvironment(600)
+    const afterTick = c.getState()
+    c.restoreState(start)
+    for (let i = 0; i < 3000; i++) {
+      if (i === 1347) c.restoreState(JSON.parse(JSON.stringify(c.getState())))
+      if (i === 2999) assert.deepEqual(c.getState().climate, start.climate)
+      c.advanceEnvironment(0.2)
+    }
+    assert.deepEqual(c.getState(), afterTick)
+    c.advanceEnvironment(599.999999)
+    assert.deepEqual(c.getState().climate, afterTick.climate)
+    c.advanceEnvironment(0.000001)
+    const second = c.getState()
+    c.restoreState(start)
+    c.advanceEnvironment(1200)
+    assert.deepEqual(second, c.getState())
+    assert.throws(() => c.restoreState({ ...start, timeError: 1 }))
+  } finally {
+    c.dispose()
+  }
+})

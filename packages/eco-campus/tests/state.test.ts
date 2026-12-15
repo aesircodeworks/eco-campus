@@ -43,6 +43,7 @@ test('Reject corrupt snapshots without partial updates', () => {
     { revision: 'bad' },
     { lift: { ...before.lift, target: 4 } },
     { climate: { ...before.climate, battery: NaN } },
+    { climate: { ...before.climate, legacy: 'x' } },
   ]) {
     const s = c.getState()
     s.doors.E01.progress = 0.5

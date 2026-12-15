@@ -20,6 +20,7 @@ function validClimate(state: Climate) {
   const initial = firstState()
   return (
     state &&
+    Object.keys(state).length === Object.keys(initial).length &&
     Object.keys(initial).every((key) => {
       const field = state[key as keyof Climate]
       if (key === 'temperatures')

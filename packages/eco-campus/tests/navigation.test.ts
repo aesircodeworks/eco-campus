@@ -89,10 +89,9 @@ test('Tall profiles cannot use a stair link through the soffit of a stacked flig
     assert.ok(mesh.at(c.entities.get('stairs:L00:up')!.position))
     assert.ok(mesh.at(c.entities.get('stairs:L01:down')!.position))
     const stairs = mesh.available().filter((l) => l.kind === 'stairs')
-    assert.deepEqual(
-      stairs.map((l) => l.id),
-      ['stairs:L03:up'],
-    )
+    // The roof flight has no overhead flight, but the RF slab lip still projects
+    // over the body at the first tread.
+    assert.deepEqual(stairs, [])
     assert.equal(
       mesh.links.some((l) => l.id === 'stairs:L00:up'),
       false,

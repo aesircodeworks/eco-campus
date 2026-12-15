@@ -18,7 +18,9 @@ try {
   // The host moves to ride.entry and owns the passenger camera.
   campus.interact('lift:L00', 'call')
   campus.update(2)
-  campus.interact('lift:L03', 'go')
+  assert.ok(campus.interact('lift:L00', 'board'))
+  campus.update(3)
+  assert.ok(campus.interact('lift:L03', 'go'))
   campus.update(12)
   assert.equal(campus.elevator.floor, 'L03')
   campus.interact('lift:L03', 'leave')

@@ -1,0 +1,82 @@
+id,name,type,zone_or_access,west,south,east,north,width_m,depth_m,length_m,area_m2,centerline_xy_m
+C,Original P01,zone,,-90.0,-90.0,90.0,70.0,180.0,160.0,,28800.0,
+A,Air arrival,zone,,-70,-230,70,-158,140,72,,10080,
+B,Rain field station,zone,,-164,-158,-72,-102,92,56,,5152,
+V,Forest village,zone,,-242,88,-74,206,168,118,,19824,
+F,Food production,zone,,14,122,112,200,98,78,,7644,
+S,Receiving and repair,zone,,134,52,212,114,78,62,,4836,
+E,Energy study,zone,,136,122,212,200,76,78,,5928,
+W,Water and recovery,zone,,136,-76,212,12,76,88,,6688,
+A1,Arrival pavilion,footprint,A,-28.0,-186.0,28.0,-166.0,56.0,20.0,,1120.0,
+A2,Aircraft interface study only,footprint,A,-35.0,-226.0,35.0,-192.0,70.0,34.0,,2380.0,
+B1,Rain lab and demonstration deck,footprint,B,-138.0,-143.0,-96.0,-119.0,42.0,24.0,,1008.0,
+B2,Field instruments,footprint,B,-155.0,-139.0,-145.0,-123.0,10.0,16.0,,160.0,
+V1,"Kitchen, shared meals and lounge",footprint,V,-108.0,144.0,-90.0,162.0,18.0,18.0,,324.0,
+V2,Care and laundry,footprint,V,-175.0,92.0,-135.0,104.0,40.0,12.0,,480.0,
+H01,Two single bedrooms,footprint,V,-220.0,116.0,-208.0,126.0,12.0,10.0,,120.0,
+H02,Two single bedrooms,footprint,V,-197.0,116.0,-185.0,126.0,12.0,10.0,,120.0,
+H03,Two single bedrooms,footprint,V,-174.0,116.0,-162.0,126.0,12.0,10.0,,120.0,
+H04,Two single bedrooms,footprint,V,-151.0,116.0,-139.0,126.0,12.0,10.0,,120.0,
+H05,Two single bedrooms,footprint,V,-128.0,116.0,-116.0,126.0,12.0,10.0,,120.0,
+H06,Two single bedrooms,footprint,V,-105.0,116.0,-93.0,126.0,12.0,10.0,,120.0,
+H07,Two single bedrooms,footprint,V,-220.0,148.0,-208.0,158.0,12.0,10.0,,120.0,
+H08,Two single bedrooms,footprint,V,-197.0,148.0,-185.0,158.0,12.0,10.0,,120.0,
+H09,Two single bedrooms,footprint,V,-174.0,148.0,-162.0,158.0,12.0,10.0,,120.0,
+H10,Two single bedrooms,footprint,V,-151.0,148.0,-139.0,158.0,12.0,10.0,,120.0,
+H11,Two single bedrooms,footprint,V,-128.0,148.0,-116.0,158.0,12.0,10.0,,120.0,
+H12,Two single bedrooms,footprint,V,-220.0,180.0,-208.0,190.0,12.0,10.0,,120.0,
+H13,Two single bedrooms,footprint,V,-197.0,180.0,-185.0,190.0,12.0,10.0,,120.0,
+H14,Two single bedrooms,footprint,V,-174.0,180.0,-162.0,190.0,12.0,10.0,,120.0,
+H15,Two single bedrooms,footprint,V,-151.0,180.0,-139.0,190.0,12.0,10.0,,120.0,
+H16,Two single bedrooms,footprint,V,-128.0,180.0,-116.0,190.0,12.0,10.0,,120.0,
+H17,Two single bedrooms,footprint,V,-105.0,180.0,-93.0,190.0,12.0,10.0,,120.0,
+F1,Growing house west,footprint,F,23.0,135.0,53.0,191.0,30.0,56.0,,1680.0,
+F2,Growing house east,footprint,F,73.0,135.0,103.0,191.0,30.0,56.0,,1680.0,
+F3,Harvest and wash,footprint,F,56.0,127.0,70.0,137.0,14.0,10.0,,140.0,
+S1,Receiving and stores,footprint,S,144.0,67.0,190.0,87.0,46.0,20.0,,920.0,
+S2,Workshop,footprint,S,193.0,67.0,205.0,87.0,12.0,20.0,,240.0,
+E1,Solar study,footprint,E,142.0,135.0,176.0,191.0,34.0,56.0,,1904.0,
+E2,Storage and controls,footprint,E,184.0,131.0,206.0,159.0,22.0,28.0,,616.0,
+W1,Water treatment study,footprint,W,146.0,-20.0,176.0,4.0,30.0,24.0,,720.0,
+W2,Storm hold study,footprint,W,146.0,-65.0,176.0,-35.0,30.0,30.0,,900.0,
+W3,Recovery and outbound waste,footprint,W,186.0,-62.0,204.0,-30.0,18.0,32.0,,576.0,
+D01,Front path H01,route,Private,,,,,2,,6.0,,"[[-214, 110], [-214, 116]]"
+D02,Front path H02,route,Private,,,,,2,,6.0,,"[[-191, 110], [-191, 116]]"
+D03,Front path H03,route,Private,,,,,2,,6.0,,"[[-168, 110], [-168, 116]]"
+D04,Front path H04,route,Private,,,,,2,,6.0,,"[[-145, 110], [-145, 116]]"
+D05,Front path H05,route,Private,,,,,2,,6.0,,"[[-122, 110], [-122, 116]]"
+D06,Front path H06,route,Private,,,,,2,,6.0,,"[[-99, 110], [-99, 116]]"
+L1,Village lane 1,route,Private,,,,,2.4,,134.0,,"[[-214, 110], [-80, 110]]"
+D07,Front path H07,route,Private,,,,,2,,6.0,,"[[-214, 142], [-214, 148]]"
+D08,Front path H08,route,Private,,,,,2,,6.0,,"[[-191, 142], [-191, 148]]"
+D09,Front path H09,route,Private,,,,,2,,6.0,,"[[-168, 142], [-168, 148]]"
+D10,Front path H10,route,Private,,,,,2,,6.0,,"[[-145, 142], [-145, 148]]"
+D11,Front path H11,route,Private,,,,,2,,6.0,,"[[-122, 142], [-122, 148]]"
+L2,Village lane 2,route,Private,,,,,2.4,,134.0,,"[[-214, 142], [-80, 142]]"
+D12,Front path H12,route,Private,,,,,2,,6.0,,"[[-214, 174], [-214, 180]]"
+D13,Front path H13,route,Private,,,,,2,,6.0,,"[[-191, 174], [-191, 180]]"
+D14,Front path H14,route,Private,,,,,2,,6.0,,"[[-168, 174], [-168, 180]]"
+D15,Front path H15,route,Private,,,,,2,,6.0,,"[[-145, 174], [-145, 180]]"
+D16,Front path H16,route,Private,,,,,2,,6.0,,"[[-122, 174], [-122, 180]]"
+D17,Front path H17,route,Private,,,,,2,,6.0,,"[[-99, 174], [-99, 180]]"
+L3,Village lane 3,route,Private,,,,,2.4,,134.0,,"[[-214, 174], [-80, 174]]"
+T1,Canopy walk,route,Public,,,,,4,,100.775,,"[[0, -166], [0, -152], [-23, -140], [-23, -122], [0, -103], [0, -90]]"
+T2,Rain study spur,route,Hosted,,,,,2.4,,73.0,,"[[-23, -131], [-96, -131]]"
+R1,Home to north junction,route,Resident,,,,,3,,148.113,,"[[-90, 153], [-80, 153], [-50, 153], [-50, 104], [-28, 82], [0, 82]]"
+R2,Village spine,route,Private,,,,,3,,64.0,,"[[-80, 110], [-80, 142], [-80, 153], [-80, 174]]"
+R3,Care access,route,Private,,,,,2,,6.0,,"[[-155, 104], [-155, 110]]"
+S3,Freight to receiving,route,Service,,,,,5,,538.0,,"[[28, -178], [230, -178], [230, -46], [230, -8], [230, 95], [195, 95], [167, 95]]"
+S4,Receiving to junction,route,Service,,,,,5,,180.0,,"[[167, 95], [63, 95], [0, 95], [0, 82]]"
+J1,Managed north approach,route,Shared,,,,,5,,12.0,,"[[0, 82], [0, 70]]"
+S5,Food link,route,Service,,,,,3,,32.0,,"[[63, 95], [63, 127]]"
+S6,Power link,route,Service,,,,,3,,36.0,,"[[195, 95], [195, 131]]"
+S7,Water link,route,Service,,,,,3,,54.0,,"[[230, -8], [176, -8]]"
+S8,Recovery link,route,Service,,,,,3,,26.0,,"[[230, -46], [204, -46]]"
+S9,Receiving dock,route,Service,,,,,4,,8.0,,"[[167, 95], [167, 87]]"
+S10,Workshop link,route,Service,,,,,3,,8.0,,"[[199, 95], [199, 87]]"
+A3,Provisional covered handoff,route,Hosted,,,,,4,,6.0,,"[[0, -192], [0, -186]]"
+B3,Instrument link,route,Hosted,,,,,2,,7.0,,"[[-138, -131], [-145, -131]]"
+F4,West harvest,route,Service,,,,,2,,12.0,,"[[56, 132], [47, 132], [47, 135]]"
+F5,East harvest,route,Service,,,,,2,,12.0,,"[[70, 132], [79, 132], [79, 135]]"
+E3,Solar maintenance,route,Service,,,,,2,,8.0,,"[[184, 145], [176, 145]]"
+W4,Storm inspection,route,Service,,,,,2,,15.0,,"[[161, -20], [161, -35]]"

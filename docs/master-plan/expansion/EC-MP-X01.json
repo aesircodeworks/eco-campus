@@ -1,0 +1,1280 @@
+{
+  "issue": "MP-X01",
+  "date": "2026-12-15",
+  "status": "Fictional concept. No survey, operational aviation design or construction approval.",
+  "source": {
+    "revision": "P01 correction 1",
+    "sha256": "12d484fb115abb68d61b8af8a093d98bd23f0d047a9e0d0e6dc4ad362fea6096"
+  },
+  "frame": {
+    "name": "EC-LOCAL",
+    "unit": "m",
+    "origin": "O / J10",
+    "axes": [
+      "east",
+      "north",
+      "up"
+    ],
+    "display": [
+      "X",
+      "Z",
+      "-Y"
+    ],
+    "rect_order": [
+      "west",
+      "south",
+      "east",
+      "north"
+    ],
+    "route_z_m": 0,
+    "extent_xy": [
+      -300,
+      -250,
+      300,
+      250
+    ],
+    "fictional_reference": {
+      "latitude_deg": -2.6,
+      "longitude_deg": -60.55,
+      "nominal_elevation_m": 85,
+      "project_north_clockwise_from_true_deg": 0,
+      "timezone": "America/Manaus",
+      "use": "Sky and clock only. No survey tie."
+    }
+  },
+  "controls": {
+    "O": [
+      0,
+      0,
+      0
+    ],
+    "G01": [
+      0,
+      -90,
+      0
+    ],
+    "G02": [
+      0,
+      -80,
+      0
+    ],
+    "G03": [
+      0,
+      60,
+      0
+    ],
+    "G04": [
+      0,
+      70,
+      0
+    ]
+  },
+  "design_population": {
+    "residents": 34,
+    "visitors": 12,
+    "beds_per_home": 2
+  },
+  "zones": {
+    "C": {
+      "name": "Original P01",
+      "rect": [
+        -90.0,
+        -90.0,
+        90.0,
+        70.0
+      ],
+      "area_m2": 28800.0
+    },
+    "A": {
+      "name": "Air arrival",
+      "rect": [
+        -70,
+        -230,
+        70,
+        -158
+      ],
+      "area_m2": 10080.0
+    },
+    "B": {
+      "name": "Rain field station",
+      "rect": [
+        -164,
+        -158,
+        -72,
+        -102
+      ],
+      "area_m2": 5152.0
+    },
+    "V": {
+      "name": "Forest village",
+      "rect": [
+        -242,
+        88,
+        -74,
+        206
+      ],
+      "area_m2": 19824.0
+    },
+    "F": {
+      "name": "Food production",
+      "rect": [
+        14,
+        122,
+        112,
+        200
+      ],
+      "area_m2": 7644.0
+    },
+    "S": {
+      "name": "Receiving and repair",
+      "rect": [
+        134,
+        52,
+        212,
+        114
+      ],
+      "area_m2": 4836.0
+    },
+    "E": {
+      "name": "Energy study",
+      "rect": [
+        136,
+        122,
+        212,
+        200
+      ],
+      "area_m2": 5928.0
+    },
+    "W": {
+      "name": "Water and recovery",
+      "rect": [
+        136,
+        -76,
+        212,
+        12
+      ],
+      "area_m2": 6688.0
+    }
+  },
+  "footprints": {
+    "A1": {
+      "name": "Arrival pavilion",
+      "zone": "A",
+      "rect": [
+        -28.0,
+        -186.0,
+        28.0,
+        -166.0
+      ]
+    },
+    "A2": {
+      "name": "Aircraft interface study only",
+      "zone": "A",
+      "rect": [
+        -35.0,
+        -226.0,
+        35.0,
+        -192.0
+      ]
+    },
+    "B1": {
+      "name": "Rain lab and demonstration deck",
+      "zone": "B",
+      "rect": [
+        -138.0,
+        -143.0,
+        -96.0,
+        -119.0
+      ]
+    },
+    "B2": {
+      "name": "Field instruments",
+      "zone": "B",
+      "rect": [
+        -155.0,
+        -139.0,
+        -145.0,
+        -123.0
+      ]
+    },
+    "V1": {
+      "name": "Kitchen, shared meals and lounge",
+      "zone": "V",
+      "rect": [
+        -108.0,
+        144.0,
+        -90.0,
+        162.0
+      ]
+    },
+    "V2": {
+      "name": "Care and laundry",
+      "zone": "V",
+      "rect": [
+        -175.0,
+        92.0,
+        -135.0,
+        104.0
+      ]
+    },
+    "H01": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -220.0,
+        116.0,
+        -208.0,
+        126.0
+      ]
+    },
+    "H02": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -197.0,
+        116.0,
+        -185.0,
+        126.0
+      ]
+    },
+    "H03": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -174.0,
+        116.0,
+        -162.0,
+        126.0
+      ]
+    },
+    "H04": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -151.0,
+        116.0,
+        -139.0,
+        126.0
+      ]
+    },
+    "H05": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -128.0,
+        116.0,
+        -116.0,
+        126.0
+      ]
+    },
+    "H06": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -105.0,
+        116.0,
+        -93.0,
+        126.0
+      ]
+    },
+    "H07": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -220.0,
+        148.0,
+        -208.0,
+        158.0
+      ]
+    },
+    "H08": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -197.0,
+        148.0,
+        -185.0,
+        158.0
+      ]
+    },
+    "H09": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -174.0,
+        148.0,
+        -162.0,
+        158.0
+      ]
+    },
+    "H10": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -151.0,
+        148.0,
+        -139.0,
+        158.0
+      ]
+    },
+    "H11": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -128.0,
+        148.0,
+        -116.0,
+        158.0
+      ]
+    },
+    "H12": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -220.0,
+        180.0,
+        -208.0,
+        190.0
+      ]
+    },
+    "H13": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -197.0,
+        180.0,
+        -185.0,
+        190.0
+      ]
+    },
+    "H14": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -174.0,
+        180.0,
+        -162.0,
+        190.0
+      ]
+    },
+    "H15": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -151.0,
+        180.0,
+        -139.0,
+        190.0
+      ]
+    },
+    "H16": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -128.0,
+        180.0,
+        -116.0,
+        190.0
+      ]
+    },
+    "H17": {
+      "name": "Two single bedrooms",
+      "zone": "V",
+      "rect": [
+        -105.0,
+        180.0,
+        -93.0,
+        190.0
+      ]
+    },
+    "F1": {
+      "name": "Growing house west",
+      "zone": "F",
+      "rect": [
+        23.0,
+        135.0,
+        53.0,
+        191.0
+      ]
+    },
+    "F2": {
+      "name": "Growing house east",
+      "zone": "F",
+      "rect": [
+        73.0,
+        135.0,
+        103.0,
+        191.0
+      ]
+    },
+    "F3": {
+      "name": "Harvest and wash",
+      "zone": "F",
+      "rect": [
+        56.0,
+        127.0,
+        70.0,
+        137.0
+      ]
+    },
+    "S1": {
+      "name": "Receiving and stores",
+      "zone": "S",
+      "rect": [
+        144.0,
+        67.0,
+        190.0,
+        87.0
+      ]
+    },
+    "S2": {
+      "name": "Workshop",
+      "zone": "S",
+      "rect": [
+        193.0,
+        67.0,
+        205.0,
+        87.0
+      ]
+    },
+    "E1": {
+      "name": "Solar study",
+      "zone": "E",
+      "rect": [
+        142.0,
+        135.0,
+        176.0,
+        191.0
+      ]
+    },
+    "E2": {
+      "name": "Storage and controls",
+      "zone": "E",
+      "rect": [
+        184.0,
+        131.0,
+        206.0,
+        159.0
+      ]
+    },
+    "W1": {
+      "name": "Water treatment study",
+      "zone": "W",
+      "rect": [
+        146.0,
+        -20.0,
+        176.0,
+        4.0
+      ]
+    },
+    "W2": {
+      "name": "Storm hold study",
+      "zone": "W",
+      "rect": [
+        146.0,
+        -65.0,
+        176.0,
+        -35.0
+      ]
+    },
+    "W3": {
+      "name": "Recovery and outbound waste",
+      "zone": "W",
+      "rect": [
+        186.0,
+        -62.0,
+        204.0,
+        -30.0
+      ]
+    }
+  },
+  "paths": {
+    "D01": {
+      "name": "Front path H01",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -214,
+          110
+        ],
+        [
+          -214,
+          116
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D02": {
+      "name": "Front path H02",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -191,
+          110
+        ],
+        [
+          -191,
+          116
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D03": {
+      "name": "Front path H03",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -168,
+          110
+        ],
+        [
+          -168,
+          116
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D04": {
+      "name": "Front path H04",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -145,
+          110
+        ],
+        [
+          -145,
+          116
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D05": {
+      "name": "Front path H05",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -122,
+          110
+        ],
+        [
+          -122,
+          116
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D06": {
+      "name": "Front path H06",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -99,
+          110
+        ],
+        [
+          -99,
+          116
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "L1": {
+      "name": "Village lane 1",
+      "access": "Private",
+      "width_m": 2.4,
+      "xy": [
+        [
+          -214,
+          110
+        ],
+        [
+          -80,
+          110
+        ]
+      ],
+      "length_m": 134.0
+    },
+    "D07": {
+      "name": "Front path H07",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -214,
+          142
+        ],
+        [
+          -214,
+          148
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D08": {
+      "name": "Front path H08",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -191,
+          142
+        ],
+        [
+          -191,
+          148
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D09": {
+      "name": "Front path H09",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -168,
+          142
+        ],
+        [
+          -168,
+          148
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D10": {
+      "name": "Front path H10",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -145,
+          142
+        ],
+        [
+          -145,
+          148
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D11": {
+      "name": "Front path H11",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -122,
+          142
+        ],
+        [
+          -122,
+          148
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "L2": {
+      "name": "Village lane 2",
+      "access": "Private",
+      "width_m": 2.4,
+      "xy": [
+        [
+          -214,
+          142
+        ],
+        [
+          -80,
+          142
+        ]
+      ],
+      "length_m": 134.0
+    },
+    "D12": {
+      "name": "Front path H12",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -214,
+          174
+        ],
+        [
+          -214,
+          180
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D13": {
+      "name": "Front path H13",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -191,
+          174
+        ],
+        [
+          -191,
+          180
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D14": {
+      "name": "Front path H14",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -168,
+          174
+        ],
+        [
+          -168,
+          180
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D15": {
+      "name": "Front path H15",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -145,
+          174
+        ],
+        [
+          -145,
+          180
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D16": {
+      "name": "Front path H16",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -122,
+          174
+        ],
+        [
+          -122,
+          180
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "D17": {
+      "name": "Front path H17",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -99,
+          174
+        ],
+        [
+          -99,
+          180
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "L3": {
+      "name": "Village lane 3",
+      "access": "Private",
+      "width_m": 2.4,
+      "xy": [
+        [
+          -214,
+          174
+        ],
+        [
+          -80,
+          174
+        ]
+      ],
+      "length_m": 134.0
+    },
+    "T1": {
+      "name": "Canopy walk",
+      "access": "Public",
+      "width_m": 4,
+      "xy": [
+        [
+          0,
+          -166
+        ],
+        [
+          0,
+          -152
+        ],
+        [
+          -23,
+          -140
+        ],
+        [
+          -23,
+          -122
+        ],
+        [
+          0,
+          -103
+        ],
+        [
+          0,
+          -90
+        ]
+      ],
+      "length_m": 100.775
+    },
+    "T2": {
+      "name": "Rain study spur",
+      "access": "Hosted",
+      "width_m": 2.4,
+      "xy": [
+        [
+          -23,
+          -131
+        ],
+        [
+          -96,
+          -131
+        ]
+      ],
+      "length_m": 73.0
+    },
+    "R1": {
+      "name": "Home to north junction",
+      "access": "Resident",
+      "width_m": 3,
+      "xy": [
+        [
+          -90,
+          153
+        ],
+        [
+          -80,
+          153
+        ],
+        [
+          -50,
+          153
+        ],
+        [
+          -50,
+          104
+        ],
+        [
+          -28,
+          82
+        ],
+        [
+          0,
+          82
+        ]
+      ],
+      "length_m": 148.113
+    },
+    "R2": {
+      "name": "Village spine",
+      "access": "Private",
+      "width_m": 3,
+      "xy": [
+        [
+          -80,
+          110
+        ],
+        [
+          -80,
+          142
+        ],
+        [
+          -80,
+          153
+        ],
+        [
+          -80,
+          174
+        ]
+      ],
+      "length_m": 64.0
+    },
+    "R3": {
+      "name": "Care access",
+      "access": "Private",
+      "width_m": 2,
+      "xy": [
+        [
+          -155,
+          104
+        ],
+        [
+          -155,
+          110
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "S3": {
+      "name": "Freight to receiving",
+      "access": "Service",
+      "width_m": 5,
+      "xy": [
+        [
+          28,
+          -178
+        ],
+        [
+          230,
+          -178
+        ],
+        [
+          230,
+          -46
+        ],
+        [
+          230,
+          -8
+        ],
+        [
+          230,
+          95
+        ],
+        [
+          195,
+          95
+        ],
+        [
+          167,
+          95
+        ]
+      ],
+      "length_m": 538.0
+    },
+    "S4": {
+      "name": "Receiving to junction",
+      "access": "Service",
+      "width_m": 5,
+      "xy": [
+        [
+          167,
+          95
+        ],
+        [
+          63,
+          95
+        ],
+        [
+          0,
+          95
+        ],
+        [
+          0,
+          82
+        ]
+      ],
+      "length_m": 180.0
+    },
+    "J1": {
+      "name": "Managed north approach",
+      "access": "Shared",
+      "width_m": 5,
+      "xy": [
+        [
+          0,
+          82
+        ],
+        [
+          0,
+          70
+        ]
+      ],
+      "length_m": 12.0
+    },
+    "S5": {
+      "name": "Food link",
+      "access": "Service",
+      "width_m": 3,
+      "xy": [
+        [
+          63,
+          95
+        ],
+        [
+          63,
+          127
+        ]
+      ],
+      "length_m": 32.0
+    },
+    "S6": {
+      "name": "Power link",
+      "access": "Service",
+      "width_m": 3,
+      "xy": [
+        [
+          195,
+          95
+        ],
+        [
+          195,
+          131
+        ]
+      ],
+      "length_m": 36.0
+    },
+    "S7": {
+      "name": "Water link",
+      "access": "Service",
+      "width_m": 3,
+      "xy": [
+        [
+          230,
+          -8
+        ],
+        [
+          176,
+          -8
+        ]
+      ],
+      "length_m": 54.0
+    },
+    "S8": {
+      "name": "Recovery link",
+      "access": "Service",
+      "width_m": 3,
+      "xy": [
+        [
+          230,
+          -46
+        ],
+        [
+          204,
+          -46
+        ]
+      ],
+      "length_m": 26.0
+    },
+    "S9": {
+      "name": "Receiving dock",
+      "access": "Service",
+      "width_m": 4,
+      "xy": [
+        [
+          167,
+          95
+        ],
+        [
+          167,
+          87
+        ]
+      ],
+      "length_m": 8.0
+    },
+    "S10": {
+      "name": "Workshop link",
+      "access": "Service",
+      "width_m": 3,
+      "xy": [
+        [
+          199,
+          95
+        ],
+        [
+          199,
+          87
+        ]
+      ],
+      "length_m": 8.0
+    },
+    "A3": {
+      "name": "Provisional covered handoff",
+      "access": "Hosted",
+      "width_m": 4,
+      "xy": [
+        [
+          0,
+          -192
+        ],
+        [
+          0,
+          -186
+        ]
+      ],
+      "length_m": 6.0
+    },
+    "B3": {
+      "name": "Instrument link",
+      "access": "Hosted",
+      "width_m": 2,
+      "xy": [
+        [
+          -138,
+          -131
+        ],
+        [
+          -145,
+          -131
+        ]
+      ],
+      "length_m": 7.0
+    },
+    "F4": {
+      "name": "West harvest",
+      "access": "Service",
+      "width_m": 2,
+      "xy": [
+        [
+          56,
+          132
+        ],
+        [
+          47,
+          132
+        ],
+        [
+          47,
+          135
+        ]
+      ],
+      "length_m": 12.0
+    },
+    "F5": {
+      "name": "East harvest",
+      "access": "Service",
+      "width_m": 2,
+      "xy": [
+        [
+          70,
+          132
+        ],
+        [
+          79,
+          132
+        ],
+        [
+          79,
+          135
+        ]
+      ],
+      "length_m": 12.0
+    },
+    "E3": {
+      "name": "Solar maintenance",
+      "access": "Service",
+      "width_m": 2,
+      "xy": [
+        [
+          184,
+          145
+        ],
+        [
+          176,
+          145
+        ]
+      ],
+      "length_m": 8.0
+    },
+    "W4": {
+      "name": "Storm inspection",
+      "access": "Service",
+      "width_m": 2,
+      "xy": [
+        [
+          161,
+          -20
+        ],
+        [
+          161,
+          -35
+        ]
+      ],
+      "length_m": 15.0
+    }
+  },
+  "journeys_m": {
+    "A1 to E01 via G01, P01, half P02, P03": 189.324,
+    "V1 to E08 via J1 and P13": 208.113,
+    "A1 freight to E08 via S3, S4, J1 and P13": 778.0
+  },
+  "budget_m2": {
+    "gross": 300000.0,
+    "zones": 88952.0,
+    "external_routes": 4113.239,
+    "forest_hold": 206934.761
+  },
+  "regional_climate": {
+    "source": "https://www.ipaam.am.gov.br/wp-content/uploads/2024/03/EIA-MANAUS-III-site.pdf#page=157",
+    "table": "Quadro 50, Manaus 1991-2020, January to December. Regional context only.",
+    "rain_mm": [
+      305.6,
+      296.8,
+      320.9,
+      331,
+      233.3,
+      117.2,
+      67.1,
+      56.1,
+      79,
+      113.9,
+      188,
+      253.5
+    ],
+    "mean_temp_c": [
+      26.6,
+      26.6,
+      26.6,
+      26.7,
+      27,
+      27.3,
+      27.5,
+      28.2,
+      28.6,
+      28.5,
+      28,
+      27.2
+    ],
+    "relative_humidity_percent": [
+      84.8,
+      85.1,
+      85.8,
+      85.6,
+      84.4,
+      80.8,
+      77.4,
+      74.6,
+      74.6,
+      76.1,
+      79.3,
+      83
+    ],
+    "mean_wind_m_s": [
+      0.9,
+      0.9,
+      0.9,
+      0.8,
+      0.8,
+      0.9,
+      0.9,
+      1,
+      1,
+      1,
+      1,
+      0.9
+    ]
+  }
+}

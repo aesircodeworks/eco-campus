@@ -50,6 +50,24 @@ function unload() {
 
 The initial campus shows the white model with the exterior dome hidden by default. Visibility options include `dome`, `people`, `trees`, `furniture` and `facade`. They control visibility, not geometry creation. Creation in Node omits canvas-based physical signs.
 
+## Optional MP-X01 site
+
+The current source build exposes a separate `@aesircodeworks/eco-campus/expansion` import. Use it alongside the normal campus in its exterior view. Existing releases and previously packed archives predate this entry point.
+
+```ts
+import { createExpansion, journeys } from '@aesircodeworks/eco-campus/expansion'
+
+const extension = createExpansion()
+scene.add(extension.root)
+extension.canopies.visible = false
+const [east, north] = journeys.visitor.at(100) // metres from the terminal
+const house = extension.footprints.get('H04')
+// On teardown
+extension.dispose()
+```
+
+The extension is a sibling of `campus.root`, with the same EC-LOCAL transform. It has its own buildings, paths, forest and covered walks. `expansionPlan` exposes the 30 ha concept register. `journeys` includes visitor, resident, freight and field routes, with distances in metres. The extension leaves the P01 world, navigation, collision, saved state and climate APIs unchanged. The new massing has no interiors or flight simulation.
+
 ## Units and coordinates
 
 One unit equals one metre. The tree axis is the origin. Model coordinates use east, north and up. The returned group already rotates them into Three.js Y-up space. Import `world(x, y, z)` and `local(vector)` from `@aesircodeworks/eco-campus/three` for the conversion from (X, Y, Z) to (X, Z, −Y) and back.

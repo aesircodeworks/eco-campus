@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
@@ -18,9 +18,7 @@ function license(name: string) {
   throw new Error('License missing for ' + name)
 }
 const packages = ['three', 'lucide', '@fontsource/ibm-plex-mono', '@fontsource-variable/dm-sans']
-const notices = packages
-  .map((name) => name + '\n' + license(name))
-  .join('\n')
+const notices = packages.map((name) => name + '\n' + license(name)).join('\n')
 export default defineConfig({
   base: './',
   resolve: { dedupe: ['three'] },
@@ -28,6 +26,15 @@ export default defineConfig({
     viteSingleFile(),
     {
       name: 'include-distribution-notices',
+      // Both portable entries retain all of the original deep links.
+      writeBundle(options) {
+        if (!options.dir) return
+        const html = readFileSync(join(options.dir, 'index.html'), 'utf8')
+        writeFileSync(
+          join(options.dir, 'MP-X01.html'),
+          html.replace('<body>', '<body data-master-plan>'),
+        )
+      },
       transformIndexHtml(html) {
         return html.replace(
           '</body>',

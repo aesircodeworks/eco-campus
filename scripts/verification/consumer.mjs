@@ -28,6 +28,7 @@ function checkFiles(tarball) {
     'README.md',
     'LICENSE',
     'dist/assets/geometry/EC-P01-Geometry.json',
+    'dist/assets/geometry/EC-MP-X01.json',
   ]
   for (const path of readdirSync('packages/eco-campus/src', { recursive: true })) {
     if (!path.endsWith('.ts')) continue
@@ -91,6 +92,7 @@ try {
     `
     ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
     import { createCampus, type Campus, type RenderOptions, type FocusOptions } from '@aesircodeworks/eco-campus'
+    import { createExpansion, expansionPlan, journeys } from '@aesircodeworks/eco-campus/expansion'
     import { plates } from '@aesircodeworks/eco-campus/core'
     import { world } from '@aesircodeworks/eco-campus/three'
     import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
@@ -101,7 +103,10 @@ try {
     const changed: boolean = campus.rendering.focus(campus.spawns.get('south-entrance')!.position, focus)
     if (!changed || !campus.rendering.reset()) throw Error('Visibility signal failed')
     const scene = new Scene()
-    scene.add(campus.root)
+    const site = createExpansion()
+    scene.add(campus.root, site.root)
+    if (site.footprints.size !== 33 || expansionPlan.issue !== 'MP-X01' || journeys.freight.length !== 778) throw Error('MP-X01 unavailable')
+    site.dispose()
     if (campus.root.parent !== scene) throw Error('Scene attachment failed')
     const position = world(0,0,plates[0].z)
     const feet = {x:0.0576,y:-22,z:position.y}

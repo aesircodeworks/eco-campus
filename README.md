@@ -1,6 +1,6 @@
 # Eco Campus
 
-One architectural model, two npm workspaces. The [library](packages/eco-campus/README.md) builds the P03.11 white model. The [viewer](apps/architectural-viewer/README.md) imports it as `@aesircodeworks/eco-campus` and supplies the viewing experience.
+One architectural model, two npm workspaces. The [library](packages/eco-campus/README.md) builds the P03.11 white model and the optional [MP-X01 expansion](docs/master-plan/expansion/README.md). The [viewer](apps/architectural-viewer/README.md) imports it as `@aesircodeworks/eco-campus` and supplies the viewing experience.
 
 ![P03.11 Climate study running in the architectural viewer](docs/architecture/viewer-preview.png)
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Follow the local URL printed by Vite. Open the tree building, or append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
+Open the local URL printed by Vite with `#expansion` for the 30 ha master plan. After a build, open `apps/architectural-viewer/dist/MP-X01.html` offline. The standard entry still opens P03.11. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
 
 | Goal | Command |
 | --- | --- |

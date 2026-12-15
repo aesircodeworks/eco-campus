@@ -104,9 +104,13 @@ export function studio(scene: T.Scene, canvas: HTMLCanvasElement) {
     uniforms.texel.value.set(1 / canvas.width, 1 / canvas.height)
   }
   let prepass: (() => void) | undefined
-  function draw(camera: T.PerspectiveCamera | T.OrthographicCamera, fullSite: boolean) {
+  function draw(
+    camera: T.PerspectiveCamera | T.OrthographicCamera,
+    fullSite: boolean,
+    siteSpan = 124,
+  ) {
     const span = fullSite
-      ? 124
+      ? siteSpan
       : camera instanceof T.PerspectiveCamera
         ? 64
         : camera.top > 40

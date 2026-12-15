@@ -12,6 +12,8 @@ Open [the drawing set](EC-P01-Master-Plan.pdf) or [the plan preview](EC-P01-Plan
 
 This issue preserves the P01 layout, nominal levels, routes and coordinate frame. It corrects the section, adds the missing service threshold to the register, and updates CAD conventions and verification. Keep the exchange files together. The JSON identifies this issue with `revision = P01` and `correction = 1`.
 
+The [expanded Amazon master plan](expansion/README.md) adds a separate 30 ha concept overlay around this fixed P01 reference.
+
 ## Shared coordinates
 
 **EC-LOCAL** is right-handed. One unit is one metre. O is the tree axis at nominal garden paving on grid J10. +X is project east, +Y project north, +Z up. The 10 m grid uses columns A–S including I and O, with rows 01–17 from south to north. On MP-03, north is left.

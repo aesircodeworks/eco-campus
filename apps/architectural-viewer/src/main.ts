@@ -1,3 +1,4 @@
+import { explorer } from './expansion/explorer'
 import { outdoorUI } from './layers/landscape/controls'
 import { treeViews, type TreeView } from './camera/treeViews'
 import { envelopeUI } from './layers/envelope/controls'
@@ -1494,8 +1495,17 @@ function run() {
   canvas.dataset.ready = 'true'
   requestAnimationFrame(frame)
 }
+// MP-X01 owns its controls and scene. Swapping workspaces resets WebGL and all input handlers.
+const expanded = () =>
+  location.hash === '#expansion' ||
+  (!location.hash && document.body.hasAttribute('data-master-plan'))
+const showingExpansion = expanded()
+window.addEventListener('hashchange', () => {
+  if (showingExpansion !== expanded()) location.reload()
+})
 try {
-  run()
+  if (showingExpansion) explorer(canvas, viewer, overlay)
+  else run()
 } catch (e) {
   console.error(e)
   errorScreen(

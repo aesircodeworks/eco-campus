@@ -32,6 +32,10 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
     },
+    "./expansion": {
+      "types": "./dist/src/expansion/index.d.ts",
+      "import": "./dist/src/expansion/index.js"
+    },
     "./navigation": {
       "types": "./dist/src/navigation/index.d.ts",
       "import": "./dist/src/navigation/index.js"
@@ -112,6 +116,7 @@
   "files": [
     "dist/src/**/*.js",
     "dist/src/**/*.d.ts",
-    "dist/assets/geometry/EC-P01-Geometry.json"
+    "dist/assets/geometry/EC-P01-Geometry.json",
+    "dist/assets/geometry/EC-MP-X01.json"
   ]
 }

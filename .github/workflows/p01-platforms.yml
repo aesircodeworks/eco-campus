@@ -1,8 +1,7 @@
 name: P01 platform compatibility
 on:
   push:
-    # Tags bypass GitHub path filters. Limit automatic runs to branch pushes.
-    branches: ['**']
+    branches: [main]
     paths: &plan-inputs
       - 'scripts/master-plan/**'
       - '!scripts/master-plan/expansion.py'

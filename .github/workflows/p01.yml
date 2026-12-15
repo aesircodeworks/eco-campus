@@ -1,6 +1,7 @@
 name: Eco Campus P01
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:

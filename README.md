@@ -62,7 +62,9 @@ npm run release
 
 ### GitHub checks
 
-Pull requests to `main` require `verify`, `verify (ubuntu-latest)`, `Viewer (chromium)`, `Viewer (firefox)` and `Viewer (webkit)`. Authors can squash-merge their own PRs once the checks pass and review conversations are resolved. The P01 macOS and Windows jobs run for selected master plan changes.
+Pull requests to `main` require `verify`, `verify (ubuntu-latest)`, `Viewer (chromium)`, `Viewer (firefox)` and `Viewer (webkit)`. Authors can squash-merge their own PRs once the checks pass and review conversations are resolved.
+
+These checks run on pull requests and pushes to `main`. To test a branch before opening a PR, run **Check Eco Campus** and **Eco Campus P01** from the Actions tab. The P01 macOS and Windows jobs run for selected master plan changes.
 
 For the full Chrome suite, run **Verify offline release** from the Actions tab. It builds the viewers, exercises the browser tests, assembles the local release and verifies checksums without publishing anything.
 

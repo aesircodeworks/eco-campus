@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.2.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.3.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.2.0 by name.
+After the public npm release, install version 0.3.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.2.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.3.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -98,3 +98,9 @@ const location = campus.spatial.locate(feet)
 ```
 
 Radius queries measure 3D distance to anchors. `locate` uses floor footprints, oriented support rooms and nearest overlapping destination circles. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or null, including moving obstructions. `ground(x,y)` returns terrain elevation alone. `move` returns a new point and follows the active furniture and tree settings.
+
+## Collision data
+
+`campus.physics.staticShapes()` exports EC-LOCAL boxes (full sizes, yaw radians), footprint discs, trunks, slabs with openings and stair sectors. Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
+
+`physics.clear(feet, {radius:0.3,height:1.8})` checks standing clearance near a walking surface. Pass true as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response.

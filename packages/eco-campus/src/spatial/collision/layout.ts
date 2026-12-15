@@ -102,15 +102,15 @@ export function collisionMap() {
       owner,
     })
   }
-  function clear(i: number, x: number, y: number, flags: LayerState) {
+  function clear(i: number, x: number, y: number, flags: LayerState, radius = 0.217) {
     for (const o of obstacles[i]) {
       if ((o.kind === 'furniture' && !flags.furniture) || (o.kind === 'greenery' && !flags.trees))
         continue
       const u = x - o.x,
         v = y - o.y
       if (
-        Math.abs(u * o.cos + v * o.sin) < o.dx + 0.217 &&
-        Math.abs(v * o.cos - u * o.sin) < o.dy + 0.217
+        Math.abs(u * o.cos + v * o.sin) < o.dx + radius &&
+        Math.abs(v * o.cos - u * o.sin) < o.dy + radius
       )
         return false
     }
@@ -118,26 +118,33 @@ export function collisionMap() {
   }
   // At either landing, use the closest continuous stair flight to the previous feet position.
   // No side entry to a flight and no crossing the open atrium or terrace rails.
-  function surface(x: number, y: number, previous: number, flags: LayerState): number | null {
+  function surface(
+    x: number,
+    y: number,
+    previous: number,
+    flags: LayerState,
+    radius = 0.217,
+  ): number | null {
+    const extra = radius - 0.217
     const r = Math.hypot(x, y),
       a = Math.atan2(y, x)
-    if (r < site.tree.open_radius + 0.47 || !canStand(x, y, flags.trees)) return null
+    if (r < site.tree.open_radius + 0.47 + extra || !canStand(x, y, flags.trees, extra)) return null
     const i = Math.min(plates.length - 1, Math.max(0, Math.round(previous / rise)))
     if (
       liftStops[i] &&
-      Math.abs(x - lift.x) < lift.w / 2 + 0.25 &&
-      Math.abs(y - lift.y) < lift.d / 2 + 0.25
+      Math.abs(x - lift.x) < lift.w / 2 + 0.25 + extra &&
+      Math.abs(y - lift.y) < lift.d / 2 + 0.25 + extra
     )
       return null
     if (a >= stair.start && a <= stair.end && r < stair.outer + 0.2) {
-      if (r < stair.inner + 0.22 || r > stair.outer - 0.22) return null
+      if (r < stair.inner + 0.22 + extra || r > stair.outer - 0.22 - extra) return null
       const elevation = stairHeight(a)
       const flight = Math.round((previous - elevation) / rise)
       const next = flight * rise + elevation
       return flight >= 0 && flight < 4 && Math.abs(next - previous) < 0.26 ? next : null
     }
-    if (i && r > edge(i, a) - 0.43) return null
-    if (!clear(i, x, y, flags)) return null
+    if (i && r > edge(i, a) - 0.43 - extra) return null
+    if (!clear(i, x, y, flags, radius)) return null
     const z = i ? plates[i].z : grade(x, y)
     return Math.abs(previous - z) < 0.27 ? z : null
   }

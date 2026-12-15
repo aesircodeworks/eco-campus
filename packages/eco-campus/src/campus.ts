@@ -81,7 +81,11 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     split = false,
     isolated = false,
     active = 0,
-    selectedPlate = -1
+    selectedPlate = -1,
+    showShaft = true
+  function syncCar() {
+    shaft.sync(showShaft && (!isolated || shaft.elevator.stop === active))
+  }
   const { api: visibility, proxies, proxyIds } = rendering(root, exterior, levels, renderOptions)
   const activeLayers = { ...normalLayers, ...options }
   function sync(
@@ -114,9 +118,8 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
         (cut.visible = i === index && stairStudy && mode === 'orbit' && !frame.state.active),
     )
     frame.sync(mode, index, amount)
-    shaft.sync(
-      !botanical && !frame.state.active && !split && (!isolated || shaft.elevator.stop === index),
-    )
+    showShaft = !botanical && !frame.state.active && !split
+    syncCar()
     if (frame.state.active) {
       exterior.visible =
         tree.visible =
@@ -249,7 +252,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
       throw new RangeError('Expected non-negative seconds')
     const doorsChanged = updateDoors(seconds, 'envelope')
     const carChanged = shaft.elevator.tick(seconds)
-    if (carChanged) shaft.sync(shaft.car.visible)
+    if (carChanged) syncCar()
     return doorsChanged || carChanged
   }
 
@@ -266,7 +269,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     ...persistence(doors, shaft.elevator, interactions, () => {
       for (const entry of envelope.doors) entry.position()
       for (const room of roomDoors) room.position()
-      shaft.sync(shaft.car.visible)
+      syncCar()
     }),
     ...metadata,
     ...interactions.api,

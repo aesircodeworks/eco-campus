@@ -64,6 +64,8 @@ export function persistence(
     }
   }
   function restoreState(input: CampusState) {
+    if (interactions.dispatching())
+      throw new Error('Call restoreState after the event listener returns')
     const s = structuredClone(input)
     if (
       !s ||
@@ -87,9 +89,7 @@ export function persistence(
         !d ||
         typeof d.requested !== 'boolean' ||
         (d.held !== undefined &&
-          (typeof d.held !== 'boolean' ||
-            !(doors.get(id) instanceof Door) ||
-            (d.held && !d.requested))) ||
+          (typeof d.held !== 'boolean' || !(doors.get(id) instanceof Door))) ||
         !Number.isFinite(d.progress) ||
         d.progress < 0 ||
         d.progress > 1
@@ -101,7 +101,7 @@ export function persistence(
     for (const [id, d] of doors) {
       if (d instanceof Door) {
         d.close()
-        if (s.doors[id].held) d.open()
+        d.held = s.doors[id].held ?? false
       }
       d.progress = s.doors[id].progress
       d.requested = s.doors[id].requested

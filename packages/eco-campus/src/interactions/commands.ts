@@ -35,6 +35,7 @@ export function commands(
 ) {
   const listeners = new Map<EventType, Set<(e: CampusEvent) => void>>()
   let disposed = false
+  let dispatchDepth = 0
   let settings: Controls = { ...defaultRun(), lighting: 'auto' }
   function on(type: EventType, listener: (e: CampusEvent) => void) {
     if (disposed) return () => {}
@@ -56,9 +57,12 @@ export function commands(
     for (const fn of [...set]) {
       if (!set.has(fn) || disposed) continue
       try {
+        dispatchDepth++
         fn({ ...event })
       } catch (error) {
         console.error('Campus event listener failed', type, error)
+      } finally {
+        dispatchDepth--
       }
     }
   }
@@ -119,6 +123,7 @@ export function commands(
       configure,
       controls: () => ({ ...settings }),
     },
+    dispatching: () => dispatchDepth > 0,
     restore: (value: Controls) => {
       settings = { ...value }
     },

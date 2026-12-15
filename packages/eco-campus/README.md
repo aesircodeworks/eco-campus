@@ -86,7 +86,7 @@ The library and bundled campus geometry are distributed under the MIT License. S
 
 ## Spatial API
 
-Use EC-LOCAL feet in metres, Z up, with headings in radians counterclockwise from east. Convert to Three.js only at the rendering boundary. IDs are stable within model revision P03.11. The entity catalog includes destinations, buildings, floors, doors, stair approaches and elevator lobbies. A support room such as `zone-54` has a distinct door `door:zone-54` with legacy controller key `zone-54`.
+Positions are in EC-LOCAL metres (x east, y north, z up), measured at the walker's feet. Headings are in radians counterclockwise from east. Convert to Three.js only at the rendering boundary. IDs are stable within model revision P03.11. The entity catalog includes destinations, buildings, floors, doors, stair approaches and elevator lobbies. A support room such as `zone-54` has a distinct door `door:zone-54` with legacy controller key `zone-54`.
 
 ```ts
 const spawn = campus.spawns.get('south-entrance')!
@@ -97,7 +97,7 @@ const feet = campus.spatial.move(spawn.position, 3*Math.cos(spawn.heading), 3*Ma
 const location = campus.spatial.locate(feet)
 ```
 
-Radius queries measure 3D distance to anchors. `locate` uses floor footprints, oriented support rooms and nearest overlapping destination circles. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or null, including moving obstructions. `ground(x,y)` returns terrain elevation alone. `move` returns a new point and follows the active furniture and tree settings.
+Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves B01 membership without assigning a floor or room. Room lookup follows oriented partitions including shifted walls, then the nearest overlapping destination circle. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or null, including moving obstructions. `ground(x,y)` gives walking grade, with steps in the B06 forum and zero elsewhere. For basin beds use the W01 and W02 entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. Set a validated position directly for teleports.
 
 ## Collision data
 
@@ -107,9 +107,9 @@ Radius queries measure 3D distance to anchors. `locate` uses floor footprints, o
 
 ## Interaction commands
 
-`nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01','open')` and advance the host clock with `update(seconds)`. Rejected actions return false. The caller decides reach and line of sight. Call the elevator at `lift:L00`, then use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
+`nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01','open')` and advance the host clock with `update(seconds)`. Rejected actions return false. The caller decides reach and line of sight. An entrance opened by command remains open across walking and viewer ticks until closed. A nearby visitor can still trigger automatic opening. Call the elevator at `lift:L00`, then `board` at the same stop or `dismiss` the empty car. Once inside, use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
 
-`events.on('door:opened', handler)` returns an unsubscribe function. Events contain type and entityId. Door completion, door closure (`door:closed`) and the final `lift:changed` phase are observed on host updates. `configure({storm:60, lighting:'auto'})` sets the environment study inputs and emits `controls:changed`. Read a copy with `controls()`. The host renders lights and decides how to apply the study.
+`events.on('door:opened', handler)` returns an unsubscribe function. Events contain type and entityId. Door completion and closure (`door:closed`) fire at the end of `updateDoors`, including calls made by `update`. Lift phase changes emit synchronously during commands and ticks, including direct elevator calls. The `lift:changed` entity identifies the last completed stop. The payload also contains `phase` and `target`. Listener exceptions are logged independently and disposal disables subscriptions. `configure({storm:60, lighting:'auto'})` sets package study inputs (0–100 mm daily storm depth) and emits `controls:changed` only for changed values. The architectural viewer maintains independent climate and lighting panel state. Read a copy with `controls()`. The host renders lights and decides how to apply the study.
 
 ## Snapshots and environment time
 

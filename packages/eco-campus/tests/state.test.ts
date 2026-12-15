@@ -8,7 +8,8 @@ test('Mid-flight and queued trips resume with matching physical and environmenta
   a.advanceEnvironment(1000)
   a.interact('lift:L00', 'call')
   a.update(2)
-  a.interact('lift:L03', 'go')
+  // The lower-level API can queue a destination while boarding.
+  assert.ok(a.elevator.go('L03'))
   a.update(0.5)
   a.interact('E01', 'open')
   a.update(0.35)
@@ -71,6 +72,30 @@ test('Fractional host deltas and serialized partial intervals preserve climate t
     c.advanceEnvironment(1200)
     assert.deepEqual(second, c.getState())
     assert.throws(() => c.restoreState({ ...start, timeError: 1 }))
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Restore is silent and preserves manual holds but drops stale sensor dwell', () => {
+  const c = createCampus()
+  try {
+    const before = c.getState()
+    c.interact('lift:L00', 'call')
+    c.interact('E01', 'open')
+    const held = c.getState()
+    let events = 0
+    c.events.on('lift:changed', () => events++)
+    c.restoreState(before)
+    c.restoreState(held)
+    assert.equal(events, 0)
+    c.updateDoors(2, 'walk', { x: 0, y: -27, z: 0 })
+    assert.equal(c.doors.get('E01')!.state, 'Open')
+    c.restoreState(before)
+    c.updateDoors(1, 'walk', c.entities.get('E01')!.position)
+    c.restoreState(before)
+    c.updateDoors(0.1, 'walk', { x: 0, y: -27, z: 0 })
+    assert.equal(c.doors.get('E01')!.state, 'Closed')
   } finally {
     c.dispose()
   }

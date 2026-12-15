@@ -1,12 +1,18 @@
+import { liftStops } from '../spatial/collision/layout.js'
 import type { Slide } from './doors/entrances.js'
 import type { Elevator } from './elevators/elevator.js'
 import type { Position, worldMetadata } from '../spatial/world.js'
 import { defaultRun, type Run } from '../systems/climate/climate.js'
 import { seasons, type Control } from '../systems/lighting/solar.js'
 export type Controls = Run & { lighting: Control }
-export type Action = 'open' | 'close' | 'call' | 'go' | 'leave'
+export type Action = 'open' | 'close' | 'call' | 'go' | 'leave' | 'board' | 'dismiss'
 export type EventType = 'door:opened' | 'door:closed' | 'lift:changed' | 'controls:changed'
-export type CampusEvent = { type: EventType; entityId: string }
+export type CampusEvent = {
+  type: EventType
+  entityId: string
+  phase?: Elevator['phase']
+  target?: string
+}
 export function validControls(s: Controls) {
   return (
     !!s &&
@@ -14,6 +20,7 @@ export function validControls(s: Controls) {
     typeof s.closed === 'boolean' &&
     Number.isFinite(s.storm) &&
     s.storm >= 0 &&
+    s.storm <= 100 &&
     typeof s.season === 'string' &&
     Object.hasOwn(seasons, s.season) &&
     ['auto', 'on', 'off'].includes(s.lighting) &&
@@ -27,8 +34,10 @@ export function commands(
   elevator: Elevator,
 ) {
   const listeners = new Map<EventType, Set<(e: CampusEvent) => void>>()
+  let disposed = false
   let settings: Controls = { ...defaultRun(), lighting: 'auto' }
   function on(type: EventType, listener: (e: CampusEvent) => void) {
+    if (disposed) return () => {}
     const set = listeners.get(type) ?? new Set()
     listeners.set(type, set)
     set.add(listener)
@@ -37,11 +46,26 @@ export function commands(
     }
   }
   function emit(type: EventType, entityId: string) {
-    listeners.get(type)?.forEach((fn) => fn({ type, entityId }))
+    if (disposed) return
+    const set = listeners.get(type)
+    if (!set) return
+    const event: CampusEvent =
+      type === 'lift:changed'
+        ? { type, entityId, phase: elevator.phase, target: liftStops[elevator.target].id }
+        : { type, entityId }
+    for (const fn of [...set]) {
+      if (!set.has(fn) || disposed) continue
+      try {
+        fn({ ...event })
+      } catch (error) {
+        console.error('Campus event listener failed', type, error)
+      }
+    }
   }
   function configure(patch: Partial<Controls>) {
     const next = { ...settings, ...patch }
     if (!validControls(next)) throw new RangeError('Invalid environmental controls')
+    if ((Object.keys(settings) as (keyof Controls)[]).every((k) => settings[k] === next[k])) return
     settings = next
     emit('controls:changed', 'B01')
   }
@@ -50,10 +74,8 @@ export function commands(
     if (e?.doorKey) return [doors.get(e.doorKey)!.requested ? 'close' : 'open']
     if (e?.kind !== 'elevator') return []
     if (elevator.phase === 'parked') return ['call']
-    if (elevator.phase === 'open' || elevator.phase === 'inside') {
-      if (e.floor !== elevator.floor) return ['go']
-      if (elevator.phase === 'inside') return ['leave']
-    }
+    if (elevator.phase === 'open') return e.floor === elevator.floor ? ['board', 'dismiss'] : []
+    if (elevator.phase === 'inside') return e.floor === elevator.floor ? ['leave'] : ['go']
     return []
   }
   function nearby(at: Position, range = 2.5) {
@@ -69,9 +91,7 @@ export function commands(
       doors.get(e.doorKey!)![action]()
       return true
     }
-    const accepted = action === 'leave' ? elevator.leave() : elevator[action](e.floor!)
-    if (accepted) observe()
-    return accepted
+    return action === 'go' || action === 'call' ? elevator[action](e.floor!) : elevator[action]()
   }
   const tracked = [...world.entities.values()]
     .filter((e) => e.doorKey)
@@ -79,9 +99,8 @@ export function commands(
       const door = doors.get(e.doorKey!)!
       return { id: e.id, door, state: door.state }
     })
-  let phase = elevator.phase,
-    floor = elevator.floor
-  // Report completed door transitions once and the current lift phase after a host step.
+  elevator.onPhaseChange = () => emit('lift:changed', 'lift:' + elevator.floor)
+  // Report door transitions at the end of each door step, including guided walks.
   function observe(silent = false) {
     for (const entry of tracked) {
       const state = entry.door.state
@@ -89,11 +108,6 @@ export function commands(
       entry.state = state
       if (!silent && (state === 'Open' || state === 'Closed'))
         emit(state === 'Open' ? 'door:opened' : 'door:closed', entry.id)
-    }
-    if (phase !== elevator.phase || floor !== elevator.floor) {
-      phase = elevator.phase
-      floor = elevator.floor
-      if (!silent) emit('lift:changed', 'lift:' + floor)
     }
   }
   return {
@@ -109,6 +123,10 @@ export function commands(
       settings = { ...value }
     },
     observe,
-    dispose: () => listeners.clear(),
+    dispose: () => {
+      disposed = true
+      listeners.clear()
+      elevator.onPhaseChange = undefined
+    },
   }
 }

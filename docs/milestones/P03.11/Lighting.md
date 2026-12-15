@@ -2,11 +2,11 @@
 
 **B01 · Lighting, daylight and shadows · 14 December 2026**
 
-[Open the lighting study](../../../apps/architectural-viewer/dist/index.html#lighting) · [Landscape](../../../apps/architectural-viewer/dist/index.html#landscape) · [Tree and atrium](../../../apps/architectural-viewer/dist/index.html#tree) · [Envelope](../../../apps/architectural-viewer/dist/index.html#envelope) · [Interior](../../../apps/architectural-viewer/dist/index.html#interior)
+[Run the viewer](../../../README.md#run-locally) with `#lighting`. Related views include `#landscape`, `#tree`, `#envelope` and `#interior`.
 
 ## First visit
 
-The Lighting link opens on the Tree Building at 08:30 solar time. Press **L** or select the sun icon in the toolbar. On a small screen, expand **Lighting** at the upper left. Close the panel with **Esc** or **×** to keep the chosen light and return to the controls for the current view.
+The `#lighting` view opens on the Tree Building at 08:30 solar time. Press **L** or select the sun icon in the toolbar. On a small screen, expand **Lighting** at the upper left. Close the panel with **Esc** or **×** to keep the chosen light and return to the controls for the current view.
 
 1. Select **Roof garden** in the viewpoint menu. Turn on **Solar exposure** and drag across the chart from morning through noon to late afternoon. Amber marks surfaces receiving direct sun. Blue marks shaded surfaces. The complete tree crown casts into the roof view even though the camera cuts it away.
 2. Compare **June solstice**, **Equinox** and **Dec solstice** at a fixed time. The up and down arrows give sunrise and sunset. The readout gives altitude above the horizon and azimuth clockwise from project north. Choose **Building exterior** and enable **Sun path** for a three-dimensional arc with hourly markers.
@@ -35,4 +35,4 @@ The electric lighting study uses grouped luminous surfaces and local light fallo
 
 ## Relation to the Climate layer
 
-[Climate](../../../apps/architectural-viewer/dist/index.html#climate) advances a separate shared history. It uses the same building, geometry and solar clock, and recalculates the weather, heat, electricity and water budgets together every ten minutes. Changing this standalone study leaves the Climate history intact.
+[Climate](README.md) (`#climate`) advances a separate shared history. It uses the same building, geometry and solar clock, and recalculates the weather, heat, electricity and water budgets together every ten minutes. Changing this standalone study leaves the Climate history intact.

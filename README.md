@@ -34,6 +34,13 @@ The standard entry still opens P03.11. For specific building views, append `#cli
 
 Build the package once before running either Node example. The root and viewer are private. Only the library is configured for npm distribution. See the [npm release checklist](docs/npm-release.md) for local installation and verification.
 
+### Open the offline viewers
+
+With Node 24 and Chrome installed, run `npm ci` and `npm run build:offline` from the repository root. Open the files in `apps/architectural-viewer/dist/` in a WebGL 2 browser.
+
+- **Tree Building** — Open `index.html`. To start in a view named in a study guide, append its fragment to the file URL, for example `index.html#water`. Reload the page after changing the fragment.
+- **Circulation** — Open `EC-P03.11-Circulation.html` to explore floor plans and routes.
+
 ## Verification
 
 The Python drawing tools have separate [setup and verification instructions](docs/master-plan/README.md#rebuild-and-verify). They are optional for the npm package and viewer.
@@ -50,8 +57,16 @@ npm run release
 - `npm test` builds the package, checks types, runs library and viewer tests and checks for modeled overlaps and crossing service centerlines.
 - `test:package` installs the tarball in a temporary directory, checks the archive file list and all exported paths, compiles a strict TypeScript consumer and exercises movement, doors, elevator travel and climate calculations.
 - `build:offline` builds both workspaces, computes routes, generates the schedules and renders circulation plans. The plans and browser tests use Chrome with temporary profiles. On macOS in Codex, launch the browser steps with permission outside the sandbox.
-- `verify:data` compares all 27 registers and the route dataset to the [P03.11 checksums](docs/milestones/P03.11/data-sha256.json). Keep that historical record unchanged.
+- `verify:data` checks both archived and generated copies of all 27 registers, plus the generated route dataset, against the [P03.11 checksums](docs/milestones/P03.11/data-sha256.json). Keep that historical record unchanged.
 - `release` checks the reference data and collects the two built HTML files, the npm archive and checksums in `release/`. It performs no upload. To rebuild individual outputs, run `npm run build`, then `npm run check:routes`, `npm run schedule` and `npm run plans` in that order. Vite clears the viewer's output directory when it builds.
+
+### GitHub checks
+
+Pull requests to `main` require `verify`, `verify (ubuntu-latest)`, `Viewer (chromium)`, `Viewer (firefox)` and `Viewer (webkit)`. Authors can squash-merge their own PRs once the checks pass and review conversations are resolved. The P01 macOS and Windows jobs run for selected master plan changes.
+
+For the full Chrome suite, run **Verify offline release** from the Actions tab. It builds the viewers, exercises the browser tests, assembles the local release and verifies checksums without publishing anything.
+
+After changing an action reference, regenerate [actions.lock](.github/workflows/actions.lock) with [`gh actions-lock`](https://github.com/github/gh-actions-lock) and commit the lockfile with the workflow.
 
 ## Repository map
 

@@ -2,7 +2,7 @@
 
 **Tree Building · Passive cooling, ventilation and renewable energy · 14 December 2026**
 
-[Open Energy](../../../apps/architectural-viewer/dist/index.html#energy) · [Open Water](../../../apps/architectural-viewer/dist/index.html#water) · [Lighting](../../../apps/architectural-viewer/dist/index.html#lighting) · [Envelope](../../../apps/architectural-viewer/dist/index.html#envelope)
+[Run the viewer](../../../README.md#run-locally) with `#energy`. Related views include `#water`, `#lighting` and `#envelope`.
 
 Start in **Airflow** and press play. Watch the blue air paths enter through high windows on the windward side. Green paths leave through opposite windows. Orange paths rise beside the tree when there is enough buoyancy. Turn **Stack vent** off to isolate the wind-driven component, then move **Transoms** to zero to close the openings.
 
@@ -69,4 +69,4 @@ The registers cover three weather presets and both dome settings at the default 
 
 ## Relation to the Climate layer
 
-[Climate](../../../apps/architectural-viewer/dist/index.html#climate) advances a separate shared history. It uses the same building, geometry and solar clock, and recalculates the weather, heat, electricity and water budgets together every ten minutes. Changing this standalone study leaves the Climate history intact.
+[Climate](README.md) (`#climate`) advances a separate shared history. It uses the same building, geometry and solar clock, and recalculates the weather, heat, electricity and water budgets together every ten minutes. Changing this standalone study leaves the Climate history intact.

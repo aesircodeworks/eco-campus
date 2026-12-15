@@ -6,8 +6,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -32,8 +32,8 @@ jobs:
       GDK_BACKEND: x11
       WEBKIT_DISABLE_DMABUF_RENDERER: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -45,7 +45,7 @@ jobs:
         run: xvfb-run -a node apps/architectural-viewer/tests/cross-browser.mjs ${{ matrix.browser }}
       - name: Save the failed view
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: viewer-${{ matrix.browser }}
           path: test-results/${{ matrix.browser }}.png

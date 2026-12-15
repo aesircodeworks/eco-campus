@@ -20,7 +20,7 @@ When closing an item, tick its box and add the milestone or a link to the decisi
 
 ## Tree building
 
-**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [Circulation viewer](../apps/architectural-viewer/dist/EC-P03.11-Circulation.html) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
+**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [Build the circulation viewer](../README.md#open-the-offline-viewers) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
 
 ### High priority
 
@@ -141,7 +141,7 @@ These illustrative runs use the vented dome, exposed decks, automatic controls a
 
 ## Campus
 
-**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Campus white model](../apps/architectural-viewer/dist/index.html#campus)
+**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Run the campus white model](../README.md#run-locally) with `#campus`
 
 These are the remaining campus elements to develop beyond the exterior study. Existing site identifiers are retained.
 

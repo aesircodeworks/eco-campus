@@ -2,9 +2,25 @@
 
 **B01 · Integrated climate simulation and automated building responses · 14 December 2026**
 
-[Climate](../../../apps/architectural-viewer/dist/index.html#climate) · [Energy](../../../apps/architectural-viewer/dist/index.html#energy) · [Water](../../../apps/architectural-viewer/dist/index.html#water) · [Lighting](../../../apps/architectural-viewer/dist/index.html#lighting) · [Landscape](../../../apps/architectural-viewer/dist/index.html#landscape) · [Tree and atrium](../../../apps/architectural-viewer/dist/index.html#tree) · [Envelope](../../../apps/architectural-viewer/dist/index.html#envelope) · [East stair](../../../apps/architectural-viewer/dist/index.html#stairs) · [West elevator](../../../apps/architectural-viewer/dist/index.html#elevator) · [Interior overview](../../../apps/architectural-viewer/dist/index.html#interior) · [Structure](../../../apps/architectural-viewer/dist/index.html#structure) · [Plan routes](../../../apps/architectural-viewer/dist/EC-P03.11-Circulation.html)
+[Build the offline viewers](../../../README.md#open-the-offline-viewers). Open `index.html` with one of these URL fragments.
 
-Open the Tree Building HTML in a WebGL 2 browser. Both HTML files are self-contained. P03.11 uses the P01 coordinate system, in metres, with the tree at (0, 0), X east, Y north and Z up. The original five plate elevations, offsets and atrium are preserved. The west elevator ends at L03. Only the east stair reaches the roof garden.
+| Study | Fragment |
+| --- | --- |
+| Climate | `#climate` |
+| Energy | `#energy` |
+| Water | `#water` |
+| Lighting | `#lighting` |
+| Landscape | `#landscape` |
+| Tree and atrium | `#tree` |
+| Envelope | `#envelope` |
+| East stair | `#stairs` |
+| West elevator | `#elevator` |
+| Interior overview | `#interior` |
+| Structure | `#structure` |
+
+For plan routes, open `EC-P03.11-Circulation.html`.
+
+Both HTML files are self-contained. P03.11 uses the P01 coordinate system, in metres, with the tree at (0, 0), X east, Y north and Z up. The original five plate elevations, offsets and atrium are preserved. The west elevator ends at L03. Only the east stair reaches the roof garden.
 
 ## Climate simulation
 

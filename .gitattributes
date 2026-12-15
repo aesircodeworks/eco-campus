@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.ttf binary
+*.dxf text eol=lf
+# P03.11 schedule hashes cover exact CRLF bytes.
+docs/milestones/**/*.csv -text -eol whitespace=cr-at-eol
+# Preserve the distributed font license verbatim.
+scripts/master-plan/fonts/OFL.txt -whitespace

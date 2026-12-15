@@ -1,0 +1,64 @@
+# Eco Campus
+
+One architectural model, two npm workspaces. The [library](packages/eco-campus/README.md) builds the P03.11 white model. The [viewer](apps/architectural-viewer/README.md) imports it as `@aesircodeworks/eco-campus` and supplies the viewing experience.
+
+![P03.11 Climate study running in the architectural viewer](docs/architecture/viewer-preview.png)
+
+[See the package rendered in a minimal Three.js scene](docs/architecture/campus-example.png)
+
+[Technical overview · 6-page PDF](docs/overview/Eco-Campus-Technical-Overview.pdf) · [Master plan and regeneration guide](docs/master-plan/README.md)
+
+## Run locally
+
+Use Node 24 and npm from this folder.
+
+```sh
+npm ci
+npm run dev
+```
+
+Follow the local URL printed by Vite. Open the tree building, or append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
+
+| Goal | Command |
+| --- | --- |
+| Build the library and single-file viewer | `npm run build` |
+| Preview that build | `npm run preview` |
+| Run the independent Three.js example | `npm run example` |
+| Exercise the doors and elevator | `node examples/interactions/index.mjs` |
+| Compare the two climate scenarios | `node examples/environmental-systems/index.mjs` |
+| Create a local npm archive | `npm run pack:local` |
+
+Build the package once before running either Node example. The package is marked private. Local installation uses the archive, and no registry account is necessary.
+
+## Verification
+
+The Python drawing tools have separate [setup and verification instructions](docs/master-plan/README.md#rebuild-and-verify). They are optional for the npm package and viewer.
+
+```sh
+npm test
+npm run test:package
+npm run build:offline
+npm run verify:data
+npm run test:browser
+npm run release
+```
+
+- `npm test` builds the package, checks types, runs library and viewer tests and checks for modeled overlaps and crossing service centerlines.
+- `test:package` installs the tarball in a temporary directory, checks all exported paths, compiles a strict TypeScript consumer and exercises movement, doors, elevator travel and climate calculations.
+- `build:offline` builds both workspaces, computes routes, generates the schedules and renders circulation plans. The plans and browser tests use Chrome with temporary profiles. On macOS in Codex, launch the browser steps with permission outside the sandbox.
+- `verify:data` compares all 27 registers and the route dataset to the [P03.11 checksums](docs/milestones/P03.11/data-sha256.json). Keep that historical record unchanged.
+- `release` checks the reference data and collects the two built HTML files, the npm archive and checksums in `release/`. It performs no upload. To rebuild individual outputs, run `npm run build`, then `npm run check:routes`, `npm run schedule` and `npm run plans` in that order. Vite clears the viewer's output directory when it builds.
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| [packages/eco-campus](packages/eco-campus/) | Model source, geometry, materials, interactions, spatial data, environmental calculations and unit tests |
+| [apps/architectural-viewer](apps/architectural-viewer/) | Camera, input, lighting setup, inspection layers, controls, styles and browser tests |
+| [examples](examples/) | Independent consumers of public package imports |
+| [scripts](scripts/) | Coordination checks, schedule generation, release assembly |
+| [docs/architecture](docs/architecture/README.md) | Package boundaries and model conventions |
+| [docs/master-plan](docs/master-plan/README.md) | P01 reference drawings and coordinates |
+| [docs/milestones/P03.11](docs/milestones/P03.11/README.md) | Review images, original registers and study guides |
+
+[API examples](docs/api/README.md) · [Building guide](docs/milestones/P03.11/Building.md) · [Open tasks at P03.11](docs/open-tasks.md) · [Proposed roadmap](docs/roadmap.md) · [Change log](CHANGELOG.md)

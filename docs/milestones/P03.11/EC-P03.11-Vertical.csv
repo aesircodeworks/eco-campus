@@ -1,0 +1,6 @@
+"Level","Z (m)","Access","West elevator X (m)","West elevator Y (m)","Door (m)","Enclosure top (m)","Crown envelope overlap (m)","Stair up to","Risers","Riser (mm)","Sector width (m)","Half landing Z (m)","Landing arc at centerline (m)"
+"L00",0,"Stair and elevator",-12,0,1.24,5,0,"L01",28,178.5714,2.1,2.5,1.3113
+"L01",5,"Stair and elevator",-12,0,1.24,10,0,"L02",28,178.5714,2.1,7.5,1.3113
+"L02",10,"Stair and elevator",-12,0,1.24,15,0,"L03",28,178.5714,2.1,12.5,1.3113
+"L03",15,"Stair and elevator",-12,0,1.24,19.57,0,"RF",28,178.5714,2.1,17.5,1.3113
+"RF",20,"Stair only","","","","","","","","",2.1,"",""

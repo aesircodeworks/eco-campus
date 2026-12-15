@@ -1,0 +1,11 @@
+id,name,center_X_m,center_Y_m,diameter_m,base_Z_m,top_Z_m,net_plan_m2,basis
+B01,Tree building,0,0,44,0,20,1319.469,ground plate with central opening
+B02,Focus Zone,-45,-3,22,0,5,380.133,pavilion
+B03,Innovation Hub,45,-3,24,0,5,452.389,pavilion
+B04,Connect Lounge,32,-44,20,0,4.5,314.159,pavilion
+B05,Design table,-32,-44,20,0,0,314.159,open work deck
+B06,Circular forum,0,-44,24,-1.5,0,452.389,sunken seating bowl
+B07,Secondary dome,36,27,20,0,10,314.159,"hemisphere, use open"
+W01,West basin,-14,-22,7.0,-0.15,0,38.485,water surface to rim
+W02,East basin,14,-22,7.0,-0.15,0,38.485,water surface to rim
+D01,Dome projection,0,-10,140,0,48,15393.804,overlay only

@@ -1,0 +1,25 @@
+"Level","ID","Location","Operation","Moving panels","Door center X (m)","Door center Y (m)","Base Z (m)","Nominal width (m)","Nominal height (m)","Head rotation from X (degrees)","Recess (m)"
+"L00","E01","South entrance","Automatic sliding",2,0.0576,-20.5217,0,2.6,2.8,-9.1977,0
+"L00","E08","North entrance","Automatic sliding",2,0.0576,20.5217,0,2.6,2.8,-170.8023,0
+"L01","D11","East terrace","Automatic telescopic",4,18.0162,-0.0074,5,1.52,2.45,95.4514,0
+"L01","D12","North terrace","Automatic telescopic",4,-0.0117,18.8987,5,1.6,2.45,171.8288,0
+"L01","D13","South terrace","Automatic telescopic",4,0.253,-19.5029,5,1.78,2.45,-10.8756,1.25
+"L02","D21","Northwest terrace","Automatic telescopic",4,-9.1969,11.9857,10,1.26,2.45,-142.5,0
+"L02","D22","Southwest terrace","Automatic telescopic",4,-3.9101,-14.5928,10,1.26,2.45,-15,0
+"L02","D23","Southeast terrace","Automatic telescopic",4,2.9473,-14.8173,10,1.26,2.45,11.25,0
+"L00","zone-54","North restroom","Manual telescopic",4,-10.7984,3.926,0,1.32,2.34,70.02,0
+"L00","zone-55","South restroom","Manual telescopic",4,-10.7984,-3.926,0,1.32,2.34,109.98,0
+"L00","zone-56","Café storage","Manual telescopic",4,3.4372,11.9869,0,1.32,2.34,-16,0
+"L00","zone-57","Building services","Manual telescopic",4,-3.4372,11.9869,0,1.32,2.34,16,0
+"L01","zone-58","North restroom","Manual telescopic",4,-10.7984,3.926,5,1.32,2.34,70.02,0
+"L01","zone-59","South restroom","Manual telescopic",4,-10.7984,-3.926,5,1.32,2.34,109.98,0
+"L01","zone-60","Office storage","Manual telescopic",4,3.4372,11.9869,5,1.32,2.34,-16,0
+"L01","zone-61","Cleaning room","Manual telescopic",4,-3.4372,11.9869,5,1.32,2.34,16,0
+"L02","zone-62","North restroom","Manual telescopic",4,-10.7984,3.926,10,1.32,2.34,70.02,0
+"L02","zone-63","South restroom","Manual telescopic",4,-10.7984,-3.926,10,1.32,2.34,109.98,0
+"L02","zone-64","Studio storage","Manual telescopic",4,0,-11.49,10,1.32,2.34,180,0
+"L02","zone-65","Studio services","Manual telescopic",4,0,11.49,10,1.32,2.34,0,0
+"L03","zone-66","North restroom","Manual telescopic",4,-10.7984,3.926,15,1.32,2.34,70.02,0
+"L03","zone-67","South restroom","Manual telescopic",4,-10.7984,-3.926,15,1.32,2.34,109.98,0
+"L03","zone-68","Records storage","Manual telescopic",4,0,-11.49,15,1.32,2.34,180,0
+"L03","zone-69","Floor services","Manual telescopic",4,0,11.49,15,1.32,2.34,0,0

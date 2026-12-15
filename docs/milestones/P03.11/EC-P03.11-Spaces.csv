@@ -1,0 +1,71 @@
+"Level","Space","Concept","Anchor X (m)","Anchor Y (m)","Floor Z (m)","View X (m)","View Y (m)","Eye Z (m)"
+"L00","Reception","Arrival desk and a waiting area beside the south entrance.",-7.105,-13.944,0,-4.472,-8.776,1.66
+"L00","Arrival lounge","Paired sofas overlook the reception gallery and the south garden.",7.684,-13.863,0,4.775,-8.615,1.66
+"L00","Community café","A shared coffee bar, six café tables and counter seating overlook the east garden.",16,0,0,11.35,0,1.66
+"L00","Reading room","Open bookshelves, a communal reading table and window seats.",10.34,12.769,0,6.199,7.655,1.66
+"L00","Atrium lounge","Soft seating along the north side of the gallery.",-7.402,12.977,0,-4.88,8.556,1.66
+"L00","Conversation room","Glazed enclosure with an open doorway to the gallery.",-10.656,9.264,0,-7.434,6.462,1.66
+"L00","Quiet room","Glazed enclosure with an open doorway to the gallery.",-10.656,-9.264,0,-7.434,-6.462,1.66
+"L00","Waiting area","A quiet seating bay near the north entrance.",4.755,17.744,0,2.549,9.514,1.66
+"L01","Project room","A glazed meeting bay with shared display and an open gallery entrance.",8.087,-12.941,5,5.22,-8.353,6.66
+"L01","South workbench","Two rows of four workstations with individual screens and task chairs.",13.315,-4.326,5,10.794,-3.507,6.66
+"L01","East workbench","Two rows of four workstations with individual screens and task chairs.",13.07,5.017,5,10.596,4.067,6.66
+"L01","Library","Reference shelves and a shared table.",8.229,11.326,5,5.79,7.969,6.66
+"L01","Shared desks","Two rows of four workstations with individual screens and task chairs.",-7.495,12.982,5,-4.925,8.53,6.66
+"L01","Team room","A glazed meeting bay with shared display and an open gallery entrance.",-10.566,9.185,5,-7.434,6.462,6.66
+"L01","Focus room","A glazed meeting bay with shared display and an open gallery entrance.",-10.566,-9.185,5,-7.434,-6.462,6.66
+"L01","Breakout lounge","Informal seating away from the desk clusters.",-5.232,-13.63,5,-3.53,-9.196,6.66
+"L01","East terrace","Outdoor coworking tables and curved planting along the eastern crescent.",21.8,0,5,19.42,0,6.66
+"L02","Model workshop","Foam study models on a four-place assembly bench.",13.03,0,10,11.35,0,11.66
+"L02","Design studio 1","Drafting stations and pin-up boards facing the gallery.",10.268,8.022,10,7.762,6.064,11.66
+"L02","Critique room","Review table with a presentation wall.",4.67,12.165,10,3.53,9.196,11.66
+"L02","Design studio 2","Drafting stations and pin-up boards facing the gallery.",-5.091,11.994,10,-3.849,9.067,11.66
+"L02","Design studio 3","Drafting stations and pin-up boards facing the gallery.",-9.834,8.548,10,-7.434,6.462,11.66
+"L02","Materials","Sample storage and material library.",-14.67,0,10,-13.83,1.37,11.66
+"L02","Design studio 4","Drafting stations and pin-up boards facing the gallery.",-9.834,-8.548,10,-7.434,-6.462,11.66
+"L02","Review room","Review table with a presentation wall.",-5.091,-11.994,10,-3.849,-9.067,11.66
+"L02","Design studio 5","Drafting stations and pin-up boards facing the gallery.",4.881,-12.081,10,3.69,-9.133,11.66
+"L02","Design studio 6","Drafting stations and pin-up boards facing the gallery.",10.406,-7.842,10,7.867,-5.928,11.66
+"L02","Review terrace 1","A shared table beside the planted review walk.",-16.836,9.333,10,-14.641,8.116,11.66
+"L02","Review terrace 2","Outdoor critique table with study models.",-19.013,-3.011,10,-16.534,-2.619,11.66
+"L02","Review terrace 3","A shared table beside the planted review walk.",-13.372,-13.847,10,-11.629,-12.042,11.66
+"L02","Review terrace 4","Outdoor critique table with study models.",-1.678,-19.177,10,-1.459,-16.676,11.66
+"L02","Review terrace 5","A shared table beside the planted review walk.",9.625,-16.671,10,8.37,-14.497,11.66
+"L03","Meeting room 1","Six seats around a compact table. The pair of end seats keeps the central approach clear. The front moved another 30 cm toward the perimeter in P03.2.",12.95,0,15,11.35,0,16.66
+"L03","Private office 1","A private desk and visitor seat behind a glazed partition. The front moved another 20 cm toward the perimeter in P03.2.",9.624,8.665,15,7.32,6.591,16.66
+"L03","Private office 2","A private desk and visitor seat behind a glazed partition.",4.429,12.169,15,3.369,9.256,16.66
+"L03","Private office 3","A private desk and visitor seat behind a glazed partition.",-4.641,12.09,15,-3.53,9.196,16.66
+"L03","Meeting room 2","Six seats around a compact table. The pair of end seats keeps the central approach clear.",-9.773,8.496,15,-7.434,6.462,16.66
+"L03","Archive","Storage adjacent to the lift core.",-14.67,0,15,-13.83,1.37,16.66
+"L03","Meeting room 3","Six seats around a compact table. The pair of end seats keeps the central approach clear.",-9.773,-8.496,15,-7.434,-6.462,16.66
+"L03","Private office 4","A private desk and visitor seat behind a glazed partition.",-4.641,-12.09,15,-3.53,-9.196,16.66
+"L03","Private office 5","A private desk and visitor seat behind a glazed partition.",4.429,-12.169,15,3.369,-9.256,16.66
+"L03","Private office 6","A private desk and visitor seat behind a glazed partition. The front moved another 20 cm toward the perimeter in P03.2.",9.624,-8.665,15,7.32,-6.591,16.66
+"RF","Lookout East","An open view between planted wings, with a pair of leaning rails.",13.18,0,20,11.35,0,21.66
+"RF","Garden bay 1","A small gathering table on the outer garden walk.",11.414,6.59,20,9.829,5.675,21.66
+"RF","Garden bay 2","A quiet garden bay with a curved seat facing the tree.",6.59,11.414,20,4.925,8.53,21.66
+"RF","Lookout North","An open view between planted wings, with a pair of leaning rails.",0,13.18,20,0,9.85,21.66
+"RF","Garden bay 4","A small gathering table on the outer garden walk.",-6.59,11.414,20,-4.925,8.53,21.66
+"RF","Garden bay 5","A quiet garden bay with a curved seat facing the tree.",-11.414,6.59,20,-8.53,4.925,21.66
+"RF","Lookout West","An open view between planted wings, with a pair of leaning rails.",-13.18,0,20,-13.44,3.12,21.66
+"RF","Garden bay 7","A quiet garden bay with a curved seat facing the tree.",-11.414,-6.59,20,-8.53,-4.925,21.66
+"RF","Garden bay 8","A small gathering table on the outer garden walk.",-6.59,-11.414,20,-4.925,-8.53,21.66
+"RF","Lookout South","An open view between planted wings, with a pair of leaning rails.",0,-13.18,20,0,-9.85,21.66
+"RF","Garden bay 10","A quiet garden bay with a curved seat facing the tree.",6.59,-11.414,20,4.925,-8.53,21.66
+"RF","Garden bay 11","A small gathering table on the outer garden walk.",11.414,-6.59,20,9.829,-5.675,21.66
+"L00","North restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,4.435,0,-11.576,4.246,1.66
+"L00","South restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,-4.435,0,-11.6,-4.18,1.66
+"L00","Café storage","Stock room with side shelving, labelled bins and a clear central aisle.",3.862,13.467,0,3.716,12.833,1.66
+"L00","Building services","Utility cabinets, a service riser and a clear approach for inspection.",-3.862,13.467,0,-3.649,12.852,1.66
+"L01","North restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,4.435,5,-11.576,4.246,6.66
+"L01","South restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,-4.435,5,-11.6,-4.18,6.66
+"L01","Office storage","Stock room with side shelving, labelled bins and a clear central aisle.",3.862,13.467,5,3.716,12.833,6.66
+"L01","Cleaning room","Housekeeping supplies, a mop sink and wall-mounted tools.",-3.862,13.467,5,-3.649,12.852,6.66
+"L02","North restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,4.435,10,-11.576,4.246,11.66
+"L02","South restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,-4.435,10,-11.6,-4.18,11.66
+"L02","Studio storage","Stock room with side shelving, labelled bins and a clear central aisle.",0,-13.03,10,-0.035,-12.38,11.66
+"L02","Studio services","Utility cabinets, a service riser and a clear approach for inspection.",0,13.03,10,0.035,12.38,11.66
+"L03","North restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,4.435,15,-11.576,4.246,16.66
+"L03","South restroom","Single-user room beside the lift with a sliding door, toilet, basin and mirror.",-12.199,-4.435,15,-11.6,-4.18,16.66
+"L03","Records storage","Stock room with side shelving, labelled bins and a clear central aisle.",0,-13.03,15,-0.035,-12.38,16.66
+"L03","Floor services","Utility cabinets, a service riser and a clear approach for inspection.",0,13.03,15,0.035,12.38,16.66

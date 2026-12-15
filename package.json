@@ -1,0 +1,37 @@
+{
+  "name": "eco-campus-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:package": "npm run build -w packages/eco-campus",
+    "build:viewer": "npm run build -w apps/architectural-viewer",
+    "build": "npm run build:package && npm run build:viewer",
+    "dev": "npm run build:package && npm run dev -w apps/architectural-viewer --",
+    "preview": "npm run preview -w apps/architectural-viewer --",
+    "test": "npm run build:package && tsc --noEmit && npm test --workspaces && tsx scripts/verification/clashes.ts && tsx scripts/verification/coordination.ts",
+    "check:routes": "tsx scripts/verification/routes.ts apps/architectural-viewer/dist/routes.json 40",
+    "schedule": "tsx scripts/schedules/schedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/lightingSchedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/waterSchedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/energySchedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/climateSchedule.ts apps/architectural-viewer/dist",
+    "plans": "npm run plans -w apps/architectural-viewer",
+    "test:browser": "npm run test:browser -w apps/architectural-viewer && npm run test:circulation -w apps/architectural-viewer && npm run test:frame -w apps/architectural-viewer && npm run test:vertical -w apps/architectural-viewer && npm run test:envelope -w apps/architectural-viewer && npm run test:tree -w apps/architectural-viewer && npm run test:energy -w apps/architectural-viewer && npm run test:water -w apps/architectural-viewer && npm run test:lighting -w apps/architectural-viewer && npm run test:landscape -w apps/architectural-viewer && npm run test:lighting-controls -w apps/architectural-viewer && npm run test:climate -w apps/architectural-viewer",
+    "pack:local": "npm pack -w packages/eco-campus",
+    "test:package": "node scripts/verification/consumer.mjs",
+    "release": "node scripts/release/offline.mjs",
+    "example": "npm run build:package && vite examples/basic-scene",
+    "watch:package": "tsc -p packages/eco-campus --watch",
+    "verify:data": "node scripts/verification/baseline.mjs",
+    "build:offline": "npm run build && npm run check:routes && npm run schedule && npm run plans"
+  },
+  "devDependencies": {
+    "@aesircodeworks/eco-campus": "0.1.0",
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.180.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "three": "^0.180.0"
+  }
+}

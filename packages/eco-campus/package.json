@@ -1,0 +1,86 @@
+{
+  "name": "@aesircodeworks/eco-campus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eco Campus P03.11 architectural model, interactive components and environmental studies for Three.js.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./core": {
+      "types": "./dist/src/core/index.d.ts",
+      "import": "./dist/src/core/index.js"
+    },
+    "./three": {
+      "types": "./dist/src/three/index.d.ts",
+      "import": "./dist/src/three/index.js"
+    },
+    "./spatial": {
+      "types": "./dist/src/spatial/index.d.ts",
+      "import": "./dist/src/spatial/index.js"
+    },
+    "./architecture": {
+      "types": "./dist/src/architecture/index.d.ts",
+      "import": "./dist/src/architecture/index.js"
+    },
+    "./landscape": {
+      "types": "./dist/src/landscape/index.d.ts",
+      "import": "./dist/src/landscape/index.js"
+    },
+    "./interactions": {
+      "types": "./dist/src/interactions/index.d.ts",
+      "import": "./dist/src/interactions/index.js"
+    },
+    "./systems": {
+      "types": "./dist/src/systems/index.d.ts",
+      "import": "./dist/src/systems/index.js"
+    },
+    "./systems/water": {
+      "types": "./dist/src/systems/irrigation/water.d.ts",
+      "import": "./dist/src/systems/irrigation/water.js"
+    },
+    "./systems/energy": {
+      "types": "./dist/src/systems/energy/energy.d.ts",
+      "import": "./dist/src/systems/energy/energy.js"
+    },
+    "./systems/climate": {
+      "types": "./dist/src/systems/climate/climate.d.ts",
+      "import": "./dist/src/systems/climate/climate.js"
+    },
+    "./systems/lighting": {
+      "types": "./dist/src/systems/lighting/index.d.ts",
+      "import": "./dist/src/systems/lighting/index.js"
+    }
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "three": "^0.180.0",
+    "@types/three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "@types/node": "^24.19.5",
+    "typescript": "5.9",
+    "tsx": "^4.23.16",
+    "three": "^0.180.0"
+  },
+  "dependencies": {
+    "@webgpu/types": "^0.1.74"
+  },
+  "peerDependenciesMeta": {
+    "@types/three": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,38 @@
+id,name,X_east_m,Y_north_m,Z_up_m,grid_if_exact,role
+O,Tree axis / local origin,0,0,0,J10,reference
+D01,Main dome plan center,0,-10,0,J09,reference
+G01,South site entrance,0,-90,0,J01,reference
+G02,South dome portal axis,0,-80,0,J02,reference
+G03,North dome portal axis,0,60,0,J16,reference
+G04,North service entrance,0,70,0,J17,reference
+CP1,Southwest control,-80,-80,0,B02,reference
+CP2,Southeast control,80,-80,0,R02,reference
+CP3,Northwest control,-80,60,0,B16,reference
+SW,Southwest corner,-90,-90,0,A01,reference
+SE,Southeast corner,90,-90,0,S01,reference
+NE,Northeast corner,90,70,0,S17,reference
+NW,Northwest corner,-90,70,0,A17,reference
+B01,Tree building,0,0,0,J10,center at base/surface
+B02,Focus Zone,-45,-3,0,,center at base/surface
+B03,Innovation Hub,45,-3,0,,center at base/surface
+B04,Connect Lounge,32,-44,0,,center at base/surface
+B05,Design table,-32,-44,0,,center at base/surface
+B06,Circular forum,0,-44,-1.5,,center at base/surface
+B07,Secondary dome,36,27,0,,center at base/surface
+W01,West basin,-14,-22,-0.15,,center at base/surface
+W02,East basin,14,-22,-0.15,,center at base/surface
+E01,B01 meeting point on P03,0.0,-22.0,0,,rim or threshold
+E02,B02 meeting point on P08,-34.0,-3.0,0,,rim or threshold
+E03,B03 meeting point on P09,33.0,-3.0,0,,rim or threshold
+E04,B04 meeting point on P10,22.0,-44.0,0,,rim or threshold
+E05,B05 meeting point on P11,-22.0,-44.0,0,,rim or threshold
+E06,B06 meeting point on P04,0.0,-56.0,0,,rim or threshold
+E07,B07 meeting point on P12,28.0,21.0,0,,rim or threshold
+E08,B01 meeting point on P13,0.0,22.0,0,,rim or threshold
+B01-L00,Plate center axis,0,0,0,J10,axis through void
+B01-L01,Plate center axis,4,0,5,,axis through void
+B01-L02,Plate center axis,-3,-2,10,,axis through void
+B01-L03,Plate center axis,0,0,15,J10,axis through void
+B01-RF,Plate center axis,0,0,20,J10,axis through void
+D01-A,Dome apex,0,-10,48,J09,apex
+T01-A,Tree study top,0,0,36,J10,envelope

@@ -1,0 +1,5 @@
+"Level","Base Z (m)","Bays","Fixed glazed bays","Bays used for doors","Door sets","Façade length incl. returns (m)","Glazed bay width min (m)","Glazed bay width max (m)"
+"L00",0,96,88,8,2,124.7317,1.1219,1.3834
+"L01",5,96,90,6,3,120.6882,1.1219,1.4446
+"L02",10,96,90,6,3,95.1073,0.9907,0.9907
+"L03",15,96,96,0,0,95.1104,0.9907,0.9907

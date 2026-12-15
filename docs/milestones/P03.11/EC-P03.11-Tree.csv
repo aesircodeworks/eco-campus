@@ -1,0 +1,12 @@
+"T01 component","Bottom Z (m)","Top Z (m)","Max radius (m)","Reference","Limit radius (m)","Radial margin (m)"
+"Buttress roots",-0.1674,4.7352,7.2143,"Atrium opening",8,0.7857
+"Stem L00",0,5,2.5295,"Atrium opening",8,5.4705
+"Stem L01",5,10,2.0618,"Atrium opening",8,5.9382
+"Stem L02",10,15,3.3607,"Atrium opening",8,4.6393
+"Stem L03",15,20,5.08,"Atrium opening",8,2.92
+"Stem RF",20,22,6.1699,"Atrium opening",8,1.8301
+"Crown branches",22,35.6645,15.1254,"P01 crown",16,0.8746
+"Foliage",23.2685,36,15.72,"P01 crown",16,0.28
+"Understory and ferns",-0.0601,1.8079,7.7301,"Atrium opening",8,0.2699
+"Garden bed",0.016,0.7312,7.9,"Atrium opening",8,0.1
+"Gravel and outcrops",-0.29,0.8972,7.4363,"Atrium opening",8,0.5637

@@ -1,0 +1,3 @@
+"ID","Position","X","Y","Rotation from east (deg)","Width (m)","Depth (m)","Slab cut width (m)","Slab cut depth (m)","Cut area per plate (m²)","Levels"
+"S1","North",-14.0527,4.5453,70.02,1.36,0.42,1.24,0.3,0.372,"L00 / L01 / L02 / L03 / RF"
+"S2","South",-14.0527,-4.5453,109.98,1.36,0.42,1.24,0.3,0.372,"L00 / L01 / L02 / L03 / RF"

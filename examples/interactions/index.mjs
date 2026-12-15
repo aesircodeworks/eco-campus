@@ -1,0 +1,15 @@
+import { createCampus } from '@aesircodeworks/eco-campus'
+
+const campus = createCampus()
+const south = campus.doors.get('E01')
+south.open()
+campus.update(1)
+console.log('South entrance', south.state)
+campus.elevator.call('L00')
+campus.update(2)
+campus.elevator.go('L03')
+campus.update(12)
+console.log('Arrived at', campus.elevator.floor)
+campus.elevator.leave()
+campus.update(3)
+campus.dispose()

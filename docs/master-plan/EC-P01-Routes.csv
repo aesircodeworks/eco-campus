@@ -1,0 +1,14 @@
+id,name,width_m,centerline_length_m,start_X_m,start_Y_m,end_X_m,end_Y_m,Z_m,type
+P01,Arrival,6,28.0,0.0,-90.0,0.0,-62.0,0,line
+P02,Forum loop,4,113.0973,18.0,-44.0,18.0,-44.0,0,circle
+P03,Tree entry,6,4.0,0.0,-26.0,0.0,-22.0,0,line
+P04,Forum rim access,4,6.0,0.0,-62.0,0.0,-56.0,0,line
+P05,Garden arc,4,94.2478,30.0,0.0,-30.0,0.0,0,arc
+P06,West garden walk,4,46.5874,-30.0,0.0,-18.0,-44.0,0,line_then_cubic
+P07,East garden walk,4,46.5874,30.0,0.0,18.0,-44.0,0,line_then_cubic
+P08,Focus link,3,4.0,-30.0,-3.0,-34.0,-3.0,0,line
+P09,Innovation link,3,3.0,30.0,-3.0,33.0,-3.0,0,line
+P10,Lounge link,3,4.0,18.0,-44.0,22.0,-44.0,0,line
+P11,Design link,3,4.0,-18.0,-44.0,-22.0,-44.0,0,line
+P12,Dome link,3,5.0,24.0,18.0,28.0,21.0,0,line
+P13,Service approach,5,48.0,0.0,70.0,0.0,22.0,0,line

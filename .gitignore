@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+__pycache__/
+.venv/
+test-results/
+*.tgz
+/release/
+/build/
+*.py[cod]

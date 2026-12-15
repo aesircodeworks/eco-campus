@@ -1,0 +1,769 @@
+"Entry","Transfer","Diameter (m)","Level","Viewpoint","Plan result","Limiting segment","Clearance radius at viewpoint (m)"
+"E01 South","Same level",0.5,"L00","Reception","Plan linked","",1.66
+"E01 South","Same level",0.5,"L00","Arrival lounge","Plan linked","",1.637
+"E01 South","Same level",0.5,"L00","Community café","Plan linked","",0.795
+"E01 South","Same level",0.5,"L00","Reading room","Plan linked","",1.281
+"E01 South","Same level",0.5,"L00","Atrium lounge","Plan linked","",1.578
+"E01 South","Same level",0.5,"L00","Conversation room","Plan linked","",1.426
+"E01 South","Same level",0.5,"L00","Quiet room","Plan linked","",1.426
+"E01 South","Same level",0.5,"L00","Waiting area","Plan linked","",1.337
+"E01 South","East stair",0.5,"L01","Project room","Plan linked","",1.379
+"E01 South","East stair",0.5,"L01","South workbench","Plan linked","",0.795
+"E01 South","East stair",0.5,"L01","East workbench","Plan linked","",0.795
+"E01 South","East stair",0.5,"L01","Library","Plan linked","",1.201
+"E01 South","East stair",0.5,"L01","Shared desks","Plan linked","",1.552
+"E01 South","East stair",0.5,"L01","Team room","Plan linked","",1.426
+"E01 South","East stair",0.5,"L01","Focus room","Plan linked","",1.426
+"E01 South","East stair",0.5,"L01","Breakout lounge","Plan linked","",1.278
+"E01 South","East stair",0.5,"L01","East terrace","Plan linked","",0.7
+"E01 South","East stair",0.5,"L02","Model workshop","Plan linked","",0.77
+"E01 South","East stair",0.5,"L02","Design studio 1","Plan linked","",1.116
+"E01 South","East stair",0.5,"L02","Critique room","Plan linked","",1.278
+"E01 South","East stair",0.5,"L02","Design studio 2","Plan linked","",1.408
+"E01 South","East stair",0.5,"L02","Design studio 3","Plan linked","",1.426
+"E01 South","East stair",0.5,"L02","Materials","Plan linked","",0.645
+"E01 South","East stair",0.5,"L02","Design studio 4","Plan linked","",1.426
+"E01 South","East stair",0.5,"L02","Review room","Plan linked","",1.408
+"E01 South","East stair",0.5,"L02","Design studio 5","Plan linked","",1.335
+"E01 South","East stair",0.5,"L02","Design studio 6","Plan linked","",0.945
+"E01 South","East stair",0.5,"L02","Review terrace 1","Plan linked","",0.9
+"E01 South","East stair",0.5,"L02","Review terrace 2","Plan linked","",1.543
+"E01 South","East stair",0.5,"L02","Review terrace 3","Plan linked","",0.9
+"E01 South","East stair",0.5,"L02","Review terrace 4","Plan linked","",1.542
+"E01 South","East stair",0.5,"L02","Review terrace 5","Plan linked","",0.9
+"E01 South","East stair",0.5,"L03","Meeting room 1","Plan linked","",0.795
+"E01 South","East stair",0.5,"L03","Private office 1","Plan linked","",1.66
+"E01 South","East stair",0.5,"L03","Private office 2","Plan linked","",1.24
+"E01 South","East stair",0.5,"L03","Private office 3","Plan linked","",1.278
+"E01 South","East stair",0.5,"L03","Meeting room 2","Plan linked","",1.426
+"E01 South","East stair",0.5,"L03","Archive","Plan linked","",0.645
+"E01 South","East stair",0.5,"L03","Meeting room 3","Plan linked","",1.426
+"E01 South","East stair",0.5,"L03","Private office 4","Plan linked","",1.278
+"E01 South","East stair",0.5,"L03","Private office 5","Plan linked","",1.24
+"E01 South","East stair",0.5,"L03","Private office 6","Plan linked","",1.66
+"E01 South","East stair",0.5,"RF","Lookout East","Plan linked","",0.795
+"E01 South","East stair",0.5,"RF","Garden bay 1","Plan linked","",0.795
+"E01 South","East stair",0.5,"RF","Garden bay 2","Plan linked","",1.5
+"E01 South","East stair",0.5,"RF","Lookout North","Plan linked","",1.66
+"E01 South","East stair",0.5,"RF","Garden bay 4","Plan linked","",1.66
+"E01 South","East stair",0.5,"RF","Garden bay 5","Plan linked","",1.5
+"E01 South","East stair",0.5,"RF","Lookout West","Plan linked","",0.964
+"E01 South","East stair",0.5,"RF","Garden bay 7","Plan linked","",1.5
+"E01 South","East stair",0.5,"RF","Garden bay 8","Plan linked","",1.66
+"E01 South","East stair",0.5,"RF","Lookout South","Plan linked","",1.66
+"E01 South","East stair",0.5,"RF","Garden bay 10","Plan linked","",1.5
+"E01 South","East stair",0.5,"RF","Garden bay 11","Plan linked","",0.795
+"E01 South","Same level",0.5,"L00","North restroom","Plan linked","",1
+"E01 South","Same level",0.5,"L00","South restroom","Plan linked","",1
+"E01 South","Same level",0.5,"L00","Café storage","Plan linked","",0.786
+"E01 South","Same level",0.5,"L00","Building services","Plan linked","",1.039
+"E01 South","East stair",0.5,"L01","North restroom","Plan linked","",1
+"E01 South","East stair",0.5,"L01","South restroom","Plan linked","",1
+"E01 South","East stair",0.5,"L01","Office storage","Plan linked","",0.786
+"E01 South","East stair",0.5,"L01","Cleaning room","Plan linked","",1.039
+"E01 South","East stair",0.5,"L02","North restroom","Plan linked","",1
+"E01 South","East stair",0.5,"L02","South restroom","Plan linked","",1
+"E01 South","East stair",0.5,"L02","Studio storage","Plan linked","",0.675
+"E01 South","East stair",0.5,"L02","Studio services","Plan linked","",1.039
+"E01 South","East stair",0.5,"L03","North restroom","Plan linked","",1
+"E01 South","East stair",0.5,"L03","South restroom","Plan linked","",1
+"E01 South","East stair",0.5,"L03","Records storage","Plan linked","",0.675
+"E01 South","East stair",0.5,"L03","Floor services","Plan linked","",1.039
+"E01 South","West lift",0.5,"L01","Project room","Plan linked","",1.379
+"E01 South","West lift",0.5,"L01","South workbench","Plan linked","",0.795
+"E01 South","West lift",0.5,"L01","East workbench","Plan linked","",0.795
+"E01 South","West lift",0.5,"L01","Library","Plan linked","",1.201
+"E01 South","West lift",0.5,"L01","Shared desks","Plan linked","",1.552
+"E01 South","West lift",0.5,"L01","Team room","Plan linked","",1.426
+"E01 South","West lift",0.5,"L01","Focus room","Plan linked","",1.426
+"E01 South","West lift",0.5,"L01","Breakout lounge","Plan linked","",1.278
+"E01 South","West lift",0.5,"L01","East terrace","Plan linked","",0.7
+"E01 South","West lift",0.5,"L02","Model workshop","Plan linked","",0.77
+"E01 South","West lift",0.5,"L02","Design studio 1","Plan linked","",1.116
+"E01 South","West lift",0.5,"L02","Critique room","Plan linked","",1.278
+"E01 South","West lift",0.5,"L02","Design studio 2","Plan linked","",1.408
+"E01 South","West lift",0.5,"L02","Design studio 3","Plan linked","",1.426
+"E01 South","West lift",0.5,"L02","Materials","Plan linked","",0.645
+"E01 South","West lift",0.5,"L02","Design studio 4","Plan linked","",1.426
+"E01 South","West lift",0.5,"L02","Review room","Plan linked","",1.408
+"E01 South","West lift",0.5,"L02","Design studio 5","Plan linked","",1.335
+"E01 South","West lift",0.5,"L02","Design studio 6","Plan linked","",0.945
+"E01 South","West lift",0.5,"L02","Review terrace 1","Plan linked","",0.9
+"E01 South","West lift",0.5,"L02","Review terrace 2","Plan linked","",1.543
+"E01 South","West lift",0.5,"L02","Review terrace 3","Plan linked","",0.9
+"E01 South","West lift",0.5,"L02","Review terrace 4","Plan linked","",1.542
+"E01 South","West lift",0.5,"L02","Review terrace 5","Plan linked","",0.9
+"E01 South","West lift",0.5,"L03","Meeting room 1","Plan linked","",0.795
+"E01 South","West lift",0.5,"L03","Private office 1","Plan linked","",1.66
+"E01 South","West lift",0.5,"L03","Private office 2","Plan linked","",1.24
+"E01 South","West lift",0.5,"L03","Private office 3","Plan linked","",1.278
+"E01 South","West lift",0.5,"L03","Meeting room 2","Plan linked","",1.426
+"E01 South","West lift",0.5,"L03","Archive","Plan linked","",0.645
+"E01 South","West lift",0.5,"L03","Meeting room 3","Plan linked","",1.426
+"E01 South","West lift",0.5,"L03","Private office 4","Plan linked","",1.278
+"E01 South","West lift",0.5,"L03","Private office 5","Plan linked","",1.24
+"E01 South","West lift",0.5,"L03","Private office 6","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.5,"RF","Lookout East","Plan linked","",0.795
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 1","Plan linked","",0.795
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 2","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.5,"RF","Lookout North","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 4","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 5","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.5,"RF","Lookout West","Plan linked","",0.964
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 7","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 8","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.5,"RF","Lookout South","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 10","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.5,"RF","Garden bay 11","Plan linked","",0.795
+"E01 South","West lift",0.5,"L01","North restroom","Plan linked","",1
+"E01 South","West lift",0.5,"L01","South restroom","Plan linked","",1
+"E01 South","West lift",0.5,"L01","Office storage","Plan linked","",0.786
+"E01 South","West lift",0.5,"L01","Cleaning room","Plan linked","",1.039
+"E01 South","West lift",0.5,"L02","North restroom","Plan linked","",1
+"E01 South","West lift",0.5,"L02","South restroom","Plan linked","",1
+"E01 South","West lift",0.5,"L02","Studio storage","Plan linked","",0.675
+"E01 South","West lift",0.5,"L02","Studio services","Plan linked","",1.039
+"E01 South","West lift",0.5,"L03","North restroom","Plan linked","",1
+"E01 South","West lift",0.5,"L03","South restroom","Plan linked","",1
+"E01 South","West lift",0.5,"L03","Records storage","Plan linked","",0.675
+"E01 South","West lift",0.5,"L03","Floor services","Plan linked","",1.039
+"E08 North","Same level",0.5,"L00","Reception","Plan linked","",1.66
+"E08 North","Same level",0.5,"L00","Arrival lounge","Plan linked","",1.637
+"E08 North","Same level",0.5,"L00","Community café","Plan linked","",0.795
+"E08 North","Same level",0.5,"L00","Reading room","Plan linked","",1.281
+"E08 North","Same level",0.5,"L00","Atrium lounge","Plan linked","",1.578
+"E08 North","Same level",0.5,"L00","Conversation room","Plan linked","",1.426
+"E08 North","Same level",0.5,"L00","Quiet room","Plan linked","",1.426
+"E08 North","Same level",0.5,"L00","Waiting area","Plan linked","",1.337
+"E08 North","East stair",0.5,"L01","Project room","Plan linked","",1.379
+"E08 North","East stair",0.5,"L01","South workbench","Plan linked","",0.795
+"E08 North","East stair",0.5,"L01","East workbench","Plan linked","",0.795
+"E08 North","East stair",0.5,"L01","Library","Plan linked","",1.201
+"E08 North","East stair",0.5,"L01","Shared desks","Plan linked","",1.552
+"E08 North","East stair",0.5,"L01","Team room","Plan linked","",1.426
+"E08 North","East stair",0.5,"L01","Focus room","Plan linked","",1.426
+"E08 North","East stair",0.5,"L01","Breakout lounge","Plan linked","",1.278
+"E08 North","East stair",0.5,"L01","East terrace","Plan linked","",0.7
+"E08 North","East stair",0.5,"L02","Model workshop","Plan linked","",0.77
+"E08 North","East stair",0.5,"L02","Design studio 1","Plan linked","",1.116
+"E08 North","East stair",0.5,"L02","Critique room","Plan linked","",1.278
+"E08 North","East stair",0.5,"L02","Design studio 2","Plan linked","",1.408
+"E08 North","East stair",0.5,"L02","Design studio 3","Plan linked","",1.426
+"E08 North","East stair",0.5,"L02","Materials","Plan linked","",0.645
+"E08 North","East stair",0.5,"L02","Design studio 4","Plan linked","",1.426
+"E08 North","East stair",0.5,"L02","Review room","Plan linked","",1.408
+"E08 North","East stair",0.5,"L02","Design studio 5","Plan linked","",1.335
+"E08 North","East stair",0.5,"L02","Design studio 6","Plan linked","",0.945
+"E08 North","East stair",0.5,"L02","Review terrace 1","Plan linked","",0.9
+"E08 North","East stair",0.5,"L02","Review terrace 2","Plan linked","",1.543
+"E08 North","East stair",0.5,"L02","Review terrace 3","Plan linked","",0.9
+"E08 North","East stair",0.5,"L02","Review terrace 4","Plan linked","",1.542
+"E08 North","East stair",0.5,"L02","Review terrace 5","Plan linked","",0.9
+"E08 North","East stair",0.5,"L03","Meeting room 1","Plan linked","",0.795
+"E08 North","East stair",0.5,"L03","Private office 1","Plan linked","",1.66
+"E08 North","East stair",0.5,"L03","Private office 2","Plan linked","",1.24
+"E08 North","East stair",0.5,"L03","Private office 3","Plan linked","",1.278
+"E08 North","East stair",0.5,"L03","Meeting room 2","Plan linked","",1.426
+"E08 North","East stair",0.5,"L03","Archive","Plan linked","",0.645
+"E08 North","East stair",0.5,"L03","Meeting room 3","Plan linked","",1.426
+"E08 North","East stair",0.5,"L03","Private office 4","Plan linked","",1.278
+"E08 North","East stair",0.5,"L03","Private office 5","Plan linked","",1.24
+"E08 North","East stair",0.5,"L03","Private office 6","Plan linked","",1.66
+"E08 North","East stair",0.5,"RF","Lookout East","Plan linked","",0.795
+"E08 North","East stair",0.5,"RF","Garden bay 1","Plan linked","",0.795
+"E08 North","East stair",0.5,"RF","Garden bay 2","Plan linked","",1.5
+"E08 North","East stair",0.5,"RF","Lookout North","Plan linked","",1.66
+"E08 North","East stair",0.5,"RF","Garden bay 4","Plan linked","",1.66
+"E08 North","East stair",0.5,"RF","Garden bay 5","Plan linked","",1.5
+"E08 North","East stair",0.5,"RF","Lookout West","Plan linked","",0.964
+"E08 North","East stair",0.5,"RF","Garden bay 7","Plan linked","",1.5
+"E08 North","East stair",0.5,"RF","Garden bay 8","Plan linked","",1.66
+"E08 North","East stair",0.5,"RF","Lookout South","Plan linked","",1.66
+"E08 North","East stair",0.5,"RF","Garden bay 10","Plan linked","",1.5
+"E08 North","East stair",0.5,"RF","Garden bay 11","Plan linked","",0.795
+"E08 North","Same level",0.5,"L00","North restroom","Plan linked","",1
+"E08 North","Same level",0.5,"L00","South restroom","Plan linked","",1
+"E08 North","Same level",0.5,"L00","Café storage","Plan linked","",0.786
+"E08 North","Same level",0.5,"L00","Building services","Plan linked","",1.039
+"E08 North","East stair",0.5,"L01","North restroom","Plan linked","",1
+"E08 North","East stair",0.5,"L01","South restroom","Plan linked","",1
+"E08 North","East stair",0.5,"L01","Office storage","Plan linked","",0.786
+"E08 North","East stair",0.5,"L01","Cleaning room","Plan linked","",1.039
+"E08 North","East stair",0.5,"L02","North restroom","Plan linked","",1
+"E08 North","East stair",0.5,"L02","South restroom","Plan linked","",1
+"E08 North","East stair",0.5,"L02","Studio storage","Plan linked","",0.675
+"E08 North","East stair",0.5,"L02","Studio services","Plan linked","",1.039
+"E08 North","East stair",0.5,"L03","North restroom","Plan linked","",1
+"E08 North","East stair",0.5,"L03","South restroom","Plan linked","",1
+"E08 North","East stair",0.5,"L03","Records storage","Plan linked","",0.675
+"E08 North","East stair",0.5,"L03","Floor services","Plan linked","",1.039
+"E08 North","West lift",0.5,"L01","Project room","Plan linked","",1.379
+"E08 North","West lift",0.5,"L01","South workbench","Plan linked","",0.795
+"E08 North","West lift",0.5,"L01","East workbench","Plan linked","",0.795
+"E08 North","West lift",0.5,"L01","Library","Plan linked","",1.201
+"E08 North","West lift",0.5,"L01","Shared desks","Plan linked","",1.552
+"E08 North","West lift",0.5,"L01","Team room","Plan linked","",1.426
+"E08 North","West lift",0.5,"L01","Focus room","Plan linked","",1.426
+"E08 North","West lift",0.5,"L01","Breakout lounge","Plan linked","",1.278
+"E08 North","West lift",0.5,"L01","East terrace","Plan linked","",0.7
+"E08 North","West lift",0.5,"L02","Model workshop","Plan linked","",0.77
+"E08 North","West lift",0.5,"L02","Design studio 1","Plan linked","",1.116
+"E08 North","West lift",0.5,"L02","Critique room","Plan linked","",1.278
+"E08 North","West lift",0.5,"L02","Design studio 2","Plan linked","",1.408
+"E08 North","West lift",0.5,"L02","Design studio 3","Plan linked","",1.426
+"E08 North","West lift",0.5,"L02","Materials","Plan linked","",0.645
+"E08 North","West lift",0.5,"L02","Design studio 4","Plan linked","",1.426
+"E08 North","West lift",0.5,"L02","Review room","Plan linked","",1.408
+"E08 North","West lift",0.5,"L02","Design studio 5","Plan linked","",1.335
+"E08 North","West lift",0.5,"L02","Design studio 6","Plan linked","",0.945
+"E08 North","West lift",0.5,"L02","Review terrace 1","Plan linked","",0.9
+"E08 North","West lift",0.5,"L02","Review terrace 2","Plan linked","",1.543
+"E08 North","West lift",0.5,"L02","Review terrace 3","Plan linked","",0.9
+"E08 North","West lift",0.5,"L02","Review terrace 4","Plan linked","",1.542
+"E08 North","West lift",0.5,"L02","Review terrace 5","Plan linked","",0.9
+"E08 North","West lift",0.5,"L03","Meeting room 1","Plan linked","",0.795
+"E08 North","West lift",0.5,"L03","Private office 1","Plan linked","",1.66
+"E08 North","West lift",0.5,"L03","Private office 2","Plan linked","",1.24
+"E08 North","West lift",0.5,"L03","Private office 3","Plan linked","",1.278
+"E08 North","West lift",0.5,"L03","Meeting room 2","Plan linked","",1.426
+"E08 North","West lift",0.5,"L03","Archive","Plan linked","",0.645
+"E08 North","West lift",0.5,"L03","Meeting room 3","Plan linked","",1.426
+"E08 North","West lift",0.5,"L03","Private office 4","Plan linked","",1.278
+"E08 North","West lift",0.5,"L03","Private office 5","Plan linked","",1.24
+"E08 North","West lift",0.5,"L03","Private office 6","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.5,"RF","Lookout East","Plan linked","",0.795
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 1","Plan linked","",0.795
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 2","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.5,"RF","Lookout North","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 4","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 5","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.5,"RF","Lookout West","Plan linked","",0.964
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 7","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 8","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.5,"RF","Lookout South","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 10","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.5,"RF","Garden bay 11","Plan linked","",0.795
+"E08 North","West lift",0.5,"L01","North restroom","Plan linked","",1
+"E08 North","West lift",0.5,"L01","South restroom","Plan linked","",1
+"E08 North","West lift",0.5,"L01","Office storage","Plan linked","",0.786
+"E08 North","West lift",0.5,"L01","Cleaning room","Plan linked","",1.039
+"E08 North","West lift",0.5,"L02","North restroom","Plan linked","",1
+"E08 North","West lift",0.5,"L02","South restroom","Plan linked","",1
+"E08 North","West lift",0.5,"L02","Studio storage","Plan linked","",0.675
+"E08 North","West lift",0.5,"L02","Studio services","Plan linked","",1.039
+"E08 North","West lift",0.5,"L03","North restroom","Plan linked","",1
+"E08 North","West lift",0.5,"L03","South restroom","Plan linked","",1
+"E08 North","West lift",0.5,"L03","Records storage","Plan linked","",0.675
+"E08 North","West lift",0.5,"L03","Floor services","Plan linked","",1.039
+"E01 South","Same level",0.9,"L00","Reception","Plan linked","",1.66
+"E01 South","Same level",0.9,"L00","Arrival lounge","Plan linked","",1.637
+"E01 South","Same level",0.9,"L00","Community café","Plan linked","",0.795
+"E01 South","Same level",0.9,"L00","Reading room","Plan linked","",1.281
+"E01 South","Same level",0.9,"L00","Atrium lounge","Plan linked","",1.578
+"E01 South","Same level",0.9,"L00","Conversation room","Plan linked","",1.426
+"E01 South","Same level",0.9,"L00","Quiet room","Plan linked","",1.426
+"E01 South","Same level",0.9,"L00","Waiting area","Plan linked","",1.337
+"E01 South","East stair",0.9,"L01","Project room","Plan linked","",1.379
+"E01 South","East stair",0.9,"L01","South workbench","Plan linked","",0.795
+"E01 South","East stair",0.9,"L01","East workbench","Plan linked","",0.795
+"E01 South","East stair",0.9,"L01","Library","Plan linked","",1.201
+"E01 South","East stair",0.9,"L01","Shared desks","Plan linked","",1.552
+"E01 South","East stair",0.9,"L01","Team room","Plan linked","",1.426
+"E01 South","East stair",0.9,"L01","Focus room","Plan linked","",1.426
+"E01 South","East stair",0.9,"L01","Breakout lounge","Plan linked","",1.278
+"E01 South","East stair",0.9,"L01","East terrace","Plan linked","",0.7
+"E01 South","East stair",0.9,"L02","Model workshop","Plan linked","",0.77
+"E01 South","East stair",0.9,"L02","Design studio 1","Plan linked","",1.116
+"E01 South","East stair",0.9,"L02","Critique room","Plan linked","",1.278
+"E01 South","East stair",0.9,"L02","Design studio 2","Plan linked","",1.408
+"E01 South","East stair",0.9,"L02","Design studio 3","Plan linked","",1.426
+"E01 South","East stair",0.9,"L02","Materials","Plan linked","",0.645
+"E01 South","East stair",0.9,"L02","Design studio 4","Plan linked","",1.426
+"E01 South","East stair",0.9,"L02","Review room","Plan linked","",1.408
+"E01 South","East stair",0.9,"L02","Design studio 5","Plan linked","",1.335
+"E01 South","East stair",0.9,"L02","Design studio 6","Plan linked","",0.945
+"E01 South","East stair",0.9,"L02","Review terrace 1","Plan linked","",0.9
+"E01 South","East stair",0.9,"L02","Review terrace 2","Plan linked","",1.543
+"E01 South","East stair",0.9,"L02","Review terrace 3","Plan linked","",0.9
+"E01 South","East stair",0.9,"L02","Review terrace 4","Plan linked","",1.542
+"E01 South","East stair",0.9,"L02","Review terrace 5","Plan linked","",0.9
+"E01 South","East stair",0.9,"L03","Meeting room 1","Plan linked","",0.795
+"E01 South","East stair",0.9,"L03","Private office 1","Plan linked","",1.66
+"E01 South","East stair",0.9,"L03","Private office 2","Plan linked","",1.24
+"E01 South","East stair",0.9,"L03","Private office 3","Plan linked","",1.278
+"E01 South","East stair",0.9,"L03","Meeting room 2","Plan linked","",1.426
+"E01 South","East stair",0.9,"L03","Archive","Plan linked","",0.645
+"E01 South","East stair",0.9,"L03","Meeting room 3","Plan linked","",1.426
+"E01 South","East stair",0.9,"L03","Private office 4","Plan linked","",1.278
+"E01 South","East stair",0.9,"L03","Private office 5","Plan linked","",1.24
+"E01 South","East stair",0.9,"L03","Private office 6","Plan linked","",1.66
+"E01 South","East stair",0.9,"RF","Lookout East","Plan linked","",0.795
+"E01 South","East stair",0.9,"RF","Garden bay 1","Plan linked","",0.795
+"E01 South","East stair",0.9,"RF","Garden bay 2","Plan linked","",1.5
+"E01 South","East stair",0.9,"RF","Lookout North","Plan linked","",1.66
+"E01 South","East stair",0.9,"RF","Garden bay 4","Plan linked","",1.66
+"E01 South","East stair",0.9,"RF","Garden bay 5","Plan linked","",1.5
+"E01 South","East stair",0.9,"RF","Lookout West","Plan linked","",0.964
+"E01 South","East stair",0.9,"RF","Garden bay 7","Plan linked","",1.5
+"E01 South","East stair",0.9,"RF","Garden bay 8","Plan linked","",1.66
+"E01 South","East stair",0.9,"RF","Lookout South","Plan linked","",1.66
+"E01 South","East stair",0.9,"RF","Garden bay 10","Plan linked","",1.5
+"E01 South","East stair",0.9,"RF","Garden bay 11","Plan linked","",0.795
+"E01 South","Same level",0.9,"L00","North restroom","Plan linked","",1
+"E01 South","Same level",0.9,"L00","South restroom","Plan linked","",1
+"E01 South","Same level",0.9,"L00","Café storage","Plan linked","",0.786
+"E01 South","Same level",0.9,"L00","Building services","Plan linked","",1.039
+"E01 South","East stair",0.9,"L01","North restroom","Plan linked","",1
+"E01 South","East stair",0.9,"L01","South restroom","Plan linked","",1
+"E01 South","East stair",0.9,"L01","Office storage","Plan linked","",0.786
+"E01 South","East stair",0.9,"L01","Cleaning room","Plan linked","",1.039
+"E01 South","East stair",0.9,"L02","North restroom","Plan linked","",1
+"E01 South","East stair",0.9,"L02","South restroom","Plan linked","",1
+"E01 South","East stair",0.9,"L02","Studio storage","Plan linked","",0.675
+"E01 South","East stair",0.9,"L02","Studio services","Plan linked","",1.039
+"E01 South","East stair",0.9,"L03","North restroom","Plan linked","",1
+"E01 South","East stair",0.9,"L03","South restroom","Plan linked","",1
+"E01 South","East stair",0.9,"L03","Records storage","Plan linked","",0.675
+"E01 South","East stair",0.9,"L03","Floor services","Plan linked","",1.039
+"E01 South","West lift",0.9,"L01","Project room","Plan linked","",1.379
+"E01 South","West lift",0.9,"L01","South workbench","Plan linked","",0.795
+"E01 South","West lift",0.9,"L01","East workbench","Plan linked","",0.795
+"E01 South","West lift",0.9,"L01","Library","Plan linked","",1.201
+"E01 South","West lift",0.9,"L01","Shared desks","Plan linked","",1.552
+"E01 South","West lift",0.9,"L01","Team room","Plan linked","",1.426
+"E01 South","West lift",0.9,"L01","Focus room","Plan linked","",1.426
+"E01 South","West lift",0.9,"L01","Breakout lounge","Plan linked","",1.278
+"E01 South","West lift",0.9,"L01","East terrace","Plan linked","",0.7
+"E01 South","West lift",0.9,"L02","Model workshop","Plan linked","",0.77
+"E01 South","West lift",0.9,"L02","Design studio 1","Plan linked","",1.116
+"E01 South","West lift",0.9,"L02","Critique room","Plan linked","",1.278
+"E01 South","West lift",0.9,"L02","Design studio 2","Plan linked","",1.408
+"E01 South","West lift",0.9,"L02","Design studio 3","Plan linked","",1.426
+"E01 South","West lift",0.9,"L02","Materials","Plan linked","",0.645
+"E01 South","West lift",0.9,"L02","Design studio 4","Plan linked","",1.426
+"E01 South","West lift",0.9,"L02","Review room","Plan linked","",1.408
+"E01 South","West lift",0.9,"L02","Design studio 5","Plan linked","",1.335
+"E01 South","West lift",0.9,"L02","Design studio 6","Plan linked","",0.945
+"E01 South","West lift",0.9,"L02","Review terrace 1","Plan linked","",0.9
+"E01 South","West lift",0.9,"L02","Review terrace 2","Plan linked","",1.543
+"E01 South","West lift",0.9,"L02","Review terrace 3","Plan linked","",0.9
+"E01 South","West lift",0.9,"L02","Review terrace 4","Plan linked","",1.542
+"E01 South","West lift",0.9,"L02","Review terrace 5","Plan linked","",0.9
+"E01 South","West lift",0.9,"L03","Meeting room 1","Plan linked","",0.795
+"E01 South","West lift",0.9,"L03","Private office 1","Plan linked","",1.66
+"E01 South","West lift",0.9,"L03","Private office 2","Plan linked","",1.24
+"E01 South","West lift",0.9,"L03","Private office 3","Plan linked","",1.278
+"E01 South","West lift",0.9,"L03","Meeting room 2","Plan linked","",1.426
+"E01 South","West lift",0.9,"L03","Archive","Plan linked","",0.645
+"E01 South","West lift",0.9,"L03","Meeting room 3","Plan linked","",1.426
+"E01 South","West lift",0.9,"L03","Private office 4","Plan linked","",1.278
+"E01 South","West lift",0.9,"L03","Private office 5","Plan linked","",1.24
+"E01 South","West lift",0.9,"L03","Private office 6","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.9,"RF","Lookout East","Plan linked","",0.795
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 1","Plan linked","",0.795
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 2","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.9,"RF","Lookout North","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 4","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 5","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.9,"RF","Lookout West","Plan linked","",0.964
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 7","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 8","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.9,"RF","Lookout South","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 10","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",0.9,"RF","Garden bay 11","Plan linked","",0.795
+"E01 South","West lift",0.9,"L01","North restroom","Plan linked","",1
+"E01 South","West lift",0.9,"L01","South restroom","Plan linked","",1
+"E01 South","West lift",0.9,"L01","Office storage","Plan linked","",0.786
+"E01 South","West lift",0.9,"L01","Cleaning room","Plan linked","",1.039
+"E01 South","West lift",0.9,"L02","North restroom","Plan linked","",1
+"E01 South","West lift",0.9,"L02","South restroom","Plan linked","",1
+"E01 South","West lift",0.9,"L02","Studio storage","Plan linked","",0.675
+"E01 South","West lift",0.9,"L02","Studio services","Plan linked","",1.039
+"E01 South","West lift",0.9,"L03","North restroom","Plan linked","",1
+"E01 South","West lift",0.9,"L03","South restroom","Plan linked","",1
+"E01 South","West lift",0.9,"L03","Records storage","Plan linked","",0.675
+"E01 South","West lift",0.9,"L03","Floor services","Plan linked","",1.039
+"E08 North","Same level",0.9,"L00","Reception","Plan linked","",1.66
+"E08 North","Same level",0.9,"L00","Arrival lounge","Plan linked","",1.637
+"E08 North","Same level",0.9,"L00","Community café","Plan linked","",0.795
+"E08 North","Same level",0.9,"L00","Reading room","Plan linked","",1.281
+"E08 North","Same level",0.9,"L00","Atrium lounge","Plan linked","",1.578
+"E08 North","Same level",0.9,"L00","Conversation room","Plan linked","",1.426
+"E08 North","Same level",0.9,"L00","Quiet room","Plan linked","",1.426
+"E08 North","Same level",0.9,"L00","Waiting area","Plan linked","",1.337
+"E08 North","East stair",0.9,"L01","Project room","Plan linked","",1.379
+"E08 North","East stair",0.9,"L01","South workbench","Plan linked","",0.795
+"E08 North","East stair",0.9,"L01","East workbench","Plan linked","",0.795
+"E08 North","East stair",0.9,"L01","Library","Plan linked","",1.201
+"E08 North","East stair",0.9,"L01","Shared desks","Plan linked","",1.552
+"E08 North","East stair",0.9,"L01","Team room","Plan linked","",1.426
+"E08 North","East stair",0.9,"L01","Focus room","Plan linked","",1.426
+"E08 North","East stair",0.9,"L01","Breakout lounge","Plan linked","",1.278
+"E08 North","East stair",0.9,"L01","East terrace","Plan linked","",0.7
+"E08 North","East stair",0.9,"L02","Model workshop","Plan linked","",0.77
+"E08 North","East stair",0.9,"L02","Design studio 1","Plan linked","",1.116
+"E08 North","East stair",0.9,"L02","Critique room","Plan linked","",1.278
+"E08 North","East stair",0.9,"L02","Design studio 2","Plan linked","",1.408
+"E08 North","East stair",0.9,"L02","Design studio 3","Plan linked","",1.426
+"E08 North","East stair",0.9,"L02","Materials","Plan linked","",0.645
+"E08 North","East stair",0.9,"L02","Design studio 4","Plan linked","",1.426
+"E08 North","East stair",0.9,"L02","Review room","Plan linked","",1.408
+"E08 North","East stair",0.9,"L02","Design studio 5","Plan linked","",1.335
+"E08 North","East stair",0.9,"L02","Design studio 6","Plan linked","",0.945
+"E08 North","East stair",0.9,"L02","Review terrace 1","Plan linked","",0.9
+"E08 North","East stair",0.9,"L02","Review terrace 2","Plan linked","",1.543
+"E08 North","East stair",0.9,"L02","Review terrace 3","Plan linked","",0.9
+"E08 North","East stair",0.9,"L02","Review terrace 4","Plan linked","",1.542
+"E08 North","East stair",0.9,"L02","Review terrace 5","Plan linked","",0.9
+"E08 North","East stair",0.9,"L03","Meeting room 1","Plan linked","",0.795
+"E08 North","East stair",0.9,"L03","Private office 1","Plan linked","",1.66
+"E08 North","East stair",0.9,"L03","Private office 2","Plan linked","",1.24
+"E08 North","East stair",0.9,"L03","Private office 3","Plan linked","",1.278
+"E08 North","East stair",0.9,"L03","Meeting room 2","Plan linked","",1.426
+"E08 North","East stair",0.9,"L03","Archive","Plan linked","",0.645
+"E08 North","East stair",0.9,"L03","Meeting room 3","Plan linked","",1.426
+"E08 North","East stair",0.9,"L03","Private office 4","Plan linked","",1.278
+"E08 North","East stair",0.9,"L03","Private office 5","Plan linked","",1.24
+"E08 North","East stair",0.9,"L03","Private office 6","Plan linked","",1.66
+"E08 North","East stair",0.9,"RF","Lookout East","Plan linked","",0.795
+"E08 North","East stair",0.9,"RF","Garden bay 1","Plan linked","",0.795
+"E08 North","East stair",0.9,"RF","Garden bay 2","Plan linked","",1.5
+"E08 North","East stair",0.9,"RF","Lookout North","Plan linked","",1.66
+"E08 North","East stair",0.9,"RF","Garden bay 4","Plan linked","",1.66
+"E08 North","East stair",0.9,"RF","Garden bay 5","Plan linked","",1.5
+"E08 North","East stair",0.9,"RF","Lookout West","Plan linked","",0.964
+"E08 North","East stair",0.9,"RF","Garden bay 7","Plan linked","",1.5
+"E08 North","East stair",0.9,"RF","Garden bay 8","Plan linked","",1.66
+"E08 North","East stair",0.9,"RF","Lookout South","Plan linked","",1.66
+"E08 North","East stair",0.9,"RF","Garden bay 10","Plan linked","",1.5
+"E08 North","East stair",0.9,"RF","Garden bay 11","Plan linked","",0.795
+"E08 North","Same level",0.9,"L00","North restroom","Plan linked","",1
+"E08 North","Same level",0.9,"L00","South restroom","Plan linked","",1
+"E08 North","Same level",0.9,"L00","Café storage","Plan linked","",0.786
+"E08 North","Same level",0.9,"L00","Building services","Plan linked","",1.039
+"E08 North","East stair",0.9,"L01","North restroom","Plan linked","",1
+"E08 North","East stair",0.9,"L01","South restroom","Plan linked","",1
+"E08 North","East stair",0.9,"L01","Office storage","Plan linked","",0.786
+"E08 North","East stair",0.9,"L01","Cleaning room","Plan linked","",1.039
+"E08 North","East stair",0.9,"L02","North restroom","Plan linked","",1
+"E08 North","East stair",0.9,"L02","South restroom","Plan linked","",1
+"E08 North","East stair",0.9,"L02","Studio storage","Plan linked","",0.675
+"E08 North","East stair",0.9,"L02","Studio services","Plan linked","",1.039
+"E08 North","East stair",0.9,"L03","North restroom","Plan linked","",1
+"E08 North","East stair",0.9,"L03","South restroom","Plan linked","",1
+"E08 North","East stair",0.9,"L03","Records storage","Plan linked","",0.675
+"E08 North","East stair",0.9,"L03","Floor services","Plan linked","",1.039
+"E08 North","West lift",0.9,"L01","Project room","Plan linked","",1.379
+"E08 North","West lift",0.9,"L01","South workbench","Plan linked","",0.795
+"E08 North","West lift",0.9,"L01","East workbench","Plan linked","",0.795
+"E08 North","West lift",0.9,"L01","Library","Plan linked","",1.201
+"E08 North","West lift",0.9,"L01","Shared desks","Plan linked","",1.552
+"E08 North","West lift",0.9,"L01","Team room","Plan linked","",1.426
+"E08 North","West lift",0.9,"L01","Focus room","Plan linked","",1.426
+"E08 North","West lift",0.9,"L01","Breakout lounge","Plan linked","",1.278
+"E08 North","West lift",0.9,"L01","East terrace","Plan linked","",0.7
+"E08 North","West lift",0.9,"L02","Model workshop","Plan linked","",0.77
+"E08 North","West lift",0.9,"L02","Design studio 1","Plan linked","",1.116
+"E08 North","West lift",0.9,"L02","Critique room","Plan linked","",1.278
+"E08 North","West lift",0.9,"L02","Design studio 2","Plan linked","",1.408
+"E08 North","West lift",0.9,"L02","Design studio 3","Plan linked","",1.426
+"E08 North","West lift",0.9,"L02","Materials","Plan linked","",0.645
+"E08 North","West lift",0.9,"L02","Design studio 4","Plan linked","",1.426
+"E08 North","West lift",0.9,"L02","Review room","Plan linked","",1.408
+"E08 North","West lift",0.9,"L02","Design studio 5","Plan linked","",1.335
+"E08 North","West lift",0.9,"L02","Design studio 6","Plan linked","",0.945
+"E08 North","West lift",0.9,"L02","Review terrace 1","Plan linked","",0.9
+"E08 North","West lift",0.9,"L02","Review terrace 2","Plan linked","",1.543
+"E08 North","West lift",0.9,"L02","Review terrace 3","Plan linked","",0.9
+"E08 North","West lift",0.9,"L02","Review terrace 4","Plan linked","",1.542
+"E08 North","West lift",0.9,"L02","Review terrace 5","Plan linked","",0.9
+"E08 North","West lift",0.9,"L03","Meeting room 1","Plan linked","",0.795
+"E08 North","West lift",0.9,"L03","Private office 1","Plan linked","",1.66
+"E08 North","West lift",0.9,"L03","Private office 2","Plan linked","",1.24
+"E08 North","West lift",0.9,"L03","Private office 3","Plan linked","",1.278
+"E08 North","West lift",0.9,"L03","Meeting room 2","Plan linked","",1.426
+"E08 North","West lift",0.9,"L03","Archive","Plan linked","",0.645
+"E08 North","West lift",0.9,"L03","Meeting room 3","Plan linked","",1.426
+"E08 North","West lift",0.9,"L03","Private office 4","Plan linked","",1.278
+"E08 North","West lift",0.9,"L03","Private office 5","Plan linked","",1.24
+"E08 North","West lift",0.9,"L03","Private office 6","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.9,"RF","Lookout East","Plan linked","",0.795
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 1","Plan linked","",0.795
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 2","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.9,"RF","Lookout North","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 4","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 5","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.9,"RF","Lookout West","Plan linked","",0.964
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 7","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 8","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.9,"RF","Lookout South","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 10","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",0.9,"RF","Garden bay 11","Plan linked","",0.795
+"E08 North","West lift",0.9,"L01","North restroom","Plan linked","",1
+"E08 North","West lift",0.9,"L01","South restroom","Plan linked","",1
+"E08 North","West lift",0.9,"L01","Office storage","Plan linked","",0.786
+"E08 North","West lift",0.9,"L01","Cleaning room","Plan linked","",1.039
+"E08 North","West lift",0.9,"L02","North restroom","Plan linked","",1
+"E08 North","West lift",0.9,"L02","South restroom","Plan linked","",1
+"E08 North","West lift",0.9,"L02","Studio storage","Plan linked","",0.675
+"E08 North","West lift",0.9,"L02","Studio services","Plan linked","",1.039
+"E08 North","West lift",0.9,"L03","North restroom","Plan linked","",1
+"E08 North","West lift",0.9,"L03","South restroom","Plan linked","",1
+"E08 North","West lift",0.9,"L03","Records storage","Plan linked","",0.675
+"E08 North","West lift",0.9,"L03","Floor services","Plan linked","",1.039
+"E01 South","Same level",1.2,"L00","Reception","Plan linked","",1.66
+"E01 South","Same level",1.2,"L00","Arrival lounge","Plan linked","",1.637
+"E01 South","Same level",1.2,"L00","Community café","Plan linked","",0.795
+"E01 South","Same level",1.2,"L00","Reading room","Plan linked","",1.281
+"E01 South","Same level",1.2,"L00","Atrium lounge","Plan linked","",1.578
+"E01 South","Same level",1.2,"L00","Conversation room","Plan linked","",1.426
+"E01 South","Same level",1.2,"L00","Quiet room","Plan linked","",1.426
+"E01 South","Same level",1.2,"L00","Waiting area","Plan linked","",1.337
+"E01 South","East stair",1.2,"L01","Project room","Plan linked","",1.379
+"E01 South","East stair",1.2,"L01","South workbench","Plan linked","",0.795
+"E01 South","East stair",1.2,"L01","East workbench","Plan linked","",0.795
+"E01 South","East stair",1.2,"L01","Library","Plan linked","",1.201
+"E01 South","East stair",1.2,"L01","Shared desks","Plan linked","",1.552
+"E01 South","East stair",1.2,"L01","Team room","Plan linked","",1.426
+"E01 South","East stair",1.2,"L01","Focus room","Plan linked","",1.426
+"E01 South","East stair",1.2,"L01","Breakout lounge","Plan linked","",1.278
+"E01 South","East stair",1.2,"L01","East terrace","Plan linked","",0.7
+"E01 South","East stair",1.2,"L02","Model workshop","Plan linked","",0.77
+"E01 South","East stair",1.2,"L02","Design studio 1","Plan linked","",1.116
+"E01 South","East stair",1.2,"L02","Critique room","Plan linked","",1.278
+"E01 South","East stair",1.2,"L02","Design studio 2","Plan linked","",1.408
+"E01 South","East stair",1.2,"L02","Design studio 3","Plan linked","",1.426
+"E01 South","East stair",1.2,"L02","Materials","Plan linked","",0.645
+"E01 South","East stair",1.2,"L02","Design studio 4","Plan linked","",1.426
+"E01 South","East stair",1.2,"L02","Review room","Plan linked","",1.408
+"E01 South","East stair",1.2,"L02","Design studio 5","Plan linked","",1.335
+"E01 South","East stair",1.2,"L02","Design studio 6","Plan linked","",0.945
+"E01 South","East stair",1.2,"L02","Review terrace 1","Plan linked","",0.9
+"E01 South","East stair",1.2,"L02","Review terrace 2","Plan linked","",1.543
+"E01 South","East stair",1.2,"L02","Review terrace 3","Plan linked","",0.9
+"E01 South","East stair",1.2,"L02","Review terrace 4","Plan linked","",1.542
+"E01 South","East stair",1.2,"L02","Review terrace 5","Plan linked","",0.9
+"E01 South","East stair",1.2,"L03","Meeting room 1","Plan linked","",0.795
+"E01 South","East stair",1.2,"L03","Private office 1","Plan linked","",1.66
+"E01 South","East stair",1.2,"L03","Private office 2","Plan linked","",1.24
+"E01 South","East stair",1.2,"L03","Private office 3","Plan linked","",1.278
+"E01 South","East stair",1.2,"L03","Meeting room 2","Plan linked","",1.426
+"E01 South","East stair",1.2,"L03","Archive","Plan linked","",0.645
+"E01 South","East stair",1.2,"L03","Meeting room 3","Plan linked","",1.426
+"E01 South","East stair",1.2,"L03","Private office 4","Plan linked","",1.278
+"E01 South","East stair",1.2,"L03","Private office 5","Plan linked","",1.24
+"E01 South","East stair",1.2,"L03","Private office 6","Plan linked","",1.66
+"E01 South","East stair",1.2,"RF","Lookout East","Plan linked","",0.795
+"E01 South","East stair",1.2,"RF","Garden bay 1","Plan linked","",0.795
+"E01 South","East stair",1.2,"RF","Garden bay 2","Plan linked","",1.5
+"E01 South","East stair",1.2,"RF","Lookout North","Plan linked","",1.66
+"E01 South","East stair",1.2,"RF","Garden bay 4","Plan linked","",1.66
+"E01 South","East stair",1.2,"RF","Garden bay 5","Plan linked","",1.5
+"E01 South","East stair",1.2,"RF","Lookout West","Plan linked","",0.964
+"E01 South","East stair",1.2,"RF","Garden bay 7","Plan linked","",1.5
+"E01 South","East stair",1.2,"RF","Garden bay 8","Plan linked","",1.66
+"E01 South","East stair",1.2,"RF","Lookout South","Plan linked","",1.66
+"E01 South","East stair",1.2,"RF","Garden bay 10","Plan linked","",1.5
+"E01 South","East stair",1.2,"RF","Garden bay 11","Plan linked","",0.795
+"E01 South","Same level",1.2,"L00","North restroom","Plan linked","",1
+"E01 South","Same level",1.2,"L00","South restroom","Plan linked","",1
+"E01 South","Same level",1.2,"L00","Café storage","Plan linked","",0.786
+"E01 South","Same level",1.2,"L00","Building services","Plan linked","",1.039
+"E01 South","East stair",1.2,"L01","North restroom","Plan linked","",1
+"E01 South","East stair",1.2,"L01","South restroom","Plan linked","",1
+"E01 South","East stair",1.2,"L01","Office storage","Plan linked","",0.786
+"E01 South","East stair",1.2,"L01","Cleaning room","Plan linked","",1.039
+"E01 South","East stair",1.2,"L02","North restroom","Plan linked","",1
+"E01 South","East stair",1.2,"L02","South restroom","Plan linked","",1
+"E01 South","East stair",1.2,"L02","Studio storage","Plan linked","",0.675
+"E01 South","East stair",1.2,"L02","Studio services","Plan linked","",1.039
+"E01 South","East stair",1.2,"L03","North restroom","Plan linked","",1
+"E01 South","East stair",1.2,"L03","South restroom","Plan linked","",1
+"E01 South","East stair",1.2,"L03","Records storage","Plan linked","",0.675
+"E01 South","East stair",1.2,"L03","Floor services","Plan linked","",1.039
+"E01 South","West lift",1.2,"L01","Project room","Plan linked","",1.379
+"E01 South","West lift",1.2,"L01","South workbench","Plan linked","",0.795
+"E01 South","West lift",1.2,"L01","East workbench","Plan linked","",0.795
+"E01 South","West lift",1.2,"L01","Library","Plan linked","",1.201
+"E01 South","West lift",1.2,"L01","Shared desks","Plan linked","",1.552
+"E01 South","West lift",1.2,"L01","Team room","Plan linked","",1.426
+"E01 South","West lift",1.2,"L01","Focus room","Plan linked","",1.426
+"E01 South","West lift",1.2,"L01","Breakout lounge","Plan linked","",1.278
+"E01 South","West lift",1.2,"L01","East terrace","Plan linked","",0.7
+"E01 South","West lift",1.2,"L02","Model workshop","Plan linked","",0.77
+"E01 South","West lift",1.2,"L02","Design studio 1","Plan linked","",1.116
+"E01 South","West lift",1.2,"L02","Critique room","Plan linked","",1.278
+"E01 South","West lift",1.2,"L02","Design studio 2","Plan linked","",1.408
+"E01 South","West lift",1.2,"L02","Design studio 3","Plan linked","",1.426
+"E01 South","West lift",1.2,"L02","Materials","Plan linked","",0.645
+"E01 South","West lift",1.2,"L02","Design studio 4","Plan linked","",1.426
+"E01 South","West lift",1.2,"L02","Review room","Plan linked","",1.408
+"E01 South","West lift",1.2,"L02","Design studio 5","Plan linked","",1.335
+"E01 South","West lift",1.2,"L02","Design studio 6","Plan linked","",0.945
+"E01 South","West lift",1.2,"L02","Review terrace 1","Plan linked","",0.9
+"E01 South","West lift",1.2,"L02","Review terrace 2","Plan linked","",1.543
+"E01 South","West lift",1.2,"L02","Review terrace 3","Plan linked","",0.9
+"E01 South","West lift",1.2,"L02","Review terrace 4","Plan linked","",1.542
+"E01 South","West lift",1.2,"L02","Review terrace 5","Plan linked","",0.9
+"E01 South","West lift",1.2,"L03","Meeting room 1","Plan linked","",0.795
+"E01 South","West lift",1.2,"L03","Private office 1","Plan linked","",1.66
+"E01 South","West lift",1.2,"L03","Private office 2","Plan linked","",1.24
+"E01 South","West lift",1.2,"L03","Private office 3","Plan linked","",1.278
+"E01 South","West lift",1.2,"L03","Meeting room 2","Plan linked","",1.426
+"E01 South","West lift",1.2,"L03","Archive","Plan linked","",0.645
+"E01 South","West lift",1.2,"L03","Meeting room 3","Plan linked","",1.426
+"E01 South","West lift",1.2,"L03","Private office 4","Plan linked","",1.278
+"E01 South","West lift",1.2,"L03","Private office 5","Plan linked","",1.24
+"E01 South","West lift",1.2,"L03","Private office 6","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",1.2,"RF","Lookout East","Plan linked","",0.795
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 1","Plan linked","",0.795
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 2","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",1.2,"RF","Lookout North","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 4","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 5","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",1.2,"RF","Lookout West","Plan linked","",0.964
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 7","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 8","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",1.2,"RF","Lookout South","Plan linked","",1.66
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 10","Plan linked","",1.5
+"E01 South","West lift to L03 + east stair",1.2,"RF","Garden bay 11","Plan linked","",0.795
+"E01 South","West lift",1.2,"L01","North restroom","Plan linked","",1
+"E01 South","West lift",1.2,"L01","South restroom","Plan linked","",1
+"E01 South","West lift",1.2,"L01","Office storage","Plan linked","",0.786
+"E01 South","West lift",1.2,"L01","Cleaning room","Plan linked","",1.039
+"E01 South","West lift",1.2,"L02","North restroom","Plan linked","",1
+"E01 South","West lift",1.2,"L02","South restroom","Plan linked","",1
+"E01 South","West lift",1.2,"L02","Studio storage","Plan linked","",0.675
+"E01 South","West lift",1.2,"L02","Studio services","Plan linked","",1.039
+"E01 South","West lift",1.2,"L03","North restroom","Plan linked","",1
+"E01 South","West lift",1.2,"L03","South restroom","Plan linked","",1
+"E01 South","West lift",1.2,"L03","Records storage","Plan linked","",0.675
+"E01 South","West lift",1.2,"L03","Floor services","Plan linked","",1.039
+"E08 North","Same level",1.2,"L00","Reception","Plan linked","",1.66
+"E08 North","Same level",1.2,"L00","Arrival lounge","Plan linked","",1.637
+"E08 North","Same level",1.2,"L00","Community café","Plan linked","",0.795
+"E08 North","Same level",1.2,"L00","Reading room","Plan linked","",1.281
+"E08 North","Same level",1.2,"L00","Atrium lounge","Plan linked","",1.578
+"E08 North","Same level",1.2,"L00","Conversation room","Plan linked","",1.426
+"E08 North","Same level",1.2,"L00","Quiet room","Plan linked","",1.426
+"E08 North","Same level",1.2,"L00","Waiting area","Plan linked","",1.337
+"E08 North","East stair",1.2,"L01","Project room","Plan linked","",1.379
+"E08 North","East stair",1.2,"L01","South workbench","Plan linked","",0.795
+"E08 North","East stair",1.2,"L01","East workbench","Plan linked","",0.795
+"E08 North","East stair",1.2,"L01","Library","Plan linked","",1.201
+"E08 North","East stair",1.2,"L01","Shared desks","Plan linked","",1.552
+"E08 North","East stair",1.2,"L01","Team room","Plan linked","",1.426
+"E08 North","East stair",1.2,"L01","Focus room","Plan linked","",1.426
+"E08 North","East stair",1.2,"L01","Breakout lounge","Plan linked","",1.278
+"E08 North","East stair",1.2,"L01","East terrace","Plan linked","",0.7
+"E08 North","East stair",1.2,"L02","Model workshop","Plan linked","",0.77
+"E08 North","East stair",1.2,"L02","Design studio 1","Plan linked","",1.116
+"E08 North","East stair",1.2,"L02","Critique room","Plan linked","",1.278
+"E08 North","East stair",1.2,"L02","Design studio 2","Plan linked","",1.408
+"E08 North","East stair",1.2,"L02","Design studio 3","Plan linked","",1.426
+"E08 North","East stair",1.2,"L02","Materials","Plan linked","",0.645
+"E08 North","East stair",1.2,"L02","Design studio 4","Plan linked","",1.426
+"E08 North","East stair",1.2,"L02","Review room","Plan linked","",1.408
+"E08 North","East stair",1.2,"L02","Design studio 5","Plan linked","",1.335
+"E08 North","East stair",1.2,"L02","Design studio 6","Plan linked","",0.945
+"E08 North","East stair",1.2,"L02","Review terrace 1","Plan linked","",0.9
+"E08 North","East stair",1.2,"L02","Review terrace 2","Plan linked","",1.543
+"E08 North","East stair",1.2,"L02","Review terrace 3","Plan linked","",0.9
+"E08 North","East stair",1.2,"L02","Review terrace 4","Plan linked","",1.542
+"E08 North","East stair",1.2,"L02","Review terrace 5","Plan linked","",0.9
+"E08 North","East stair",1.2,"L03","Meeting room 1","Plan linked","",0.795
+"E08 North","East stair",1.2,"L03","Private office 1","Plan linked","",1.66
+"E08 North","East stair",1.2,"L03","Private office 2","Plan linked","",1.24
+"E08 North","East stair",1.2,"L03","Private office 3","Plan linked","",1.278
+"E08 North","East stair",1.2,"L03","Meeting room 2","Plan linked","",1.426
+"E08 North","East stair",1.2,"L03","Archive","Plan linked","",0.645
+"E08 North","East stair",1.2,"L03","Meeting room 3","Plan linked","",1.426
+"E08 North","East stair",1.2,"L03","Private office 4","Plan linked","",1.278
+"E08 North","East stair",1.2,"L03","Private office 5","Plan linked","",1.24
+"E08 North","East stair",1.2,"L03","Private office 6","Plan linked","",1.66
+"E08 North","East stair",1.2,"RF","Lookout East","Plan linked","",0.795
+"E08 North","East stair",1.2,"RF","Garden bay 1","Plan linked","",0.795
+"E08 North","East stair",1.2,"RF","Garden bay 2","Plan linked","",1.5
+"E08 North","East stair",1.2,"RF","Lookout North","Plan linked","",1.66
+"E08 North","East stair",1.2,"RF","Garden bay 4","Plan linked","",1.66
+"E08 North","East stair",1.2,"RF","Garden bay 5","Plan linked","",1.5
+"E08 North","East stair",1.2,"RF","Lookout West","Plan linked","",0.964
+"E08 North","East stair",1.2,"RF","Garden bay 7","Plan linked","",1.5
+"E08 North","East stair",1.2,"RF","Garden bay 8","Plan linked","",1.66
+"E08 North","East stair",1.2,"RF","Lookout South","Plan linked","",1.66
+"E08 North","East stair",1.2,"RF","Garden bay 10","Plan linked","",1.5
+"E08 North","East stair",1.2,"RF","Garden bay 11","Plan linked","",0.795
+"E08 North","Same level",1.2,"L00","North restroom","Plan linked","",1
+"E08 North","Same level",1.2,"L00","South restroom","Plan linked","",1
+"E08 North","Same level",1.2,"L00","Café storage","Plan linked","",0.786
+"E08 North","Same level",1.2,"L00","Building services","Plan linked","",1.039
+"E08 North","East stair",1.2,"L01","North restroom","Plan linked","",1
+"E08 North","East stair",1.2,"L01","South restroom","Plan linked","",1
+"E08 North","East stair",1.2,"L01","Office storage","Plan linked","",0.786
+"E08 North","East stair",1.2,"L01","Cleaning room","Plan linked","",1.039
+"E08 North","East stair",1.2,"L02","North restroom","Plan linked","",1
+"E08 North","East stair",1.2,"L02","South restroom","Plan linked","",1
+"E08 North","East stair",1.2,"L02","Studio storage","Plan linked","",0.675
+"E08 North","East stair",1.2,"L02","Studio services","Plan linked","",1.039
+"E08 North","East stair",1.2,"L03","North restroom","Plan linked","",1
+"E08 North","East stair",1.2,"L03","South restroom","Plan linked","",1
+"E08 North","East stair",1.2,"L03","Records storage","Plan linked","",0.675
+"E08 North","East stair",1.2,"L03","Floor services","Plan linked","",1.039
+"E08 North","West lift",1.2,"L01","Project room","Plan linked","",1.379
+"E08 North","West lift",1.2,"L01","South workbench","Plan linked","",0.795
+"E08 North","West lift",1.2,"L01","East workbench","Plan linked","",0.795
+"E08 North","West lift",1.2,"L01","Library","Plan linked","",1.201
+"E08 North","West lift",1.2,"L01","Shared desks","Plan linked","",1.552
+"E08 North","West lift",1.2,"L01","Team room","Plan linked","",1.426
+"E08 North","West lift",1.2,"L01","Focus room","Plan linked","",1.426
+"E08 North","West lift",1.2,"L01","Breakout lounge","Plan linked","",1.278
+"E08 North","West lift",1.2,"L01","East terrace","Plan linked","",0.7
+"E08 North","West lift",1.2,"L02","Model workshop","Plan linked","",0.77
+"E08 North","West lift",1.2,"L02","Design studio 1","Plan linked","",1.116
+"E08 North","West lift",1.2,"L02","Critique room","Plan linked","",1.278
+"E08 North","West lift",1.2,"L02","Design studio 2","Plan linked","",1.408
+"E08 North","West lift",1.2,"L02","Design studio 3","Plan linked","",1.426
+"E08 North","West lift",1.2,"L02","Materials","Plan linked","",0.645
+"E08 North","West lift",1.2,"L02","Design studio 4","Plan linked","",1.426
+"E08 North","West lift",1.2,"L02","Review room","Plan linked","",1.408
+"E08 North","West lift",1.2,"L02","Design studio 5","Plan linked","",1.335
+"E08 North","West lift",1.2,"L02","Design studio 6","Plan linked","",0.945
+"E08 North","West lift",1.2,"L02","Review terrace 1","Plan linked","",0.9
+"E08 North","West lift",1.2,"L02","Review terrace 2","Plan linked","",1.543
+"E08 North","West lift",1.2,"L02","Review terrace 3","Plan linked","",0.9
+"E08 North","West lift",1.2,"L02","Review terrace 4","Plan linked","",1.542
+"E08 North","West lift",1.2,"L02","Review terrace 5","Plan linked","",0.9
+"E08 North","West lift",1.2,"L03","Meeting room 1","Plan linked","",0.795
+"E08 North","West lift",1.2,"L03","Private office 1","Plan linked","",1.66
+"E08 North","West lift",1.2,"L03","Private office 2","Plan linked","",1.24
+"E08 North","West lift",1.2,"L03","Private office 3","Plan linked","",1.278
+"E08 North","West lift",1.2,"L03","Meeting room 2","Plan linked","",1.426
+"E08 North","West lift",1.2,"L03","Archive","Plan linked","",0.645
+"E08 North","West lift",1.2,"L03","Meeting room 3","Plan linked","",1.426
+"E08 North","West lift",1.2,"L03","Private office 4","Plan linked","",1.278
+"E08 North","West lift",1.2,"L03","Private office 5","Plan linked","",1.24
+"E08 North","West lift",1.2,"L03","Private office 6","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",1.2,"RF","Lookout East","Plan linked","",0.795
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 1","Plan linked","",0.795
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 2","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",1.2,"RF","Lookout North","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 4","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 5","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",1.2,"RF","Lookout West","Plan linked","",0.964
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 7","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 8","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",1.2,"RF","Lookout South","Plan linked","",1.66
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 10","Plan linked","",1.5
+"E08 North","West lift to L03 + east stair",1.2,"RF","Garden bay 11","Plan linked","",0.795
+"E08 North","West lift",1.2,"L01","North restroom","Plan linked","",1
+"E08 North","West lift",1.2,"L01","South restroom","Plan linked","",1
+"E08 North","West lift",1.2,"L01","Office storage","Plan linked","",0.786
+"E08 North","West lift",1.2,"L01","Cleaning room","Plan linked","",1.039
+"E08 North","West lift",1.2,"L02","North restroom","Plan linked","",1
+"E08 North","West lift",1.2,"L02","South restroom","Plan linked","",1
+"E08 North","West lift",1.2,"L02","Studio storage","Plan linked","",0.675
+"E08 North","West lift",1.2,"L02","Studio services","Plan linked","",1.039
+"E08 North","West lift",1.2,"L03","North restroom","Plan linked","",1
+"E08 North","West lift",1.2,"L03","South restroom","Plan linked","",1
+"E08 North","West lift",1.2,"L03","Records storage","Plan linked","",0.675
+"E08 North","West lift",1.2,"L03","Floor services","Plan linked","",1.039

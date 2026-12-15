@@ -1,0 +1,169 @@
+# Eco Campus · Open tasks
+
+**14 December 2026** · Baseline **P03.11** · **67 open tasks** at issue
+
+[Tree building](#tree-building) · [Structure](#structure) · [Services](#services) · [Water](#water) · [Climate and energy](#climate-and-energy) · [Planting](#planting) · [Campus](#campus) · [Site](#site) · [Proposed roadmap](roadmap.md)
+
+## Where to start
+
+**Recommended next milestone · P03.12 — Safety and accessibility.** Start with BLD-01 through BLD-04. Trace evacuation routes, check turning space and review the stairs-only roof arrangement. The elevator currently stops at L03. Keep that decision visible in the review.
+
+Two decisions affect several parts of the building. **CLM-01** determines where rain lands and how air moves through the main dome. **WTR-01** addresses the **67.62 m³** left uncontained in the two-storm stress test. The [water comparison](#water) records the exact scenario.
+
+The [P03.11 verification report](milestones/P03.11/Verification.md) records 96 passing automated tests, 12 passing browser suites and 768 connected horizontal routes. Those checks establish how the model behaves. Accessibility, structural performance and site drainage still need design review.
+
+## Using this checklist
+
+The priorities below are suggestions. At issue, 22 tasks have high priority, 27 have medium priority, one is for future study and 17 campus and site tasks are unranked. The roadmap is a proposed sequence and adds no tasks to those counts.
+
+When closing an item, tick its box and add the milestone or a link to the decision, drawing or test result. Keep the task ID so earlier references remain useful. Maintain this document outside the frozen milestone folders.
+
+## Tree building
+
+**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [Circulation viewer](../apps/architectural-viewer/dist/EC-P03.11-Circulation.html) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
+
+### High priority
+
+- [ ] **BLD-01** Review fire safety, available exits and evacuation routes from every occupied level, including the roof garden.
+- [ ] **BLD-02** Check wheelchair turning, door approaches and elevator boarding beyond the horizontal route tests.
+- [ ] **BLD-03** Check stair headroom, landings, handrails and guards, including their supports and connections.
+
+### Medium priority
+
+- [ ] **BLD-04** Document the accessibility and evacuation implications of stairs-only access from L03 to the roof.
+- [ ] **BLD-05** Coordinate the elevator pit, overhead clearance, drive, equipment and controls with the L03 limit.
+- [ ] **BLD-06** Recheck circulation with chairs occupied or pulled out and service carts in use.
+- [ ] **BLD-07** Review acoustic separation between workspaces, meeting rooms and service rooms.
+- [ ] **BLD-08** Detail door hardware, weather seals, thresholds and entrance drainage.
+
+## Structure
+
+**7 tasks** · [Structural concept](architecture/structure.md) · [Current frame](milestones/P03.11/EC-P03.11-Structure.csv) · [Floor projections](milestones/P03.11/EC-P03.11-Projections.csv)
+
+### High priority
+
+- [ ] **STR-01** Review the L02 cantilever. The maximum slab projection past L01 is 7.28 m. The longest modeled edge beam extension is 7.96 m, measured from the façade ring.
+- [ ] **STR-02** Trace how loads transfer through the offset columns, radial beams and rings down to the foundations.
+- [ ] **STR-03** Establish how the asymmetric frame resists lateral loads and twisting.
+- [ ] **STR-04** Confirm soil and groundwater conditions, foundation locations and offset footings against the surveyed root zone.
+- [ ] **STR-05** Verify roof and terrace loads with saturated planting beds, occupants and equipment.
+
+### Medium priority
+
+- [ ] **STR-06** Coordinate the L01 overhang above W02 and the L02 overhang above W01 with supports, headroom, drainage and the approach path.
+- [ ] **STR-07** Detail structural connections, slab openings and sleeves. Check clearances using the full dimensions of the services.
+
+## Services
+
+**8 tasks** · [Plumbing and ventilation concept](architecture/services.md) · [Service routes](milestones/P03.11/EC-P03.11-Services.csv) · [Shafts](milestones/P03.11/EC-P03.11-Shafts.csv)
+
+### High priority
+
+- [ ] **MEP-01** Extend the ventilation concept beyond the current roof connections inside D01. Define plant capacity, distribution routes and shell penetrations.
+- [ ] **MEP-02** Locate outdoor air intakes, room exhausts and plumbing vents. Review replacement air paths, separation and fire strategy.
+- [ ] **MEP-03** Confirm incoming water and sewage connection points, elevations and routes past foundations and roots.
+- [ ] **MEP-04** Check pipe and duct sizes, fittings, insulation and access space against the frame and slabs in 3D. Current checks follow centerlines.
+
+### Medium priority
+
+- [ ] **MEP-05** Verify waste pipe slopes, traps, vent connections and cleanout access.
+- [ ] **MEP-06** Allocate space for hot water, metering, isolation valves and backflow protection.
+- [ ] **MEP-07** Check inspection access, working space and replacement routes for service equipment.
+- [ ] **MEP-08** Confirm the café operating brief and review its long vent route, drainage and any kitchen pretreatment needs.
+
+## Water
+
+**8 tasks** · [Water study](milestones/P03.11/Water.md) · [Climate runs](milestones/P03.11/EC-P03.11-Climate-Runs.csv) · [Water routes](milestones/P03.11/EC-P03.11-Water-Paths.csv)
+
+| P03.11 rainfall scenario | Duration | Uncontained water |
+| --- | ---: | ---: |
+| One 60 mm storm | 24 h | 0.00 m³ |
+| Two 60 mm storms | 48 h | 0.00 m³ |
+| Two 100 mm storms | 48 h | **67.62 m³** |
+
+These illustrative runs use the vented dome, exposed decks, automatic controls and equinox weather. No infiltration or off-site discharge is assumed. The stress case reports excess volume. It does not establish a peak flow rate or a required tank size.
+
+### High priority
+
+- [ ] **WTR-01** Identify a permitted emergency overflow route and receiving point. Retest the two-storm case with the proposed route.
+- [ ] **WTR-02** Define where the first flush of roof runoff goes and how it is handled separately from stored irrigation water.
+- [ ] **WTR-03** Test the cistern, gallery and vault against local storm sequences, partially occupied storage, recovery time and freeboard.
+- [ ] **WTR-04** Confirm peak flows, pipe sizes, pump duty and head, sump isolation, backflow protection and discharge points.
+
+### Medium priority
+
+- [ ] **WTR-05** Check infiltration potential, groundwater levels, maintenance access and paving loads over buried storage.
+- [ ] **WTR-06** Define treatment and water quality requirements for irrigation reuse.
+- [ ] **WTR-07** Refine zone demand and irrigation timing. Verify how quickly storage recovers between storms.
+- [ ] **WTR-08** Detail terrace waterproofing, deck build-up, collector slopes, downpipe supports and outlets.
+
+## Climate and energy
+
+**12 tasks** · [Climate simulation](milestones/P03.11/README.md) · [Energy](milestones/P03.11/Energy.md) · [Lighting](milestones/P03.11/Lighting.md)
+
+### High priority
+
+- [ ] **CLM-01** Choose a vented, closed or hybrid strategy for D01. Document which surfaces collect rain, where air enters and exits, and how the shell supports solar panels. P03.11 compares vented and closed cases.
+- [ ] **CLM-02** Establish the site latitude and true-north rotation. The current solar study assumes 23.5° south and uses project north.
+- [ ] **CLM-03** Obtain local weather and rainfall records, including storm durations and spacing. Use them to update the climate scenarios.
+
+### Medium priority
+
+- [ ] **CLM-04** Set comfort and ventilation targets. Check airflow around the tree, through partitions and across occupied floors.
+- [ ] **CLM-05** Incorporate humidity, leakage, glazing properties and actual material performance into the thermal model.
+- [ ] **CLM-06** Validate solar panel shading, mounting, structural support and expected annual production.
+- [ ] **CLM-07** Review battery location, capacity, power limits and charging schedule against generation and demand.
+- [ ] **CLM-08** Compare automated and fixed controls using cooling demand, comfort and grid imports together. In the vented 48-hour reference run, automation cuts cooling electricity but increases grid imports by 7.6 kWh.
+- [ ] **CLM-09** Replace estimated loads with equipment schedules for lighting, ventilation, cooling, pumps and the elevator.
+- [ ] **CLM-10** Evaluate daylight, glare, heat gain, fixture output and indoor illuminance.
+- [ ] **CLM-11** Develop electrical distribution, circuit loads, grid and storage connections, and emergency lighting.
+
+### Future study
+
+- [ ] **CLM-12** Extend the coupled simulation to a full year using site weather, equipment schedules and the selected dome strategy.
+
+## Planting
+
+**7 tasks** · [Tree and atrium](milestones/P03.11/EC-P03.11-Tree.csv) · [Roof garden and terraces](milestones/P03.11/EC-P03.11-Landscape.csv) · [Deck drainage and irrigation](milestones/P03.11/EC-P03.11-Deck-Water.csv)
+
+### High priority
+
+- [ ] **PLT-01** Select the central tree species against site conditions, mature size and the available growing space.
+- [ ] **PLT-02** Confirm the root protection area with an arborist. The 8 m radius in the model is provisional.
+- [ ] **PLT-03** Check mature trunk, branches and canopy against each atrium opening, the roof, dome framing and services.
+
+### Medium priority
+
+- [ ] **PLT-04** Establish soil volume, drainage and water management for the central tree. Its root zone is separate from the deck irrigation network.
+- [ ] **PLT-05** Select roof and terrace planting for the chosen dome and exposure conditions.
+- [ ] **PLT-06** Confirm planter depth, mature growth, saturated weight and clearance from paths and guards.
+- [ ] **PLT-07** Plan access for pruning, planting replacement, drain cleaning and irrigation maintenance.
+
+## Campus
+
+**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Campus white model](../apps/architectural-viewer/dist/index.html#campus)
+
+These are the remaining campus elements to develop beyond the exterior study. Existing site identifiers are retained.
+
+- [ ] **B02 · Focus Zone** — Develop the architecture, interiors, circulation and building services.
+- [ ] **B03 · Innovation Hub** — Develop the architecture, interiors, circulation and building services.
+- [ ] **B04 · Connect Lounge** — Develop the architecture, interiors, circulation and building services.
+- [ ] **B05 · Design Table** — Detail the outdoor work deck, furniture, access and weather exposure.
+- [ ] **B06 · Circular Forum** — Detail seating, a step-free route into the bowl, exits and drainage at the recessed floor.
+- [ ] **B07 · Secondary Dome** — Decide its use before developing the layout, enclosure and services.
+- [ ] **D01 · Main Dome** — Develop framing, glazing, openings, ventilation, solar supports and drainage for the full shell.
+- [ ] **W01 · West Basin** — Establish depth, edge treatment and water systems beneath the L02 overhang.
+- [ ] **W02 · East Basin** — Establish depth, edge treatment and water systems beneath the L01 overhang.
+
+## Site
+
+**8 unranked tasks** · [Master plan](master-plan/EC-P01-Master-Plan.pdf) · [Shared coordinate system](master-plan/README.md) · [Control points](master-plan/EC-P01-Control.csv) · [Paths](master-plan/EC-P01-Routes.csv)
+
+- [ ] **SITE-01** Obtain surveyed boundaries, terrain and elevations.
+- [ ] **SITE-02** Register EC-LOCAL against survey coordinates while retaining the tree origin. Record translation, rotation and vertical offset and check an independent control point.
+- [ ] **SITE-03** Verify gradients, accessible routes and entrance transitions across the campus.
+- [ ] **SITE-04** Develop service and emergency access to the buildings and main dome.
+- [ ] **SITE-05** Detail external paths, paving, landscape edges and planting.
+- [ ] **SITE-06** Coordinate underground utilities with foundations, tree roots, basins and buried water storage.
+- [ ] **SITE-07** Develop campus-wide stormwater management, including the rest of D01 and the emergency route in WTR-01.
+- [ ] **SITE-08** Integrate the remaining buildings into the shared climate and energy model.

@@ -1,0 +1,5 @@
+"Plate","Below","Max projection past lower slab (m)","Longest modeled edge beam extension (m)","Extension ID","Angle from east (deg)","Tip X at max projection (m)","Tip Y at max projection (m)"
+"L01","L00",4,4.69,"L01-E01",0,26,0
+"L02","L01",7.2801,7.9647,"L02-E19",202.5,-24.1535,-8.0439
+"L03","L02",0,0.69,"L03-E01",0,"",""
+"RF","L03",1,1.69,"RF-E01",0,17,0

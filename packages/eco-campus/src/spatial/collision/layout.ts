@@ -1,0 +1,179 @@
+import { serviceArea } from '../../systems/plumbing/shafts.js'
+import {
+  plates,
+  site,
+  polar,
+  canStand,
+  grade,
+  type Point,
+  type LayerState,
+} from '../../core/site.js'
+
+export const floors = [
+  { name: 'Lobby & café', short: 'Lobby' },
+  { name: 'Coworking', short: 'Work' },
+  { name: 'Design studios', short: 'Studio' },
+  { name: 'Offices & meetings', short: 'Office' },
+  { name: 'Roof garden', short: 'Roof' },
+]
+export const rad = Math.PI / 180
+export const steps = 28
+export const stair = { inner: 8.36, outer: 10.46, start: -0.54, end: 0.54 }
+export const lift = { x: -12, y: 0, w: 2.36, d: 2.68 }
+export const liftStops = plates.filter((p) => p.id !== 'RF')
+export const lastLift = liftStops.length - 1
+export const rise = plates[1].z - plates[0].z
+const tread = (stair.end - stair.start) / (steps + 3)
+export const stepAngle = (n: number) => stair.start + tread * (n + (n >= steps / 2 ? 3 : 0))
+export const stairRadius = (stair.inner + stair.outer) / 2
+export const stairApproach = 0.094
+export function stairHeight(a: number) {
+  if (a < stair.start) return 0
+  let n = 1
+  while (n < steps && a >= stepAngle(n)) n++
+  return (n * rise) / steps
+}
+const stairArea = 0.5 * (stair.outer ** 2 - stair.inner ** 2) * (stair.end - stair.start)
+export const coreArea = (i: number) =>
+  i === 0 ? 0 : stairArea + (liftStops[i] ? lift.w * lift.d : 0)
+export const netArea = (i: number) =>
+  Math.PI * (plates[i].radius ** 2 - plates[i].opening_radius ** 2) - coreArea(i) - serviceArea
+export function edge(i: number, a: number) {
+  const {
+    radius,
+    center: [x, y],
+  } = plates[i]
+  return (
+    x * Math.cos(a) +
+    y * Math.sin(a) +
+    Math.sqrt(radius ** 2 - (x * Math.sin(a) - y * Math.cos(a)) ** 2)
+  )
+}
+export const facadeRadius = (i: number, a: number) => Math.min(edge(i, a), edge(i + 1, a)) - 0.86
+export const wallPoint = (i: number, a: number) => polar(0, 0, facadeRadius(i, a), a)
+export interface Zone {
+  id: string
+  floor: number
+  title: string
+  detail: string
+  x: number
+  y: number
+  z: number
+  angle: number
+  eye: Point
+  radius: number
+  support?: 'Restroom' | 'Storage' | 'Service'
+  size?: Point
+  doorway?: Point
+  aim?: Point
+}
+export type Obstacle = {
+  x: number
+  y: number
+  dx: number
+  dy: number
+  cos: number
+  sin: number
+  owner?: string
+  kind: 'fixed' | 'furniture' | 'greenery'
+}
+export function collisionMap() {
+  const obstacles: Obstacle[][] = floors.map(() => [])
+  const zones: Zone[] = []
+  const moving: ((x: number, y: number, z: number) => boolean)[] = []
+  function add(
+    i: number,
+    x: number,
+    y: number,
+    w: number,
+    d: number,
+    a = 0,
+    kind: Obstacle['kind'] = 'fixed',
+    owner?: string,
+  ) {
+    obstacles[i].push({
+      x,
+      y,
+      dx: w / 2,
+      dy: d / 2,
+      cos: Math.cos(a),
+      sin: Math.sin(a),
+      kind,
+      owner,
+    })
+  }
+  function clear(i: number, x: number, y: number, flags: LayerState) {
+    for (const o of obstacles[i]) {
+      if ((o.kind === 'furniture' && !flags.furniture) || (o.kind === 'greenery' && !flags.trees))
+        continue
+      const u = x - o.x,
+        v = y - o.y
+      if (
+        Math.abs(u * o.cos + v * o.sin) < o.dx + 0.217 &&
+        Math.abs(v * o.cos - u * o.sin) < o.dy + 0.217
+      )
+        return false
+    }
+    return true
+  }
+  // At either landing, use the closest continuous stair flight to the previous feet position.
+  // No side entry to a flight and no crossing the open atrium or terrace rails.
+  function surface(x: number, y: number, previous: number, flags: LayerState): number | null {
+    const r = Math.hypot(x, y),
+      a = Math.atan2(y, x)
+    if (r < site.tree.open_radius + 0.47 || !canStand(x, y, flags.trees)) return null
+    const i = Math.min(plates.length - 1, Math.max(0, Math.round(previous / rise)))
+    if (
+      liftStops[i] &&
+      Math.abs(x - lift.x) < lift.w / 2 + 0.25 &&
+      Math.abs(y - lift.y) < lift.d / 2 + 0.25
+    )
+      return null
+    if (a >= stair.start && a <= stair.end && r < stair.outer + 0.2) {
+      if (r < stair.inner + 0.22 || r > stair.outer - 0.22) return null
+      const elevation = stairHeight(a)
+      const flight = Math.round((previous - elevation) / rise)
+      const next = flight * rise + elevation
+      return flight >= 0 && flight < 4 && Math.abs(next - previous) < 0.26 ? next : null
+    }
+    if (i && r > edge(i, a) - 0.43) return null
+    if (!clear(i, x, y, flags)) return null
+    const z = i ? plates[i].z : grade(x, y)
+    return Math.abs(previous - z) < 0.27 ? z : null
+  }
+  function advance(
+    at: { x: number; y: number; z: number },
+    dx: number,
+    dy: number,
+    flags: LayerState,
+  ) {
+    const count = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.095))
+    for (let k = 0; k < count; k++) {
+      const u = dx / count,
+        v = dy / count
+      for (const [mx, my] of [
+        [u, v],
+        [u, 0],
+        [0, v],
+      ]) {
+        if (!mx && !my) continue
+        const z = surface(at.x + mx, at.y + my, at.z, flags)
+        if (z === null || moving.some((blocks) => blocks(at.x + mx, at.y + my, z))) continue
+        at.x += mx
+        at.y += my
+        at.z = z
+        break
+      }
+    }
+  }
+  return { obstacles, zones, add, clear, surface, advance, moving }
+}
+export type Layout = ReturnType<typeof collisionMap>
+export const normalLayers: LayerState = {
+  dome: false,
+  trees: true,
+  people: true,
+  labels: true,
+  facade: true,
+  furniture: true,
+}

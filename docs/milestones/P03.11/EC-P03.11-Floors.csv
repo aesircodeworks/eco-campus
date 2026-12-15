@@ -1,0 +1,6 @@
+"Level","Proposed use","Center X (m)","Center Y (m)","Elevation (m)","Diameter (m)","Atrium diameter (m)","P01 plate excluding atrium (m²)","P03.11 stair and lift cuts (m²)","Service cuts (m²)","P03.11 net plate (m²)","Selectable spaces"
+"L00","Lobby & café",0,0,0,44,16,1319.469,0,0.744,1318.725,12
+"L01","Coworking",4,0,5,44,16,1319.469,27.667,0.744,1291.058,13
+"L02","Design studios",-3,-2,10,44,16,1319.469,27.667,0.744,1291.058,19
+"L03","Offices & meetings",0,0,15,32,16,603.186,27.667,0.744,574.775,14
+"RF","Roof garden",0,0,20,34,16,706.858,21.342,0.744,684.772,12

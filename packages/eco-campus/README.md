@@ -1,0 +1,66 @@
+# @aesircodeworks/eco-campus
+
+Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
+
+## Install a local build
+
+Use the archive from the workspace release directory. Adjust the path from your consuming project.
+
+```sh
+npm install ./aesircodeworks-eco-campus-0.1.0.tgz three@^0.180.0
+npm install --save-dev @types/three@^0.180.0
+```
+
+The second command supplies TypeScript declarations for the Three.js peer. Use an ES module project with Node 24 or a browser bundler such as Vite.
+
+## Add the campus
+
+```ts
+import { Scene, HemisphereLight } from 'three'
+import { createCampus } from '@aesircodeworks/eco-campus'
+
+const scene = new Scene()
+const campus = createCampus({ dome: true, people: false })
+scene.add(campus.root, new HemisphereLight(0xffffff, 0xe2dfd6, 2))
+
+campus.doors.get('E01')?.open()
+campus.elevator.call('L00')
+
+// Call this in the host's render loop. Time is in seconds.
+function tick(seconds: number) {
+  campus.update(seconds)
+}
+
+// Call this on teardown.
+function unload() {
+  campus.dispose()
+}
+```
+
+The initial campus shows the white model with the exterior dome hidden by default. Visibility options include `dome`, `people`, `trees`, `furniture` and `facade`. They control visibility, not geometry creation. Creation in Node omits canvas-based physical signs.
+
+## Units and coordinates
+
+One unit equals one metre. The tree axis is the origin. Model coordinates use east, north and up. The returned group already rotates them into Three.js Y-up space. Import `world(x, y, z)` and `local(vector)` from `@aesircodeworks/eco-campus/three` for the conversion from (X, Y, Z) to (X, Z, −Y) and back.
+
+## Interactions
+
+- `doors` maps E01, E08, six terrace door IDs and sixteen support-room zone IDs to controllers. Call `open()` or `close()`, advance time and read `state` or `fraction`.
+- `elevator.call('L00')` requests a stop. Once open, `elevator.go('L03')` boards and travels. Call `elevator.leave()` on arrival. Requests return a Boolean. RF is stairs-only. `floor` reports the last completed stop.
+- `layout.advance(feet, dx, dy, flags)` moves an EC-LOCAL point against the model's walkable surfaces and moving doors. Use `normalLayers` from `/spatial` as the starting flags. Set the flags to match the furniture and tree visibility supplied to the factory.
+- `update(seconds)` advances manual doors and lift travel. The architectural viewer uses `updateDoors` and a separate guided lift timeline. Use only one driving clock for each mechanism.
+- `dispose()` detaches the root and releases its original render resources. Host additions, lighting extensions and the renderer remain the host's responsibility.
+
+## Entry points
+
+| Import suffix | Contents |
+| --- | --- |
+| Main entry | `createCampus`, `modelRevision`, `entries`, `levelEntries`, `Campus` |
+| `/core` | EC-LOCAL site data, floor plates, geometry helpers and layer types without a renderer |
+| `/three` | Campus factory, coordinate transforms, white materials and geometry helpers |
+| `/architecture`, `/landscape` | Frame, façade, tree, outdoor spaces and drainage |
+| `/interactions`, `/spatial` | Door and lift components, collision map, destinations, floors and stairs |
+| `/systems` | Service shafts, plumbing and ventilation routes |
+| `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |
+
+Environmental results use the original illustrative assumptions. They support design comparisons. The package version and model revision are independent.

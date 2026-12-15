@@ -1,0 +1,42 @@
+{
+  "name": "@aesircodeworks/architectural-viewer",
+  "version": "3.11.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs",
+    "plans": "node scripts/plans.mjs",
+    "test:circulation": "node tests/circulation.mjs",
+    "test:frame": "node tests/frame.mjs",
+    "test:vertical": "node tests/vertical.mjs",
+    "test:envelope": "node tests/envelope.mjs",
+    "test:tree": "node tests/tree.mjs",
+    "test:energy": "node tests/energy.mjs",
+    "test:water": "node tests/water.mjs",
+    "test:lighting": "node tests/lighting.mjs",
+    "test:landscape": "node tests/landscape.mjs",
+    "test:lighting-controls": "node tests/lighting-controls.mjs",
+    "test:climate": "node tests/climate.mjs"
+  },
+  "dependencies": {
+    "@aesircodeworks/eco-campus": "0.1.0",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "lucide": "^0.544.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

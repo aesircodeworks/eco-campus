@@ -1,0 +1,157 @@
+import { lift, liftStops } from '../../spatial/collision/layout.js'
+
+export const lobbyX = -9.59
+const waitingX = lobbyX + 0.38
+const carX = lift.x - 0.21
+export const ease = (t: number) => t * t * (3 - 2 * t)
+type Phase =
+  | 'parked'
+  | 'travel'
+  | 'opening'
+  | 'open'
+  | 'boarding'
+  | 'inside'
+  | 'closing'
+  | 'leaving'
+  | 'shutting'
+
+// One visitor, one request at a time. Door leaves and passenger view are driven
+// by a single clock. The walking collision map never grants access to an empty shaft.
+export class Elevator {
+  phase: Phase = 'parked'
+  stop = 0
+  target = 0
+  z = liftStops[0].z
+  door = 0
+  aboard = false
+  private time = 0
+  private duration = 0
+  private queued: number | null = null
+  get floor() {
+    return liftStops[this.stop].id
+  }
+  get moving() {
+    return this.duration > 0
+  }
+  get progress() {
+    return this.duration ? Math.min(1, this.time / this.duration) : 0
+  }
+  openingAt(index: number) {
+    return index === this.stop ? this.door : 0
+  }
+  private start(phase: Phase, duration = 0) {
+    this.phase = phase
+    this.time = 0
+    this.duration = duration
+  }
+  private dispatch() {
+    const distance = Math.abs(liftStops[this.target].z - this.z)
+    if (distance) this.start('travel', 1 + distance / 3.6)
+    else this.start('opening', 1.02)
+  }
+  call(level: string | number) {
+    const index = typeof level === 'string' ? liftStops.findIndex((p) => p.id === level) : level
+    if (!liftStops[index] || this.phase !== 'parked') return false
+    this.target = index
+    this.dispatch()
+    return true
+  }
+  board() {
+    if (this.phase !== 'open') return false
+    this.start('boarding', 2.4)
+    return true
+  }
+  go(level: string | number) {
+    const index = typeof level === 'string' ? liftStops.findIndex((p) => p.id === level) : level
+    if (!liftStops[index] || index === this.stop) return false
+    if (this.phase === 'open') {
+      this.queued = index
+      return this.board()
+    }
+    if (this.phase !== 'inside') return false
+    this.target = index
+    this.start('closing', 1.02)
+    return true
+  }
+  leave() {
+    if (this.phase !== 'inside') return false
+    this.start('leaving', 1.5)
+    return true
+  }
+  // Leaving the guided view parks the model at the last completed stop.
+  reset() {
+    this.queued = null
+    this.aboard = false
+    this.target = this.stop
+    this.z = liftStops[this.stop].z
+    this.door = 0
+    this.start('parked')
+  }
+  tick(dt: number) {
+    if (!this.moving) return false
+    this.time += dt
+    const t = ease(this.progress)
+    switch (this.phase) {
+      case 'travel':
+        this.z = liftStops[this.stop].z * (1 - t) + liftStops[this.target].z * t
+        break
+      case 'opening':
+        this.door = t
+        break
+      case 'shutting':
+      case 'closing':
+        this.door = 1 - t
+        break
+    }
+    if (this.progress < 1) return true
+    const rest = this.time - this.duration
+    switch (this.phase) {
+      case 'boarding':
+        this.aboard = true
+        this.start('inside')
+        if (this.queued !== null) this.go(this.queued)
+        this.queued = null
+        break
+      case 'closing':
+        this.dispatch()
+        break
+      case 'travel':
+        this.stop = this.target
+        this.start('opening', 1.02)
+        break
+      case 'opening':
+        this.start(this.aboard ? 'inside' : 'open')
+        break
+      case 'leaving':
+        this.aboard = false
+        this.start('shutting', 1.02)
+        break
+      case 'shutting':
+        this.start('parked')
+        break
+    }
+    if (rest > 0) this.tick(rest)
+    return true
+  }
+  // Walk through the open doorway before turning to face the atrium.
+  view(lobby: number) {
+    const p = this.progress
+    let x = this.aboard ? carX : waitingX,
+      turn = this.aboard ? 1 : 0
+    if (this.phase === 'boarding') {
+      x = waitingX + (carX - waitingX) * ease(Math.min(1, p / 0.66))
+      turn = ease(Math.max(0, (p - 0.5) * 2))
+    } else if (this.phase === 'leaving') x = carX + (lobbyX - carX) * ease(p)
+    else if (this.phase === 'shutting' || this.phase === 'parked') {
+      turn = 1
+      x = lobbyX
+    }
+    return {
+      x,
+      y: 0,
+      z: this.aboard ? this.z : liftStops[lobby].z,
+      yaw: Math.PI * (turn - 0.5),
+      pitch: -0.11,
+    }
+  }
+}

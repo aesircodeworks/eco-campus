@@ -1,0 +1,408 @@
+#lighting[aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
+}
+#lighting.timeActive[aria-pressed='false'] {
+  color: #835016;
+  background: #fff3da;
+  border-color: #e9ce9b;
+}
+.lighting #sidebar > section:not(#lightPanel) {
+  display: none;
+}
+.lighting #sidebar {
+  max-height: calc(100% - 55px);
+  z-index: 3;
+}
+.lighting #labels,
+.lighting .deckTag,
+.lighting #hint {
+  display: none;
+}
+#lightPanel {
+  width: 264px;
+  max-width: calc(100vw - 26px);
+  font-size: 13px;
+}
+.lightHeader,
+#lightFold,
+#solarReadout,
+#sunInfo,
+#sunLegend,
+#timeAxis {
+  display: flex;
+  align-items: center;
+}
+.lightHeader {
+  padding: 0 9px 0 14px;
+}
+#lightFold {
+  height: 46px;
+  font-weight: 680;
+  font-size: 14px;
+  gap: 9px;
+  flex: 1;
+  justify-content: flex-start;
+}
+#lightFold span,
+#circuitToggle span,
+#circuitToggle i {
+  display: flex;
+}
+#lightChevron {
+  margin-left: auto;
+}
+#smallClock {
+  font:
+    500 12px Plex,
+    monospace;
+  color: #587169;
+}
+#lightFold[aria-expanded='true'] #smallClock {
+  display: none;
+}
+#lightClose {
+  width: 29px;
+  height: 29px;
+  margin-left: 6px;
+  border-radius: 8px;
+  color: #63736c;
+}
+#lightChevron svg,
+#lightClose svg,
+#circuitToggle i svg {
+  width: 15px;
+  height: 15px;
+}
+#lightFold[aria-expanded='false'] #lightChevron,
+#circuitToggle[aria-expanded='false'] i {
+  transform: rotate(180deg);
+}
+#lightPanel:has(#lightBody[hidden]) {
+  width: 222px;
+}
+#lightBody {
+  border-top: 1px solid var(--line);
+  padding: 12px;
+}
+#lightPanel select {
+  background-color: white;
+  color: var(--green);
+  border: 1px solid #d4dfd9;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 540;
+  font-size: 12px;
+  padding: 0 7px;
+  height: 32px;
+  cursor: pointer;
+}
+#lightView {
+  width: 100%;
+}
+#lightPanel .skinViews {
+  margin: 10px 0;
+}
+#lightPanel .skinViews button {
+  height: 29px;
+  font-size: 12px;
+}
+#skyCard {
+  border-radius: 11px;
+  background: linear-gradient(165deg, #fff5df, #faf6e9 50%, #f2f3ed);
+  padding: 10px 10px 8px;
+  color: #4b4936;
+}
+.afterDark #skyCard {
+  color: #fff8eb;
+  background: linear-gradient(155deg, #22334b, #40516b);
+}
+#solarReadout {
+  gap: 8px;
+  justify-content: space-between;
+}
+#sunMetrics {
+  font:
+    500 10.8px Plex,
+    monospace;
+  letter-spacing: -0.36px;
+}
+#sunTime {
+  font-size: 23px;
+  font-weight: 630;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+#playSun {
+  color: white;
+  background: var(--green);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+#playSun svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.afterDark #playSun {
+  background: #fff2d6;
+  color: #20334b;
+}
+#sunScrub {
+  display: block;
+  position: relative;
+  height: 50px;
+  cursor: ew-resize;
+}
+#sunScrub svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#solarTime {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+  margin: 0;
+  touch-action: pan-y;
+}
+#sunScrub:focus-within {
+  border-radius: 7px;
+  outline: 1px solid #5d8376;
+}
+#timeAxis {
+  font:
+    500 10px Plex,
+    monospace;
+  justify-content: space-between;
+  margin: -4px 6% 0 1%;
+}
+.studio :is(#sunBall, #sunLine) {
+  display: none;
+}
+.studio #skyCard {
+  background: #edf1ee;
+  color: #4d6254;
+}
+#sunInfo {
+  margin: 9px 0;
+  justify-content: space-between;
+  gap: 4px;
+}
+#sunInfo select {
+  padding: 0 3px;
+  font-size: 11.5px;
+  height: 29px;
+  max-width: 111px;
+}
+#dayBounds {
+  font:
+    500 11px Plex,
+    monospace;
+  white-space: pre;
+  color: #52665c;
+  letter-spacing: -0.24px;
+}
+#sunSwitches,
+#lightControl {
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+  margin-top: 6px;
+}
+#lightPanel button[role='switch'],
+#circuitToggle {
+  width: 100%;
+  height: 34px;
+  justify-content: flex-start;
+  font-weight: 510;
+  border-radius: 6px;
+  padding: 0 3px;
+}
+#lightPanel button[role='switch'] svg,
+#circuitToggle span svg {
+  width: 16px;
+  color: #527163;
+}
+#lightPanel button[role='switch']:hover,
+#lightClose:hover,
+#circuitToggle:hover {
+  background: #eef3ee;
+}
+#sunLegend {
+  padding: 7px;
+  justify-content: space-around;
+  font-size: 12px;
+}
+#sunLegend span:before {
+  display: inline-block;
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #f5c371;
+  margin-right: 6px;
+}
+#sunLegend span + span:before {
+  background: #819ba8;
+}
+#circuitToggle {
+  font-weight: 620;
+}
+#lampState {
+  margin-left: auto;
+  font-family: Plex, monospace;
+  font-weight: 500;
+  color: #577366;
+}
+#lightControl .skinViews {
+  margin: 3px 0 5px;
+}
+#lightNote {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #5f7068;
+  padding: 6px 4px 0;
+}
+.darkSky :is(#position, #scale) {
+  color: #fff;
+  text-shadow: 0 1px 3px #132134;
+}
+.darkSky #scale {
+  border-color: white;
+}
+#lightPanel [hidden] {
+  display: none !important;
+}
+@media (max-width: 1870px) {
+  .actions .outline {
+    margin-right: 0;
+  }
+}
+@media (max-width: 1770px) {
+  #capture span,
+  #services span {
+    display: none;
+  }
+}
+@media (max-width: 1640px) {
+  #structure span,
+  #structure svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 1560px) {
+  #envelope span {
+    display: none;
+  }
+}
+@media (max-width: 1440px) {
+  #landscape span {
+    display: none;
+  }
+}
+@media (max-width: 1320px) {
+  #lighting span {
+    display: none;
+  }
+}
+@media (max-width: 1240px) {
+  header .model-name {
+    display: none;
+  }
+  header nav button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 1110px) {
+  header .revision,
+  header nav button svg {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .actions .outline,
+  .actions button.icon {
+    width: 32px;
+    margin-right: 0;
+    padding: 0;
+  }
+  .actions {
+    gap: 1px;
+  }
+  header nav button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 810px) {
+  header nav button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .actions .outline,
+  .actions button.icon {
+    width: 29px;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .lighting #sidebar {
+    max-height: calc(100% - 79px);
+  }
+  #lightPanel:has(#lightBody[hidden]) {
+    width: 198px;
+  }
+  #lightFold {
+    height: 39px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #lightPanel:not(:has(#lightBody[hidden])) {
+    box-shadow: 0 5px 24px #0c231e30;
+  }
+  .lighting:has(#lightFold[aria-expanded='true']) :is(#scale, #stick, #position) {
+    display: none;
+  }
+  #lightPanel button[role='switch'] {
+    height: 36px;
+  }
+}
+@media (max-width: 435px) {
+  .identity h1 {
+    font-size: 16px;
+  }
+  .identity {
+    gap: 4px;
+  }
+  header {
+    padding: 0 8px;
+  }
+  .actions {
+    gap: 0;
+  }
+  .actions .outline,
+  .actions button.icon {
+    width: 28px;
+  }
+}
+@media (max-width: 387px) {
+  .identity .mark {
+    display: none;
+  }
+  .actions .outline,
+  .actions button.icon {
+    width: 27px;
+  }
+}
+@media (max-width: 330px) {
+  .actions .outline,
+  .actions button.icon {
+    width: 25px;
+  }
+  .identity h1 {
+    font-size: 14px;
+  }
+}

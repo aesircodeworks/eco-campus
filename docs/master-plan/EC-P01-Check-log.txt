@@ -1,0 +1,94 @@
+Eco Campus P01 / Correction 1 / Digital coordination checks
+Saved artifacts checked independently of the generator. No engineering or regulatory assessment.
+
+PASS   P01 correction 1, right-handed EC-LOCAL metres with Z up and Y-up transform (X, Z, -Y)
+PASS   180 × 160 m extent and full 10 m grid
+PASS   37 unique control IDs in both JSON and CSV
+PASS   All CSV coordinates, grids, names and roles agree with JSON. 35 locations with O, B01 and B01-L00 coincident
+PASS   Registration baselines, tree top, D01 apex and J09 dome center 10 m south of O
+PASS   Nine ground allocations and the D01 overlay in the schedule
+PASS   Schedule coordinates, diameters, levels and analytic net areas including the separate dome projection
+PASS   All 13 path IDs in JSON and CSV
+PASS   Path names, types, widths, lengths, endpoints, Z, samples and site gate connections
+PASS   Valid connected paving polygon with closed rings and both gates
+PASS   All ground allocations within the site and mutually separated
+PASS   Paving excludes allocations within 0.001 m² and stays over 1 m from each basin
+PASS   Program area from analytic radii within 0.00051 m²
+PASS   Open water area from analytic radii within 0.00051 m²
+PASS   Serialized paving measures 1,583.035 m² within 0.001 m²
+PASS   Polygonal landscape 23,593.2992 m² vs reported 23,593.138 m². Difference +0.1612 m² within 0.20 m²
+PASS   Rounded budget agrees with independently measured site area within 0.002 m²
+PASS   Every path connects to arrival and lies on the serialized paving
+PASS   E01 through E08 including B01 north service threshold on P13
+PASS   E01 on P03 at B01 with 6 m paved interface
+PASS   E02 on P08 at B02 with 3 m paved interface
+PASS   E03 on P09 at B03 with 3 m paved interface
+PASS   E04 on P10 at B04 with 3 m paved interface
+PASS   E05 on P11 at B05 with 3 m paved interface
+PASS   E06 on P04 at B06 with 4 m paved interface
+PASS   E07 on P12 at B07 with 3 m paved interface
+PASS   E08 on P13 at B01 with 5 m paved interface
+PASS   Allocation tops inside D01 with minimum vertical envelope gap 12.77 m
+PASS   Tree cylinder under D01 with minimum vertical gap 8.57 m
+PASS   All five B01 plate datums
+PASS   L00 axis, contained tree opening and D01 clearance
+PASS   L01 axis, contained tree opening and D01 clearance
+PASS   L02 axis, contained tree opening and D01 clearance
+PASS   L03 axis, contained tree opening and D01 clearance
+PASS   RF axis, contained tree opening and D01 clearance
+PASS   Site reopens as R2013 DXF, clean audit, decimal metres with origin unchanged
+PASS   Heights-3D reopens as R2013 DXF, clean audit, decimal metres with origin unchanged
+PASS   All three measured DXF dimensions match the site and D01
+PASS   S-BOUNDARY closed LWPOLYLINE geometry matches the JSON coordinates
+PASS   L-PAVE closed LWPOLYLINE geometry matches the JSON coordinates
+PASS   S-BOUNDARY closed POLYLINE geometry matches the JSON coordinates
+PASS   L-PAVE closed POLYLINE geometry matches the JSON coordinates
+PASS   Two east-facing A-A section arrows
+PASS   Plan control markers agree with all 13 applicable locations
+PASS   3D control markers agree with all 35 applicable locations
+PASS   Eight plan entry circles and IDs including E08
+PASS   2D circles, lines and route polylines at Z 0
+PASS   All thirteen CAD centerlines match sampled lines, circle and arc parameters
+PASS   D01 spring circle matches J09 in both DXFs
+PASS   B01 upper projections, plate edges and openings on all five levels
+PASS   B01 plan footprint and 3D limiting levels
+PASS   B02 plan footprint and 3D limiting levels
+PASS   B03 plan footprint and 3D limiting levels
+PASS   B04 plan footprint and 3D limiting levels
+PASS   B05 plan footprint and 3D limiting levels
+PASS   B06 plan footprint and 3D limiting levels
+PASS   B07 plan footprint and 3D limiting levels
+PASS   W01 plan footprint and 3D limiting levels
+PASS   W02 plan footprint and 3D limiting levels
+PASS   L-TREE rings and vertical limits match JSON crown base, top and radius
+PASS   Wireframe spans -1.50 to +48.00 m
+PASS   Three A2 landscape sheets. PDF coordinate tolerance 0.002 mm
+PASS   MP-01 four Liberation typefaces
+PASS   MP-01 scale bar, 5 blocks and tick labels from 0 to 50 m across 100 mm
+PASS   MP-01 site boundary at 1:500 measures 360 × 320 mm
+PASS   MP-01 all allocation IDs in both viewport and schedule, D01 and E08 located on map
+PASS   MP-01 eight oriented entry symbols and service note
+PASS   MP-01 site and D01 projected areas agree with dimensions
+PASS   MP-02 four Liberation typefaces
+PASS   MP-02 scale bar, 5 blocks and tick labels from 0 to 50 m across 100 mm
+PASS   MP-02 site boundary at 1:500 measures 360 × 320 mm
+PASS   MP-02 all allocation IDs in both viewport and schedule, D01 and E08 located on map
+PASS   MP-02 eight oriented entry symbols and service note
+PASS   MP-03 four Liberation typefaces
+PASS   MP-03 scale bar, 4 blocks and tick labels from 0 to 40 m across 100 mm
+PASS   MP-03 ground profile span and forum depth at 1:400
+PASS   MP-03 D01 projected span and height at equal scales
+PASS   MP-03 crown box matches JSON and CAD, Z +22 to +36 m, 80 × 35 mm on paper
+PASS   MP-03 paving matches X = 0 polygon cut at Y [-90, -56], [-28, -22], [22, 70] m
+PASS   South paving reaches the E06 forum rim
+PASS   MP-03 floor plate edges, openings and elevations
+PASS   MP-03 all thirteen walk IDs and widths match JSON
+PASS   MP-01 RGB preview at 100 dpi, 2339 × 1654 px
+PASS   PNG pixels match a fresh PDFium raster of saved MP-01 exactly
+
+84 checks passed.
+
+COORDINATE   B01 L01 plate Z +5.00 m projects over 4.82 m² of W02 and 0.11 m² of paving.
+COORDINATE   B01 L02 plate Z +10.00 m projects over 12.93 m² of W01 and 10.76 m² of paving.
+COORDINATE   B01 to nearest basin at grade 0.578 m polygonal and 0.5768 m analytic. P03 passes below L02.
+P02 review of structure, roots, headroom and drainage is pending. Plate datums exclude slab depth and services.

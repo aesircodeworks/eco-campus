@@ -165,12 +165,15 @@ export class Elevator {
     if (this.progress < 1) return true
     const rest = this.time - this.duration
     switch (this.phase) {
-      case 'boarding':
+      case 'boarding': {
+        // Phase listeners may save state synchronously. Only boarding owns the queue.
+        const destination = this.queued
+        this.queued = null
         this.aboard = true
         this.start('inside')
-        if (this.queued !== null) this.go(this.queued)
-        this.queued = null
+        if (destination !== null) this.go(destination)
         break
+      }
       case 'closing':
         this.dispatch()
         break

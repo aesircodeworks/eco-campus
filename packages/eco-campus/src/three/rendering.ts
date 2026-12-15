@@ -43,7 +43,7 @@ export function sceneCost(root: Group, visibleOnly = true) {
 
 export function rendering(root: Group, exterior: Group, levels: Group[], options: RenderOptions) {
   const targets = buildings
-    .filter((b) => b.id !== 'B01' && b.id.startsWith('B'))
+    .filter((b) => b.id !== 'B01' && b.id !== 'B06' && b.id.startsWith('B'))
     .flatMap((b) => {
       const node = exterior.children.find((x) => x.name === b.id)
       return node ? [{ node, b }] : []
@@ -59,6 +59,7 @@ export function rendering(root: Group, exterior: Group, levels: Group[], options
       : null
   if (proxies) {
     proxies.name = 'Distant massing'
+    proxies.castShadow = proxies.receiveShadow = true
     proxies.visible = false
     proxies.count = 0
     exterior.add(proxies)
@@ -67,58 +68,86 @@ export function rendering(root: Group, exterior: Group, levels: Group[], options
   // for hit resolution instead of using the original building indices.
   const proxyIds: string[] = []
   const matrix = new Matrix4()
-  const hidden = new Set<Object3D>()
-  function hide(o: Object3D) {
-    if (o.visible) {
-      hidden.add(o)
-      o.visible = false
+  let hidden = new Set<Object3D>()
+  // Compare the final selection. Identical focus calls should not invalidate
+  // shadow maps, even though a pavilion can switch from proxy to fully culled.
+  function apply(next: Set<Object3D>, massing: typeof targets) {
+    let changed = false
+    for (const node of hidden) {
+      if (next.has(node)) continue
+      node.visible = true
+      changed = true
     }
+    for (const node of next) {
+      if (!node.visible) continue
+      node.visible = false
+      changed = true
+    }
+    hidden = next
+    if (
+      proxies &&
+      (massing.length !== proxyIds.length || massing.some(({ b }, i) => b.id !== proxyIds[i]))
+    ) {
+      changed = true
+      proxyIds.length = 0
+      for (const { b } of massing) {
+        matrix.makeScale(b.radius, b.radius, b.top_z - b.base_z)
+        matrix.setPosition(b.x, b.y, (b.top_z + b.base_z) / 2)
+        proxies.setMatrixAt(proxyIds.length, matrix)
+        proxyIds.push(b.id)
+      }
+      proxies.count = proxyIds.length
+      proxies.visible = proxies.count > 0
+      proxies.instanceMatrix.needsUpdate = true
+      proxies.computeBoundingSphere()
+    }
+    return changed
   }
   function reset() {
-    for (const obj of hidden) obj.visible = true
-    hidden.clear()
-    proxyIds.length = 0
-    if (proxies) {
-      proxies.visible = false
-      proxies.count = 0
-    }
+    if (!hidden.size && !proxyIds.length) return false
+    return apply(new Set(), [])
   }
   function focus(
     at: Position,
     { detailDistance = 35, farDistance = Infinity, floorRadius = Infinity }: FocusOptions = {},
   ) {
     if (
-      !Number.isFinite(at.x + at.y + at.z) ||
-      ![detailDistance, farDistance, floorRadius].every((n) => n >= 0)
+      ![at.x, at.y, at.z].every(Number.isFinite) ||
+      ![detailDistance, farDistance, floorRadius].every((n) => typeof n === 'number' && n >= 0)
     )
       throw new RangeError('Invalid visibility bounds')
-    reset()
-    for (const { node, b } of targets) {
-      if (!node.visible) continue
+    // Isolated and study modes own their selection. Only campus and walk
+    // show the exterior context and support distance culling.
+    if (!exterior.visible) return reset()
+    const next = new Set<Object3D>()
+    const massing: typeof targets = []
+    for (const target of targets) {
+      const { node, b } = target
+      if (!node.visible && !hidden.has(node)) continue
       const distance = Math.hypot(at.x - b.x, at.y - b.y) - b.radius
-      if (distance > farDistance) {
-        hide(node)
-        continue
+      if (distance > farDistance) next.add(node)
+      else if (proxies && distance > detailDistance && b.top_z > 0) {
+        next.add(node)
+        massing.push(target)
       }
-      if (!proxies || distance <= detailDistance || b.top_z <= 0) continue
-      hide(node)
-      matrix.makeScale(b.radius, b.radius, b.top_z - b.base_z)
-      matrix.setPosition(b.x, b.y, (b.top_z + b.base_z) / 2)
-      proxies.setMatrixAt(proxies.count++, matrix)
-      proxyIds.push(b.id)
     }
-    if (proxies && proxies.count) {
-      proxies.visible = true
-      proxies.instanceMatrix.needsUpdate = true
-      proxies.computeBoundingSphere()
+    if (floorRadius !== Infinity) {
+      const nearest = plates.reduce(
+        (best, p, i) => (Math.abs(p.z - at.z) < Math.abs(plates[best].z - at.z) ? i : best),
+        0,
+      )
+      const { center, radius, opening_center, opening_radius } = plates[nearest]
+      if (
+        Math.hypot(at.x - center[0], at.y - center[1]) <= radius &&
+        Math.hypot(at.x - opening_center[0], at.y - opening_center[1]) >= opening_radius
+      ) {
+        levels.forEach((node, i) => {
+          if ((node.visible || hidden.has(node)) && Math.abs(i - nearest) > floorRadius)
+            next.add(node)
+        })
+      }
     }
-    const nearest = plates.reduce(
-      (best, p, i) => (Math.abs(p.z - at.z) < Math.abs(plates[best].z - at.z) ? i : best),
-      0,
-    )
-    levels.forEach((node, i) => {
-      if (Math.abs(i - nearest) > floorRadius) hide(node)
-    })
+    return apply(next, massing)
   }
   return {
     api: { focus, reset, stats: (visibleOnly = true) => sceneCost(root, visibleOnly) },

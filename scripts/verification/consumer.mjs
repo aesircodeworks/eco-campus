@@ -90,12 +90,16 @@ try {
     join(dir, 'check.ts'),
     `
     ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
-    import { createCampus, type Campus } from '@aesircodeworks/eco-campus'
+    import { createCampus, type Campus, type RenderOptions, type FocusOptions } from '@aesircodeworks/eco-campus'
     import { plates } from '@aesircodeworks/eco-campus/core'
     import { world } from '@aesircodeworks/eco-campus/three'
     import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
     import { Scene } from 'three'
-    const campus: Campus = createCampus()
+    const options: RenderOptions = { distantMassing: true }
+    const focus: FocusOptions = { detailDistance: 0 }
+    const campus: Campus = createCampus({}, options)
+    const changed: boolean = campus.rendering.focus(campus.spawns.get('south-entrance')!.position, focus)
+    if (!changed || !campus.rendering.reset()) throw Error('Visibility signal failed')
     const scene = new Scene()
     scene.add(campus.root)
     if (campus.root.parent !== scene) throw Error('Scene attachment failed')

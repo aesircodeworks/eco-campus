@@ -38,9 +38,9 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
   root.name = 'Eco Campus'
   root.rotation.x = -Math.PI / 2
   const exterior = group(root, 'Campus')
-  const ground = makeGround(exterior)
   const omit = new Set(renderOptions.omit)
-  if (!omit.has('pavilions')) buildingsModel(exterior)
+  const ground = makeGround(exterior, !omit.has('dome'))
+  buildingsModel(exterior, !omit.has('pavilions'))
   const { tree, slice, caps, leaves, buttresses, sectionRoots } = centralTree(root)
   const botany = { section: false, foliage: true, roots: true, planting: true }
   const trees = omit.has('groves') ? group(exterior, 'groves (omitted)') : landscape(exterior)
@@ -82,7 +82,11 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     split = false,
     isolated = false,
     active = 0,
-    selectedPlate = -1
+    selectedPlate = -1,
+    showShaft = true
+  function syncCar() {
+    shaft.sync(showShaft && (!isolated || shaft.elevator.stop === active))
+  }
   const { api: visibility, proxies, proxyIds } = rendering(root, exterior, levels, renderOptions)
   const activeLayers = { ...normalLayers, ...options }
   function sync(
@@ -93,7 +97,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     heading = 0,
     { stairStudy = false, seeBelow = false }: { stairStudy?: boolean; seeBelow?: boolean } = {},
   ) {
-    visibility.reset()
+    const visibilityChanged = visibility.reset()
     Object.assign(activeLayers, layers)
     active = index
     split = mode === 'exploded'
@@ -115,9 +119,8 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
         (cut.visible = i === index && stairStudy && mode === 'orbit' && !frame.state.active),
     )
     frame.sync(mode, index, amount)
-    shaft.sync(
-      !botanical && !frame.state.active && !split && (!isolated || shaft.elevator.stop === index),
-    )
+    showShaft = !botanical && !frame.state.active && !split
+    syncCar()
     if (frame.state.active) {
       exterior.visible =
         tree.visible =
@@ -129,7 +132,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
       levels.forEach((l) => (l.visible = false))
       studio.visible = true
       studio.position.z = isolated && index > 0 ? plates[index - 1].z - 0.06 : -1.46
-      return false
+      return visibilityChanged
     }
     exterior.visible = context
     studio.visible = !context
@@ -190,7 +193,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
       if (split && services.filter !== 'off') p.visible = false
       if (old !== p.visible) changed = true
     }
-    return changed
+    return changed || visibilityChanged
   }
   function highlight(item?: Entry) {
     selectedPlate = plates.findIndex((p) => p.id === item?.id)
@@ -250,7 +253,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
       throw new RangeError('Expected non-negative seconds')
     const doorsChanged = updateDoors(seconds, 'envelope')
     const carChanged = shaft.elevator.tick(seconds)
-    if (carChanged) shaft.sync(shaft.car.visible)
+    if (carChanged) syncCar()
     return doorsChanged || carChanged
   }
 
@@ -269,7 +272,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     ...persistence(doors, shaft.elevator, interactions, () => {
       for (const entry of envelope.doors) entry.position()
       for (const room of roomDoors) room.position()
-      shaft.sync(shaft.car.visible)
+      syncCar()
     }),
     ...metadata,
     ...interactions.api,

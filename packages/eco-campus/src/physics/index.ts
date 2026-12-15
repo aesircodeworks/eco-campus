@@ -84,7 +84,12 @@ export function collisionData(
       height: 2.34,
     })
   }
-  const fractions = new Map(portals.map((p) => [p.id, doors.get(p.id.replace(/^door:/, ''))!]))
+  const fractions = new Map<string, Slide>()
+  for (const p of portals) {
+    const controller = doors.get(p.id.replace(/^door:/, ''))
+    if (!controller) throw new Error('Missing door controller for ' + p.id)
+    fractions.set(p.id, controller)
+  }
   const landings = liftStops.map((p) => ({
     id: 'lift:' + p.id,
     center: point(lift.x + lift.w / 2 - 0.134, lift.y, p.z),

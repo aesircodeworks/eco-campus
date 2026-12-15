@@ -39,10 +39,12 @@ export class Elevator {
   openingAt(index: number) {
     return index === this.stop ? this.door : 0
   }
-  private start(phase: Phase, duration = 0) {
+  onPhaseChange?: () => void
+  private start(phase: Phase, duration = 0, silent = false) {
     this.phase = phase
     this.time = 0
     this.duration = duration
+    if (!silent) this.onPhaseChange?.()
   }
   private dispatch() {
     const distance = Math.abs(liftStops[this.target].z - this.z)
@@ -54,6 +56,11 @@ export class Elevator {
     if (!liftStops[index] || this.phase !== 'parked') return false
     this.target = index
     this.dispatch()
+    return true
+  }
+  dismiss() {
+    if (this.phase !== 'open' || this.aboard) return false
+    this.start('shutting', 1.02)
     return true
   }
   board() {

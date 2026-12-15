@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.3.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.4.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.3.0 by name.
+After the public npm release, install version 0.4.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.3.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.4.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -104,3 +104,9 @@ Radius queries measure 3D distance to anchors. Use `Infinity` to return every ma
 `campus.physics.staticShapes()` exports EC-LOCAL support-room ceiling and lamp boxes in `ceilings`, plan obstacle boxes (full sizes, yaw radians), footprint discs, trunks, slabs with openings and stair sectors. Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
 
 `physics.clear(feet, {radius:0.3,height:1.8})` checks standing clearance near a walking surface. Pass true as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response.
+
+## Interaction commands
+
+`nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01','open')` and advance the host clock with `update(seconds)`. Rejected actions return false. The caller decides reach and line of sight. An entrance opened by command remains open across walking and viewer ticks until closed. A nearby visitor can still trigger automatic opening. Call the elevator at `lift:L00`, then `board` at the same stop or `dismiss` the empty car. Once inside, use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
+
+`events.on('door:opened', handler)` returns an unsubscribe function. Events contain type and entityId. Door completion and closure (`door:closed`) fire at the end of `updateDoors`, including calls made by `update`. Lift phase changes emit synchronously during commands and ticks, including direct elevator calls. The `lift:changed` entity identifies the last completed stop. The payload also contains `phase` and `target`. Listener exceptions are logged independently and disposal disables subscriptions. `configure({storm:60, lighting:'auto'})` sets package study inputs (0–100 mm daily storm depth) and emits `controls:changed` only for changed values. The architectural viewer maintains independent climate and lighting panel state. Read a copy with `controls()`. The host renders lights and decides how to apply the study.

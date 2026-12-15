@@ -1,3 +1,4 @@
+import { commands } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
 import { worldMetadata } from './spatial/world.js'
 import { retainResources } from './three/resources.js'
@@ -232,6 +233,7 @@ export function campus(options: Partial<LayerState> = {}) {
     for (const room of roomDoors) {
       if (room.tick(seconds, mode === 'walk' ? feet : undefined)) changed = true
     }
+    interactions.observe()
     return changed
   }
 
@@ -245,10 +247,17 @@ export function campus(options: Partial<LayerState> = {}) {
     return doorsChanged || carChanged
   }
 
-  const dispose = retainResources(root)
+  const metadata = worldMetadata(layout, activeLayers)
+  const interactions = commands(metadata, doors, shaft.elevator)
+  const release = retainResources(root)
+  const dispose = () => {
+    interactions.dispose()
+    release()
+  }
   return {
     physics: collisionData(layout, activeLayers, doors, shaft.elevator),
-    ...worldMetadata(layout, activeLayers),
+    ...metadata,
+    ...interactions.api,
     doors,
     elevator: shaft.elevator,
     update,

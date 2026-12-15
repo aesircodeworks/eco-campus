@@ -1,5 +1,9 @@
 # Eco Campus change log
 
+## 0.4.0 · Interaction discovery, commands and events
+
+Discover nearby interactions and operate doors, the elevator and environmental controls through a typed command and event API.
+
 ## 0.3.0 · Portable collision shapes and character clearance
 
 Add engine-neutral collision data, moving panel and elevator shapes, and configurable clearance queries without linking a physics engine.

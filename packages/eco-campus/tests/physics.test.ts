@@ -1,3 +1,4 @@
+import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createCampus } from '@aesircodeworks/eco-campus'
@@ -77,6 +78,64 @@ test('Rotated support room ceilings and lamps limit standing height on each stor
       assert.ok(!c.physics.clear(z, { radius: 0.217, height: 3.11 }), z.id)
     }
     assert.ok(c.physics.clear({ x: -9.59, y: 0, z: 5 }, { radius: 0.217, height: 4 }))
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Check slab lips even on the roof flight and scale the outside margin with radius', () => {
+  const c = createCampus()
+  try {
+    const a = -0.54 + 0.005
+    for (const base of [0, 15]) {
+      const at = { x: 9.41 * Math.cos(a), y: 9.41 * Math.sin(a), z: base + 5 / 28 }
+      assert.ok(c.physics.clear(at))
+      assert.ok(!c.physics.clear(at, { radius: 0.217, height: 4.5 }))
+    }
+    assert.equal(c.layout.surface(10.67, 0, 5, { ...normalLayers }, 0.5), null)
+    assert.ok(!c.physics.clear({ x: 10.67, y: 0, z: 5 }, { radius: 0.5, height: 1.8 }))
+  } finally {
+    c.dispose()
+  }
+})
+test('Retracted multi-track panels stay inside pockets and exterior walls reach the slab', () => {
+  const c = createCampus()
+  try {
+    for (const d of c.doors.values()) d.open()
+    c.update(2)
+    const shapes = c.physics.dynamicShapes()
+    for (const portal of c.physics.portals) {
+      const leaf = shapes.find((b) => b.id === portal.id + ':1')!
+      const u = Math.hypot(leaf.center.x - portal.center.x, leaf.center.y - portal.center.y)
+      assert.ok(Math.abs(u - leaf.size.x / 2 - portal.width / 2) < 1e-8)
+      assert.ok(
+        Math.abs(
+          u +
+            leaf.size.x / 2 -
+            portal.width * (portal.id === 'E01' || portal.id === 'E08' ? 1 : 0.75),
+        ) < 1e-8,
+      )
+    }
+    const fixed = c.physics.staticShapes().boxes.filter((b) => b.kind === 'fixed')
+    assert.ok(fixed.some((b) => b.size.y === 0.13 && b.size.z === 4.57))
+    assert.ok(fixed.some((b) => b.size.y === 0.3 && b.size.z === 4.57))
+  } finally {
+    c.dispose()
+  }
+})
+
+import { collisionData } from '@aesircodeworks/eco-campus/physics'
+test('Incomplete controller maps fail at construction with the missing portal ID', () => {
+  const c = createCampus()
+  try {
+    for (const id of ['D13', 'zone-54']) {
+      const doors = new Map(c.doors)
+      doors.delete(id)
+      assert.throws(
+        () => collisionData(c.layout, normalLayers, doors, c.elevator),
+        new RegExp('Missing door controller for .*' + id),
+      )
+    }
   } finally {
     c.dispose()
   }

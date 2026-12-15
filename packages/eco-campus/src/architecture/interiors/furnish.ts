@@ -309,6 +309,7 @@ export class Kit {
   }
   room(w: number, d: number, shift = 0, rear = 0) {
     this.zone.size = [w, d - shift + rear]
+    this.zone.depthOffset = (shift + rear) / 2
     if (shift)
       this.zone.detail +=
         ' The front moved another ' +

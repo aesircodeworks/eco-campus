@@ -144,19 +144,26 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
   }
   function locate({ x, y, z }: Position) {
     const i = plates.findIndex((p) => Math.abs(p.z - z) < 0.27)
-    const onPlate =
-      i >= 0 &&
-      Math.hypot(x, y) <= edge(i, Math.atan2(y, x)) &&
-      Math.hypot(x, y) >= site.tree.open_radius
-    const building = onPlate
-      ? 'B01'
-      : buildings.find(
-          (b) =>
-            b.id !== 'B01' &&
-            gap(x, y, b.x, b.y) <= b.radius &&
-            z >= b.base_z - 0.01 &&
-            z <= b.top_z + 0.01,
-        )?.id
+    const radius = Math.hypot(x, y)
+    const angle = Math.atan2(y, x)
+    const withinFootprint = (index: number) =>
+      index >= 0 && radius >= plates[index].opening_radius && radius <= edge(index, angle)
+    const onPlate = withinFootprint(i)
+    // A storey occupies the space above its own offset plate. Between floors
+    // the stairs and lift still belong to B01 without selecting a room.
+    const storey = plates.findIndex(
+      (p, index) => z >= p.z && index + 1 < plates.length && z < plates[index + 1].z,
+    )
+    const building =
+      onPlate || withinFootprint(storey)
+        ? 'B01'
+        : buildings.find(
+            (b) =>
+              b.id !== 'B01' &&
+              gap(x, y, b.x, b.y) <= b.radius &&
+              z >= b.base_z - 0.01 &&
+              z <= b.top_z + 0.01,
+          )?.id
     const zones = onPlate
       ? layout.zones.filter((zone) => zone.floor === i && inZone(zone, x, y))
       : []

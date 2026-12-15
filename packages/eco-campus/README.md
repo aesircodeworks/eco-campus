@@ -2,6 +2,27 @@
 
 Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
 
+## P03.12 safety study in the workspace
+
+```ts
+import { createCampus } from '@aesircodeworks/eco-campus'
+import { reviewSafety } from '@aesircodeworks/eco-campus/safety'
+
+const campus = createCampus({}, { safetyStudy: true })
+const review = reviewSafety(campus)
+const { zone } = review.levels[2].zones[0]
+const exit = review.evacuation(zone, 'E01')
+const arrival = review.access(zone, 'E08')
+const west = review.westExit(zone)
+const assisted = review.levels[zone.floor].toBay(zone, 'west')
+console.log(exit.distance, arrival.connected, west?.distance, assisted?.distance)
+campus.dispose()
+```
+
+Enable `safetyStudy` for the revised layout and proposed west tower. The default campus retains its original six constraints for comparison. The option adds physical geometry and review traces. West bridges, stair and waiting areas are design studies outside the original free-walk and navigation meshes. A west trace combines a checked floor approach with explicit bridge and inclined stair centrelines to P05. The assisted trace stops at the turning pad beside the selected bay. The separate east and west approaches are checked with the waiting positions reserved.
+
+Build a review once per furnished layout. It reads EC-LOCAL metres without moving doors or the lift. On each floor the solver floods a 12 cells/m grid, reserves the atrium and stair, includes open leaf pockets and checks shortcuts against rotated footprints. The frozen horizontal audit uses the same solver with its original inputs at 40 cells/m. An interrupted evacuation returns a null distance. Routine lift access yields no course for RF. [Viewer notes and limitations](../../apps/architectural-viewer/README.md#safety--p0312) describe the geometric probes. The simulation engine remains external.
+
 ## Installation
 
 Use an ES module project with Node 24 or a browser bundler such as Vite. The package shares the host's Three.js instance. Use Three.js r180 and the matching declarations for TypeScript.

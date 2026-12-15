@@ -513,7 +513,12 @@ export function explorer(
       } else {
         html += '<p>' + zones[zone][2] + '</p>'
         if (zone === 'C')
-          html += '<a href="#interior">Explore the tree building ' + glyph(ArrowUpRight) + '</a>'
+          html +=
+            '<a href="#interior">Explore the tree building ' +
+            glyph(ArrowUpRight) +
+            '</a><a href="#safety">Review safety ' +
+            glyph(ArrowUpRight) +
+            '</a>'
         else
           html += lots
             .filter((k) => plan.footprints[k].zone === zone)

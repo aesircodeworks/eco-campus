@@ -105,7 +105,7 @@ test('Every lift event during a queued trip yields a restorable snapshot', () =>
   const c = createCampus()
   try {
     const saves: CampusState[] = []
-    c.events.on('lift:changed', () => saves.push(c.getState()))
+    const unsubscribe = c.events.on('lift:changed', () => saves.push(c.getState()))
     assert.ok(c.elevator.call('L00'))
     c.update(2)
     assert.ok(c.elevator.go('L03'))
@@ -115,10 +115,23 @@ test('Every lift event during a queued trip yields a restorable snapshot', () =>
       saves.map((s) => s.lift.phase),
       ['opening', 'open', 'boarding', 'inside', 'closing', 'travel', 'opening', 'inside'],
     )
-    for (const snapshot of saves) {
-      assert.equal(snapshot.lift.queued, snapshot.lift.phase === 'boarding' ? 3 : null)
+    unsubscribe()
+    const arrival = c.getState()
+    const replay: CampusState['lift'][] = []
+    c.events.on('lift:changed', () => replay.push(c.getState().lift))
+    for (const [i, snapshot] of saves.entries()) {
+      replay.length = 0
       c.restoreState(JSON.parse(JSON.stringify(snapshot)))
       assert.deepEqual(c.getState(), snapshot)
+      assert.deepEqual(replay, [])
+      // Starting with boarding, the destination has already been requested.
+      if (i < 2) continue
+      c.update(20)
+      assert.deepEqual(c.getState(), arrival, 'resuming ' + snapshot.lift.phase)
+      assert.deepEqual(
+        replay,
+        saves.slice(i + 1).map((s) => s.lift),
+      )
     }
   } finally {
     c.dispose()

@@ -83,7 +83,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     isolated = false,
     active = 0,
     selectedPlate = -1
-  const visibility = rendering(root, exterior, levels, renderOptions)
+  const { api: visibility, proxies, proxyIds } = rendering(root, exterior, levels, renderOptions)
   const activeLayers = { ...normalLayers, ...options }
   function sync(
     mode: Mode,
@@ -203,7 +203,8 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     )
     contour.scale.setScalar(item.r + Math.min(0.55, 0.05 * item.r))
   }
-  const targets = [...selectable.values()]
+  const targets: T.Object3D[] = [...selectable.values()]
+  if (proxies) targets.push(proxies)
   const ray = new T.Raycaster()
   function pick(camera: T.Camera, coords: T.Vector2) {
     if (frame.state.active) return frame.pick(camera, coords)
@@ -214,7 +215,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     )
     for (const h of hits) {
       let p: T.Object3D | null = h.object,
-        id = ''
+        id = h.object === proxies && h.instanceId !== undefined ? proxyIds[h.instanceId] : ''
       while (p && p.visible) {
         if (garden && p.userData.bed) id ||= p.userData.bed
         if (p.userData.pick && (!p.name.startsWith('zone-') || isolated)) id ||= p.name

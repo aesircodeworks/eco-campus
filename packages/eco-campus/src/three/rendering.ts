@@ -63,6 +63,9 @@ export function rendering(root: Group, exterior: Group, levels: Group[], options
     proxies.count = 0
     exterior.add(proxies)
   }
+  // Focus compacts the instance buffer on every call. Keep the same order
+  // for hit resolution instead of using the original building indices.
+  const proxyIds: string[] = []
   const matrix = new Matrix4()
   const hidden = new Set<Object3D>()
   function hide(o: Object3D) {
@@ -74,6 +77,7 @@ export function rendering(root: Group, exterior: Group, levels: Group[], options
   function reset() {
     for (const obj of hidden) obj.visible = true
     hidden.clear()
+    proxyIds.length = 0
     if (proxies) {
       proxies.visible = false
       proxies.count = 0
@@ -101,6 +105,7 @@ export function rendering(root: Group, exterior: Group, levels: Group[], options
       matrix.makeScale(b.radius, b.radius, b.top_z - b.base_z)
       matrix.setPosition(b.x, b.y, (b.top_z + b.base_z) / 2)
       proxies.setMatrixAt(proxies.count++, matrix)
+      proxyIds.push(b.id)
     }
     if (proxies && proxies.count) {
       proxies.visible = true
@@ -115,5 +120,9 @@ export function rendering(root: Group, exterior: Group, levels: Group[], options
       if (Math.abs(i - nearest) > floorRadius) hide(node)
     })
   }
-  return { focus, reset, stats: (visibleOnly = true) => sceneCost(root, visibleOnly) }
+  return {
+    api: { focus, reset, stats: (visibleOnly = true) => sceneCost(root, visibleOnly) },
+    proxies,
+    proxyIds,
+  }
 }

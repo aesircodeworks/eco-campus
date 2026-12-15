@@ -1,5 +1,9 @@
 # Eco Campus change log
 
+## 0.5.0 · Versioned snapshots and deterministic environment state
+
+Save and resume door and elevator motion, environmental controls and fixed-step climate studies through a validated JSON snapshot.
+
 ## 0.4.0 · Interaction discovery, commands and events
 
 Discover nearby interactions and operate doors, the elevator and environmental controls through a typed command and event API.

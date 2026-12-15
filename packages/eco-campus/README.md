@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.4.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.5.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.4.0 by name.
+After the public npm release, install version 0.5.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.4.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.5.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -110,3 +110,7 @@ Radius queries measure 3D distance to anchors. `locate` uses floor footprints, o
 `nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01','open')` and advance the host clock with `update(seconds)`. Rejected actions return false. The caller decides reach and line of sight. Call the elevator at `lift:L00`, then use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
 
 `events.on('door:opened', handler)` returns an unsubscribe function. Events contain type and entityId. Door completion, door closure (`door:closed`) and the final `lift:changed` phase are observed on host updates. `configure({storm:60, lighting:'auto'})` sets the environment study inputs and emits `controls:changed`. Read a copy with `controls()`. The host renders lights and decides how to apply the study.
+
+## Snapshots and environment time
+
+`getState()` returns a detached JSON value with schema and model revision. `restoreState(snapshot)` resumes manual doors, queued elevator trips, control inputs and the climate study without emitting past transitions. It excludes the host, viewer camera, transient proximity sensors, rendering layers and visitors. Keep motion on `update(seconds)`. Drive the P03.11 study separately with `advanceEnvironment(seconds)` in chunks up to seven days. The first interval starts at midnight. Each complete 600-second tick uses the current controls and returns updated water stores, battery and floor temperatures. Partial intervals carry across snapshots. Lighting control is a host preference.

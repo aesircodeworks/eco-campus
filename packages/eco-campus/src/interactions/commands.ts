@@ -105,6 +105,9 @@ export function commands(
       configure,
       controls: () => ({ ...settings }),
     },
+    restore: (value: Controls) => {
+      settings = { ...value }
+    },
     observe,
     dispose: () => listeners.clear(),
   }

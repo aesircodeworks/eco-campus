@@ -1,3 +1,4 @@
+import { persistence } from './state/index.js'
 import { commands } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
 import { worldMetadata } from './spatial/world.js'
@@ -256,6 +257,11 @@ export function campus(options: Partial<LayerState> = {}) {
   }
   return {
     physics: collisionData(layout, activeLayers, doors, shaft.elevator),
+    ...persistence(doors, shaft.elevator, interactions, () => {
+      for (const entry of envelope.doors) entry.position()
+      for (const room of roomDoors) room.position()
+      shaft.sync(shaft.car.visible)
+    }),
     ...metadata,
     ...interactions.api,
     doors,

@@ -15,6 +15,14 @@ type Phase =
   | 'leaving'
   | 'shutting'
 
+export type LiftState = {
+  phase: Phase
+  stop: number
+  target: number
+  aboard: boolean
+  time: number
+  queued: number | null
+}
 // One visitor, one request at a time. Door leaves and passenger view are driven
 // by a single clock. The walking collision map never grants access to an empty shaft.
 export class Elevator {
@@ -27,6 +35,50 @@ export class Elevator {
   private time = 0
   private duration = 0
   private queued: number | null = null
+  snapshot(): LiftState {
+    const { phase, stop, target, aboard, time, queued } = this
+    return { phase, stop, target, aboard, time, queued }
+  }
+  restore(s: LiftState) {
+    const valid = (index: number) => Number.isInteger(index) && !!liftStops[index]
+    if (!s || !valid(s.stop) || !valid(s.target) || typeof s.aboard !== 'boolean')
+      throw new RangeError('Invalid lift state')
+    const { phase, stop, target, aboard, time, queued } = s
+    const durations: Record<Phase, number> = {
+      parked: 0,
+      opening: 1.02,
+      open: 0,
+      boarding: 2.4,
+      inside: 0,
+      closing: 1.02,
+      leaving: 1.5,
+      shutting: 1.02,
+      travel: 1 + Math.abs(liftStops[stop].z - liftStops[target].z) / 3.6,
+    }
+    const duration = durations[phase]
+    if (
+      typeof phase !== 'string' ||
+      !Object.hasOwn(durations, phase) ||
+      !Number.isFinite(time) ||
+      time < 0 ||
+      (duration ? time >= duration : time !== 0) ||
+      (queued !== null && (!valid(queued) || queued === stop || phase !== 'boarding')) ||
+      (phase === 'travel' || phase === 'closing') !== (target !== stop) ||
+      (phase !== 'travel' &&
+        phase !== 'opening' &&
+        aboard !== ['inside', 'closing', 'leaving'].includes(phase))
+    )
+      throw new RangeError('Invalid lift phase')
+    this.stop = stop
+    this.target = target
+    this.aboard = aboard
+    this.queued = queued
+    this.start(phase, duration)
+    this.time = time
+    this.z = liftStops[stop].z
+    this.door = ['open', 'boarding', 'inside', 'leaving'].includes(phase) ? 1 : 0
+    this.tick(0)
+  }
   get floor() {
     return liftStops[this.stop].id
   }

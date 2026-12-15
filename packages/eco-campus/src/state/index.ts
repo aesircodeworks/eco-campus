@@ -13,6 +13,8 @@ export type CampusState = {
   controls: Controls
   climate: Climate
   elapsedSeconds: number
+  /** Rounding error carried between fractional steps. Absent on exact boundaries. */
+  timeError?: number
 }
 function validClimate(state: Climate) {
   const initial = firstState()
@@ -38,7 +40,8 @@ export function persistence(
   refresh: () => void,
 ) {
   let climate = firstState(),
-    elapsedSeconds = 0
+    elapsedSeconds = 0,
+    timeError = 0
   function getState(): CampusState {
     return {
       schema: 1,
@@ -46,6 +49,7 @@ export function persistence(
       controls: interactions.api.controls(),
       lift: lift.snapshot(),
       elapsedSeconds,
+      ...(timeError ? { timeError } : {}),
       climate: structuredClone(climate),
       doors: Object.fromEntries(
         [...doors].map(([key, d]) => [key, { progress: d.progress, requested: d.requested }]),
@@ -62,7 +66,11 @@ export function persistence(
       Object.keys(s.doors).length !== doors.size ||
       !validControls(s.controls) ||
       !validClimate(s.climate) ||
+      !Number.isSafeInteger(Math.trunc(s.elapsedSeconds)) ||
       !Number.isFinite(s.elapsedSeconds) ||
+      (s.timeError !== undefined &&
+        (!Number.isFinite(s.timeError) ||
+          Math.abs(s.timeError) > Number.EPSILON * s.elapsedSeconds)) ||
       s.elapsedSeconds < 0
     )
       throw new RangeError('Invalid campus snapshot')
@@ -85,6 +93,7 @@ export function persistence(
     }
     climate = s.climate
     elapsedSeconds = s.elapsedSeconds
+    timeError = s.timeError ?? 0
     interactions.restore(s.controls)
     refresh()
     interactions.observe(true)
@@ -99,12 +108,24 @@ export function persistence(
       !Number.isSafeInteger(Math.trunc(elapsedSeconds + seconds))
     )
       throw new RangeError('Expected 0 to 7 days per step')
-    const end = elapsedSeconds + seconds
+    if (seconds === 0) return structuredClone(climate)
+    // Compensated summation keeps small host deltas when the clock is large.
+    // Canonicalize a tick within floating-point precision, never a partial
+    // step just after the last boundary.
+    const delta = seconds - timeError
+    let end = elapsedSeconds + delta
+    const boundary = Math.round(end / interval) * interval
+    let error = end - elapsedSeconds - delta
+    if (boundary > elapsedSeconds && Math.abs(end - boundary) <= Number.EPSILON * end) {
+      end = boundary
+      error = 0
+    }
     const run = interactions.api.controls()
     for (let i = Math.floor(elapsedSeconds / interval); i < Math.floor(end / interval); i++) {
       climate = advance(climate, run, i / steps).next
     }
     elapsedSeconds = end
+    timeError = error
     return structuredClone(climate)
   }
   return { getState, restoreState, advanceEnvironment }

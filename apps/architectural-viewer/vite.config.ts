@@ -31,6 +31,10 @@ export default defineConfig({
         if (!options.dir) return
         const html = readFileSync(join(options.dir, 'index.html'), 'utf8')
         writeFileSync(
+          join(options.dir, 'P03.12.html'),
+          html.replace('<body>', '<body data-safety>'),
+        )
+        writeFileSync(
           join(options.dir, 'MP-X02.html'),
           html.replace('<body>', '<body data-terrain>'),
         )

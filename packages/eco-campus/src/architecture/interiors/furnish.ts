@@ -625,7 +625,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
             : 'Drafting stations and pin-up boards facing the gallery.',
       4,
     )
-    if (a === 180) k.shelves(0, 0, 3.15)
+    if (a === 180) k.layout.safetyStudy ? k.shelves(-1.13, 0, 2.12) : k.shelves(0, 0, 3.15)
     else if ([69, 247].includes(a)) {
       // Keep the D22 approach free at the east end of the presentation wall.
       const review = a === 247
@@ -640,7 +640,8 @@ export function furnish(levels: T.Group[], layout: Layout) {
         k.box(paper, x, 1.217, 1.74, 0.54, 0.029, 0.73)
       }
       if (a === 38 || a === 221) k.person(2.62, -0.74)
-      k.plant(-2.79, a === 0 ? 0.82 : 0.73, 1.76)
+      if (layout.safetyStudy && a === 113) k.plant(-2.57, 0.28, 1.76)
+      else k.plant(-2.79, a === 0 ? 0.82 : 0.73, 1.76)
     }
     k.finish()
   }
@@ -676,7 +677,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       4,
     )
     if (a === 180) {
-      k.shelves(0, 0, 3.15)
+      k.layout.safetyStudy ? k.shelves(-1.13, 0, 2.12) : k.shelves(0, 0, 3.15)
       k.finish()
       continue
     }

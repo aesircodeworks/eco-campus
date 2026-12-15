@@ -1,0 +1,630 @@
+.sp-entry {
+  display: flex;
+  justify-content: space-between;
+  color: #12523e;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  margin: 0 14px 6px;
+  padding: 8px 11px;
+  background: #eaf3ed;
+  border-radius: 8px;
+}
+.sp-entry span {
+  font: 11px Plex;
+}
+.sp-body {
+  --header: 66px;
+  --ink: #17372f;
+  --muted: #54675f;
+  --tint: #e7f1ea;
+  color: var(--ink);
+}
+.sp-body header {
+  height: var(--header);
+  padding: 0 24px;
+}
+.sp-body .identity {
+  gap: 11px;
+}
+.sp-body .revision {
+  display: inline;
+}
+.sp-links,
+.sp-links a,
+.sp-title,
+.sp-select,
+.sp-footer,
+.sp-float,
+.sp-tabs,
+.sp-gates,
+.sp-metrics,
+#spLegend {
+  display: flex;
+  align-items: center;
+}
+.sp-links {
+  gap: 22px;
+}
+.sp-links a {
+  gap: 5px;
+  text-decoration: none;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 580;
+}
+.sp-links svg {
+  width: 15px;
+  height: 15px;
+}
+.sp-body #viewer {
+  display: grid;
+  grid-template-columns: 332px minmax(0, 1fr);
+  height: calc(100dvh - var(--header));
+  background: white;
+}
+.sp-body #viewer :is(button, a, select):focus-visible,
+.sp-body a:focus-visible {
+  outline: 3px solid #437b9a;
+  outline-offset: -3px;
+}
+.sp-board {
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  border-right: 1px solid var(--line);
+  padding: 22px 19px 0;
+  background: #fff;
+  box-shadow: 4px 0 24px #26433508;
+  z-index: 2;
+  font-size: 13px;
+}
+.sp-title {
+  gap: 8px;
+  margin: 0 2px 19px;
+}
+.sp-title > svg {
+  height: 24px;
+  width: 24px;
+  stroke-width: 1.7;
+}
+.sp-title h2 {
+  font-size: 24px;
+  letter-spacing: -0.9px;
+  font-weight: 670;
+  flex: 1;
+}
+.sp-title #spFlags {
+  background: #fff4e5;
+  color: #87430f;
+  gap: 6px;
+  font-weight: 620;
+  font-size: 12px;
+  padding: 7px 11px;
+  border-radius: 20px;
+}
+.sp-title #spFlags[aria-pressed='true'] {
+  color: white;
+  background: #914716;
+}
+.sp-title #spFlags svg {
+  height: 15px;
+  width: 15px;
+}
+.sp-tabs,
+.sp-gates {
+  border-radius: 11px;
+  padding: 4px;
+  background: #f1f4f1;
+  gap: 2px;
+}
+.sp-board button,
+.sp-float button {
+  font-size: 12px;
+  min-height: 34px;
+  border-radius: 8px;
+  gap: 5px;
+  font-weight: 580;
+  white-space: nowrap;
+}
+.sp-tabs button,
+.sp-gates button {
+  flex: 1;
+  padding: 0 7px;
+  color: var(--muted);
+}
+.sp-tabs button svg {
+  width: 15px;
+}
+.sp-board button:hover,
+.sp-float button:hover {
+  background: #e2eee6;
+}
+.sp-tabs button[aria-pressed='true'],
+.sp-float button[aria-pressed='true']:not([data-do='layer']) {
+  background: #184e3d;
+  color: white;
+}
+.sp-gates button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #2137251f;
+  color: #134032;
+}
+#spPanel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+  margin: 0 -18px;
+  padding: 19px 19px;
+}
+#spPanel > * + * {
+  margin-top: 14px;
+}
+#spPanel h3 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin: 6px 0 13px;
+}
+.sp-eyebrow,
+.sp-board label {
+  display: block;
+  font:
+    11px/1.4 Plex,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+}
+#spPanel :is(.sp-eyebrow, label) + * {
+  margin-top: 7px;
+}
+.sp-select {
+  gap: 7px;
+}
+.sp-select button {
+  flex: 0 0 39px;
+  border: 1px solid var(--line);
+  height: 39px;
+}
+.sp-board select {
+  min-width: 0;
+  width: 100%;
+  height: 39px;
+  border: 1px solid #cfdad3;
+  background: white;
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 0 10px;
+  font: 560 14px DM;
+  cursor: pointer;
+}
+.sp-metrics {
+  padding: 13px 1px;
+  border-block: 1px solid var(--line);
+}
+.sp-metrics > div {
+  flex: 1;
+}
+.sp-metrics > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 17px;
+}
+.sp-metrics small {
+  display: block;
+  font: 12px DM;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.sp-metrics strong {
+  font-size: 23px;
+  font-weight: 620;
+  letter-spacing: -0.9px;
+  line-height: 1.3;
+}
+.sp-list {
+  display: grid;
+  gap: 3px;
+}
+.sp-list button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 8px 0 10px;
+  background: #f7f9f7;
+  color: #344f45;
+  min-width: 0;
+}
+.sp-list button[aria-pressed='true'] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 #287457;
+  color: #0c4e39;
+}
+.sp-list button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.sp-list b,
+.sp-board dd {
+  font:
+    11px Plex,
+    monospace;
+}
+.sp-list svg {
+  width: 14px;
+}
+.sp-sub,
+.sp-note {
+  font: 13px/1.45 DM;
+  color: var(--muted);
+  user-select: text;
+}
+.sp-note {
+  padding: 12px 13px;
+  background: #fcf6eb;
+  border-radius: 11px;
+  color: #754416;
+  display: flex;
+  gap: 9px;
+}
+.sp-note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+.sp-note strong {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 680;
+}
+.sp-board dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 33px;
+  border-bottom: 1px solid var(--line);
+}
+.sp-footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.sp-footer button {
+  padding: 0 6px;
+  color: var(--green);
+}
+.sp-footer button svg {
+  width: 15px;
+}
+#spStage {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #eaebe8;
+}
+#spStage #scene,
+#spHud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#spHud {
+  pointer-events: none;
+  font:
+    11px Plex,
+    monospace;
+  letter-spacing: 0.25px;
+  z-index: 1;
+}
+.sp-hit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sp-hit:hover {
+  filter: brightness(1.25);
+}
+.sp-caption {
+  position: absolute;
+  top: 25px;
+  left: 27px;
+  pointer-events: none;
+  z-index: 2;
+  text-shadow: 0 1px 4px white;
+}
+.sp-caption strong {
+  display: block;
+  font-weight: 610;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -0.7px;
+}
+.sp-float {
+  position: absolute;
+  z-index: 2;
+  gap: 2px;
+  padding: 4px;
+  background: #fffffff5;
+  border: 1px solid #23392c14;
+  box-shadow:
+    0 3px 12px #203a2c0e,
+    0 1px 3px #203a2c0c;
+  border-radius: 13px;
+}
+.sp-float button {
+  padding: 0 10px;
+  font-size: 13px;
+}
+.sp-float button svg {
+  width: 16px;
+  height: 16px;
+}
+#spCamera {
+  right: 22px;
+  top: 22px;
+}
+#spCamera i {
+  height: 21px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 3px;
+}
+#spCamera button[data-do='layer'][aria-pressed='false'] {
+  background: #fcead5;
+}
+#spTools {
+  right: 22px;
+  bottom: 24px;
+  flex-direction: column;
+}
+#spTools button {
+  width: 35px;
+  padding: 0;
+}
+#spFloors {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#spFloors button {
+  font: 12px Plex;
+  width: 49px;
+  height: 36px;
+}
+#spLegend {
+  position: absolute;
+  bottom: 37px;
+  left: 23px;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 570;
+  z-index: 1;
+  pointer-events: none;
+}
+#spLegend i {
+  height: 4px;
+  width: 14px;
+  border-radius: 4px;
+  background: #00694e;
+}
+#spLegend .blue {
+  background: #17649d;
+}
+#spLegend .caution {
+  background: #ad4c10;
+  margin-left: 6px;
+}
+@media (max-width: 1080px) {
+  .sp-body #viewer {
+    grid-template-columns: 316px minmax(0, 1fr);
+  }
+  #spLegend {
+    bottom: 82px;
+    left: 15px;
+    font-size: 11px;
+  }
+  .sp-caption {
+    left: 16px;
+    top: 15px;
+  }
+  #spCamera {
+    right: 13px;
+    top: 14px;
+  }
+  #spTools {
+    right: 13px;
+    bottom: 16px;
+  }
+  #spFloors {
+    bottom: 16px;
+  }
+}
+@media (max-height: 770px) {
+  .sp-body {
+    --header: 54px;
+  }
+  .sp-board {
+    padding-top: 12px;
+  }
+  .sp-title {
+    margin-bottom: 10px;
+  }
+  #spPanel {
+    padding-top: 12px;
+  }
+  #spPanel > * + * {
+    margin-top: 10px;
+  }
+  .sp-footer {
+    padding: 3px 0;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 630px) {
+  .sp-body {
+    --header: 51px;
+  }
+  .sp-body header {
+    padding: 0 13px;
+  }
+  .sp-body .identity {
+    gap: 6px;
+  }
+  .sp-body .mark {
+    width: 27px;
+    height: 27px;
+  }
+  .sp-body h1 {
+    font-size: 17px;
+  }
+  .sp-body .revision {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  .sp-links {
+    gap: 12px;
+  }
+  .sp-links a {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .sp-links a:first-child {
+    display: none;
+  }
+  .sp-body #viewer {
+    grid-template-columns: 100%;
+    grid-template-rows: 53% 47%;
+  }
+  #spStage {
+    grid-row: 1;
+  }
+  .sp-board {
+    grid-row: 2;
+    padding: 9px 15px 0;
+    grid-template-rows: auto auto auto;
+    overflow-y: auto;
+    display: block;
+    overscroll-behavior: contain;
+  }
+  .sp-title {
+    margin: 0 0 6px;
+  }
+  .sp-title h2 {
+    font-size: 19px;
+  }
+  .sp-title > svg {
+    width: 20px;
+  }
+  .sp-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  #spPanel {
+    margin: 0;
+    padding: 11px 1px 13px;
+    overflow: visible;
+  }
+  #spPanel > * + * {
+    margin-top: 9px;
+  }
+  .sp-caption {
+    left: 12px;
+    top: 12px;
+  }
+  .sp-caption strong {
+    font-size: 15px;
+  }
+  .sp-caption .sp-eyebrow {
+    font-size: 9px;
+  }
+  #spCamera {
+    top: 9px;
+    right: 9px;
+  }
+  #spCamera button {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  #spCamera button:not([data-do='layer']) svg {
+    display: none;
+  }
+  #spTools {
+    right: 9px;
+    bottom: 9px;
+  }
+  #spFloors {
+    bottom: 9px;
+  }
+  #spFloors button {
+    width: 37px;
+  }
+  .sp-float {
+    padding: 3px;
+  }
+  .sp-float button,
+  #spFloors button {
+    min-height: 30px;
+    height: 30px;
+  }
+  #spTools button {
+    width: 30px;
+  }
+  #spLegend {
+    display: none;
+  }
+}
+@media (max-height: 540px) and (min-width: 631px) {
+  .sp-body #viewer {
+    grid-template-columns: 298px minmax(0, 1fr);
+  }
+  .sp-board {
+    display: block;
+    overflow: auto;
+    padding: 10px;
+  }
+  #spPanel {
+    overflow: visible;
+    margin: 0;
+    padding: 10px 0;
+  }
+  .sp-title h2 {
+    font-size: 18px;
+  }
+  #spFloors button {
+    width: 35px;
+  }
+  #spLegend {
+    display: none;
+  }
+  .sp-caption strong {
+    font-size: 14px;
+  }
+}
+
+.sp-title #spFlags.resolved {
+  background: #e3f1e8;
+  color: #185841;
+}
+.sp-title #spFlags.resolved[aria-pressed='true'] {
+  background: #1c5c48;
+  color: white;
+}
+.sp-gates button {
+  padding: 0 5px;
+}
+
+.sp-gates button:disabled {
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+.sp-board #spClosure {
+  height: 34px;
+  font-size: 13px;
+}

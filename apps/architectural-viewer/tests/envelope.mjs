@@ -61,13 +61,18 @@ try {
   await click('walkDoor')
   await wait()
   await snap('approach')
-  // Wait for the real threshold crossing, allowing for software WebGL frame times.
+  // Walking advances by at most 70 ms per frame. On software WebGL, crossing
+  // the threshold can take longer than the usual two-minute action timeout.
   await page.keyboard.down('w')
   try {
-    await page.waitForFunction(() => {
-      const y = Number(document.querySelector('#position').innerText.match(/Y (-?[\d.]+)/)?.[1])
-      return y > -19.5
-    })
+    await page.waitForFunction(
+      () => {
+        const y = Number(document.querySelector('#position').innerText.match(/Y (-?[\d.]+)/)?.[1])
+        return y > -19.5
+      },
+      null,
+      { timeout: process.env.GITHUB_ACTIONS ? 300_000 : 120_000 },
+    )
   } finally {
     await page.keyboard.up('w')
   }

@@ -63,6 +63,7 @@ export interface Zone {
   eye: Point
   radius: number
   support?: 'Restroom' | 'Storage' | 'Service'
+  depthOffset?: number
   size?: Point
   doorway?: Point
   aim?: Point

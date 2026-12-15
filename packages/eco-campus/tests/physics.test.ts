@@ -27,3 +27,38 @@ test('Portable shapes and clearance follow moving mechanisms and body size', () 
   assert.doesNotThrow(() => JSON.stringify(stat))
   c.dispose()
 })
+
+test('Ground support is solid under both cores and roof has no lift opening', () => {
+  const c = createCampus()
+  try {
+    const { slabs } = c.physics.staticShapes()
+    assert.deepEqual(
+      slabs.map((s) => !!s.stairCut),
+      [false, true, true, true, true],
+    )
+    assert.deepEqual(
+      slabs.map((s) => !!s.shaft),
+      [false, true, true, true, false],
+    )
+    assert.ok(slabs.every((s) => s.atriumRadius > 0))
+  } finally {
+    c.dispose()
+  }
+})
+test('Check height above stair landings against stacked flights, not the floor cut', () => {
+  const c = createCampus()
+  try {
+    for (const z of [2.5, 7.5, 12.5, 17.5]) {
+      const at = { x: 9.41, y: 0, z }
+      assert.ok(c.physics.clear(at, { radius: 0.217, height: 3 }))
+      assert.equal(c.physics.clear(at, { radius: 0.217, height: 6 }), z === 17.5)
+    }
+    // The previous elevation is a hint. Clearance uses the snapped surface.
+    assert.equal(
+      c.physics.clear({ x: -9.59, y: 0, z: -0.1 }, { radius: 0.217, height: 4.6 }),
+      false,
+    )
+  } finally {
+    c.dispose()
+  }
+})

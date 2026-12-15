@@ -1,4 +1,4 @@
-import { plates, site, buildings, treePositions, type LayerState } from '../core/site.js'
+import { plates, buildings, treePositions, type LayerState } from '../core/site.js'
 import { slabDepth } from '../architecture/structure/members.js'
 import { supportOpening } from '../architecture/interiors/support.js'
 import { entrances, type Slide } from '../interactions/doors/entrances.js'
@@ -8,6 +8,7 @@ import {
   lift,
   liftStops,
   stair,
+  stairHeight,
   steps,
   stepAngle,
   rise,
@@ -100,22 +101,20 @@ export function collisionData(
       center: point(p.center[0], p.center[1], p.z),
       radius: p.radius,
       depth: slabDepth(i),
-      atriumRadius: site.tree.open_radius,
-      shaft: liftStops[i] ? { ...lift } : null,
-      stairCut: { ...stair },
+      atriumRadius: p.opening_radius,
+      shaft: i > 0 && liftStops[i] ? { ...lift } : null,
+      stairCut: i > 0 ? { ...stair } : null,
     }))
-    const treads = plates
-      .slice(0, -1)
-      .flatMap((p) =>
-        Array.from({ length: steps }, (_, j) => ({
-          floor: p.id,
-          inner: stair.inner,
-          outer: stair.outer,
-          start: stepAngle(j),
-          end: stepAngle(j + 1),
-          z: p.z + ((j + 1) * rise) / steps,
-        })),
-      )
+    const treads = plates.slice(0, -1).flatMap((p) =>
+      Array.from({ length: steps }, (_, j) => ({
+        floor: p.id,
+        inner: stair.inner,
+        outer: stair.outer,
+        start: stepAngle(j),
+        end: stepAngle(j + 1),
+        z: p.z + ((j + 1) * rise) / steps,
+      })),
+    )
     const footprints = buildings
       .filter((b) => !['B01', 'B05', 'B06'].includes(b.id))
       .map((b) => ({ id: b.id, x: b.x, y: b.y, radius: b.radius }))
@@ -166,17 +165,36 @@ export function collisionData(
   function clear(at: Position, body: Body = pedestrian, ignoreDoors = false) {
     validateBody(body)
     const { x, y, z } = at
-    if (!Number.isFinite(x + y + z) || layout.surface(x, y, z, layers, body.radius) === null)
-      return false
-    const i = plates.findIndex((p) => Math.abs(p.z - z) < 0.27)
-    if (
-      i >= 0 &&
-      i + 1 < plates.length &&
-      Math.hypot(x - plates[i + 1].center[0], y - plates[i + 1].center[1]) <=
-        plates[i + 1].radius &&
-      z + body.height > plates[i + 1].z - slabDepth(i + 1)
-    )
-      return false
+    if (!Number.isFinite(x + y + z)) return false
+    const feet = layout.surface(x, y, z, layers, body.radius)
+    if (feet === null) return false
+    const head = feet + body.height
+    const radius = Math.hypot(x, y),
+      angle = Math.atan2(y, x)
+    const onFlight =
+      radius >= stair.inner && radius <= stair.outer && angle >= stair.start && angle <= stair.end
+    if (onFlight) {
+      // The upper plate has a cut here. Use the next flight's lowest
+      // overlapping tread and allow for the sloped waist below it.
+      const flight = Math.round((feet - stairHeight(angle)) / rise)
+      if (flight + 1 < plates.length - 1) {
+        const lowAngle = Math.max(stair.start, angle - Math.asin(body.radius / radius))
+        const soffit = plates[flight + 1].z + stairHeight(lowAngle) - rise / steps - 0.155
+        if (head > soffit) return false
+      }
+    } else {
+      // Include higher overhangs even where the immediately adjacent
+      // offset plate does not extend over this position.
+      for (let i = 1; i < plates.length; i++) {
+        const p = plates[i]
+        if (
+          p.z > feet &&
+          head > p.z - slabDepth(i) &&
+          Math.hypot(x - p.center[0], y - p.center[1]) <= p.radius + body.radius
+        )
+          return false
+      }
+    }
     const portal = portalAt(at, body.radius)
     if (!portal) return true
     const u =

@@ -6,8 +6,6 @@
 
 Start in **Airflow** and press play. Watch the blue air paths enter through high windows on the windward side. Green paths leave through opposite windows. Orange paths rise beside the tree when there is enough buoyancy. Turn **Stack vent** off to isolate the wind-driven component, then move **Transoms** to zero to close the openings.
 
-![Airflow section through all four occupied levels and the central tree](views/P03.11-energy-section.png)
-
 ## What changes the cooling load?
 
 Switch from **Breeze** to **Hot day** with the transoms still open. In the hot scenario, outdoor air adds heat. Try reducing the opening and increasing the shade. Select **Night** to test bringing cooler air through the building after sunset.
@@ -28,13 +26,9 @@ These are illustrative four-floor results at 80% opening and 65% shade, with the
 - **Solar** locates 430 modules on D01. Select a time in the 24-hour chart to see which faces receive sun. The clear strip between banks reserves the north water collection sector.
 - **Battery** shows the inverter, six storage cabinets and building connection. Click through the hours to see state of charge, grid draw and the direction of power transfer. Turn off the battery or array to compare grid demand.
 
-[Heat plan](views/P03.11-energy-heat.png) · [Façade](views/P03.11-energy-facade.png) · [Closed transoms](views/P03.11-energy-closed.png) · [Night ventilation](views/P03.11-energy-purge.png) · [Phone controls](views/P03.11-energy-controls.png)
-
 Use **N** for Energy, **H** for Water, **R** to refit the current view and **Esc** to return to the building. Drag to orbit and scroll to zoom. On a phone, tap the Energy heading to unfold the controls. Air and energy colors are study overlays. The architectural model retains its white finish.
 
 ## Electricity over 24 hours
-
-![D01 module banks with the clear gutter sector and connection to the inverter](views/P03.11-energy-solar.png)
 
 Amber bars show solar production and green bars show demand. Each pair represents one hour. The first row of readings changes with the selected hour. Totals below the bars cover the entire day. Expand **Assumptions & balance** for cooling energy, surplus and signed grid power.
 
@@ -49,17 +43,13 @@ The proposed **180 kWh** battery starts at 90 kWh at midnight. Local production 
 
 The hot-day example illustrates why peak solar rating alone cannot establish self-sufficiency. The scenarios are independent and repeat the selected wind and outdoor temperature for every hour. The Night preset selects 21:00 within a full June day. Solar production at that hour is zero.
 
-[Battery and distribution](views/P03.11-energy-battery.png) · [Enclosed dome](views/P03.11-energy-enclosed.png) · [Solar on a phone](views/P03.11-energy-phone-solar.png)
-
 ## Rainwater overflow
 
 **Water → Storm → Overflow** follows runoff from the 48 m³ cistern through the 8.4 m³ planted gallery into a new 96 m³ lined vault. At 40% initial cistern fill and empty overflow stores, the 60 mm deck event sends **23.00 m³** to the vault with **0.00 m³ uncontained**. The design assumes no pumping or infiltration during the storm.
 
-![Overflow from the tank to the planted gallery and lined vault](views/P03.11-water-detention.png)
-
 Move **Later dry cycles** to 35. At the assumed full-zone irrigation dose, the two overflow stores empty and the cistern retains 47.71 m³. Raise **Vault before rain** to test a second event with less storage available. The viewer flags uncontained water. Site-specific emergency discharge and first-flush disposal remain open.
 
-[Water and recovery guide](Water.md) · [Drawdown examples](EC-P03.11-Water-Recovery.csv) · [After 35 cycles](views/P03.11-water-recovery.png)
+[Water and recovery guide](Water.md) · [Drawdown examples](EC-P03.11-Water-Recovery.csv)
 
 ## Reading the estimates
 

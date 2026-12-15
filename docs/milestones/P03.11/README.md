@@ -2,11 +2,13 @@
 
 **Tree Building · Integrated climate simulation · 14 December 2026**
 
+[Viewer preview](../../architecture/viewer-preview.png) · [Campus preview](../../architecture/campus-example.png)
+
+The historical screenshots remain in the original Eco Campus archive under `output/EC-P03.11/views/`.
+
 [Open Climate](../../../apps/architectural-viewer/dist/index.html#climate) · [Energy](../../../apps/architectural-viewer/dist/index.html#energy) · [Water](../../../apps/architectural-viewer/dist/index.html#water) · [Lighting](../../../apps/architectural-viewer/dist/index.html#lighting)
 
 At 14:00 the roof array produces 100.2 kW and the battery is full. By 16:20 rain has closed the windows. Solar output falls to 4.1 kW and the building draws on both storage and the grid. Move to **Evening** to see the vents reopen as the air cools.
-
-![Morning sun, white model, climate panel and shared timeline](views/P03.11-climate-morning.png)
 
 ## First visit
 
@@ -22,8 +24,6 @@ At 1× the clock advances 30 simulated minutes per second on a device keeping up
 
 On narrow screens, tap **Climate** to expand the controls. Select a weather moment to return to the model. Drag to orbit, scroll to zoom, use **R** to refit the selected view and **Esc** to return to the building. The reset arrow restores the default run.
 
-[Compact view](views/P03.11-climate-compact.png) · [Phone](views/P03.11-climate-phone.png) · [Phone controls](views/P03.11-climate-controls.png) · [Rain on a phone](views/P03.11-climate-phone-storm.png)
-
 ## Five moments on day one
 
 The default run uses the vented dome, automatic controls, equinox sun and a 60 mm storm. All results below are scenario estimates.
@@ -35,10 +35,6 @@ The default run uses the vented dome, automatic controls, equinox sun and a 60 m
 | 16:20 | 23.3°C | 26.2°C | 0% | 0% | 4.1 kW | 65.7 kW | 86.3 kWh |
 | 18:00 | 21.0°C | 24.6°C | 92% | 0% | 0.0 kW | 44.2 kW | 13.8 kWh |
 | 22:00 | 19.0°C | 21.9°C | 46% | 0% | 0.0 kW | 16.3 kW | 0.0 kWh |
-
-![Storm response, illuminated circulation, closed transoms and active collection](views/P03.11-climate-storm.png)
-
-[Noon](views/P03.11-climate-noon.png) · [Hot afternoon](views/P03.11-climate-heat.png) · [Façade](views/P03.11-climate-facade.png) · [Evening](views/P03.11-climate-evening.png) · [Night](views/P03.11-climate-night.png)
 
 ## Two storms and the dome decision
 
@@ -60,15 +56,9 @@ Both simulations finish with the 48 m³ cistern and 8.4 m³ gallery full. The 96
 
 The vented case also shows a timing tradeoff. Over 48 hours, automatic control reduces modeled cooling electricity from 280.9 to 222.1 kWh relative to the fixed façade. It still imports 7.6 kWh more electricity from the grid because demand and solar output occur at different times. Both runs start with 90 kWh in the battery and finish empty. Production alone cannot establish energy independence.
 
-![Water held in the recovery system after the second storm](views/P03.11-climate-vault.png)
-
 **Stress case** · With two 100 mm storms and exposed decks, the modeled stores fill and 67.62 m³ remains uncontained. This is a volume warning. No infiltration or off-site discharge is assumed. Check local storm sequences, peak flows, storage drawdown, freeboard, first flush disposal and a permitted emergency route before sizing equipment.
 
-[Rain collection](views/P03.11-climate-collection.png) · [Storm comparison](views/P03.11-climate-comparison.png) · [Dome and solar array](views/P03.11-climate-dome.png)
-
 ## How the model responds
-
-![Evening crossflow and buoyancy through the central atrium](views/P03.11-climate-airflow.png)
 
 - **Weather and sun.** A repeatable example day interpolates outdoor temperatures, wind speed, bearing and cloud cover. Equinox and solstice settings use the existing 23.5° south solar clock. The season changes the sun path while holding the weather profile constant. Cloud cover reduces direct solar input and photovoltaic output. A storm lasts from 15:00 to 17:00, with 70% of the depth falling in the middle hour. The dry option removes the front's rain, peak wind, cloud and rapid cooling.
 - **Ventilation and shade.** The four occupied levels start at 25°C. With automatic controls, the 122 transoms close in rain and vary from 8% to 92% when dry, based on the difference between the indoor mean and incoming air. The stack opens when the building is warmer than intake air and above 21°C in dry conditions. Solar exposure drives the shade. Fixed mode holds 80% opening, 65% shade and an open stack for comparison.

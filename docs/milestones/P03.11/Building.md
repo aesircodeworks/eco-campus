@@ -34,14 +34,10 @@ Select the sun icon or press **L** to explore the light at a fixed viewpoint. Co
 
 Press **G** to open Landscape. Select RF to see the roof garden. The tree is cut just above the deck so you can see the entire garden. Press **T** for the full canopy and **G** to return to Landscape. On a phone, tap the **Landscape** panel at the upper left to reveal the controls.
 
-![Roof garden surrounding the tree opening, with the east stair and four lookouts](views/P03.11-roof-garden.png)
-
 1. Choose **RF**, **L01** or **L02**. Try **Orbit** to see the furniture and planting, then **Plan** to check distances and connections.
 2. Select a bed on the model or use **All areas** to find any bed, lookout, table area, terrace door or storm outlet on this level. Each bed shows its footprint, any integrated bench length and its storm outlet. **R** fits the full deck.
 3. Toggle **Vegetation**, **Planting beds** and **Furniture** to inspect the paving and see how people move between beds. Hiding the beds also hides their plants. Turning vegetation on brings the beds back.
 4. Select **Walk here** to see the area at eye level with the physical layers restored. For a terrace door, you start inside the building facing the threshold. To walk up to RF, ride to L03 and take the east stair.
-
-[Roof island](views/P03.11-island.png) · [Garden table](views/P03.11-garden-bay.png) · [Lookout at eye level](views/P03.11-lookout-walk.png) · [Phone controls](views/P03.11-deck-menu.png)
 
 ## Outdoor spaces
 
@@ -56,19 +52,13 @@ Press **G** to open Landscape. Select RF to see the roof garden. The tree is cut
 
 **L01** has five work tables along the east crescent. **L02** has five outdoor review areas, including two tables with study models. Each level has three sliding doors to the terraces. The original 70 destinations and their camera positions are retained across the building.
 
-![Coworking terrace with edge planting and outdoor tables](views/P03.11-east-deck.png)
-
-[Work tables](views/P03.11-east-tables.png) · [L02 terraces](views/P03.11-review-deck.png) · [Outdoor critique table](views/P03.11-review-table.png) · [Review walk](views/P03.11-review-walk.png) · [Planting and bench register](EC-P03.11-Landscape.csv)
+[Planting and bench register](EC-P03.11-Landscape.csv)
 
 ## Follow the water
 
 In **Landscape → Plan**, enable **Drainage**. The blue arrows run from the 38 bed drains, 20 paving inlets and six terrace thresholds to perimeter collectors. The proposed collector fall is 0.5% (5 mm per metre). Branch falls vary. Select a labeled outlet to see how many beds feed it.
 
-![Roof stormwater collectors and outlets in plan](views/P03.11-roof-water.png)
-
 Enable **Drip irrigation** to trace the separate green supply on each deck. One lateral per bed runs below the walk and rises inside the planter. The overlays bring the buried routes into view. The [drainage and irrigation register](EC-P03.11-Deck-Water.csv) gives model coordinates, plan lengths and proposed falls.
-
-[Combined roof diagram](views/P03.11-roof-drip.png) · [Outlet detail](views/P03.11-outlet.png) · [Terrace drainage](views/P03.11-terrace-water.png)
 
 The Water layer continues from the ten storm outlets and three supply points. Structural slabs and service shafts remain unchanged. Downpipe support, outfall, hydraulic sizing, deck build-up and waterproofing need further design. Check saturated loads, soil depths, species and mature growth before detailing the planting.
 
@@ -76,17 +66,11 @@ The Water layer continues from the ten storm outlets and three supply points. St
 
 Press **T** to open **Tree & atrium**. Drag to orbit, Shift-drag to pan and scroll to zoom. On a phone, tap the upper-left panel to choose a view. You can also open the study from **Envelope → Tree & atrium** or by selecting T01 in Campus.
 
-![The central tree and planted base in the white model](views/P03.11-tree.png)
-
 - **Whole tree** fits the 36 m tree and restores its layers. Press R to return to this view.
 - **Crown** frames the upper canopy. Turn off **Foliage** to follow the forks from the main limbs to the twigs.
 - **Atrium garden** cuts the trunk at the L01 datum, 5 m above the ground. Orbit the planted bed to see the gravel band, outcrops, ferns, broad leaves and grasses.
 - **Exposed roots** removes the understory. Switch **Buttress roots** on and off to see where the flares meet the trunk. The two base views use the same cut.
 - **Walk by the garden** puts you beside the L00 south railing, facing the trunk. Drag upward to follow the tree through the floors. **View in building** restores the exterior with the tree visible.
-
-[Branches exposed](views/P03.11-branches.png) · [Crown with foliage](views/P03.11-crown.png) · [Root detail](views/P03.11-roots.png) · [Phone controls](views/P03.11-garden-menu.png)
-
-![Ground-floor planting, shown with the trunk cut at L01](views/P03.11-atrium.png)
 
 ## Tree geometry
 
@@ -103,17 +87,11 @@ The trunk divides into eight main limbs around a central leader. Twelve exposed 
 
 The margin is the reference radius minus the largest modeled distance from the tree axis. The structure study retains the 8 m root reserve. The tree and planting are a sculptural concept. Species selection, growth, below-ground root extent, soil volume, water management and long-term clearances require separate review.
 
-![The planted base from the south railing at ground level](views/P03.11-garden-walk.png)
-
-![The full glazed Tree Building with its original floor offsets and roof garden](views/P03.11-exterior.png)
-
 ## Explore the envelope
 
 Choose **Envelope**. Drag to orbit the building and scroll to zoom. On a phone, expand the Envelope panel at the upper left. Choose **Cutaway** to remove the near side as you orbit. Switch the glazing, frames and mullions, sunshades, or central tree on and off to study their relationship. Choose **Interior** to review one floor. Press **F** outside Walk to return to the Envelope view.
 
 Four glazed storeys follow the overlap between each floor and the slab above. Each ring has 96 straight bays that approximate the curve. Of the 384 bays, 364 have fixed glazing and 20 form the eight exterior door sets. The paired projecting shades vary in depth around the perimeter. Both ground entrances have suspended glass canopies. See the [envelope schedule](EC-P03.11-Envelope.csv) for lengths and bay counts.
-
-[Cutaway without the tree](views/P03.11-cutaway.png) · [North canopy](views/P03.11-north.png) · [Phone controls](views/P03.11-menu-phone.png)
 
 ## Operate the doors
 
@@ -129,9 +107,7 @@ Four glazed storeys follow the overlap between each floor and the slab above. Ea
 | L02 | D21 northwest, D22 southwest and D23 southeast | Four telescoping leaves | 1.26 × 2.45 m |
 | L00–L03 | Four support rooms per floor | Manual telescoping leaves | 1.32 × 2.34 m |
 
-![Open south entrance at the tree gallery](views/P03.11-south-open.png)
-
-[Door schedule and coordinates](EC-P03.11-Doors.csv) · [South approach in Walk](views/P03.11-approach.png) · [L01 recess](views/P03.11-D13.png) · [L02 review terrace](views/P03.11-D22.png)
+[Door schedule and coordinates](EC-P03.11-Doors.csv)
 
 **Coordination changes.** The P01 path thresholds remain at (0, −22) and (0, 22) m. The doors sit on the recessed façade, near Y = ±20.52 m. At L01, D13 moves 1.25 m inward between glazed returns to give the landing more depth. At L02, the review-room presentation wall ends 1.30 m earlier and the conference setting moves 0.35 m away from the D22 approach. The floor outlines, supports, shafts and all 70 destination positions stay fixed. The door sizes and shading projections are proposed dimensions for the white model. Hardware, drainage, weather seals and solar performance remain design work.
 
@@ -141,8 +117,6 @@ Choose **Walk up** or **Walk down** to travel one storey. Pause on the half land
 
 **Stairs** returns to the orbit detail on the selected floor. A short section of the next plate shows the upper landing in this view. Close the detail or press R to see the whole floor around the tree. Floor changes preserve the current orbit and scale. Structure and Services remain separate studies.
 
-![At the half landing between L00 and L01](views/P03.11-landing.png)
-
 The four 5 m climbs have two runs of 14 risers each. The wide tread now falls on riser 14. It runs 1.31 m along the 9.41 m centerline. The stair follows the original 2.10 m wide sector between radii 8.36 and 10.46 m. The handrails project into that width. The model includes closed risers, contrasting nosings, a curved underside, paired handrails, pickets, glazed guards, a return across the south end at RF and dotted bands at floor approaches.
 
 ## Look through openings
@@ -150,10 +124,6 @@ The four 5 m climbs have two runs of 14 risers each. The wide tread now falls on
 In Interior or Plan on L01 through RF, turn on **Look through openings** in the Tree building sidebar. Look through the tree atrium to the planted base or down the stairwell toward the landing below. The slab stays opaque and the rooms below stay hidden. In Walk, the openings are always visible.
 
 The setting follows changes of floor and pauses on L00, inside the elevator and in other studies. Switch it off to restore the original floor view. For a close look at the last flight, select RF, choose **Stairs** and enable the switch.
-
-![Tree and descending stair seen from the roof garden](views/P03.11-roof-below.png)
-
-[Top view of both openings](views/P03.11-roof-openings.png) · [Descending stair detail](views/P03.11-stair-below.png)
 
 ## Ride the elevator
 
@@ -163,15 +133,7 @@ The setting follows changes of floor and pauses on L00, inside the elevator and 
 4. Esc or changing views ends the guided sequence. An interrupted ride returns to the last completed stop. To continue to the roof garden, leave the car on L03, then select **Stairs → Walk up**. In Walk, selecting RF from L03 also starts the stair climb. The reverse trip descends by stair.
 5. In Interior or Plan, you can still select RF directly to inspect the garden.
 
-![Elevator lobby and open car](views/P03.11-lobby.png)
-
-![The floor indicator and car controls in use](views/P03.11-ride.png)
-
 The single-visitor simulation uses the existing 2.36 × 2.68 m shaft at (−12, 0) with east-facing doors. Boarding, departure, travel, stopping and exit share the car and door animation clock. The speeds and timing are for viewing. In Exploded, the car is hidden so it cannot span the artificial display gaps.
-
-![Roof garden with the former elevator opening closed](views/P03.11-roof.png)
-
-![The route between the elevator and stair on L03](views/P03.11-roof-transfer.png)
 
 ## Review items
 

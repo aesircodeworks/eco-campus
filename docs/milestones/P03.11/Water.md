@@ -6,8 +6,6 @@
 
 In the 60 mm reference storm, **all 31.40 m³ of cistern overflow stays on site**. The planted gallery holds 8.40 m³. A new lined vault holds the remaining 23.00 m³ and a return pump feeds the cistern as the 38 planting beds draw it down. This example starts with the cistern at 40% and both overflow stores empty.
 
-![White model with collection routes and the north plant cutaway](views/P03.11-water-overview.png)
-
 ## Try three events
 
 Open **Water** in the toolbar or press **H**. On a phone, expand **Water cycle**. Choose a view from the numbered menu or select a label in the model. Drag to orbit and scroll to zoom. Press **R** to refit the view or **Esc** to return to the building.
@@ -19,8 +17,6 @@ Open **Water** in the toolbar or press **H**. On a phone, expand **Water cycle**
 
 **Play flow** animates the active paths. Blue carries runoff, green feeds the drip system and amber carries diverted water. The arrows show direction. Playback repeats the selected event or recovery phase. Only the controls change the stored volumes. Event totals stay fixed during recovery. The pump note, cutaway and tank gauge show the later state.
 
-[Roof drains](views/P03.11-water-roof.png) · [Dome sector](views/P03.11-water-dome.png) · [RF irrigation](views/P03.11-water-drip.png) · [L01](views/P03.11-water-east.png) · [L02](views/P03.11-water-flow.png) · [Phone](views/P03.11-water-phone.png)
-
 ## What the model assumes
 
 The P01 shell is an overlay with an unresolved enclosure strategy. The viewer offers two mutually exclusive collection options. It starts on exposed decks so the ten existing outlet connections can be inspected together.
@@ -31,8 +27,6 @@ The P01 shell is an overlay with an unresolved enclosure strategy. The viewer of
 | D01 north sector | 513.13 m² | 85% | Disabled because the dome shelters the beds |
 
 The deck estimate integrates the outer collector bands, excludes the atrium and inner roofs, and subtracts higher plate shadows in plan. It approximates minor openings and ignores wind and tree interception. The dome option uses a 12° sector centered 8° west of north. Its horizontal projection is one thirtieth of the 140 m diameter shell. The rest of D01 is outside this study.
-
-![Screen, first-flush diversion, cistern, pump and overflow](views/P03.11-water-tank.png)
 
 Coordinates use EC-LOCAL metres with X east, Y north and Z up. The tank center is (−10, 27). Its 8 × 4 m internal footprint and 1.5 m usable depth give **48 m³** between Z −3.25 and −1.75 m. The separate first-flush diverter is shown as a flow-through device. Its disposal route needs confirmation. The pressure manifold distributes stored water only to the deck drip mains. The domestic supply, tree root zone and two ornamental basins have no connection to this network.
 
@@ -54,15 +48,11 @@ Multiply the rain depth in millimetres by projected area in square metres to obt
 | Shower · 12 mm | 10.87 m³ | 0 L | 30.07 m³ | 0.00 m³ | 0.00 m³ |
 | Storm · 60 mm | 28.80 m³ | 0 L | 48.00 m³ | 8.40 m³ | 23.00 m³ |
 
-![Section through planted cover, filter layers and gallery](views/P03.11-water-detention.png)
-
 ## Storage and recovery
 
 The gallery center moves to (−22, 29.1) to keep its planted cover clear of the walking route. The vault center is (−16.8, 34.5). Its 10 × 6 m footprint and 1.6 m usable depth provide **96 m³** between Z −4.25 and −2.65 m. This covers the largest modeled single event with both overflow stores initially empty. At 100 mm on exposed decks and a full cistern, 92.92 m³ reaches the vault after the gallery fills.
 
 After rain, the pump returns water only when the cistern has room. Once the first vault volume has been recovered, the gallery sump drains to the lower vault and the pump continues. At the assumed full-zone dose of 905.58 L per cycle, 34 cycles leave 0.61 m³ in the vault. The 35th clears it. These are irrigation cycles, with no assumed interval between them.
-
-![Storage after 35 dry irrigation cycles](views/P03.11-water-recovery.png)
 
 If occupied storage or heavier rain produces an uncontained volume, the model flags the need for emergency discharge. No off-site connection is assumed. Confirm a permitted exceedance route, return pump duty, sump isolation, backflow protection, freeboard and storage recovery time against local storm sequences. Verify access and paving loads over the existing buried cistern.
 

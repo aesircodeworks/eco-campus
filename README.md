@@ -59,6 +59,6 @@ npm run release
 | [scripts](scripts/) | Coordination checks, schedule generation, release assembly |
 | [docs/architecture](docs/architecture/README.md) | Package boundaries and model conventions |
 | [docs/master-plan](docs/master-plan/README.md) | P01 reference drawings and coordinates |
-| [docs/milestones/P03.11](docs/milestones/P03.11/README.md) | Review images, original registers and study guides |
+| [docs/milestones/P03.11](docs/milestones/P03.11/README.md) | Original registers and study guides |
 
 [API examples](docs/api/README.md) · [Building guide](docs/milestones/P03.11/Building.md) · [Open tasks at P03.11](docs/open-tasks.md) · [Proposed roadmap](docs/roadmap.md) · [Change log](CHANGELOG.md)

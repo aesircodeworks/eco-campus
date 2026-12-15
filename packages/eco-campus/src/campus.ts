@@ -1,3 +1,4 @@
+import { commands } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
 import { worldMetadata } from './spatial/world.js'
 import { retainResources } from './three/resources.js'
@@ -242,13 +243,21 @@ export function campus(options: Partial<LayerState> = {}) {
     const doorsChanged = updateDoors(seconds, 'envelope')
     const carChanged = shaft.elevator.tick(seconds)
     if (carChanged) shaft.sync(shaft.car.visible)
+    interactions.observe()
     return doorsChanged || carChanged
   }
 
-  const dispose = retainResources(root)
+  const metadata = worldMetadata(layout, activeLayers)
+  const interactions = commands(metadata, doors, shaft.elevator)
+  const release = retainResources(root)
+  const dispose = () => {
+    interactions.dispose()
+    release()
+  }
   return {
     physics: collisionData(layout, activeLayers, doors, shaft.elevator),
-    ...worldMetadata(layout, activeLayers),
+    ...metadata,
+    ...interactions.api,
     doors,
     elevator: shaft.elevator,
     update,

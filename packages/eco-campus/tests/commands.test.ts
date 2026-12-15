@@ -1,0 +1,38 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createCampus } from '@aesircodeworks/eco-campus'
+test('Discovery, commands, event isolation and lift guards', () => {
+  const c = createCampus(),
+    other = createCampus()
+  const events: string[] = []
+  const off = c.events.on('door:opened', (e) => events.push(e.entityId))
+  const [{ entity, actions }] = c.nearby(c.spawns.get('south-entrance')!.position)
+  assert.deepEqual(actions, ['open'])
+  assert.equal(c.interact(entity.id, 'open'), true)
+  assert.equal(c.interact(entity.id, 'open'), false)
+  c.update(0.4)
+  assert.equal(events.length, 0)
+  c.update(1)
+  c.update(1)
+  assert.deepEqual(events, ['E01'])
+  off()
+  c.interact('E08', 'open')
+  c.update(1)
+  assert.deepEqual(events, ['E01'])
+  assert.equal(other.doors.get('E01')!.state, 'Closed')
+  assert.equal(c.interact('lift:RF', 'call'), false)
+  assert.ok(c.interact('lift:L00', 'call'))
+  c.update(2)
+  assert.ok(c.interact('lift:L03', 'go'))
+  c.update(12)
+  assert.equal(c.elevator.floor, 'L03')
+  assert.ok(c.interact('lift:L03', 'leave'))
+  c.update(3)
+  assert.equal(c.elevator.phase, 'parked')
+  assert.throws(() => c.configure({ storm: NaN }))
+  c.configure({ storm: 0, lighting: 'off' })
+  assert.equal(c.controls().storm, 0)
+  assert.equal(other.controls().storm, 60)
+  c.dispose()
+  other.dispose()
+})

@@ -31,3 +31,26 @@ test('Walk from either spawn through its real moving door and locate rooms', () 
     c.dispose()
   }
 })
+
+test('Intermediate stair and lift positions stay inside B01 without a floor or room', () => {
+  const c = createCampus()
+  try {
+    for (const z of [2.5, 7.5, 12.5, 17.5]) {
+      const p = { x: 9.41, y: 0, z }
+      assert.deepEqual(c.spatial.surface(p), p)
+      assert.deepEqual(c.spatial.locate(p), {
+        building: 'B01',
+        floor: undefined,
+        room: undefined,
+        zone: undefined,
+      })
+    }
+    assert.equal(c.spatial.locate({ x: -12, y: 0, z: 7.5 }).building, 'B01')
+    assert.equal(c.spatial.locate({ x: 25, y: 0, z: 7.5 }).building, 'B01')
+    assert.equal(c.spatial.locate({ x: 25, y: 0, z: 2.5 }).building, undefined)
+    assert.equal(c.spatial.locate({ x: 0, y: 0, z: 2.5 }).building, undefined)
+    assert.equal(c.spatial.locate({ x: 9.41, y: 0, z: 21 }).building, undefined)
+  } finally {
+    c.dispose()
+  }
+})

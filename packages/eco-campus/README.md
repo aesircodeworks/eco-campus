@@ -101,6 +101,6 @@ Radius queries measure 3D distance to anchors. `locate` uses floor footprints, o
 
 ## Collision data
 
-`campus.physics.staticShapes()` exports EC-LOCAL boxes (full sizes, yaw radians), footprint discs, trunks, slabs with openings and stair sectors. Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
+`campus.physics.staticShapes()` exports EC-LOCAL support-room ceiling and lamp boxes in `ceilings`, plan obstacle boxes (full sizes, yaw radians), footprint discs, trunks, slabs with openings and stair sectors. Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
 
 `physics.clear(feet, {radius:0.3,height:1.8})` checks standing clearance near a walking surface. Pass true as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response.

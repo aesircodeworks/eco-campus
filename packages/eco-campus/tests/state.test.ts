@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createCampus } from '@aesircodeworks/eco-campus'
+import { createCampus, type CampusState } from '@aesircodeworks/eco-campus'
 test('Mid-flight and queued trips resume with matching physical and environmental state', () => {
   const a = createCampus(),
     b = createCampus()
@@ -96,6 +96,30 @@ test('Restore is silent and preserves manual holds but drops stale sensor dwell'
     c.restoreState(before)
     c.updateDoors(0.1, 'walk', { x: 0, y: -27, z: 0 })
     assert.equal(c.doors.get('E01')!.state, 'Closed')
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Every lift event during a queued trip yields a restorable snapshot', () => {
+  const c = createCampus()
+  try {
+    const saves: CampusState[] = []
+    c.events.on('lift:changed', () => saves.push(c.getState()))
+    assert.ok(c.elevator.call('L00'))
+    c.update(2)
+    assert.ok(c.elevator.go('L03'))
+    c.update(20)
+    assert.equal(c.elevator.floor, 'L03')
+    assert.deepEqual(
+      saves.map((s) => s.lift.phase),
+      ['opening', 'open', 'boarding', 'inside', 'closing', 'travel', 'opening', 'inside'],
+    )
+    for (const snapshot of saves) {
+      assert.equal(snapshot.lift.queued, snapshot.lift.phase === 'boarding' ? 3 : null)
+      c.restoreState(JSON.parse(JSON.stringify(snapshot)))
+      assert.deepEqual(c.getState(), snapshot)
+    }
   } finally {
     c.dispose()
   }

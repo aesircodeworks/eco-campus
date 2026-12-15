@@ -1,0 +1,26 @@
+name: P01 platform compatibility
+on:
+  push:
+    # Tags bypass GitHub path filters. Limit automatic runs to branch pushes.
+    branches: ['**']
+    paths: &plan-inputs
+      - 'scripts/master-plan/**'
+      - '!scripts/master-plan/expansion.py'
+      - 'scripts/verification/verify_plan.py'
+      - 'scripts/verification/test_*.py'
+  pull_request:
+    paths: *plan-inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    uses: ./.github/workflows/p01.yml
+    with:
+      runner: ${{ matrix.os }}

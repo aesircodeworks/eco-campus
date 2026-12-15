@@ -80,4 +80,8 @@ With no folder argument, the [verifier](../../scripts/verification/verify_plan.p
 
 Use a new or empty output directory for each build. Generated files stay under the ignored `build/` directory. Regeneration leaves the reference drawings, the package geometry and historical releases untouched.
 
-The [P01 workflow](../../.github/workflows/p01.yml) checks the workspace, compares two independent builds, compares the PDF and JSON with the reference files and runs the regression suite on Linux, macOS and Windows.
+The [P01 workflow](../../.github/workflows/p01.yml) runs on Linux for every push, including tags, and every pull request. It checks the workspace, compares two independent builds, compares the PDF and JSON with the reference files and runs the regression suite.
+
+[Platform compatibility](../../.github/workflows/p01-platforms.yml) repeats these checks on macOS and Windows for branch pushes and pull requests that change the P01 generation tools, fonts, Python dependencies, verifier or regression tests. The independent MP-X01 overlay generator is excluded. You can also run the compatibility workflow manually from Actions.
+
+The [viewer workflow](../../.github/workflows/check.yml) runs Chromium, Firefox and WebKit on Linux for every push and pull request. Each browser renders all three standalone HTML files and exercises the climate clock, plan view, wetland controls and mobile walk. Failed views are available as screenshots for seven days.

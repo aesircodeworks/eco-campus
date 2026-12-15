@@ -1,3 +1,4 @@
+import { worldMetadata } from './spatial/world.js'
 import { retainResources } from './three/resources.js'
 import type { Slide } from './interactions/doors/entrances.js'
 import { outdoorStudy } from './landscape/gardens/terraces.js'
@@ -76,6 +77,7 @@ export function campus(options: Partial<LayerState> = {}) {
     isolated = false,
     active = 0,
     selectedPlate = -1
+  const activeLayers = { ...normalLayers, ...options }
   function sync(
     mode: Mode,
     layers: LayerState,
@@ -84,6 +86,7 @@ export function campus(options: Partial<LayerState> = {}) {
     heading = 0,
     { stairStudy = false, seeBelow = false }: { stairStudy?: boolean; seeBelow?: boolean } = {},
   ) {
+    Object.assign(activeLayers, layers)
     active = index
     split = mode === 'exploded'
     garden = mode === 'landscape'
@@ -243,6 +246,7 @@ export function campus(options: Partial<LayerState> = {}) {
 
   const dispose = retainResources(root)
   return {
+    ...worldMetadata(layout, activeLayers),
     doors,
     elevator: shaft.elevator,
     update,

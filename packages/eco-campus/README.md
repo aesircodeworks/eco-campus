@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.1.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.2.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.1.0 by name.
+After the public npm release, install version 0.2.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.1.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.2.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -83,3 +83,18 @@ The [minimal Three.js scene](https://github.com/aesircodeworks/eco-campus/tree/m
 ## License
 
 The library and bundled campus geometry are distributed under the MIT License. See the LICENSE file in this package.
+
+## Spatial API
+
+Positions are in EC-LOCAL metres (x east, y north, z up), measured at the walker's feet. Headings are in radians counterclockwise from east. Convert to Three.js only at the rendering boundary. IDs are stable within model revision P03.11. The entity catalog includes destinations, buildings, floors, doors, stair approaches and elevator lobbies. A support room such as `zone-54` has a distinct door `door:zone-54` with legacy controller key `zone-54`.
+
+```ts
+const spawn = campus.spawns.get('south-entrance')!
+const [door] = campus.spatial.queryRadius(spawn.position, 3, 'door')
+campus.doors.get(door.doorKey!)!.open()
+campus.update(1)
+const feet = campus.spatial.move(spawn.position, 3*Math.cos(spawn.heading), 3*Math.sin(spawn.heading))
+const location = campus.spatial.locate(feet)
+```
+
+Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves B01 membership without assigning a floor or room. Room lookup follows oriented partitions including shifted walls, then the nearest overlapping destination circle. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or null, including moving obstructions. `ground(x,y)` gives walking grade, with steps in the B06 forum and zero elsewhere. For basin beds use the W01 and W02 entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. Set a validated position directly for teleports.

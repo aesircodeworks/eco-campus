@@ -1,6 +1,10 @@
 # Eco Campus change log
 
-## npm 0.1.0 · Release candidate · Unpublished
+## 0.2.0 · Spatial queries, world metadata and named spawns
+
+Expose semantic entities, floor and room lookup, named arrivals and movement queries in EC-LOCAL metres.
+
+## npm 0.1.0 · Published
 
 - Configured public npm access and included the MIT license for the library and bundled campus geometry.
 - Prepared the ESM library and TypeScript declarations for the twelve documented package entry points. The architectural model remains P03.11.

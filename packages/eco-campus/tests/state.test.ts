@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
 import assert from 'node:assert/strict'
 import { createCampus, type CampusState } from '@aesircodeworks/eco-campus'
 test('Mid-flight and queued trips resume with matching physical and environmental state', () => {
@@ -133,6 +134,65 @@ test('Every lift event during a queued trip yields a restorable snapshot', () =>
         saves.slice(i + 1).map((s) => s.lift),
       )
     }
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Round trip public door fields, silent controls, and isolated car visibility', () => {
+  const c = createCampus()
+  try {
+    const start = c.getState()
+    c.interact('E01', 'open')
+    c.doors.get('E01')!.requested = false
+    c.configure({ lighting: 'off', storm: 43 })
+    c.elevator.call('L03')
+    c.update(15)
+    const upstairs = c.getState()
+    assert.equal(upstairs.doors.E01.held, true)
+    assert.equal(upstairs.doors.E01.requested, false)
+    let events = 0
+    c.events.on('controls:changed', () => events++)
+    for (const mode of ['plan', 'orbit', 'landscape'] as const) {
+      c.sync(mode, normalLayers, 0, 3)
+      c.restoreState(start)
+      assert.ok(!c.shaft.car.visible)
+      assert.deepEqual(c.controls(), start.controls)
+      c.restoreState(JSON.parse(JSON.stringify(upstairs)))
+      assert.ok(c.shaft.car.visible)
+      assert.deepEqual(c.getState(), upstairs)
+      assert.equal(c.controls().lighting, 'off')
+    }
+    assert.equal(events, 0)
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Reject listener restores before they can affect the interrupted door or lift tick', () => {
+  const c = createCampus()
+  try {
+    const start = c.getState()
+    const errors: unknown[] = []
+    function attempt() {
+      try {
+        c.restoreState(start)
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    c.events.on('door:opened', attempt)
+    c.events.on('lift:changed', attempt)
+    c.interact('E01', 'open')
+    c.elevator.call('L00')
+    c.update(2)
+    c.elevator.go('L03')
+    c.elevator.tick(20)
+    assert.equal(c.elevator.floor, 'L03')
+    assert.equal(errors.length, 9)
+    for (const e of errors) assert.match(String(e), /after the event listener returns/)
+    c.restoreState(start)
+    assert.deepEqual(c.getState(), start)
   } finally {
     c.dispose()
   }

@@ -99,7 +99,7 @@ export function envelopeUI(
     actions.refresh()
   }
   function inspect(item?: Portal) {
-    if (selected && selected !== item) selected.door.requested = false
+    if (selected && selected !== item) selected.door.close()
     selected = item
     if (item) {
       state.cut = false
@@ -122,7 +122,8 @@ export function envelopeUI(
     if (!selected) return
     const d = selected.door
     state.frames = state.glass = true
-    d.requested = !d.requested
+    if (d.requested) d.close()
+    else d.open()
     refresh()
   }
   el('operateDoor').onclick = operate
@@ -136,6 +137,7 @@ export function envelopeUI(
     el('envelope').setAttribute('aria-pressed', String(active))
     panel.hidden = !active
     pin.hidden = true
+    selected?.door.close()
     selected = undefined
     state.cut = false
     expand(!actions.compact())

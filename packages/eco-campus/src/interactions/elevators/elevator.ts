@@ -15,6 +15,24 @@ type Phase =
   | 'leaving'
   | 'shutting'
 
+const doorTime = 1.02
+const durations: Record<Exclude<Phase, 'travel'>, number> = {
+  parked: 0,
+  opening: doorTime,
+  open: 0,
+  boarding: 2.4,
+  inside: 0,
+  closing: doorTime,
+  leaving: 1.5,
+  shutting: doorTime,
+}
+function travelTime(from: number, to: number) {
+  return 1 + Math.abs(liftStops[from].z - liftStops[to].z) / 3.6
+}
+function phaseDuration(phase: Phase, stop: number, target: number) {
+  return phase === 'travel' ? travelTime(stop, target) : durations[phase]
+}
+
 export type LiftState = {
   phase: Phase
   stop: number
@@ -44,21 +62,10 @@ export class Elevator {
     if (!s || !valid(s.stop) || !valid(s.target) || typeof s.aboard !== 'boolean')
       throw new RangeError('Invalid lift state')
     const { phase, stop, target, aboard, time, queued } = s
-    const durations: Record<Phase, number> = {
-      parked: 0,
-      opening: 1.02,
-      open: 0,
-      boarding: 2.4,
-      inside: 0,
-      closing: 1.02,
-      leaving: 1.5,
-      shutting: 1.02,
-      travel: 1 + Math.abs(liftStops[stop].z - liftStops[target].z) / 3.6,
-    }
-    const duration = durations[phase]
+    if (typeof phase !== 'string' || (phase !== 'travel' && !Object.hasOwn(durations, phase)))
+      throw new RangeError('Invalid lift phase')
+    const duration = phaseDuration(phase, stop, target)
     if (
-      typeof phase !== 'string' ||
-      !Object.hasOwn(durations, phase) ||
       !Number.isFinite(time) ||
       time < 0 ||
       (duration ? time >= duration : time !== 0) ||
@@ -74,7 +81,7 @@ export class Elevator {
     this.target = target
     this.aboard = aboard
     this.queued = queued
-    this.start(phase, duration, true)
+    this.start(phase, true)
     this.time = time
     this.z = liftStops[stop].z
     this.door = ['open', 'boarding', 'inside', 'leaving'].includes(phase) ? 1 : 0
@@ -93,16 +100,14 @@ export class Elevator {
     return index === this.stop ? this.door : 0
   }
   onPhaseChange?: () => void
-  private start(phase: Phase, duration = 0, silent = false) {
+  private start(phase: Phase, silent = false) {
     this.phase = phase
     this.time = 0
-    this.duration = duration
+    this.duration = phaseDuration(phase, this.stop, this.target)
     if (!silent) this.onPhaseChange?.()
   }
   private dispatch() {
-    const distance = Math.abs(liftStops[this.target].z - this.z)
-    if (distance) this.start('travel', 1 + distance / 3.6)
-    else this.start('opening', 1.02)
+    this.start(this.stop === this.target ? 'opening' : 'travel')
   }
   call(level: string | number) {
     const index = typeof level === 'string' ? liftStops.findIndex((p) => p.id === level) : level
@@ -113,12 +118,12 @@ export class Elevator {
   }
   dismiss() {
     if (this.phase !== 'open' || this.aboard) return false
-    this.start('shutting', 1.02)
+    this.start('shutting')
     return true
   }
   board() {
     if (this.phase !== 'open') return false
-    this.start('boarding', 2.4)
+    this.start('boarding')
     return true
   }
   go(level: string | number) {
@@ -131,13 +136,13 @@ export class Elevator {
     if (this.phase !== 'inside') return false
     this.queued = null
     this.target = index
-    this.start('closing', 1.02)
+    this.start('closing')
     return true
   }
   leave() {
     if (this.phase !== 'inside') return false
     this.queued = null
-    this.start('leaving', 1.5)
+    this.start('leaving')
     return true
   }
   // Leaving the guided view parks the model at the last completed stop.
@@ -184,14 +189,14 @@ export class Elevator {
         break
       case 'travel':
         this.stop = this.target
-        this.start('opening', 1.02)
+        this.start('opening')
         break
       case 'opening':
         this.start(this.aboard ? 'inside' : 'open')
         break
       case 'leaving':
         this.aboard = false
-        this.start('shutting', 1.02)
+        this.start('shutting')
         break
       case 'shutting':
         this.start('parked')

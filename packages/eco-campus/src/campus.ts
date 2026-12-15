@@ -1,3 +1,4 @@
+import { rendering, type RenderOptions } from './three/rendering.js'
 import { persistence } from './state/index.js'
 import { commands } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
@@ -31,18 +32,19 @@ import { collisionMap, floors, normalLayers } from './spatial/collision/layout.j
 import { furnish } from './architecture/interiors/furnish.js'
 import { matte, mesh, group } from './three/primitives.js'
 
-export function campus(options: Partial<LayerState> = {}) {
+export function campus(options: Partial<LayerState> = {}, renderOptions: RenderOptions = {}) {
   const root = new T.Group()
   root.name = 'Eco Campus'
   root.rotation.x = -Math.PI / 2
   const exterior = group(root, 'Campus')
   const ground = makeGround(exterior)
-  buildingsModel(exterior)
+  const omit = new Set(renderOptions.omit)
+  if (!omit.has('pavilions')) buildingsModel(exterior)
   const { tree, slice, caps, leaves, buttresses, sectionRoots } = centralTree(root)
   const botany = { section: false, foliage: true, roots: true, planting: true }
-  const trees = landscape(exterior)
-  const people = peopleModel(exterior)
-  const dome = shell(exterior, true)
+  const trees = omit.has('groves') ? group(exterior, 'groves (omitted)') : landscape(exterior)
+  const people = omit.has('people') ? group(exterior, 'people (omitted)') : peopleModel(exterior)
+  const dome = omit.has('dome') ? group(exterior, 'dome (omitted)') : shell(exterior, true)
   const layout = collisionMap()
   const levels = buildFrame(root, layout)
   const landingCuts = levels.slice(0, -1).map((l) => l.getObjectByName('Upper landing section')!)
@@ -80,6 +82,7 @@ export function campus(options: Partial<LayerState> = {}) {
     isolated = false,
     active = 0,
     selectedPlate = -1
+  const visibility = rendering(root, exterior, levels, renderOptions)
   const activeLayers = { ...normalLayers, ...options }
   function sync(
     mode: Mode,
@@ -89,6 +92,7 @@ export function campus(options: Partial<LayerState> = {}) {
     heading = 0,
     { stairStudy = false, seeBelow = false }: { stairStudy?: boolean; seeBelow?: boolean } = {},
   ) {
+    visibility.reset()
     Object.assign(activeLayers, layers)
     active = index
     split = mode === 'exploded'
@@ -256,6 +260,7 @@ export function campus(options: Partial<LayerState> = {}) {
     release()
   }
   return {
+    rendering: visibility,
     physics: collisionData(layout, activeLayers, doors, shaft.elevator),
     ...persistence(doors, shaft.elevator, interactions, () => {
       for (const entry of envelope.doors) entry.position()

@@ -1,5 +1,9 @@
 # Eco Campus change log
 
+## 0.6.0 · Selective loading, culling and performance budgets
+
+Add optional scenery loading, distance and floor visibility controls, shared instanced distant massing and a repeatable scene-cost benchmark.
+
 ## 0.5.0 · Versioned snapshots and deterministic environment state
 
 Save and resume door and elevator motion, environmental controls and fixed-step climate studies through a validated JSON snapshot.

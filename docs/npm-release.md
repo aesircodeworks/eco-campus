@@ -1,6 +1,6 @@
 # Eco Campus npm release checklist
 
-The 0.5.0 candidate contains the P03.11 model. Only the [library](../packages/eco-campus/package.json) targets the npm registry. The workspace root and architectural viewer stay private. The GitHub workflows run checks without publishing.
+The 0.6.0 candidate contains the P03.11 model. Only the [library](../packages/eco-campus/package.json) targets the npm registry. The workspace root and architectural viewer stay private. The GitHub workflows run checks without publishing.
 
 ## Prepare the candidate locally
 
@@ -15,7 +15,7 @@ The command runs the workspace tests, packs the library and checks the archive a
 
 The [package README](../packages/eco-campus/README.md) covers installation in another project. Use the archive under `release/npm/` for npm review. The separate `npm run release` command assembles the offline viewer bundle under `release/`.
 
-## Inspect 0.5.0 without uploading
+## Inspect 0.6.0 without uploading
 
 Run in a subshell from the repository root. The dry run uses the archive directly and skips lifecycle scripts.
 
@@ -23,7 +23,7 @@ Run in a subshell from the repository root. The dry run uses the archive directl
 (
   cd release/npm &&
   shasum -a 256 -c SHA256SUMS &&
-  npm publish --dry-run --offline --ignore-scripts ./aesircodeworks-eco-campus-0.5.0.tgz
+  npm publish --dry-run --offline --ignore-scripts ./aesircodeworks-eco-campus-0.6.0.tgz
 )
 ```
 
@@ -33,6 +33,6 @@ Review the name, version, target registry, access, tag and file list. Expect Jav
 
 - Verify the dry run reports public access. The library and bundled geometry use the [MIT license](../packages/eco-campus/LICENSE). The [consumer test](../scripts/verification/consumer.mjs) checks the installed license against the repository copy.
 - Confirm the intended npm identity with `npm whoami --registry=https://registry.npmjs.org/` and verify that it can publish under `@aesircodeworks` with the chosen access. A dry run cannot establish that permission.
-- Check the version with `npm view @aesircodeworks/eco-campus@0.5.0 version` using the authorized account. An unauthenticated 404 cannot confirm availability.
+- Check the version with `npm view @aesircodeworks/eco-campus@0.6.0 version` using the authorized account. An unauthenticated 404 cannot confirm availability.
 - Review the release commit, check both GitHub workflows on that commit and rerun the candidate checks after any changes. Record the tested SHA-256 alongside the commit.
 - Obtain explicit approval before uploading the verified archive or creating a release tag.

@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.5.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.6.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.5.0 by name.
+After the public npm release, install version 0.6.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.5.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.6.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -114,3 +114,11 @@ Radius queries measure 3D distance to anchors. `locate` uses floor footprints, o
 ## Snapshots and environment time
 
 `getState()` returns a detached JSON value with schema and model revision. `restoreState(snapshot)` resumes manual doors, queued elevator trips, control inputs and the climate study without emitting past transitions. It excludes the host, viewer camera, transient proximity sensors, rendering layers and visitors. Keep motion on `update(seconds)`. Drive the P03.11 study separately with `advanceEnvironment(seconds)` in chunks up to seven days. The first interval starts at midnight. Each complete 600-second tick uses the current controls and returns updated water stores, battery and floor temperatures. Partial intervals carry across snapshots. Lighting control is a host preference.
+
+## Rendering budgets
+
+The optional second argument to `createCampus` controls construction. `{omit:['groves','pavilions','people','dome']}` skips exterior scenery geometry including the peripheral basins while retaining model metadata and collision rules. Use `{distantMassing:true}` to enable shared, instanced white proxies for distant above-ground pavilions.
+
+After a mode change, call `rendering.focus(feet,{detailDistance:35,farDistance:100,floorRadius:1})` in EC-LOCAL. Distances measure from pavilion edges in metres. Floor radius counts neighboring plates. Culling floors can expose openings, so choose the radius for your camera. `rendering.reset()` or `sync` restores the previous visibility. All optimizations are opt-in.
+
+`rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass false for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.

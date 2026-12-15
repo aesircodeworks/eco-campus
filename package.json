@@ -7,6 +7,7 @@
     "apps/*"
   ],
   "scripts": {
+    "benchmark": "npm run build:package && node scripts/verification/benchmark.mjs",
     "build:package": "npm run build -w packages/eco-campus",
     "build:viewer": "npm run build -w apps/architectural-viewer",
     "build": "npm run build:package && npm run build:viewer",
@@ -27,7 +28,7 @@
     "release:npm": "npm test && node scripts/verification/consumer.mjs --stage"
   },
   "devDependencies": {
-    "@aesircodeworks/eco-campus": "0.5.0",
+    "@aesircodeworks/eco-campus": "0.6.0",
     "@types/node": "^24.19.5",
     "@types/three": "^0.180.0",
     "prettier": "^3.10.2",

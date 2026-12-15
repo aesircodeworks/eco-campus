@@ -29,14 +29,23 @@ export function navigation(
   }
   function build({
     body: profile = pedestrian,
-    cellSize = profile.radius >= 0.4 ? 0.1 : 0.25,
+    cellSize: requestedSize,
     includeSite = false,
   }: BuildOptions = {}) {
     const body = { ...profile }
     validateBody(body)
-    if (!Number.isFinite(cellSize) || cellSize < 0.1 || cellSize > 0.5)
+    const cellSize = requestedSize ?? (body.radius >= 0.36 ? 0.1 : 0.25)
+    if (requestedSize === null || !Number.isFinite(cellSize) || cellSize < 0.1 || cellSize > 0.5)
       throw new RangeError('Use 0.1 to 0.5 metre cells')
-    const { polygons, regions, at, steps } = raster(physics, body, cellSize, includeSite)
+    const outerCellSize =
+      includeSite && requestedSize === undefined && cellSize < 0.25 ? 0.5 : cellSize
+    const { polygons, regions, at, steps } = raster(
+      physics,
+      body,
+      cellSize,
+      includeSite,
+      outerCellSize,
+    )
     const links: Transition[] = [...steps]
     function connect(kind: Transition['kind'], id: string, entry: Position, exit: Position) {
       const a = at(entry),
@@ -48,7 +57,10 @@ export function navigation(
     for (const p of physics.portals) {
       if (p.width < body.radius * 2 || p.height < body.height) continue
       function approach(sign: number) {
-        for (let d = 0; d <= body.radius + 0.1 + cellSize * 3; d += 0.05) {
+        // Angled terrace openings can be several diagonals from the first
+        // complete cell. Never bridge a blocked sample to reach one.
+        const limit = body.radius + 0.1 + 5 * Math.SQRT2 * cellSize
+        for (let d = 0; d <= limit; d += 0.05) {
           const pt = point(
             p.center.x - sign * d * Math.sin(p.yaw),
             p.center.y + sign * d * Math.cos(p.yaw),
@@ -130,7 +142,18 @@ export function navigation(
       const target = point(z.eye[0], z.eye[1], z.z)
       return { id: z.id, floor: plates[z.floor].id, target, access: nearest(target) }
     })
-    return { polygons, regions, at, nearest, links, available, destinations, body, cellSize }
+    return {
+      polygons,
+      regions,
+      at,
+      nearest,
+      links,
+      available,
+      destinations,
+      body,
+      cellSize,
+      outerCellSize,
+    }
   }
   return { build, occupancy }
 }

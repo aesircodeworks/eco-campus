@@ -22,17 +22,52 @@ export type Transition = {
 }
 export type BuildOptions = { body?: Body; cellSize?: number; includeSite?: boolean }
 
+// Shared axis breaks keep adjacent cells aligned where the fine building
+// grid meets the wider site grid. Explicit resolutions remain uniform.
+function axis(min: number, max: number, size: number, outer: number) {
+  const edges: number[] = []
+  function add(from: number, to: number, step: number) {
+    for (let i = 0; i < Math.ceil((to - from) / step); i++) edges.push(from + i * step)
+  }
+  if (size === outer) add(min, max, size)
+  else {
+    add(min, -26, outer)
+    add(-26, 26, size)
+    add(26, max, outer)
+  }
+  edges.push(max)
+  return edges
+}
+
+function cell(edges: number[], value: number) {
+  if (!(value >= edges[0] && value < edges[edges.length - 1])) return -1
+  let low = 0,
+    high = edges.length - 1
+  while (high - low > 1) {
+    const mid = (low + high) >>> 1
+    if (edges[mid] <= value) low = mid
+    else high = mid
+  }
+  return low
+}
+
 // Cells with shared edges only. Merge equal runs on consecutive rows into convex
 // rectangles. Door strips and stair flights are replaced by explicit links.
-export function raster(physics: CollisionData, body: Body, size: number, includeSite: boolean) {
+export function raster(
+  physics: CollisionData,
+  body: Body,
+  size: number,
+  includeSite: boolean,
+  outerSize = size,
+) {
   const polygons: Polygon[] = [],
     steps: Transition[] = []
   const grids = plates.map((p, floor) => {
     const fullSite = includeSite && floor === 0
-    const x0 = fullSite ? west : -26,
-      y0 = fullSite ? south : -26
-    const width = Math.ceil(((fullSite ? east : 26) - x0) / size)
-    const height = Math.ceil(((fullSite ? north : 26) - y0) / size)
+    const xs = fullSite ? axis(west, east, size, outerSize) : axis(-26, 26, size, size)
+    const ys = fullSite ? axis(south, north, size, outerSize) : axis(-26, 26, size, size)
+    const width = xs.length - 1,
+      height = ys.length - 1
     const ids = new Int32Array(width * height).fill(-1)
     const portals = physics.portals.filter((d) => d.floor === p.id)
     const ground = (x: number, y: number) => (floor ? p.z : grade(x, y))
@@ -57,12 +92,8 @@ export function raster(physics: CollisionData, body: Body, size: number, include
       }
       return true
     }
-    const sampleRow = (y: number) =>
-      Array.from({ length: width + 1 }, (_, col) => {
-        const x = x0 + col * size
-        return walkable(x, y, ground(x, y))
-      })
-    let lower = sampleRow(y0)
+    const sampleRow = (y: number) => xs.map((x) => walkable(x, y, ground(x, y)))
+    let lower = sampleRow(ys[0])
     const connected = new Set<string>()
     function join(a: number, b: number, midX: number, midY: number) {
       if (a < 0 || b < 0 || a === b) return
@@ -87,43 +118,46 @@ export function raster(physics: CollisionData, body: Body, size: number, include
       }
     }
     for (let row = 0; row < height; row++) {
-      const y = y0 + row * size
-      const upper = sampleRow(y + size)
+      const y = ys[row],
+        top = ys[row + 1],
+        midY = (y + top) / 2
+      const upper = sampleRow(top)
       let start = -1,
         z = 0
       for (let col = 0; col <= width; col++) {
-        const x = x0 + col * size
-        const next = ground(x + size / 2, y + size / 2)
+        const x = xs[col],
+          midX = col < width ? (x + xs[col + 1]) / 2 : x
+        const next = ground(midX, midY)
         const ok =
           col < width &&
           lower[col] &&
           lower[col + 1] &&
           upper[col] &&
           upper[col + 1] &&
-          walkable(x + size / 2, y + size / 2, next)
+          walkable(midX, midY, next)
         if (start >= 0 && (!ok || z !== next)) {
-          const left = x0 + start * size
+          const left = xs[start]
           const above = polygons[ids[(row - 1) * width + start]]
           let id: number
           if (above && above.min.x === left && above.max.x === x && above.min.z === z) {
             id = above.id
-            above.max = point(x, y + size, z)
+            above.max = point(x, top, z)
           } else {
             id = polygons.length
             polygons.push({
               id,
               floor: p.id,
               min: point(left, y, z),
-              max: point(x, y + size, z),
+              max: point(x, top, z),
               neighbors: [],
               region: -1,
             })
           }
           ids.fill(id, row * width + start, row * width + col)
-          if (start > 0) join(ids[row * width + start - 1], id, left, y + size / 2)
+          if (start > 0) join(ids[row * width + start - 1], id, left, midY)
           if (row > 0)
             for (let k = start; k < col; k++)
-              join(ids[(row - 1) * width + k], id, x0 + (k + 0.5) * size, y)
+              join(ids[(row - 1) * width + k], id, (xs[k] + xs[k + 1]) / 2, y)
           start = -1
         }
         if (ok && start < 0) {
@@ -133,7 +167,7 @@ export function raster(physics: CollisionData, body: Body, size: number, include
       }
       lower = upper
     }
-    return { x0, y0, width, height, ids }
+    return { xs, ys, width, ids }
   })
   let regions = 0
   for (const poly of polygons) {
@@ -153,9 +187,9 @@ export function raster(physics: CollisionData, body: Body, size: number, include
   function at(p: Position): Polygon | undefined {
     const g = grids[p.z < 0 ? 0 : plates.findIndex((l) => Math.abs(p.z - l.z) < 0.27)]
     if (!g) return
-    const col = Math.floor((p.x - g.x0) / size),
-      row = Math.floor((p.y - g.y0) / size)
-    if (col < 0 || row < 0 || col >= g.width || row >= g.height) return
+    const col = cell(g.xs, p.x),
+      row = cell(g.ys, p.y)
+    if (col < 0 || row < 0) return
     const poly = polygons[g.ids[row * g.width + col]]
     if (poly && Math.abs(poly.min.z - p.z) < 0.27) return poly
   }

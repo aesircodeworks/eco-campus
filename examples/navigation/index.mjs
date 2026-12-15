@@ -27,7 +27,11 @@ try {
   campus.update(3)
   const stairs = campus.entities.get('stairs:L03:up')
   assert.equal(mesh.at(ride.exit).region, mesh.at(stairs.position).region)
-  assert.equal(campus.actions('lift:RF').length, 0)
+  const roofLinks = mesh.available().filter(({ from, to }) =>
+    [from, to].some((index) => mesh.polygons[index].floor === 'RF'),
+  )
+  assert.ok(roofLinks.some((link) => link.kind === 'stairs'))
+  assert.ok(!roofLinks.some((link) => link.kind === 'elevator'))
   console.log('South entrance to L03 and the roof stair', stairs.position)
 } finally {
   campus.dispose()

@@ -56,13 +56,24 @@ test('P03.11 doors, stairs, stops and all 70 destination anchors are linked', ()
 test('Wide agents use a finer default raster around the lift and terrace approaches', () => {
   const c = createCampus()
   try {
-    const body = { radius: 0.45, height: 1.8 }
-    const mesh = c.navigation.build({ body })
-    const start = mesh.at(c.spawns.get('south-entrance')!.position)!
-    const all = connected(mesh, start.region, mesh.available({ allowClosedDoors: true }))
-    for (const d of mesh.destinations)
-      assert.ok(d.access && all.has(mesh.polygons[d.access.polygon].region), d.id)
-    assert.equal(mesh.links.filter((l) => l.kind === 'door').length, 24)
+    for (const radius of [0.38, 0.39, 0.45]) {
+      const body = { radius, height: 1.8 }
+      const includeSite = radius === 0.39
+      const mesh = c.navigation.build({ body, includeSite })
+      assert.equal(mesh.cellSize, 0.1)
+      assert.equal(mesh.outerCellSize, includeSite ? 0.5 : 0.1)
+      const start = mesh.at(c.spawns.get('south-entrance')!.position)!
+      const all = connected(mesh, start.region, mesh.available({ allowClosedDoors: true }))
+      for (const d of mesh.destinations)
+        assert.ok(d.access && all.has(mesh.polygons[d.access.polygon].region), d.id)
+      assert.equal(mesh.links.filter((l) => l.kind === 'door').length, 24)
+      if (includeSite) {
+        const outside = mesh.at({ x: 0, y: -27, z: 0 })
+        assert.equal(outside?.region, start.region)
+        assert.ok(mesh.at({ x: 0, y: -80, z: 0 }))
+        assert.ok(mesh.links.some((l) => l.kind === 'step'))
+      }
+    }
   } finally {
     c.dispose()
   }
@@ -71,6 +82,12 @@ test('Site extension includes the forum and marks steps separately', () => {
   const c = createCampus()
   try {
     const m = c.navigation.build({ includeSite: true, cellSize: 0.5 })
+    for (const id of ['D21', 'D23']) {
+      const link = m.links.find((l) => l.kind === 'door' && l.id === id)
+      assert.ok(link, id)
+      assert.equal(m.at(link.entry)?.id, link.from)
+      assert.equal(m.at(link.exit)?.id, link.to)
+    }
     assert.ok(m.links.some((l) => l.kind === 'step'))
     assert.ok(
       !m.available({ stepFree: true }).some((l) => l.kind === 'step' || l.kind === 'stairs'),

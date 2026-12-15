@@ -71,6 +71,7 @@ One unit equals one metre. The tree axis is the origin. Model coordinates use ea
 | `/three` | Campus factory, coordinate transforms, white materials and geometry helpers |
 | `/architecture`, `/landscape` | Frame, façade, tree, outdoor spaces and drainage |
 | `/interactions`, `/spatial` | Door and lift components, collision map, destinations, floors and stairs |
+| `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |
 
@@ -127,11 +128,12 @@ Every `sync()` restores the original visibility, including on camera updates. To
 
 ## Navigation for external agents
 
-Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers B01, terraces and both approach spawns. `includeSite:true` extends L00 across the site and forum. The optional `body` uses radius and height in metres.
+Import `NavigationMesh`, `Polygon`, `Transition` and `BuildOptions` as types from `@aesircodeworks/eco-campus/navigation`. Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers B01, terraces and both approach spawns. `includeSite:true` extends L00 across the site and forum. The optional `body` uses radius and height in metres.
 
 ```ts
 const mesh = campus.navigation.build({body:{radius:0.217,height:1.8}})
-const origin = mesh.at(campus.spawns.get('south-entrance')!.position)
+const feet = campus.spawns.get('south-entrance')!.position
+const origin = mesh.at(feet)
 const transitions = mesh.available({stepFree:true, allowClosedDoors:true})
 const counts = campus.navigation.occupancy([feet])
 ```
@@ -139,6 +141,6 @@ const counts = campus.navigation.occupancy([feet])
 - Each polygon is an axis-aligned rectangle in EC-LOCAL, bounded by min and max. Neighbor indices share an edge and a connected region. Polygons and IDs are local to the build. `at` returns the containing polygon. `nearest` searches nearby surfaces and may snap across a barrier. Check connectivity in the host.
 - `links` are bidirectional, with entry and exit anchors, polygon indices and a mechanism ID. Use `available()` to sample the current door gaps. Enabling closed doors assumes the host can open them. Lift links describe potential travel, not immediate boarding. Use the two lobby floor IDs with the elevator commands. The roof requires stairs.
 - `destinations` contains the 70 modeled approach points and their nearest mesh anchors, which may be absent. Occupancy counts are computed from host-supplied feet each call. No routes, reservations, agent AI or time loop run in the package.
-- The mesh samples static clearance. A coarse grid may miss narrow passages. The default cell size is 0.25 m or 0.10 m for radii from 0.40 m. At 0.25 m, a 0.45 m radius can disconnect the Materials and Archive anchors. The finer default recovers both. Choose 0.10–0.50 m explicitly to control build cost. Check exact movement against live geometry. Step-free filtering excludes stair and forum step links and does not certify accessibility.
+- The mesh samples static clearance. A coarse grid may miss narrow passages. With 0.50 m cells the pedestrian mesh links both L02 terraces but omits the narrow approaches to `zone-64` and `zone-68`. Use the default for all 24 doors. The default cell size is 0.25 m. For radii of 0.36 m or more, the grid uses 0.10 m spacing around B01 to keep the Materials and Archive approaches connected for the tested 0.38, 0.39 and 0.45 m profiles. With `includeSite:true` those wider bodies use 0.50 m spacing along each axis outside ±26 m (`outerCellSize`). An explicit `cellSize` of 0.10–0.50 m applies across the whole grid. Check exact movement against live geometry. Step-free filtering excludes stair and forum step links and does not certify accessibility.
 
 See the [independent navigation example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/navigation) for the entrance, lift and roof stair sequence.

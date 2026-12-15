@@ -62,7 +62,8 @@ export class Elevator {
       !Number.isFinite(time) ||
       time < 0 ||
       (duration ? time >= duration : time !== 0) ||
-      (queued !== null && (!valid(queued) || queued === stop || phase !== 'boarding')) ||
+      (queued !== null &&
+        (!valid(queued) || queued === stop || (phase !== 'boarding' && phase !== 'inside'))) ||
       (phase === 'travel' || phase === 'closing') !== (target !== stop) ||
       (phase !== 'travel' &&
         phase !== 'opening' &&
@@ -77,13 +78,13 @@ export class Elevator {
     this.time = time
     this.z = liftStops[stop].z
     this.door = ['open', 'boarding', 'inside', 'leaving'].includes(phase) ? 1 : 0
-    this.tick(0)
+    if (duration) this.tick(0)
   }
   get floor() {
     return liftStops[this.stop].id
   }
   get moving() {
-    return this.duration > 0
+    return this.duration > 0 || this.queued !== null
   }
   get progress() {
     return this.duration ? Math.min(1, this.time / this.duration) : 0
@@ -128,12 +129,14 @@ export class Elevator {
       return this.board()
     }
     if (this.phase !== 'inside') return false
+    this.queued = null
     this.target = index
     this.start('closing', 1.02)
     return true
   }
   leave() {
     if (this.phase !== 'inside') return false
+    this.queued = null
     this.start('leaving', 1.5)
     return true
   }
@@ -146,7 +149,13 @@ export class Elevator {
     this.door = 0
     this.start('parked')
   }
+  // The inside event can be a save point between boarding and closing.
+  // Consume its queue on the next tick after restore, never during restore.
+  private departIfQueued() {
+    if (this.phase === 'inside' && this.queued !== null) this.go(this.queued)
+  }
   tick(dt: number) {
+    this.departIfQueued()
     if (!this.moving) return false
     this.time += dt
     const t = ease(this.progress)
@@ -165,15 +174,11 @@ export class Elevator {
     if (this.progress < 1) return true
     const rest = this.time - this.duration
     switch (this.phase) {
-      case 'boarding': {
-        // Phase listeners may save state synchronously. Only boarding owns the queue.
-        const destination = this.queued
-        this.queued = null
+      case 'boarding':
         this.aboard = true
         this.start('inside')
-        if (destination !== null) this.go(destination)
+        this.departIfQueued()
         break
-      }
       case 'closing':
         this.dispatch()
         break

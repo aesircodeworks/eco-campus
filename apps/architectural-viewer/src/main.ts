@@ -5,6 +5,7 @@ import { envelopeUI } from './layers/envelope/controls'
 import { vertical } from './controls/vertical'
 import { frameUI } from './layers/structure/controls'
 import './styles/ui.css'
+import { electricalViewer } from './electrical/viewer'
 import { safetyViewer } from './safety/viewer'
 import { initialLight } from '@aesircodeworks/eco-campus/systems/lighting'
 import { daylight } from './rendering/daylight'
@@ -1498,6 +1499,11 @@ function run() {
 }
 // Keep the frozen plan and the relief study separately addressable.
 const expanded = () => {
+  if (
+    location.hash === '#electrical' ||
+    (!location.hash && document.body.hasAttribute('data-electrical'))
+  )
+    return 'electrical'
   if (location.hash === '#safety' || (!location.hash && document.body.hasAttribute('data-safety')))
     return 'safety'
   if (
@@ -1517,7 +1523,8 @@ window.addEventListener('hashchange', () => {
   if (showingExpansion !== expanded()) location.reload()
 })
 try {
-  if (showingExpansion === 'safety') safetyViewer(canvas, viewer, overlay)
+  if (showingExpansion === 'electrical') electricalViewer(canvas, viewer, overlay)
+  else if (showingExpansion === 'safety') safetyViewer(canvas, viewer, overlay)
   else if (showingExpansion) explorer(canvas, viewer, overlay, showingExpansion === 'terrain')
   else {
     if (document.body.hasAttribute('data-terrain'))

@@ -1,6 +1,3 @@
-import * as T from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { createCampus } from '@aesircodeworks/eco-campus'
 import { plates, polar, type Point } from '@aesircodeworks/eco-campus/core'
 import {
   normalLayers,
@@ -25,8 +22,7 @@ import {
   type Course,
   type Gate,
 } from '@aesircodeworks/eco-campus/safety'
-import { studio } from '../rendering/studio'
-import { floorTransition } from '../camera/floorTransition'
+import { studyCamera, studyModel, type Projection } from '../rendering/study'
 
 export type View = {
   mode: 'evacuation' | 'access' | 'stairs'
@@ -48,109 +44,16 @@ const arc = (a: number, b: number, n = 40) =>
   Array.from({ length: n + 1 }, (_, i) => polar(0, 0, stairRadius, a + ((b - a) * i) / n))
 
 export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: HTMLElement) {
-  const scene = new T.Scene(),
-    light = studio(scene, canvas)
-  const model = createCampus(
-    {},
-    { safetyStudy: true, omit: ['dome', 'pavilions', 'groves', 'people'] },
-  )
-  scene.add(model.root)
+  const { model, light, studioFloor, tower } = studyModel(canvas)
   const review = reviewSafety(model)
-  const studioFloor = model.root.getObjectByName('Studio floor')!
-  const tower = model.levels.map((level, i) => {
-    const group = level.getObjectByName('West egress')!
-    model.root.add(group)
-    group.position.z = plates[i].z
-    return group
-  })
-  for (const d of model.doors.values()) d.open()
-  model.update(2)
-  const camera = new T.OrthographicCamera(-30, 30, 30, -30, 0.1, 400)
-  const controls = new OrbitControls(camera, canvas)
-  controls.enableDamping = false
-  controls.minZoom = 0.66
-  controls.maxZoom = 13
-  controls.maxPolarAngle = 1.33
-  controls.screenSpacePanning = false
-  const transition = floorTransition(canvas, hud)
-  let w = 0,
-    h = 0,
-    dirty = true,
-    plan = false,
-    active: View | undefined
-  const position = (p: Point, z = 0) => new T.Vector3(p[0], z, -p[1])
-  function center(p: Point = [0, 0], zoom = 1) {
-    const offset = camera.position.clone().sub(controls.target)
-    controls.target.copy(position(p, plates[active?.floor ?? 0].z))
-    camera.position.copy(controls.target).add(offset)
-    camera.zoom = zoom
-    camera.updateProjectionMatrix()
-    controls.update()
-    dirty = true
-  }
-  function orient(top: boolean) {
-    plan = top
-    controls.enableRotate = !top
-    camera.position
-      .copy(controls.target)
-      .add(top ? new T.Vector3(0, 85, 0.001) : new T.Vector3(-21, 58, 55))
-    controls.update()
-    dirty = true
-  }
-  canvas.tabIndex = 0
-  canvas.addEventListener('keydown', (e) => {
-    if (e.key === 'Home') {
-      center()
-      return
-    }
-    if (e.key === '+' || e.key === '-') {
-      camera.zoom = T.MathUtils.clamp(
-        camera.zoom * (e.key === '+' ? 1.25 : 0.8),
-        controls.minZoom,
-        controls.maxZoom,
-      )
-      camera.updateProjectionMatrix()
-      dirty = true
-      return
-    }
-    if (plan || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
-    e.preventDefault()
-    const offset = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
-    offset.theta += e.key === 'ArrowLeft' ? -0.15 : e.key === 'ArrowRight' ? 0.15 : 0
-    offset.phi = T.MathUtils.clamp(
-      offset.phi + (e.key === 'ArrowUp' ? -0.1 : e.key === 'ArrowDown' ? 0.1 : 0),
-      0.02,
-      controls.maxPolarAngle,
-    )
-    camera.position.setFromSpherical(offset).add(controls.target)
-    controls.update()
-  })
-  orient(false)
-  function resize() {
-    w = stage.clientWidth
-    h = stage.clientHeight
-    if (!w || !h) return
-    light.resize(w, h)
-    const scale = Math.min(w / 58, h / 61)
-    camera.left = -(camera.right = w / (2 * scale))
-    camera.bottom = -(camera.top = h / (2 * scale))
-    camera.updateProjectionMatrix()
-    dirty = true
-  }
-  new ResizeObserver(resize).observe(stage)
-  resize()
-  controls.addEventListener('change', () => {
-    dirty = true
-  })
-  function sketch(v: View) {
+  let active: View | undefined
+  const rig = studyCamera(canvas, stage, hud, light, render)
+  function sketch(v: View, { w, h, project: screen }: Projection) {
     hud.hidden = !v.visible
     if (!v.visible) return
     const level = review.levels[v.floor]
     const z = level.plate.z
-    const project = (p: Point, height = 0.08): Point => {
-      const q = position(p, z + height).project(camera)
-      return [((1 + q.x) * w) / 2, ((1 - q.y) * h) / 2]
-    }
+    const project = (p: Point, height = 0.08): Point => screen([...p, z + height])
     const points = (line: Point[]) => line.map((p) => project(p).join(',')).join(' ')
     let land = '',
       tags = ''
@@ -434,10 +337,9 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
       tags +
       '</svg>'
   }
-  function render() {
-    if (!active || !dirty || !w || !h) return
-    dirty = false
-    const heading = controls.getAzimuthalAngle()
+  function render(view: Projection) {
+    if (!active) return
+    const { camera, plan, heading } = view
     if (
       model.sync(
         plan ? 'plan' : 'orbit',
@@ -464,19 +366,11 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
     })
     if (assistance && assistance.side === 'west') studioFloor.position.z = plates[floor].z - 0.83
     light.draw(camera, false)
-    sketch(active)
-    transition.play()
-    canvas.dataset.ready = 'true'
+    sketch(active, view)
   }
-  function frame() {
-    render()
-    requestAnimationFrame(frame)
-  }
-  requestAnimationFrame(frame)
   function show(v: View, focus?: Point, zoom = 1) {
     const last = active?.floor
     if (v.cut !== active?.cut || !!active?.westRoute !== !!v.westRoute) light.relight()
-    if (last !== undefined && last !== v.floor) transition.prepare(v.floor - last)
     if (!active || last !== v.floor || active.mode !== v.mode || active.detail !== v.detail)
       light.relight()
     active = v
@@ -489,31 +383,9 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
       time: 0,
       queued: null,
     })
-    if (v.cut && focus) {
-      center([-35.3, 10.4], 3)
-      const delta = plates[v.cut].z - plates[v.floor].z - rise / 2
-      controls.target.y += delta
-      camera.position.y += delta
-      controls.update()
-    } else if (focus) center(focus, zoom)
-    else if (last !== undefined && last !== v.floor) {
-      const dy = plates[v.floor].z - plates[last].z
-      camera.position.y += dy
-      controls.target.y += dy
-      controls.update()
-    }
-    dirty = true
-    render()
+    if (v.cut && focus)
+      rig.show(v.floor, [-35.3, 10.4], 3, plates[v.cut].z - plates[v.floor].z - rise / 2)
+    else rig.show(v.floor, focus, zoom)
   }
-  return {
-    review,
-    show,
-    orient,
-    center,
-    zoom: (factor: number) => {
-      camera.zoom = T.MathUtils.clamp(camera.zoom * factor, controls.minZoom, controls.maxZoom)
-      camera.updateProjectionMatrix()
-      dirty = true
-    },
-  }
+  return { ...rig, review, show }
 }

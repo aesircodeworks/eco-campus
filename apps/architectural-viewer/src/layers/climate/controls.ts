@@ -126,6 +126,7 @@ export function climateUI(
   panel.innerHTML = `<div class="cwHeader"><button id="cwFold" aria-controls="cwBody">${symbol(CloudSun)}Climate<span id="cwMini"></span>${symbol(ChevronUp)}</button><button id="cwReset" title="Reset study" aria-label="Reset climate">${symbol(RotateCcw)}</button><button id="cwClose" title="Close" aria-label="Close climate">${symbol(X)}</button></div>
  <div id="cwBody">
  <a class="sp-entry" href="#safety">Safety layer <span>P03.12 ↗</span></a>
+ <a class="sp-entry" href="#electrical">Electrical layer <span>P03.13 ↗</span></a>
  <section class="cwWeather">
  <div class="cwNow"><div id="cwSymbol"></div><div><strong id="cwTemp"></strong><div id="cwCondition"></div></div><div class="cwWeatherData"><span>${symbol(Wind)}<b id="cwWind"></b></span><span>${symbol(Droplets)}<b id="cwRain"></b></span></div></div>
  <div class="cwMoments">${moments.map((m, i) => `<button id="cwMoment${i}" title="${m.title} · ${clock(m.h)}" aria-label="${m.title}">${symbol(weatherIcons[i])}${m.short}</button>`).join('')}</div>

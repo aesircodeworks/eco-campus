@@ -84,6 +84,10 @@
       "types": "./dist/src/systems/irrigation/water.d.ts",
       "import": "./dist/src/systems/irrigation/water.js"
     },
+    "./systems/electrical": {
+      "types": "./dist/src/systems/electrical/index.d.ts",
+      "import": "./dist/src/systems/electrical/index.js"
+    },
     "./systems/energy": {
       "types": "./dist/src/systems/energy/energy.d.ts",
       "import": "./dist/src/systems/energy/energy.js"

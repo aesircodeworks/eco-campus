@@ -2,6 +2,24 @@
 
 Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
 
+## P03.13 electrical study in the workspace
+
+```ts
+import { electricalDay, electricalCSV, schedule } from '@aesircodeworks/eco-campus/systems/electrical'
+
+const day = electricalDay()
+const powerLoss = electricalDay(undefined, {
+  mode: 'outage', elapsedHours: 2, isolated: 'RF-WEST',
+})
+const atNoon = powerLoss.frames[72]
+const csv = electricalCSV(powerLoss, 72)
+console.log(schedule.length, day.peak.kW, atNoon.essentialGapKW, csv.length)
+```
+
+The first argument accepts P03.11 climate settings. Each of the 144 frames supplies ten-minute mean loads in kW. The schedule derives lighting from individual fixtures and strips, uses per-floor cooling requests, adjusts fans for occupancy and vent position, and derives pump duty from water volumes. Plug loads and lift duty are allowances. The normal run dispatches PV and site storage against the new demand. It replaces the climate load estimate inside this study only.
+
+`boards`, `schedule` and `supply` describe schematic EC-LOCAL connections. `outage` samples a fixed elapsed time after loss of the normal bus at each clock setting. `depleted` disables both supplies. Outage cases return null for daily consumption and the site capacity review. One optional isolated branch is excluded from the start of the scenario. Check `essentialGapKW` even with remaining reserve. All ratings and diagram positions need engineering review.
+
 ## P03.12 safety study in the workspace
 
 ```ts
@@ -141,6 +159,7 @@ One unit equals one metre. The tree axis is the origin. Model coordinates use ea
 | `/interactions`, `/spatial` | Door and lift components, collision map, destinations, floors and stairs |
 | `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |
+| `/systems/electrical` | P03.13 boards, circuit and equipment schedule, daily supply, emergency snapshots and CSV |
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |
 
 Environmental results use the original illustrative assumptions. They support design comparisons. The package version and model revision are independent.

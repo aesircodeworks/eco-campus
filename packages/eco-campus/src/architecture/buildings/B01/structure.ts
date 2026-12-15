@@ -1,4 +1,5 @@
 import { pendants } from '../../../systems/lighting/lamps.js'
+import { splitGuard, buildEscape } from '../../../safety/tower.js'
 import { staircase } from './stairs.js'
 import { atriumPosts, atriumRadius, slabDepth } from '../../structure/members.js'
 import { shafts } from '../../../systems/plumbing/shafts.js'
@@ -45,7 +46,7 @@ export function plateOpenings(i: number) {
   return [center, cut]
 }
 
-function slab(level: T.Group, i: number) {
+function slab(level: T.Group, i: number, study: boolean) {
   const pl = plates[i],
     [x, y] = pl.center,
     thickness = slabDepth(i)
@@ -79,7 +80,8 @@ function slab(level: T.Group, i: number) {
   obj.position.z = -thickness
   obj.name = 'Plate ' + pl.id
   ring(level, stone, x, y, -thickness + 0.02, pl.radius - 0.045, 0.23, 0.085)
-  if (i) {
+  if (i && study) splitGuard(level, i)
+  else if (i) {
     ring(level, clay, x, y, 0.14, pl.radius, 0.18, 0.14)
     skin(level, screen, x, y, 0.14, pl.radius - 0.12, 0.9)
     ring(level, porcelain, x, y, 1.075, pl.radius - 0.065, 0.09, 0.08)
@@ -92,7 +94,7 @@ function slab(level: T.Group, i: number) {
     const inner = 10.83
     if (Math.abs(Math.PI - a) > 0.16)
       floor.box(seam, ...polar(0, 0, (inner + outer) / 2, a), 0.001, outer - inner, 0.014, 0.003, a)
-    if (i) floor.post(clay, ...polar(x, y, pl.radius - 0.12, a), 0.12, 0.032, 0.93)
+    if (i && !study) floor.post(clay, ...polar(x, y, pl.radius - 0.12, a), 0.12, 0.032, 0.93)
   }
   for (const r of [10.62, 10.78]) ring(level, seam, 0, 0, 0.005, r, 0.046, 0.005)
   floor.finish()
@@ -147,13 +149,15 @@ function walls(level: T.Group, i: number, layout: Layout) {
 }
 export function buildFrame(parent: T.Group, layout: Layout) {
   const building = group(parent, 'B01', true)
-  return plates.map((p, i) => {
+  const levels = plates.map((p, i) => {
     const level = group(building, p.id)
     level.position.z = p.z
-    slab(level, i)
+    slab(level, i, layout.safetyStudy)
     for (const s of shafts) layout.add(i, s.x, s.y, s.width, s.depth, s.turn, 'fixed', s.id)
     if (i < 4) walls(level, i, layout)
     staircase(level, i)
     return level
   })
+  if (layout.safetyStudy) buildEscape(levels)
+  return levels
 }

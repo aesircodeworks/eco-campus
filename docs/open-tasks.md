@@ -6,7 +6,7 @@
 
 ## Where to start
 
-**Recommended next milestone · P03.12 — Safety and accessibility.** Start with BLD-01 through BLD-04. Trace evacuation routes, check turning space and review the stairs-only roof arrangement. The elevator currently stops at L03. Keep that decision visible in the review.
+**[Frozen design study · P03.12](milestones/P03.12/README.md) · 15 December 2026.** The [Safety layer](../apps/architectural-viewer/README.md#safety--p0312) records 140 original exit alternatives plus 58 west traces and 116 approaches to assistance bays. All six model conflicts have been addressed. BLD-04 is documented. BLD-01–03 remain open for specialist review.
 
 Two decisions affect several parts of the building. **CLM-01** determines where rain lands and how air moves through the main dome. **WTR-01** addresses the **67.62 m³** left uncontained in the two-storm stress test. The [water comparison](#water) records the exact scenario.
 
@@ -24,13 +24,13 @@ When closing an item, tick its box and add the milestone or a link to the decisi
 
 ### High priority
 
-- [ ] **BLD-01** Review fire safety, available exits and evacuation routes from every occupied level, including the roof garden.
-- [ ] **BLD-02** Check wheelchair turning, door approaches and elevator boarding beyond the horizontal route tests.
-- [ ] **BLD-03** Check stair headroom, landings, handrails and guards, including their supports and connections.
+- [ ] **BLD-01** Review fire safety, available exits and evacuation routes from every occupied level, including the roof garden. The proposed second descent reaches P05. Verify common travel, independence, smoke protection under the dome, capacity, onward discharge and emergency door operation. Validate the eight waiting positions, call system, responders and handover plan.
+- [ ] **BLD-02** Check wheelchair turning, door approaches and elevator boarding beyond the horizontal route tests. The six geometric changes passed the model checks. Review the two adjacent turning pads, storage capacity, lateral approaches, occupied furniture, sill gaps and lift controls.
+- [ ] **BLD-03** Check stair headroom, landings, handrails and guards, including their supports and connections. Review east landings, the four new bridges, west switchbacks, foundations, edge conditions, anchorages and guard loads.
 
 ### Medium priority
 
-- [ ] **BLD-04** Document the accessibility and evacuation implications of stairs-only access from L03 to the roof.
+- [x] **BLD-04** Document the accessibility and evacuation implications of stairs-only access from L03 to the roof. [P03.12 records the L00 alternative and the proposed assisted evacuation strategy](../apps/architectural-viewer/README.md#geometry-review--15-december-2026).
 - [ ] **BLD-05** Coordinate the elevator pit, overhead clearance, drive, equipment and controls with the L03 limit.
 - [ ] **BLD-06** Recheck circulation with chairs occupied or pulled out and service carts in use.
 - [ ] **BLD-07** Review acoustic separation between workspaces, meeting rooms and service rooms.

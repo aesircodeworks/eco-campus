@@ -79,7 +79,7 @@ export type Obstacle = {
   height?: number
   kind: 'fixed' | 'furniture' | 'greenery'
 }
-export function collisionMap() {
+export function collisionMap(safetyStudy = false) {
   const obstacles: Obstacle[][] = floors.map(() => [])
   const zones: Zone[] = []
   const moving: ((x: number, y: number, z: number) => boolean)[] = []
@@ -177,7 +177,7 @@ export function collisionMap() {
       }
     }
   }
-  return { obstacles, zones, add, clear, surface, advance, moving }
+  return { safetyStudy, obstacles, zones, add, clear, surface, advance, moving }
 }
 export type Layout = ReturnType<typeof collisionMap>
 export const normalLayers: LayerState = {

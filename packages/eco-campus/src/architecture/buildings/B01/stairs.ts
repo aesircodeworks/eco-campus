@@ -45,19 +45,27 @@ export function railPath(r: number, height: number, level: boolean) {
   return points
 }
 
+// Centreline heights and radial offsets shared by the model and P03.12 review.
+export const railSpec = {
+  postInset: 0.065,
+  gripInset: 0.075,
+  gripRadius: 0.029,
+  handrail: 0.91,
+  cap: 1.09,
+}
 function guard(parent: T.Group, b: Batch, side: number, level: boolean) {
   const edge = side === 1 ? outer : inner
-  const r = edge + side * (level ? 0.048 : -0.065)
-  const railR = r - side * 0.075
-  const high = 1.09
+  const r = edge + side * (level ? 0.048 : -railSpec.postInset)
+  const railR = r - side * railSpec.gripInset
+  const high = railSpec.cap
   const cap = railPath(r, high, level)
   tube(parent, porcelain, cap, 0.036)
   if (!level) {
-    const path = railPath(railR, 0.91, false)
+    const path = railPath(railR, railSpec.handrail, false)
     // Downturned ends return to the first and last newels.
     path.unshift(at(railR, start - 0.019, 0.73), at(railR, start - 0.018, 0.89))
     path.push(at(railR, end + 0.018, rise + 0.89), at(railR, end + 0.019, rise + 0.73))
-    tube(parent, clay, path, 0.029)
+    tube(parent, clay, path, railSpec.gripRadius)
     for (const [a, z] of [
       [start, 0],
       [end, rise],

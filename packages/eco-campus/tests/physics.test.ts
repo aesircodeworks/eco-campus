@@ -123,3 +123,20 @@ test('Retracted multi-track panels stay inside pockets and exterior walls reach 
     c.dispose()
   }
 })
+
+import { collisionData } from '@aesircodeworks/eco-campus/physics'
+test('Incomplete controller maps fail at construction with the missing portal ID', () => {
+  const c = createCampus()
+  try {
+    for (const id of ['D13', 'zone-54']) {
+      const doors = new Map(c.doors)
+      doors.delete(id)
+      assert.throws(
+        () => collisionData(c.layout, normalLayers, doors, c.elevator),
+        new RegExp('Missing door controller for .*' + id),
+      )
+    }
+  } finally {
+    c.dispose()
+  }
+})

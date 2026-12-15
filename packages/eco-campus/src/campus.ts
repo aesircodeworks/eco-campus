@@ -1,3 +1,4 @@
+import { collisionData } from './physics/index.js'
 import { worldMetadata } from './spatial/world.js'
 import { retainResources } from './three/resources.js'
 import type { Slide } from './interactions/doors/entrances.js'
@@ -246,6 +247,7 @@ export function campus(options: Partial<LayerState> = {}) {
 
   const dispose = retainResources(root)
   return {
+    physics: collisionData(layout, activeLayers, doors, shaft.elevator),
     ...worldMetadata(layout, activeLayers),
     doors,
     elevator: shaft.elevator,

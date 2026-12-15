@@ -1,6 +1,6 @@
 {
   "name": "@aesircodeworks/eco-campus",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Three.js architectural white model with walkable floors, interactive doors and elevator, and environmental studies for Eco Campus P03.11.",
   "license": "MIT",
   "keywords": [
@@ -31,6 +31,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
+    },
+    "./physics": {
+      "types": "./dist/src/physics/index.d.ts",
+      "import": "./dist/src/physics/index.js"
     },
     "./core": {
       "types": "./dist/src/core/index.d.ts",

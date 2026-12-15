@@ -1,5 +1,9 @@
 # Eco Campus change log
 
+## 0.3.0 · Portable collision shapes and character clearance
+
+Add engine-neutral collision data, moving panel and elevator shapes, and configurable clearance queries without linking a physics engine.
+
 ## 0.2.0 · Spatial queries, world metadata and named spawns
 
 Expose semantic entities, floor and room lookup, named arrivals and movement queries in EC-LOCAL metres.

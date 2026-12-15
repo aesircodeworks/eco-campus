@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.2.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.3.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.2.0 by name.
+After the public npm release, install version 0.3.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.2.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.3.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -98,3 +98,9 @@ const location = campus.spatial.locate(feet)
 ```
 
 Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves B01 membership without assigning a floor or room. Room lookup follows oriented partitions including shifted walls, then the nearest overlapping destination circle. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or null, including moving obstructions. `ground(x,y)` gives walking grade, with steps in the B06 forum and zero elsewhere. For basin beds use the W01 and W02 entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. Set a validated position directly for teleports.
+
+## Collision data
+
+`campus.physics.staticShapes()` exports EC-LOCAL support-room ceiling and lamp boxes in `ceilings`, plan obstacle boxes (full sizes, yaw radians), footprint discs, trunks, slabs with openings and stair sectors. Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
+
+`physics.clear(feet, {radius:0.3,height:1.8})` checks standing clearance near a walking surface. Pass true as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response.

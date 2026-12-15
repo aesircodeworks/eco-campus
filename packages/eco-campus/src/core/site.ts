@@ -78,15 +78,21 @@ export function planting() {
 export const treePositions = planting()
 
 // Ground-level exterior walk. Slide along solid footprints, site edges and basin rims.
-export function canStand(x: number, y: number, trees: boolean) {
-  if (x < west + 0.35 || x > east - 0.35 || y < south + 0.35 || y > north - 0.35) return false
+export function canStand(x: number, y: number, trees: boolean, extra = 0) {
+  if (
+    x < west + 0.35 + extra ||
+    x > east - 0.35 - extra ||
+    y < south + 0.35 + extra ||
+    y > north - 0.35 - extra
+  )
+    return false
   if (
     buildings.some(
-      (b) => !['B01', 'B06', 'B05'].includes(b.id) && gap(x, y, b.x, b.y) < b.radius + 0.32,
+      (b) => !['B01', 'B06', 'B05'].includes(b.id) && gap(x, y, b.x, b.y) < b.radius + 0.32 + extra,
     )
   )
     return false
-  return !trees || !treePositions.some((t) => gap(x, y, t.x, t.y) < 0.45)
+  return !trees || !treePositions.some((t) => gap(x, y, t.x, t.y) < 0.45 + extra)
 }
 export const startWalk = (): Point => [0, site.thresholds.E06.xyz[1] - 9]
 export const viewIds = ['orbit', 'plan', 'walk', 'exploded', 'campus'] as const

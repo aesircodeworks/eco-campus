@@ -27,8 +27,9 @@ Follow the local URL printed by Vite. Open the tree building, or append `#climat
 | Exercise the doors and elevator | `node examples/interactions/index.mjs` |
 | Compare the two climate scenarios | `node examples/environmental-systems/index.mjs` |
 | Create a local npm archive | `npm run pack:local` |
+| Test and stage the npm release candidate | `npm run release:npm` |
 
-Build the package once before running either Node example. The package is marked private. Local installation uses the archive, and no registry account is necessary.
+Build the package once before running either Node example. The root and viewer are private. Only the library is configured for npm distribution. See the [npm release checklist](docs/npm-release.md) for local installation and verification.
 
 ## Verification
 
@@ -44,7 +45,7 @@ npm run release
 ```
 
 - `npm test` builds the package, checks types, runs library and viewer tests and checks for modeled overlaps and crossing service centerlines.
-- `test:package` installs the tarball in a temporary directory, checks all exported paths, compiles a strict TypeScript consumer and exercises movement, doors, elevator travel and climate calculations.
+- `test:package` installs the tarball in a temporary directory, checks the archive file list and all exported paths, compiles a strict TypeScript consumer and exercises movement, doors, elevator travel and climate calculations.
 - `build:offline` builds both workspaces, computes routes, generates the schedules and renders circulation plans. The plans and browser tests use Chrome with temporary profiles. On macOS in Codex, launch the browser steps with permission outside the sandbox.
 - `verify:data` compares all 27 registers and the route dataset to the [P03.11 checksums](docs/milestones/P03.11/data-sha256.json). Keep that historical record unchanged.
 - `release` checks the reference data and collects the two built HTML files, the npm archive and checksums in `release/`. It performs no upload. To rebuild individual outputs, run `npm run build`, then `npm run check:routes`, `npm run schedule` and `npm run plans` in that order. Vite clears the viewer's output directory when it builds.

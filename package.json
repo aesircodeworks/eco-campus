@@ -23,7 +23,8 @@
     "example": "npm run build:package && vite examples/basic-scene",
     "watch:package": "tsc -p packages/eco-campus --watch",
     "verify:data": "node scripts/verification/baseline.mjs",
-    "build:offline": "npm run build && npm run check:routes && npm run schedule && npm run plans"
+    "build:offline": "npm run build && npm run check:routes && npm run schedule && npm run plans",
+    "release:npm": "npm test && node scripts/verification/consumer.mjs --stage"
   },
   "devDependencies": {
     "@aesircodeworks/eco-campus": "0.1.0",

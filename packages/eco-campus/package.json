@@ -1,8 +1,29 @@
 {
   "name": "@aesircodeworks/eco-campus",
   "version": "0.1.0",
-  "private": true,
-  "description": "Eco Campus P03.11 architectural model, interactive components and environmental studies for Three.js.",
+  "description": "Three.js architectural white model with walkable floors, interactive doors and elevator, and environmental studies for Eco Campus P03.11.",
+  "license": "MIT",
+  "keywords": [
+    "three",
+    "three.js",
+    "architecture",
+    "campus",
+    "3d",
+    "typescript"
+  ],
+  "homepage": "https://github.com/aesircodeworks/eco-campus#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aesircodeworks/eco-campus.git",
+    "directory": "packages/eco-campus"
+  },
+  "bugs": {
+    "url": "https://github.com/aesircodeworks/eco-campus/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -56,9 +77,6 @@
       "import": "./dist/src/systems/lighting/index.js"
     }
   },
-  "files": [
-    "dist/"
-  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
@@ -82,5 +100,10 @@
     "@types/three": {
       "optional": true
     }
-  }
+  },
+  "files": [
+    "dist/src/**/*.js",
+    "dist/src/**/*.d.ts",
+    "dist/assets/geometry/EC-P01-Geometry.json"
+  ]
 }

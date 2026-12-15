@@ -2,16 +2,27 @@
 
 Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
 
-## Install a local build
+## Installation
 
-Use the archive from the workspace release directory. Adjust the path from your consuming project.
+Use an ES module project with Node 24 or a browser bundler such as Vite. The package shares the host's Three.js instance. Use Three.js r180 and the matching declarations for TypeScript.
+
+For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./aesircodeworks-eco-campus-0.1.0.tgz three@^0.180.0
-npm install --save-dev @types/three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.1.0.tgz three@^0.180.0
 ```
 
-The second command supplies TypeScript declarations for the Three.js peer. Use an ES module project with Node 24 or a browser bundler such as Vite.
+After the public npm release, install version 0.1.0 by name.
+
+```sh
+npm install @aesircodeworks/eco-campus@0.1.0 three@^0.180.0
+```
+
+For TypeScript, also install the optional type peer.
+
+```sh
+npm install --save-dev @types/three@^0.180.0
+```
 
 ## Add the campus
 
@@ -27,8 +38,8 @@ campus.doors.get('E01')?.open()
 campus.elevator.call('L00')
 
 // Call this in the host's render loop. Time is in seconds.
-function tick(seconds: number) {
-  campus.update(seconds)
+function tick(deltaSeconds: number) {
+  campus.update(deltaSeconds)
 }
 
 // Call this on teardown.
@@ -64,3 +75,11 @@ One unit equals one metre. The tree axis is the origin. Model coordinates use ea
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |
 
 Environmental results use the original illustrative assumptions. They support design comparisons. The package version and model revision are independent.
+
+## Examples
+
+The [minimal Three.js scene](https://github.com/aesircodeworks/eco-campus/tree/main/examples/basic-scene) supplies a camera, lighting and orbit controls. The [interaction example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/interactions) operates a door and the elevator. The [environmental example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/environmental-systems) runs two weather scenarios without a renderer.
+
+## License
+
+The library and bundled campus geometry are distributed under the MIT License. See the LICENSE file in this package.

@@ -1,6 +1,9 @@
 // The installed copy must work without workspace symlinks, source aliases, or viewer dependencies.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import {
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   writeFileSync,
@@ -11,11 +14,46 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const dir = mkdtempSync(join(tmpdir(), 'eco-campus-consumer-'))
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd = dir) => execFileSync(command, args, { cwd, stdio: 'inherit' })
 const versions = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages
 const version = (key) => versions['node_modules/' + key].version
+const pkg = JSON.parse(readFileSync('packages/eco-campus/package.json', 'utf8'))
+const imports = Object.keys(pkg.exports).map((key) => pkg.name + key.slice(1))
+
+// Compare the tarball itself against source paths so stale build output cannot ship.
+function checkFiles(tarball) {
+  const expected = [
+    'package.json',
+    'README.md',
+    'LICENSE',
+    'dist/assets/geometry/EC-P01-Geometry.json',
+  ]
+  for (const path of readdirSync('packages/eco-campus/src', { recursive: true })) {
+    if (!path.endsWith('.ts')) continue
+    const stem = path.replaceAll('\\', '/').slice(0, -3)
+    expected.push('dist/src/' + stem + '.js', 'dist/src/' + stem + '.d.ts')
+  }
+  const listing = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' })
+  const files = listing
+    .trimEnd()
+    .split(/\r?\n/)
+    .map((path) => path.replace(/^package\//, ''))
+  assert.deepEqual(files.sort(), expected.sort(), 'Unexpected npm archive contents')
+  console.log('Verified ' + files.length + ' files in ' + pkg.name + '@' + pkg.version)
+}
+
+function stage(tarball, archive) {
+  const target = 'release/npm'
+  const bytes = readFileSync(tarball)
+  const sha = createHash('sha256').update(bytes).digest('hex')
+  mkdirSync(target, { recursive: true })
+  writeFileSync(join(target, archive), bytes)
+  writeFileSync(join(target, 'SHA256SUMS'), sha + '  ' + archive + '\n')
+  console.log('Staged ' + join(target, archive) + ' (' + bytes.length + ' bytes)\nSHA-256 ' + sha)
+}
+
+const dir = mkdtempSync(join(tmpdir(), 'eco-campus-consumer-'))
 try {
   run(
     npm,
@@ -23,7 +61,9 @@ try {
     process.cwd(),
   )
   const archive = readdirSync(dir).find((x) => x.endsWith('.tgz'))
-  if (!archive) throw new Error('Missing package archive')
+  assert.equal(archive, pkg.name.slice(1).replace('/', '-') + '-' + pkg.version + '.tgz')
+  const tarball = join(dir, archive)
+  checkFiles(tarball)
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({
@@ -37,16 +77,28 @@ try {
     }),
   )
   run(npm, ['install', '--ignore-scripts', '--prefer-offline', '--no-fund', '--no-audit'])
+  const installed = join(dir, 'node_modules', pkg.name)
+  const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'))
+  assert.equal(manifest.license, 'MIT')
+  assert.equal(manifest.publishConfig.access, 'public')
+  assert.ok(!manifest.private)
+  assert.deepEqual(
+    readFileSync(join(installed, 'LICENSE')),
+    readFileSync('packages/eco-campus/LICENSE'),
+  )
   writeFileSync(
     join(dir, 'check.ts'),
     `
+    ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
     import { createCampus, type Campus } from '@aesircodeworks/eco-campus'
     import { plates } from '@aesircodeworks/eco-campus/core'
     import { world } from '@aesircodeworks/eco-campus/three'
     import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
     import { Scene } from 'three'
     const campus: Campus = createCampus()
-    new Scene().add(campus.root)
+    const scene = new Scene()
+    scene.add(campus.root)
+    if (campus.root.parent !== scene) throw Error('Scene attachment failed')
     const position = world(0,0,plates[0].z)
     const feet = {x:0.0576,y:-22,z:position.y}
     campus.doors.get('E01')!.open()
@@ -59,6 +111,7 @@ try {
     campus.update(12)
     if (campus.elevator.floor !== 'L03' || campus.elevator.go('RF')) throw Error('Lift failed')
     campus.dispose()
+    if (scene.children.length) throw Error('Scene cleanup failed')
   `,
   )
   run(process.execPath, [
@@ -68,22 +121,20 @@ try {
     '--target',
     'ES2022',
     '--strict',
+    '--noUncheckedSideEffectImports',
     'check.ts',
   ])
   run(process.execPath, ['check.js'])
-  const pkg = JSON.parse(readFileSync('packages/eco-campus/package.json', 'utf8'))
-  for (const key of Object.keys(pkg.exports)) {
-    run(process.execPath, [
-      '--input-type=module',
-      '-e',
-      'await import(' + JSON.stringify(pkg.name + key.slice(1)) + ')',
-    ])
-  }
   for (const example of ['interactions', 'environmental-systems']) {
     copyFileSync('examples/' + example + '/index.mjs', join(dir, 'example.mjs'))
     run(process.execPath, ['example.mjs'])
   }
-  console.log('Installed tarball passed independent type, export and runtime checks.')
+  console.log(
+    'Installed tarball passed strict typing and runtime checks for ' +
+      imports.length +
+      ' entry points.',
+  )
+  if (process.argv.includes('--stage')) stage(tarball, archive)
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

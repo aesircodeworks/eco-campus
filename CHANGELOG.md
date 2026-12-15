@@ -1,5 +1,12 @@
 # Eco Campus change log
 
+## npm 0.1.0 · Release candidate · Unpublished
+
+- Configured public npm access and included the MIT license for the library and bundled campus geometry.
+- Prepared the ESM library and TypeScript declarations for the twelve documented package entry points. The architectural model remains P03.11.
+- Added repository metadata, a file list check and a local release command that stages the tested archive with its SHA-256 checksum.
+- Kept the architectural viewer, examples, drawing tools and simulation host outside the npm archive.
+
 ## Repository migration
 
 - Added the [technical overview](docs/overview/Eco-Campus-Technical-Overview.pdf), P01 drawing tools, bundled fonts and verification workflow.

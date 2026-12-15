@@ -1,6 +1,6 @@
 import { plates, buildings, treePositions, type LayerState } from '../core/site.js'
 import { slabDepth } from '../architecture/structure/members.js'
-import { supportOpening } from '../architecture/interiors/support.js'
+import { supportOpening, supportOverhead } from '../architecture/interiors/support.js'
 import { entrances, type Slide } from '../interactions/doors/entrances.js'
 import { opening } from '../interactions/elevators/car.js'
 import type { Elevator } from '../interactions/elevators/elevator.js'
@@ -48,6 +48,19 @@ export function collisionData(
   doors: ReadonlyMap<string, Slide>,
   elevator: Elevator,
 ) {
+  const ceilings: Box[] = []
+  for (const room of layout.zones) {
+    if (!room.support || !room.size) continue
+    for (const [part, [z, w, d, h]] of Object.entries(supportOverhead(...room.size))) {
+      ceilings.push({
+        id: room.id + ':' + part,
+        kind: 'fixed',
+        center: point(room.x, room.y, room.z + z),
+        size: point(w, d, h),
+        yaw: room.angle - Math.PI / 2,
+      })
+    }
+  }
   const portals: Portal[] = entrances.map((d) => ({
     id: d.id,
     floor: plates[d.floor].id,
@@ -121,7 +134,7 @@ export function collisionData(
     const trunks = layers.trees
       ? treePositions.map((t) => ({ x: t.x, y: t.y, radius: 0.23, height: t.h }))
       : []
-    return { boxes, slabs, treads, footprints, trunks }
+    return { boxes, ceilings: structuredClone(ceilings), slabs, treads, footprints, trunks }
   }
   function dynamicShapes() {
     const boxes: Box[] = []
@@ -194,6 +207,18 @@ export function collisionData(
         )
           return false
       }
+    }
+    // Test the cylindrical body against each lower, rotated room lid and luminaire.
+    for (const box of ceilings) {
+      const { center, size, yaw } = box
+      if (head <= center.z - size.z / 2 || feet >= center.z + size.z / 2) continue
+      const dx = x - center.x,
+        dy = y - center.y,
+        c = Math.cos(yaw),
+        s = Math.sin(yaw)
+      const u = Math.max(0, Math.abs(dx * c + dy * s) - size.x / 2)
+      const v = Math.max(0, Math.abs(dy * c - dx * s) - size.y / 2)
+      if (u * u + v * v < body.radius * body.radius) return false
     }
     const portal = portalAt(at, body.radius)
     if (!portal) return true

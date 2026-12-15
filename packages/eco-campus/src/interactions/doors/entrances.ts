@@ -87,6 +87,16 @@ export class Slide {
 
 export class Door extends Slide {
   private dwell = 0
+  held = false
+  override open() {
+    this.held = true
+    super.open()
+  }
+  override close() {
+    this.held = false
+    this.dwell = 0
+    super.close()
+  }
   constructor(readonly spec: Entrance) {
     super()
   }
@@ -102,10 +112,10 @@ export class Door extends Slide {
         Math.abs(u) < d.clear / 2 + 0.55 &&
         Math.abs(v) < (d.floor ? 1.55 : 2.45)
       this.dwell = near ? 1.15 : Math.max(0, this.dwell - dt)
-      this.requested = this.dwell > 0
+      this.requested = this.held || this.dwell > 0
     } else {
       this.dwell = 0
-      if (!manual) this.requested = false
+      if (!manual) this.requested = this.held
     }
     return this.advance(dt)
   }

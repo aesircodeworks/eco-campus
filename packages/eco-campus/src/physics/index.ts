@@ -40,6 +40,7 @@ export type Portal = {
   center: Position
   yaw: number
   width: number
+  tracks: number
   height: number
 }
 export function collisionData(
@@ -67,6 +68,7 @@ export function collisionData(
     center: point(d.x, d.y, plates[d.floor].z),
     yaw: d.angle,
     width: d.clear,
+    tracks: d.pairs,
     height: d.height,
   }))
   for (const z of layout.zones) {
@@ -78,16 +80,18 @@ export function collisionData(
       center: point(x + 0.12 * Math.cos(z.angle), y + 0.12 * Math.sin(z.angle), z.z),
       yaw: z.angle - Math.PI / 2,
       width: supportOpening,
+      tracks: 2,
       height: 2.34,
     })
   }
   const fractions = new Map(portals.map((p) => [p.id, doors.get(p.id.replace(/^door:/, ''))!]))
   const landings = liftStops.map((p) => ({
     id: 'lift:' + p.id,
-    center: point(lift.x + lift.w / 2 - 0.134, 0, p.z),
+    center: point(lift.x + lift.w / 2 - 0.134, lift.y, p.z),
     floor: p.id,
     yaw: Math.PI / 2,
     width: opening,
+    tracks: 2,
     height: 2.26,
   }))
   function staticShapes() {
@@ -99,7 +103,7 @@ export function collisionData(
           (o.kind === 'greenery' && !layers.trees)
         )
           return
-        const h = o.kind === 'fixed' ? 3.12 : 1
+        const h = o.height ?? (o.kind === 'fixed' ? 3.12 : 1)
         boxes.push({
           id: p.id + ':' + j,
           kind: o.kind,
@@ -141,13 +145,16 @@ export function collisionData(
     function leaves(p: Portal, fraction: number) {
       const { x, y, z } = p.center
       for (const side of [-1, 1]) {
-        const u = side * p.width * (0.25 + fraction / 2)
+        // One box per side covers the union of the overlapping leaves.
+        const inner = (p.width / 2) * fraction
+        const outer = (p.width / 2) * (1 + fraction / p.tracks)
+        const u = (side * (inner + outer)) / 2
         boxes.push({
           kind: 'door',
           id: p.id + ':' + side,
           yaw: p.yaw,
           center: point(x + u * Math.cos(p.yaw), y + u * Math.sin(p.yaw), z + p.height / 2),
-          size: point(p.width / 2, 0.12, p.height),
+          size: point(outer - inner, 0.12, p.height),
         })
       }
     }
@@ -157,7 +164,7 @@ export function collisionData(
       kind: 'car',
       id: 'lift:platform',
       yaw: 0,
-      center: point(lift.x, 0, elevator.z - 0.05),
+      center: point(lift.x, lift.y, elevator.z - 0.05),
       size: point(1.72, 1.94, 0.1),
     })
     return boxes
@@ -190,8 +197,16 @@ export function collisionData(
       // The upper plate has a cut here. Use the next flight's lowest
       // overlapping tread and allow for the sloped waist below it.
       const flight = Math.round((feet - stairHeight(angle)) / rise)
+      const halfAngle = Math.asin(body.radius / radius)
+      const underside = plates[flight + 1].z - slabDepth(flight + 1)
+      if (
+        (angle - halfAngle < stair.start || angle + halfAngle > stair.end) &&
+        feet < underside &&
+        head > underside
+      )
+        return false
       if (flight + 1 < plates.length - 1) {
-        const lowAngle = Math.max(stair.start, angle - Math.asin(body.radius / radius))
+        const lowAngle = Math.max(stair.start, angle - halfAngle)
         const soffit = plates[flight + 1].z + stairHeight(lowAngle) - rise / steps - 0.155
         if (head > soffit) return false
       }

@@ -114,7 +114,7 @@ function walls(level: T.Group, i: number, layout: Layout) {
     columns.post(porcelain, x, y, 0, 0.145, height)
     columns.post(stone, x, y, 0, 0.193, 0.115)
     columns.post(stone, x, y, height - 0.19, 0.29, 0.19)
-    layout.add(i, x, y, 0.3, 0.3)
+    layout.add(i, x, y, 0.3, 0.3, 0, 'fixed', undefined, height)
   }
   columns.finish()
   const overhead = group(level, 'overhead')

@@ -62,3 +62,22 @@ test('Check height above stair landings against stacked flights, not the floor c
     c.dispose()
   }
 })
+
+test('Rotated support room ceilings and lamps limit standing height on each storey', () => {
+  const c = createCampus()
+  try {
+    const { ceilings } = c.physics.staticShapes()
+    assert.equal(ceilings.length, 32)
+    for (const z of c.layout.zones.filter((z) => z.support)) {
+      const aisle = { x: z.eye[0], y: z.eye[1], z: z.z }
+      const clear = (height: number) => c.physics.clear(aisle, { radius: 0.217, height })
+      assert.ok(clear(3.13), z.id)
+      assert.ok(!clear(3.15), z.id)
+      assert.ok(!clear(4), z.id)
+      assert.ok(!c.physics.clear(z, { radius: 0.217, height: 3.11 }), z.id)
+    }
+    assert.ok(c.physics.clear({ x: -9.59, y: 0, z: 5 }, { radius: 0.217, height: 4 }))
+  } finally {
+    c.dispose()
+  }
+})

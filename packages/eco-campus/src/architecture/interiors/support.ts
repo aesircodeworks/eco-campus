@@ -21,6 +21,13 @@ const taupe = matte(0xd9d5cb),
   porcelainBlue = matte(0xc7d7d6)
 type Use = 'Restroom' | 'Storage' | 'Service'
 export const supportOpening = 1.32
+// Center height, width, depth and thickness. Shared by rendering and clearance.
+export function supportOverhead(w: number, d: number) {
+  return {
+    lid: [3.2, w + 0.13, d + 0.13, 0.12],
+    lamp: [3.12, 1.23, 0.33, 0.05],
+  } as const
+}
 export function fitSupport(k: Kit, type: Use, w: number, d: number) {
   const a = w / 2,
     b = d / 2,
@@ -111,8 +118,9 @@ export function fitSupport(k: Kit, type: Use, w: number, d: number) {
     k.box(stone, j * 0.56, 0, 0.021, 0.012, d - 0.12, 0.002, 0, k.fixed)
   }
   const lid = new Batch(group(k.frame, 'overhead'))
-  k.box(porcelain, 0, 0, 3.2, w + 0.13, d + 0.13, 0.12, 0, lid)
-  k.box(new T.MeshBasicMaterial({ color: 0xfffbf2 }), 0, 0, 3.12, 1.23, 0.33, 0.05, 0, lid)
+  const overhead = supportOverhead(w, d)
+  k.box(porcelain, 0, 0, ...overhead.lid, 0, lid)
+  k.box(new T.MeshBasicMaterial({ color: 0xfffbf2 }), 0, 0, ...overhead.lamp, 0, lid)
   lid.finish()
   if (type === 'Restroom') washroom(k, a, b)
   else if (type === 'Storage') store(k, a)

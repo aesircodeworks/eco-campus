@@ -1,4 +1,4 @@
-import { OrthographicCamera, Vector2 } from 'three'
+import { OrthographicCamera, Vector2, Raycaster, Vector3, Box3 } from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createCampus } from '@aesircodeworks/eco-campus'
@@ -10,7 +10,11 @@ test('Opt-in detail reduces submissions and preserves authored visibility and co
   const before = c.spatial.surface(p)
   c.rendering.focus(p, { detailDistance: 0 })
   assert.ok(c.rendering.stats().triangles < full.triangles)
-  c.rendering.focus(p, { floorRadius: 0, farDistance: 1 })
+  const inside = { x: 0, y: -17, z: 0 }
+  assert.ok(c.spatial.surface(inside))
+  c.rendering.focus(p, { floorRadius: 1, farDistance: 1 })
+  assert.ok(c.levels.every((l) => l.visible))
+  c.rendering.focus(inside, { floorRadius: 0, farDistance: 1 })
   assert.deepEqual(
     c.levels.map((l) => l.visible),
     [true, false, false, false, false],
@@ -20,7 +24,8 @@ test('Opt-in detail reduces submissions and preserves authored visibility and co
   c.rendering.reset()
   assert.deepEqual(c.rendering.stats(), full)
   c.sync('plan', normalLayers, 0, 3)
-  c.rendering.focus(p, { floorRadius: 0 })
+  assert.equal(c.rendering.focus(inside, { floorRadius: 0 }), false)
+  assert.ok(c.levels[3].visible)
   c.rendering.reset()
   assert.deepEqual(
     c.levels.map((l) => l.visible),
@@ -54,6 +59,57 @@ test('Picking follows compacted distant instances and excludes culled buildings'
     assert.notEqual(pick('B03'), 'B03')
     c.rendering.reset()
     assert.equal(pick('B07'), 'B07')
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Focus reports net visibility, keeps shadows and rejects invalid distances before mutation', () => {
+  const c = createCampus({}, { distantMassing: true })
+  try {
+    const p = c.spawns.get('south-entrance')!.position
+    const focus = { detailDistance: 0 }
+    const proxy = c.root.getObjectByName('Distant massing')!
+    assert.ok(proxy.castShadow && proxy.receiveShadow)
+    assert.equal(c.rendering.reset(), false)
+    assert.equal(c.rendering.focus(p, focus), true)
+    assert.ok(proxy.visible)
+    assert.equal(c.rendering.focus(p, focus), false)
+    for (const v of [NaN, null, '0', -1]) {
+      for (const key of ['farDistance', 'floorRadius', 'detailDistance']) {
+        assert.throws(() => c.rendering.focus(p, { [key]: v }), RangeError)
+      }
+    }
+    assert.ok(proxy.visible)
+    assert.equal(c.rendering.focus(p, { farDistance: 0 }), true)
+    assert.ok(!proxy.visible)
+    assert.equal(c.rendering.reset(), true)
+    assert.equal(c.rendering.focus(p, { detailDistance: Infinity }), false)
+    c.rendering.focus(p, focus)
+    assert.equal(c.sync('campus', normalLayers, 0), true)
+    assert.ok(!proxy.visible)
+    assert.equal(c.sync('campus', normalLayers, 0), false)
+  } finally {
+    c.dispose()
+  }
+})
+
+test('Omitting exterior detail retains terrain fills and removes dome portals', () => {
+  const c = createCampus({}, { omit: ['pavilions', 'dome'] })
+  try {
+    assert.equal(c.root.getObjectByName('B02'), undefined)
+    c.rendering.focus({ x: 0, y: 0, z: 0 }, { farDistance: 0 })
+    c.root.updateMatrixWorld(true)
+    for (const id of ['B06', 'W01', 'W02']) {
+      const floor = c.root.getObjectByName(id)!
+      assert.ok(floor.visible)
+      const { x, y, z } = c.entities.get(id)!.position
+      const ray = new Raycaster(new Vector3(x, 10, -y), new Vector3(0, -1, 0))
+      const hit = ray.intersectObject(floor, true)[0]
+      const elevation = id === 'B06' ? c.spatial.ground(x, y) : z
+      assert.ok(hit && Math.abs(hit.point.y - elevation) < 0.02, id)
+    }
+    assert.ok(new Box3().setFromObject(c.root.getObjectByName('Site')!).max.y < 1)
   } finally {
     c.dispose()
   }

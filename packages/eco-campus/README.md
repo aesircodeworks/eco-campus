@@ -117,8 +117,10 @@ Radius queries measure 3D distance to anchors. Use `Infinity` to return every ma
 
 ## Rendering budgets
 
-The optional second argument to `createCampus` controls construction. `{omit:['groves','pavilions','people','dome']}` skips exterior scenery geometry including the peripheral basins while retaining model metadata and collision rules. Use `{distantMassing:true}` to enable shared, instanced white proxies for distant above-ground pavilions.
+The optional second argument to `createCampus` controls construction. `{omit:['groves','pavilions','people','dome']}` skips the above-ground pavilions, groves, people and dome including its portals and ring. The sunken forum and water basins remain as terrain, including at long viewing distances. Metadata and collision rules remain available. Use `{distantMassing:true}` to enable shared, instanced white proxies for distant above-ground pavilions.
 
-After a mode change, call `rendering.focus(feet,{detailDistance:35,farDistance:100,floorRadius:1})` in EC-LOCAL. Distances measure from pavilion edges in metres. Floor radius counts neighboring plates. Culling floors can expose openings, so choose the radius for your camera. `rendering.reset()` or `sync` restores the previous visibility. All optimizations are opt-in.
+Every `sync()` restores the original visibility, including on camera updates. To keep culling active, call `rendering.focus(feet,{detailDistance:35,farDistance:100,floorRadius:1})` after **every** `sync()` and when the observer moves. Use EC-LOCAL coordinates. Pavilion distances start at their edges in metres. In campus and walk modes, `floorRadius` counts neighboring plates when the observer is within the nearest B01 plate footprint. Exterior viewpoints keep all floors. Isolated and study views keep their selected levels.
+
+`rendering.focus()` and `rendering.reset()` return true when visibility changes. `sync()` also reports changes caused by resetting focus. If shadows update manually, refresh them when any of these calls returns true. Import `RenderOptions` and `FocusOptions` from the package root or the `/three` entry.
 
 `rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass false for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.

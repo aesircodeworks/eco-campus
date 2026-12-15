@@ -16,10 +16,12 @@ const builders = {
   B06: amphitheatre,
 }
 
-export function buildingsModel(parent: Group) {
+export function buildingsModel(parent: Group, includePavilions = true) {
   // B01 has separate storeys and moving parts. B07 shares the dome builder with D01.
   for (const b of buildings) {
     if (b.id === 'B01' || b.id === 'B07') continue
+    // The forum steps and basin floors fill permanent holes in the terrain.
+    if (!includePavilions && b.id !== 'B06' && !b.id.startsWith('W')) continue
     const node = group(parent, b.id, true)
     if (b.id.startsWith('W')) {
       ring(node, clay, b.x, b.y, b.top_z, b.radius, 0.17, 0.36)
@@ -28,5 +30,5 @@ export function buildingsModel(parent: Group) {
       builders[b.id as keyof typeof builders](node)
     }
   }
-  secondaryDome(parent)
+  if (includePavilions) secondaryDome(parent)
 }

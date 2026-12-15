@@ -42,7 +42,7 @@ function rectangle(x1: number, y1: number, x2: number, y2: number) {
 function outline(points: number[][]) {
   return points.map(([x, y]) => new T.Vector2(x, y))
 }
-export function makeGround(parent: T.Group) {
+export function makeGround(parent: T.Group, includeDome = true) {
   const base = group(parent, 'Site')
   const lawn = rectangle(west, south, east, north)
   for (const b of buildings.filter((it) => it.id === 'B06' || it.id.startsWith('W'))) {
@@ -73,14 +73,15 @@ export function makeGround(parent: T.Group) {
     for (let i = 1; i < r.length; i++) {
       paths.rod(stone, [r[i - 1][0], r[i - 1][1], -0.005], [r[i][0], r[i][1], -0.005], 0.038)
     }
-  for (const sign of [-1, 1]) {
-    const y = domeY + sign * site.dome.radius
-    for (const side of [-1, 1]) {
-      paths.box(clay, side * 3.62, y, 2.28, 0.29, 3.65, 4.56)
-      paths.box(porcelain, side * 3.24, y, 2.28, 0.12, 3.65, 4.56)
+  if (includeDome)
+    for (const sign of [-1, 1]) {
+      const y = domeY + sign * site.dome.radius
+      for (const side of [-1, 1]) {
+        paths.box(clay, side * 3.62, y, 2.28, 0.29, 3.65, 4.56)
+        paths.box(porcelain, side * 3.24, y, 2.28, 0.12, 3.65, 4.56)
+      }
+      paths.box(porcelain, 0, y, 4.64, 7.6, 3.85, 0.21)
     }
-    paths.box(porcelain, 0, y, 4.64, 7.6, 3.85, 0.21)
-  }
   for (const [x, y, angle] of [
     [-21, -40, 1.57],
     [21, -40, 1.57],
@@ -94,7 +95,7 @@ export function makeGround(parent: T.Group) {
       paths.box(clay, ...polar(x, y, d, angle), 0.18, 0.24, 0.53, 0.4, angle)
   }
   paths.finish()
-  ring(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055)
+  if (includeDome) ring(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055)
   // The foam base sits on a continuous studio floor.
   const desk = mesh(base, new T.PlaneGeometry(2400, 2400), matte(0xe7e8e5), false)
   desk.position.z = -2.36

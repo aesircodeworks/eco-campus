@@ -3,7 +3,7 @@ const measure = (name, options, focus) => {
   const start = performance.now()
   const c = createCampus({}, options)
   const buildMs = performance.now() - start
-  const at = c.spawns.get('south-entrance').position
+  const at = name === 'indoor' ? { x: 0, y: -17, z: 0 } : c.spawns.get('south-entrance').position
   const samples = []
   for (let frame = 0; frame < 150; frame++) {
     const t = performance.now()

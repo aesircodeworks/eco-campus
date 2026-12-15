@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.4.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.5.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.4.0 by name.
+After the public npm release, install version 0.5.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.4.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.5.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -110,3 +110,7 @@ Radius queries measure 3D distance to anchors. Use `Infinity` to return every ma
 `nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01','open')` and advance the host clock with `update(seconds)`. Rejected actions return false. The caller decides reach and line of sight. An entrance opened by command remains open across walking and viewer ticks until closed. A nearby visitor can still trigger automatic opening. Call the elevator at `lift:L00`, then `board` at the same stop or `dismiss` the empty car. Once inside, use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
 
 `events.on('door:opened', handler)` returns an unsubscribe function. Events contain type and entityId. Door completion and closure (`door:closed`) fire at the end of `updateDoors`, including calls made by `update`. Lift phase changes emit synchronously during commands and ticks, including direct elevator calls. The `lift:changed` entity identifies the last completed stop. The payload also contains `phase` and `target`. Listener exceptions are logged independently and disposal disables subscriptions. `configure({storm:60, lighting:'auto'})` sets package study inputs (0–100 mm daily storm depth) and emits `controls:changed` only for changed values. The architectural viewer maintains independent climate and lighting panel state. Read a copy with `controls()`. The host renders lights and decides how to apply the study.
+
+## Snapshots and environment time
+
+`getState()` returns a detached JSON value with schema and model revision. `restoreState(snapshot)` resumes manual doors, queued elevator trips, control inputs and the climate study without emitting past transitions. It excludes the host, viewer camera, transient proximity sensors, rendering layers and visitors. Keep motion on `update(seconds)`. Drive the P03.11 study separately with `advanceEnvironment(seconds)` in chunks up to seven days. The first interval starts at midnight. Each complete 600-second tick uses the current controls and returns updated water stores, battery and floor temperatures. Partial intervals carry across snapshots. The snapshot includes the host's lighting preference. Restoration is silent, so refresh panels and lighting from `controls()` after restoring. Saving in a synchronous event listener is supported. Calling `restoreState()` inside one throws to prevent an interrupted update from advancing the restored model. Defer restoration until the event returns, for example with `queueMicrotask`.

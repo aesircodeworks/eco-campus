@@ -126,7 +126,7 @@ export function fitSupport(k: Kit, type: Use, w: number, d: number) {
   else if (type === 'Storage') store(k, a)
   else utility(k, a, b)
   k.finish()
-  return { slide, zone: z, nearby, tick, panels }
+  return { slide, zone: z, nearby, tick, panels, position }
 }
 const seatGeometry = new T.TorusGeometry(1, 0.17, 12, 52)
 function washroom(k: Kit, a: number, b: number) {

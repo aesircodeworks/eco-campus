@@ -1,3 +1,4 @@
+import { persistence } from './state/index.js'
 import { commands } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
 import { worldMetadata } from './spatial/world.js'
@@ -78,7 +79,11 @@ export function campus(options: Partial<LayerState> = {}) {
     split = false,
     isolated = false,
     active = 0,
-    selectedPlate = -1
+    selectedPlate = -1,
+    showShaft = true
+  function syncCar() {
+    shaft.sync(showShaft && (!isolated || shaft.elevator.stop === active))
+  }
   const activeLayers = { ...normalLayers, ...options }
   function sync(
     mode: Mode,
@@ -109,9 +114,8 @@ export function campus(options: Partial<LayerState> = {}) {
         (cut.visible = i === index && stairStudy && mode === 'orbit' && !frame.state.active),
     )
     frame.sync(mode, index, amount)
-    shaft.sync(
-      !botanical && !frame.state.active && !split && (!isolated || shaft.elevator.stop === index),
-    )
+    showShaft = !botanical && !frame.state.active && !split
+    syncCar()
     if (frame.state.active) {
       exterior.visible =
         tree.visible =
@@ -243,7 +247,7 @@ export function campus(options: Partial<LayerState> = {}) {
       throw new RangeError('Expected non-negative seconds')
     const doorsChanged = updateDoors(seconds, 'envelope')
     const carChanged = shaft.elevator.tick(seconds)
-    if (carChanged) shaft.sync(shaft.car.visible)
+    if (carChanged) syncCar()
     return doorsChanged || carChanged
   }
 
@@ -256,6 +260,11 @@ export function campus(options: Partial<LayerState> = {}) {
   }
   return {
     physics: collisionData(layout, activeLayers, doors, shaft.elevator),
+    ...persistence(doors, shaft.elevator, interactions, () => {
+      for (const entry of envelope.doors) entry.position()
+      for (const room of roomDoors) room.position()
+      syncCar()
+    }),
     ...metadata,
     ...interactions.api,
     doors,

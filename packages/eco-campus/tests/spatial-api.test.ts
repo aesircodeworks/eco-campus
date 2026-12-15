@@ -54,3 +54,46 @@ test('Intermediate stair and lift positions stay inside B01 without a floor or r
     c.dispose()
   }
 })
+
+test('Room depth uses both shifted partitions, even in rotated offices', () => {
+  const c = createCampus()
+  try {
+    const shifted = c.layout.zones.filter((z) => z.depthOffset)
+    assert.equal(shifted.length, 3)
+    for (const z of shifted) {
+      const at = (v: number) =>
+        c.spatial.locate({ x: z.x + v * Math.cos(z.angle), y: z.y + v * Math.sin(z.angle), z: z.z })
+          .room
+      const front = -3.37 / 2 + (z.angle === 0 ? 0.6 : 0.5)
+      const rear = 3.37 / 2 + (z.angle === 0 ? 0.12 : 0)
+      assert.equal(at(front - 0.05), undefined)
+      assert.equal(at(front + 0.05), z.id)
+      assert.equal(at(rear - 0.05), z.id)
+      assert.equal(at(rear + 0.05), undefined)
+    }
+  } finally {
+    c.dispose()
+  }
+})
+test('Spatial queries guard invalid inputs, bound walking and distinguish treads from plates', () => {
+  const c = createCampus()
+  try {
+    const p = { x: 15, y: 0, z: 0 }
+    for (const d of [1e7, Infinity, NaN]) assert.throws(() => c.spatial.move(p, d, 0), RangeError)
+    for (const v of [Infinity, NaN])
+      assert.throws(() => c.spatial.queryRadius({ ...p, y: v }, 5), RangeError)
+    assert.throws(() => c.spatial.queryRadius(p, NaN))
+    assert.equal(c.spatial.queryRadius(p, Infinity, 'door').length, 24)
+    assert.equal(c.spatial.queryRadius(p, Infinity, 'floor')[0].id, 'L01')
+    assert.equal(c.spatial.locate(p).floor, 'L00')
+    assert.deepEqual([...c.spawns.keys()].sort(), ['north-entrance', 'south-entrance'])
+    for (const z of [5 / 28, 5 - 5 / 28, 20 - 5 / 28]) {
+      const at = c.spatial.locate({ x: 9.41, y: 0, z })
+      assert.equal(at.building, 'B01')
+      assert.equal(at.floor, undefined)
+      assert.equal(at.zone, undefined)
+    }
+  } finally {
+    c.dispose()
+  }
+})

@@ -1,4 +1,14 @@
-import { buildings, gap, grade, plates, polar, site, type LayerState } from '../core/site.js'
+import {
+  buildings,
+  gap,
+  grade,
+  plates,
+  polar,
+  site,
+  width,
+  depth,
+  type LayerState,
+} from '../core/site.js'
 import { entrances } from '../interactions/doors/entrances.js'
 import { lobbyX } from '../interactions/elevators/elevator.js'
 import {
@@ -8,11 +18,13 @@ import {
   stair,
   stairApproach,
   stairRadius,
+  rise,
+  steps,
   type Layout,
   type Zone,
 } from './collision/layout.js'
 
-/** Feet, in EC-LOCAL metres (east, north, up). */
+/** EC-LOCAL position in metres (x east, y north, z up), measured at the walker's feet. */
 export type Position = Readonly<{ x: number; y: number; z: number }>
 export type EntityKind =
   | 'building'
@@ -45,7 +57,8 @@ export function inZone(zone: Zone, x: number, y: number) {
   const c = Math.cos(zone.angle),
     s = Math.sin(zone.angle)
   return (
-    Math.abs(dx * s - dy * c) <= zone.size[0] / 2 && Math.abs(dx * c + dy * s) <= zone.size[1] / 2
+    Math.abs(dx * s - dy * c) <= zone.size[0] / 2 &&
+    Math.abs(dx * c + dy * s - (zone.depthOffset ?? 0)) <= zone.size[1] / 2
   )
 }
 
@@ -118,6 +131,10 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
         position: point(...z.doorway, z.z),
       })
   }
+  const spawnNames = new Map([
+    ['E01', 'south-entrance'],
+    ['E08', 'north-entrance'],
+  ])
   for (const d of entrances) {
     add({
       id: d.id,
@@ -128,14 +145,16 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
       name: d.name,
       position: point(d.x, d.y, plates[d.floor].z),
     })
-    if (!d.floor)
-      spawns.set(d.id === 'E01' ? 'south-entrance' : 'north-entrance', {
+    const name = spawnNames.get(d.id)
+    if (name && !d.floor)
+      spawns.set(name, {
         position: point(...d.at(0, -2), 0),
         heading: d.angle + Math.PI / 2,
       })
   }
   function queryRadius(at: Position, radius: number, kind?: EntityKind) {
-    if (!Number.isFinite(radius) || radius < 0) throw new RangeError('Invalid search radius')
+    if (typeof radius !== 'number' || !(radius >= 0)) throw new RangeError('Invalid search radius')
+    if (![at.x, at.y, at.z].every(Number.isFinite)) throw new RangeError('Invalid search origin')
     return [...entities.values()]
       .filter((e) => (!kind || e.kind === kind) && distance(at, e.position) <= radius)
       .sort(
@@ -143,7 +162,8 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
       )
   }
   function locate({ x, y, z }: Position) {
-    const i = plates.findIndex((p) => Math.abs(p.z - z) < 0.27)
+    // Floor matching must not swallow the first or penultimate tread.
+    const i = plates.findIndex((p) => Math.abs(p.z - z) < rise / (2 * steps))
     const radius = Math.hypot(x, y)
     const angle = Math.atan2(y, x)
     const withinFootprint = (index: number) =>
@@ -178,7 +198,8 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
       : point(at.x, at.y, z)
   }
   function move(from: Position, dx: number, dy: number) {
-    if (!Number.isFinite(Math.hypot(dx, dy))) throw new RangeError('Invalid displacement')
+    if (!(Math.hypot(dx, dy) <= Math.hypot(width, depth)))
+      throw new RangeError('Displacement exceeds the site diagonal')
     const feet = { ...from }
     layout.advance(feet, dx, dy, layers)
     return feet

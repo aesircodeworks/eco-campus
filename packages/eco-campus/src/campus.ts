@@ -234,6 +234,7 @@ export function campus(options: Partial<LayerState> = {}) {
     for (const room of roomDoors) {
       if (room.tick(seconds, mode === 'walk' ? feet : undefined)) changed = true
     }
+    interactions.observe()
     return changed
   }
 
@@ -244,7 +245,6 @@ export function campus(options: Partial<LayerState> = {}) {
     const doorsChanged = updateDoors(seconds, 'envelope')
     const carChanged = shaft.elevator.tick(seconds)
     if (carChanged) shaft.sync(shaft.car.visible)
-    interactions.observe()
     return doorsChanged || carChanged
   }
 

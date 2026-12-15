@@ -80,7 +80,7 @@ function curtain(level: T.Group, i: number, layout: Layout) {
       ) {
         batch.box(m, x + sn * offset, y - c * offset, z, w + extra, depth, h, a)
       }
-      layout.add(i, x, y, w, 0.13, a)
+      layout.add(i, x, y, w, 0.13, a, 'fixed', undefined, height)
       strip(sill, stone, 0, 0.078, 0.19, 0.156, 0.01)
       strip(b.glass, glass, 0, 1.69, 0.033, 3.04, -0.05)
       strip(b.glass, clear, 0, 3.82, 0.033, 1.1, -0.05)
@@ -92,7 +92,7 @@ function curtain(level: T.Group, i: number, layout: Layout) {
       b.frames.box(stone, sx + 0.11 * sn, sy - 0.11 * c, height / 2, 0.048, 0.071, height - 0.08, a)
       if (k % 6 === 0 && Math.abs(sx) > 2.6) {
         b.frames.post(clay, sx, sy, 0, 0.203, height)
-        layout.add(i, sx, sy, 0.4, 0.4)
+        layout.add(i, sx, sy, 0.4, 0.4, 0, 'fixed', undefined, height)
       }
       // Two slim horizontal blades with a deeper projection east and west.
       const d = 0.32 + 0.26 * Math.abs(sn)
@@ -137,13 +137,13 @@ function portal(level: T.Group, d: Entrance, layout: Layout) {
     if (d.recess) {
       const u = sign * (w / 2 - 0.02)
       const v = -d.recess / 2
-      layout.add(d.floor, ...d.at(u, v), 0.13, d.recess, angle)
+      layout.add(d.floor, ...d.at(u, v), 0.13, d.recess, angle, 'fixed', undefined, height)
       panes.box(glass, u, v, height / 2, 0.035, d.recess, height)
       f.box(porcelain, u, -d.recess, height / 2, 0.08, 0.08, height)
       for (const z of [0.12, 3.24, height - 0.12]) f.box(stone, u, v, z, 0.13, d.recess, 0.1)
     }
     const x = (sign * (width + sideWidth)) / 2
-    layout.add(d.floor, ...d.at(x, 0), sideWidth, 0.19, angle)
+    layout.add(d.floor, ...d.at(x, 0), sideWidth, 0.19, angle, 'fixed', undefined, height)
     panes.box(glass, x, 0.09, h / 2, sideWidth, 0.026, h)
     f.box(clay, sign * (w / 2 - 0.02), 0, height / 2, 0.04, 0.24, height)
     f.box(stone, sign * (width / 2 + 0.02), 0.09, h / 2, 0.04, 0.064, h)

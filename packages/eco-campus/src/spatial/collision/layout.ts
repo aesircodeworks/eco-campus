@@ -63,6 +63,7 @@ export interface Zone {
   eye: Point
   radius: number
   support?: 'Restroom' | 'Storage' | 'Service'
+  depthOffset?: number
   size?: Point
   doorway?: Point
   aim?: Point
@@ -75,6 +76,7 @@ export type Obstacle = {
   cos: number
   sin: number
   owner?: string
+  height?: number
   kind: 'fixed' | 'furniture' | 'greenery'
 }
 export function collisionMap() {
@@ -90,6 +92,7 @@ export function collisionMap() {
     a = 0,
     kind: Obstacle['kind'] = 'fixed',
     owner?: string,
+    height?: number,
   ) {
     obstacles[i].push({
       x,
@@ -100,6 +103,7 @@ export function collisionMap() {
       sin: Math.sin(a),
       kind,
       owner,
+      height,
     })
   }
   function clear(i: number, x: number, y: number, flags: LayerState, radius = 0.217) {
@@ -136,7 +140,7 @@ export function collisionMap() {
       Math.abs(y - lift.y) < lift.d / 2 + 0.25 + extra
     )
       return null
-    if (a >= stair.start && a <= stair.end && r < stair.outer + 0.2) {
+    if (a >= stair.start && a <= stair.end && r < stair.outer + 0.2 + extra) {
       if (r < stair.inner + 0.22 + extra || r > stair.outer - 0.22 - extra) return null
       const elevation = stairHeight(a)
       const flight = Math.round((previous - elevation) / rise)

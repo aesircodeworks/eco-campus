@@ -1,3 +1,4 @@
+import { navigation } from './navigation/index.js'
 import { rendering, type RenderOptions } from './three/rendering.js'
 import { persistence } from './state/index.js'
 import { commands } from './interactions/commands.js'
@@ -259,9 +260,11 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     interactions.dispose()
     release()
   }
+  const physics = collisionData(layout, activeLayers, doors, shaft.elevator)
   return {
     rendering: visibility,
-    physics: collisionData(layout, activeLayers, doors, shaft.elevator),
+    physics,
+    navigation: navigation(metadata, physics, layout),
     ...persistence(doors, shaft.elevator, interactions, () => {
       for (const entry of envelope.doors) entry.position()
       for (const room of roomDoors) room.position()

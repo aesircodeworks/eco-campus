@@ -1,5 +1,9 @@
 # Eco Campus change log
 
+## 0.7.0 · Walkable mesh, traversal links and occupancy metadata
+
+Export an on-demand walkable polygon mesh, connected regions, door, stair and elevator links, destination and occupancy metadata for external agent systems.
+
 ## 0.6.0 · Selective loading, culling and performance budgets
 
 Add optional scenery loading, distance and floor visibility controls, shared instanced distant massing and a repeatable scene-cost benchmark.

@@ -24,6 +24,7 @@ Follow the local URL printed by Vite. Open the tree building, or append `#climat
 | Build the library and single-file viewer | `npm run build` |
 | Preview that build | `npm run preview` |
 | Run the independent Three.js example | `npm run example` |
+| Inspect connected regions and transition links | `node examples/navigation/index.mjs` |
 | Exercise the doors and elevator | `node examples/interactions/index.mjs` |
 | Compare the two climate scenarios | `node examples/environmental-systems/index.mjs` |
 | Create a local npm archive | `npm run pack:local` |

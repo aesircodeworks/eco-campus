@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.6.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.7.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.6.0 by name.
+After the public npm release, install version 0.7.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.6.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.7.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -122,3 +122,21 @@ The optional second argument to `createCampus` controls construction. `{omit:['g
 After a mode change, call `rendering.focus(feet,{detailDistance:35,farDistance:100,floorRadius:1})` in EC-LOCAL. Distances measure from pavilion edges in metres. Floor radius counts neighboring plates. Culling floors can expose openings, so choose the radius for your camera. `rendering.reset()` or `sync` restores the previous visibility. All optimizations are opt-in.
 
 `rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass false for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.
+
+## Navigation for external agents
+
+Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers B01, terraces and both approach spawns. `includeSite:true` extends L00 across the site and forum. The optional `body` uses radius and height in metres.
+
+```ts
+const mesh = campus.navigation.build({body:{radius:0.217,height:1.8}})
+const origin = mesh.at(campus.spawns.get('south-entrance')!.position)
+const transitions = mesh.available({stepFree:true, allowClosedDoors:true})
+const counts = campus.navigation.occupancy([feet])
+```
+
+- Each polygon is an axis-aligned rectangle in EC-LOCAL, bounded by min and max. Neighbor indices share an edge and a connected region. Polygons and IDs are local to the build. `at` returns the containing polygon. `nearest` searches nearby surfaces and may snap across a barrier. Check connectivity in the host.
+- `links` are bidirectional, with entry and exit anchors, polygon indices and a mechanism ID. Use `available()` to sample the current door gaps. Enabling closed doors assumes the host can open them. Lift links describe potential travel, not immediate boarding. Use the two lobby floor IDs with the elevator commands. The roof requires stairs.
+- `destinations` contains the 70 modeled approach points and their nearest mesh anchors, which may be absent. Occupancy counts are computed from host-supplied feet each call. No routes, reservations, agent AI or time loop run in the package.
+- The mesh samples static clearance. A coarse grid may miss narrow passages. The default cell size is 0.25 m or 0.10 m for radii from 0.40 m. At 0.25 m, a 0.45 m radius can disconnect the Materials and Archive anchors. The finer default recovers both. Choose 0.10–0.50 m explicitly to control build cost. Check exact movement against live geometry. Step-free filtering excludes stair and forum step links and does not certify accessibility.
+
+See the [independent navigation example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/navigation) for the entrance, lift and roof stair sequence.

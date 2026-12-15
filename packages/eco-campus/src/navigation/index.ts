@@ -1,0 +1,113 @@
+import { plates } from '../core/site.js'
+import { opening } from '../interactions/elevators/car.js'
+import { pedestrian, validateBody, type CollisionData } from '../physics/index.js'
+import { liftStops, stair, type Layout } from '../spatial/collision/layout.js'
+import { point, distance, type Position, type worldMetadata } from '../spatial/world.js'
+import { raster, type Transition, type BuildOptions } from './mesh.js'
+export type { BuildOptions, Transition, Polygon } from './mesh.js'
+
+export function navigation(
+  world: ReturnType<typeof worldMetadata>,
+  physics: CollisionData,
+  layout: Layout,
+) {
+  function occupancy(positions: Iterable<Position>) {
+    const counts = new Map(layout.zones.map((z) => [z.id, 0]))
+    for (const p of positions) {
+      const id = world.spatial.locate(p).zone
+      if (id) counts.set(id, counts.get(id)! + 1)
+    }
+    return counts
+  }
+  function build({
+    body: profile = pedestrian,
+    cellSize = profile.radius >= 0.4 ? 0.1 : 0.25,
+    includeSite = false,
+  }: BuildOptions = {}) {
+    const body = { ...profile }
+    validateBody(body)
+    if (!Number.isFinite(cellSize) || cellSize < 0.1 || cellSize > 0.5)
+      throw new RangeError('Use 0.1 to 0.5 metre cells')
+    const { polygons, regions, at, steps } = raster(physics, body, cellSize, includeSite)
+    const links: Transition[] = [...steps]
+    function connect(kind: Transition['kind'], id: string, entry: Position, exit: Position) {
+      const a = at(entry),
+        b = at(exit)
+      if (!a || !b || a === b) return
+      links.push({ kind, id, from: a.id, to: b.id, entry, exit, stepFree: kind !== 'stairs' })
+    }
+    const anchor = (id: string) => world.entities.get(id)!.position
+    for (const p of physics.portals) {
+      if (p.width < body.radius * 2 || p.height < body.height) continue
+      function approach(sign: number) {
+        for (let d = 0; d <= body.radius + 0.1 + cellSize * 3; d += 0.05) {
+          const pt = point(
+            p.center.x - sign * d * Math.sin(p.yaw),
+            p.center.y + sign * d * Math.cos(p.yaw),
+            p.center.z,
+          )
+          if (!physics.clear(pt, body, true)) break
+          if (at(pt)) return pt
+        }
+      }
+      const a = approach(-1),
+        b = approach(1)
+      if (a && b) connect('door', p.id, a, b)
+    }
+    if (body.radius * 2 < stair.outer - stair.inner) {
+      for (let i = 0; i < plates.length - 1; i++) {
+        const id = 'stairs:' + plates[i].id + ':up'
+        connect('stairs', id, anchor(id), anchor('stairs:' + plates[i + 1].id + ':down'))
+      }
+    }
+    if (body.radius * 2 <= opening && body.height <= 2.26) {
+      for (const [i, p] of liftStops.entries())
+        for (const q of liftStops.slice(i + 1))
+          connect(
+            'elevator',
+            'lift:' + p.id + ':' + q.id,
+            anchor('lift:' + p.id),
+            anchor('lift:' + q.id),
+          )
+    }
+    // No routing decisions: hosts choose among these bidirectional links.
+    const gates = new Map(physics.portals.map((p) => [p.id, p]))
+    function available({
+      stepFree = false,
+      allowClosedDoors = false,
+    }: { stepFree?: boolean; allowClosedDoors?: boolean } = {}) {
+      return links.filter(
+        (link) =>
+          (!stepFree || link.stepFree) &&
+          (link.kind !== 'door' ||
+            allowClosedDoors ||
+            physics.clear(gates.get(link.id)!.center, body)),
+      )
+    }
+    function nearest(p: Position, range = 1) {
+      if (!Number.isFinite(range) || range < 0) throw new RangeError('Invalid snap distance')
+      let found: { polygon: number; position: Position } | undefined
+      for (const poly of polygons) {
+        if (Math.abs(poly.min.z - p.z) > 0.27) continue
+        const pt = point(
+          Math.min(poly.max.x - 1e-6, Math.max(poly.min.x + 1e-6, p.x)),
+          Math.min(poly.max.y - 1e-6, Math.max(poly.min.y + 1e-6, p.y)),
+          poly.min.z,
+        )
+        const d = distance(pt, p)
+        if (d <= range) {
+          found = { polygon: poly.id, position: pt }
+          range = d
+        }
+      }
+      return found
+    }
+    const destinations = layout.zones.map((z) => {
+      const target = point(z.eye[0], z.eye[1], z.z)
+      return { id: z.id, floor: plates[z.floor].id, target, access: nearest(target) }
+    })
+    return { polygons, regions, at, nearest, links, available, destinations, body, cellSize }
+  }
+  return { build, occupancy }
+}
+export type NavigationMesh = ReturnType<ReturnType<typeof navigation>['build']>

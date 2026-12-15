@@ -18,6 +18,7 @@ import {
   steel,
   stone,
 } from '../../three/primitives.js'
+import { westDoor } from '../../safety/escape.js'
 import { TAU, type Mode } from '../../core/site.js'
 import type { Layout } from '../../spatial/collision/layout.js'
 import { slabDepth } from '../structure/members.js'
@@ -59,6 +60,8 @@ function curtain(level: T.Group, i: number, layout: Layout) {
     const angle = ((s + 0.5) * TAU) / 12
     const b = batches(node)
     for (let k = (s * bayCount) / 12; k < ((s + 1) * bayCount) / 12; k++) {
+      // Replace the two chords north of the west column with a framed bridge opening.
+      if (layout.safetyStudy && westDoor(i, k)) continue
       if (openingBay(i, k)) continue
       const [sx, sy] = bayPoint(i, k),
         [ex, ey] = bayPoint(i, k + 1)

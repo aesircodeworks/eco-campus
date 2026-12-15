@@ -92,6 +92,7 @@ try {
     `
     ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
     import { createCampus, type Campus, type RenderOptions, type FocusOptions } from '@aesircodeworks/eco-campus'
+    import { reviewSafety } from '@aesircodeworks/eco-campus/safety'
     import { createTerrainSite, terrainJourneys, walkNetwork } from '@aesircodeworks/eco-campus/terrain'
     import { createExpansion, expansionPlan, journeys } from '@aesircodeworks/eco-campus/expansion'
     import { plates } from '@aesircodeworks/eco-campus/core'
@@ -101,6 +102,11 @@ try {
     const options: RenderOptions = { distantMassing: true }
     const focus: FocusOptions = { detailDistance: 0 }
     const campus: Campus = createCampus({}, options)
+    const design = createCampus({}, { safetyStudy: true })
+    const safety = reviewSafety(design)
+    if (!safety.westExit(safety.levels[4].zones[0].zone)?.distance) throw Error('No roof descent')
+    design.dispose()
+    if (safety.levels.length !== 5 || safety.levels[4].board || safety.flights.length !== 4) throw Error('Invalid P03.12 study')
     const changed: boolean = campus.rendering.focus(campus.spawns.get('south-entrance')!.position, focus)
     if (!changed || !campus.rendering.reset()) throw Error('Visibility signal failed')
     const scene = new Scene()

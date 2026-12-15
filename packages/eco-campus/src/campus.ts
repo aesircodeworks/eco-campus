@@ -1,3 +1,4 @@
+import { eastBay } from './safety/escape.js'
 import { navigation } from './navigation/index.js'
 import { rendering, type RenderOptions } from './three/rendering.js'
 import { persistence } from './state/index.js'
@@ -48,12 +49,18 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
   const dome = omit.has('dome')
     ? group(exterior, 'dome (omitted)')
     : shell(exterior, true, renderOptions.openDomeSills)
-  const layout = collisionMap()
+  const layout = collisionMap(renderOptions.safetyStudy)
   const levels = buildFrame(root, layout)
   const landingCuts = levels.slice(0, -1).map((l) => l.getObjectByName('Upper landing section')!)
   const envelope = buildEnvelope(levels, layout)
   const shaft = liftModel(root, levels)
   const roomDoors = furnish(levels, layout)
+  if (layout.safetyStudy)
+    for (let i = 1; i < plates.length; i++) {
+      const [x, y] = eastBay(i)
+      // Reserve the occupied waiting footprint and the call pedestal in every route test.
+      layout.add(i, x, y + 0.06, 1.24, 0.92, 0, 'fixed', 'East assistance bay')
+    }
   const outdoor = outdoorStudy(levels, layout)
   const services = buildServices(levels, layout)
   const frame = buildStudy(root, levels)

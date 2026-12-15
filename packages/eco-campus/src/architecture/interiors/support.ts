@@ -168,23 +168,26 @@ function washroom(k: Kit, a: number, b: number) {
   k.box(porcelain, -a + 0.112, -0.49, 0.99, 0.032, 0.42, 0.52, 0, f)
 }
 function store(k: Kit, a: number) {
+  // Shallower stock bins retain all six tiers in the two narrow stores.
+  const scale = k.layout.safetyStudy && k.i >= 2 ? 0.79 : 1
   for (const s of [-1, 1]) {
-    const x = s * (a - 0.337)
-    k.obstacle(x, 0, 0.525, 2.42)
+    const x = s * (a - (0.0745 + 0.2625 * scale))
+    k.obstacle(x, 0, 0.525 * scale, 2.42)
     for (const j of [-1, 0, 1])
-      for (const r of [-1, 1]) k.box(steel, x + r * 0.235, j * 1.17, 1.14, 0.041, 0.046, 2.28)
+      for (const r of [-1, 1])
+        k.box(steel, x + r * 0.235 * scale, j * 1.17, 1.14, 0.041 * scale, 0.046, 2.28)
     for (let j = 0; j <= 5; j++) {
       const shelf = 0.15 + j * 0.41
-      k.box(stone, x, 0, shelf, 0.519, 2.4, 0.052)
+      k.box(stone, x, 0, shelf, 0.519 * scale, 2.4, 0.052)
       if (j === 5) break
       for (let n = 0; n < 4; n++) {
         if ((j + n + k.i + s) % 6 === 0) continue
         const y = (n - 1.5) * 0.576,
           h = 0.225 + 0.08 * k.random()
-        k.box((j + n) % 2 ? taupe : clay, x, y, shelf + 0.026 + h / 2, 0.452, 0.513, h)
-        k.box(chalk, x, y, shelf + 0.041 + h, 0.472, 0.528, 0.03)
-        k.box(steel, x - s * 0.229, y, shelf + 0.026 + h / 2, 0.016, 0.155, 0.053)
-        k.box(chalk, x - s * 0.24, y, shelf + 0.026 + h / 2, 0.01, 0.125, 0.032)
+        k.box((j + n) % 2 ? taupe : clay, x, y, shelf + 0.026 + h / 2, 0.452 * scale, 0.513, h)
+        k.box(chalk, x, y, shelf + 0.041 + h, 0.472 * scale, 0.528, 0.03)
+        k.box(steel, x - s * 0.229 * scale, y, shelf + 0.026 + h / 2, 0.016, 0.155, 0.053)
+        k.box(chalk, x - s * 0.24 * scale, y, shelf + 0.026 + h / 2, 0.01, 0.125, 0.032)
       }
     }
   }

@@ -307,7 +307,7 @@ function review(k: Kit) {
 function lookout(k: Kit) {
   // Two short leaning rails leave a clear axial view between the planted wings.
   for (const sign of [-1, 1]) {
-    const u = sign * 1.28
+    const u = sign * (k.layout.safetyStudy && k.zone.title === 'Lookout West' ? 1.57 : 1.28)
     k.obstacle(u, 2.03, 1.1, 0.41)
     for (const x of [-0.39, 0.39]) k.pole(steel, u + x, 2.03, 0.018, 0.034, 0.998)
     k.box(clay, u, 2.03, 1.047, 1.1, 0.41, 0.071)
@@ -342,7 +342,8 @@ export function outdoorBay(k: Kit, index: number) {
     if (index === 3 || index === 8) k.person(-2.18, -0.98)
   } else if (k.i === 1) {
     k.zone.detail = 'Outdoor coworking tables and curved planting along the eastern crescent.'
-    for (const u of [-5.3, 0, 5.3]) k.round(u, u ? -0.95 : -0.43, 4, 0.65)
+    for (const u of [-5.3, 0, 5.3])
+      k.round(u, u ? -0.95 : k.layout.safetyStudy ? -0.3 : -0.43, 4, 0.65)
     for (const sign of [-1, 1]) {
       const x = sign * 10.4
       k.round(x, -2.89, 4, 0.57)

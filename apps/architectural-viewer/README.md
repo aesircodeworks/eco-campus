@@ -4,6 +4,51 @@ This private Vite application consumes the compiled `@aesircodeworks/eco-campus`
 
 From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` for the standalone viewer at `dist/index.html` within this app.
 
+## Safety · P03.12
+
+Open `dist/P03.12.html` after `npm run build`, follow **Safety layer** in Climate or Tree building, or append `#safety` to the development URL. Use **3D** or **Plan**, drag to orbit, right-drag to pan and scroll to zoom. With the model focused, use the arrow keys in 3D, +/− to zoom and Home to fit. The eye hides the projected overlay. Floor changes keep the orbit and respect reduced motion.
+
+- **Evacuation** starts at one of the 70 recorded viewpoints. Select a floor to change the origin. From L01 through RF, **East stair** follows the original descent to E01 south or E08 north. **West stair** crosses the new bridge and descends to P05. Select a row to isolate a flight. Under **Stair availability**, remove either descent or both. The viewer offers only the remaining choice and shows no descent if both are unavailable.
+- **Assisted** displays the 0.90 m approach to the turning pad beside a reserved bay. Compare the east gallery with the west lobby. Select the call point to inspect the transfer. No alarm or external call is sent.
+- **Access** uses the ordinary lift through L03. Pick a circle, door rectangle or list entry to inspect it. **Lift boarding** shows an aligned car. **6 resolved** opens the changed locations. RF remains stairs-only.
+- **Stairs** selects an east flight by its lower floor. Inspect the extended landing, rail offsets and 252 headroom samples per flight. The 2.10 m headroom height and 0.50 m walking and 0.90 m rolling diameters are study assumptions.
+- **CSV** exports both east alternatives for each viewpoint plus 24 door and four boarding checks. The two origin rows repeat the same west and assisted distances where applicable. The export always covers both stairs regardless of the on-screen availability filter. All coordinates and distances use EC-LOCAL metres. The dashed arrival segments show the last four metres of the MP-X02 approach and the lateral transfer at the north apron.
+
+### Geometry review · 15 December 2026
+
+| Origin | Points | East route to E01 or E08 | West route to P05 |
+| --- | ---: | ---: | ---: |
+| L00 | 12 | 12.96–42.24 m | Direct ground doors |
+| L01 | 13 | 34.29–79.26 m | 55.11–89.91 m |
+| L02 | 19 | 60.74–116.99 m | 63.27–122.91 m |
+| L03 | 14 | 90.19–136.57 m | 83.08–117.62 m |
+| RF | 12 | 120.84–164.91 m | 104.07–135.21 m |
+
+These estimates include horizontal travel and inclined stair centrelines. The endpoints differ. Neither threshold nor P05 is a verified place of safety. The solver assumes open doors and stationary furniture.
+
+| Original finding | Design change | Revised result |
+| --- | --- | --- |
+| L01 East terrace | Moved the centre table and its four chairs 0.13 m outward | 1.66 m diameter |
+| L02 Materials and L03 Archive | Shifted the shelves south and shortened them from 3.15 m to 2.12 m | 1.65 m at each turning pad |
+| L02 Studio storage and L03 Records storage | Reduced shelf and bin depth by 21% while retaining six tiers | 1.57 m at both points |
+| L02 D21 | Moved the Design studio 2 planter away from the inside approach | Both 0.80 × 1.20 m rectangles fit |
+
+The lift shaft still limits the original Materials and Archive viewing points to about 1.30 m. Each retains its original coordinates. A separately checked 0.48 m approach leads north to a full turn clear of the shaft. Before the shelf change the same adjacent pads also failed. Allow for reduced storage capacity.
+
+The wheelchair reference footprint and turning circle use [ABNT NBR 9050:2020, sections 4.2.2 and 4.3.4](https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/24/2024/01/ABNT-NBR-9050-15-Acessibilidade-emenda-1_-03-08-2020.pdf#page=25). The perpendicular approach rectangles are model probes. Review lateral approaches, occupied furniture, controls, hardware, sill gaps and lift levelling separately.
+
+### Proposed second descent and assisted evacuation
+
+The west option replaces two façade bays on L01 and L03, uses the L02 terrace gap and opens the RF lookout edge. Four guarded bridges meet a switchback tower with two runs of 14 risers per storey and 2 m returns. Its ground spur reaches the P05 path without using the east stair, passenger lift or B01 lobby. Floor approaches may overlap. Screening out one stair is a design scenario. It does not simulate fire or smoke spread.
+
+Two proposed waiting positions on each upper level use a 1.20 × 0.80 m footprint with a separate 1.50 m turning circle. The east footprint stays reserved in the floor solver. The west recess lies north of through traffic. See [ABNT NBR 9050:2020, section 6.4](https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/24/2024/01/ABNT-NBR-9050-15-Acessibilidade-emenda-1_-03-08-2020.pdf#page=69) for the rescue-area design reference. Both locations are candidates pending protection and capacity review.
+
+The operating proposal assigns each call a floor and side. A duty lead would acknowledge the two-way call, maintain contact, coordinate trained responders and record the handover and final accountability. Before occupancy, specialists must review the number of spaces, communications and backup power, staffing during all shifts, individual assistance plans, equipment and drills. A bay alone provides no descent. No lift evacuation is assumed. Retain the L00 research experience for those unable to reach RF.
+
+The west stair is outside B01 and still under the dome. Review smoke separation, enclosure, common travel, fire doors, accessible discharge beyond P05, assembly locations, occupant loads, supports, foundations and connections. The east landing arc of 1.31 m and 1.76 m between grips describe different directions. Neither establishes capacity. This is an architectural concept with no fire certification or real-world emergency instructions.
+
+Run `npm test`, then `npm run build:viewer`. With the matching Playwright browsers installed, run `node apps/architectural-viewer/tests/cross-browser.mjs chromium` from the repository root and repeat with `firefox` and `webkit`. The [task register](../../docs/open-tasks.md) retains the outstanding reviews.
+
 ## Terrain, rainforest and circulation · MP-X02
 
 Open `dist/MP-X02.html` offline or use `#terrain` in development. The central campus and 33 expansion footprints use the original EC-LOCAL plan. The outer terrain, planting and water levels are design studies.

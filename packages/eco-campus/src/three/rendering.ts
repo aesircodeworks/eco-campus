@@ -4,6 +4,8 @@ import { clay } from '../materials/white/index.js'
 import type { Position } from '../spatial/world.js'
 
 export type RenderOptions = {
+  /** P03.12 design option. The P03.11 model remains the default. */
+  safetyStudy?: boolean
   omit?: readonly ('pavilions' | 'groves' | 'people' | 'dome')[]
   distantMassing?: boolean
   /** Leave both D01 base rings open between the existing portal jambs for MP-X02. */

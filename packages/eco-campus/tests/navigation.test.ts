@@ -80,3 +80,24 @@ test('Site extension includes the forum and marks steps separately', () => {
     c.dispose()
   }
 })
+
+test('Tall profiles cannot use a stair link through the soffit of a stacked flight', () => {
+  const c = createCampus()
+  try {
+    const body = { radius: 0.217, height: 4.5 }
+    const mesh = c.navigation.build({ body })
+    assert.ok(mesh.at(c.entities.get('stairs:L00:up')!.position))
+    assert.ok(mesh.at(c.entities.get('stairs:L01:down')!.position))
+    const stairs = mesh.available().filter((l) => l.kind === 'stairs')
+    assert.deepEqual(
+      stairs.map((l) => l.id),
+      ['stairs:L03:up'],
+    )
+    assert.equal(
+      mesh.links.some((l) => l.id === 'stairs:L00:up'),
+      false,
+    )
+  } finally {
+    c.dispose()
+  }
+})

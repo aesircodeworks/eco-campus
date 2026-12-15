@@ -1,7 +1,15 @@
-import { plates } from '../core/site.js'
+import { plates, polar } from '../core/site.js'
 import { opening } from '../interactions/elevators/car.js'
 import { pedestrian, validateBody, type CollisionData } from '../physics/index.js'
-import { liftStops, stair, type Layout } from '../spatial/collision/layout.js'
+import {
+  liftStops,
+  stair,
+  stairRadius,
+  stepAngle,
+  steps as treadCount,
+  rise,
+  type Layout,
+} from '../spatial/collision/layout.js'
 import { point, distance, type Position, type worldMetadata } from '../spatial/world.js'
 import { raster, type Transition, type BuildOptions } from './mesh.js'
 export type { BuildOptions, Transition, Polygon } from './mesh.js'
@@ -54,8 +62,24 @@ export function navigation(
         b = approach(1)
       if (a && b) connect('door', p.id, a, b)
     }
+    function flightClear(base: number) {
+      // Headroom can change at every riser, independent of the floor raster.
+      // Sample just inside each end of every tread and along the long landing.
+      for (let j = 0; j < treadCount; j++) {
+        const start = stepAngle(j),
+          end = stepAngle(j + 1)
+        const count = Math.ceil(((end - start) * stairRadius) / 0.05)
+        const z = base + ((j + 1) * rise) / treadCount
+        for (let k = 0; k <= count; k++) {
+          const a = start + 1e-8 + ((end - start - 2e-8) * k) / count
+          if (!physics.clear(point(...polar(0, 0, stairRadius, a), z), body, true)) return false
+        }
+      }
+      return true
+    }
     if (body.radius * 2 < stair.outer - stair.inner) {
       for (let i = 0; i < plates.length - 1; i++) {
+        if (!flightClear(plates[i].z)) continue
         const id = 'stairs:' + plates[i].id + ':up'
         connect('stairs', id, anchor(id), anchor('stairs:' + plates[i + 1].id + ':down'))
       }

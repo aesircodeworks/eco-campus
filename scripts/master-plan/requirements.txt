@@ -4,7 +4,7 @@ cryptography==51.0.1
 ezdxf==1.4.5
 fonttools==4.69.1
 numpy==2.5.5
-pdfminer-six==20251230
+pdfminer-six==20260107
 pdfplumber==0.11.9
 pillow==13.0.0
 pycparser==3.12

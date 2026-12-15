@@ -9,13 +9,13 @@ Use an ES module project with Node 24 or a browser bundler such as Vite. The pac
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.5.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.6.0.tgz three@^0.180.0
 ```
 
-After the public npm release, install version 0.5.0 by name.
+After the public npm release, install version 0.6.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.5.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.6.0 three@^0.180.0
 ```
 
 For TypeScript, also install the optional type peer.
@@ -114,3 +114,13 @@ Radius queries measure 3D distance to anchors. Use `Infinity` to return every ma
 ## Snapshots and environment time
 
 `getState()` returns a detached JSON value with schema and model revision. `restoreState(snapshot)` resumes manual doors, queued elevator trips, control inputs and the climate study without emitting past transitions. It excludes the host, viewer camera, transient proximity sensors, rendering layers and visitors. Keep motion on `update(seconds)`. Drive the P03.11 study separately with `advanceEnvironment(seconds)` in chunks up to seven days. The first interval starts at midnight. Each complete 600-second tick uses the current controls and returns updated water stores, battery and floor temperatures. Partial intervals carry across snapshots. The snapshot includes the host's lighting preference. Restoration is silent, so refresh panels and lighting from `controls()` after restoring. Saving in a synchronous event listener is supported. Calling `restoreState()` inside one throws to prevent an interrupted update from advancing the restored model. Defer restoration until the event returns, for example with `queueMicrotask`.
+
+## Rendering budgets
+
+The optional second argument to `createCampus` controls construction. `{omit:['groves','pavilions','people','dome']}` skips the above-ground pavilions, groves, people and dome including its portals and ring. The sunken forum and water basins remain as terrain, including at long viewing distances. Metadata and collision rules remain available. Use `{distantMassing:true}` to enable shared, instanced white proxies for distant above-ground pavilions.
+
+Every `sync()` restores the original visibility, including on camera updates. To keep culling active, call `rendering.focus(feet,{detailDistance:35,farDistance:100,floorRadius:1})` after **every** `sync()` and when the observer moves. Use EC-LOCAL coordinates. Pavilion distances start at their edges in metres. In campus and walk modes, `floorRadius` counts neighboring plates when the observer is within the nearest B01 plate footprint. Exterior viewpoints keep all floors. Isolated and study views keep their selected levels.
+
+`rendering.focus()` and `rendering.reset()` return true when visibility changes. `sync()` also reports changes caused by resetting focus. If shadows update manually, refresh them when any of these calls returns true. Import `RenderOptions` and `FocusOptions` from the package root or the `/three` entry.
+
+`rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass false for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.

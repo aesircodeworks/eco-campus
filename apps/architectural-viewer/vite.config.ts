@@ -1,6 +1,8 @@
+import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
@@ -9,7 +11,11 @@ function license(name: string) {
   while (path !== dirname(path)) {
     try {
       const manifest = JSON.parse(readFileSync(join(path, 'package.json'), 'utf8'))
-      if (manifest.name === name) return readFileSync(join(path, 'LICENSE'), 'utf8')
+      if (manifest.name === name) {
+        const file = readdirSync(path).find((file) => /^license(\.md|\.txt)?$/i.test(file))
+        if (file) return readFileSync(join(path, file), 'utf8')
+        break
+      }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
@@ -17,18 +23,48 @@ function license(name: string) {
   }
   throw new Error('License missing for ' + name)
 }
-const packages = ['three', 'lucide', '@fontsource/ibm-plex-mono', '@fontsource-variable/dm-sans']
+const packages = [
+  'three',
+  'lucide',
+  'lucide-react',
+  'react',
+  'react-dom',
+  'scheduler',
+  'tailwindcss',
+  'tailwind-merge',
+  'clsx',
+  'class-variance-authority',
+  '@radix-ui/react-dialog',
+  '@radix-ui/react-slot',
+  'react-remove-scroll',
+  'react-remove-scroll-bar',
+  'react-style-singleton',
+  'get-nonce',
+  'use-sidecar',
+  'use-callback-ref',
+  'detect-node-es',
+  'tslib',
+  '@fontsource/ibm-plex-mono',
+  '@fontsource-variable/dm-sans',
+]
 const stationNotice = `INMET A101 hourly weather. Iporã Possantti and Rafael Barbedo.
 https://doi.org/10.5281/zenodo.14925215
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Hourly records and three 48-hour excerpts selected from 2024, converted to UTC-04 and rounded to one decimal.
 Hourly precipitation is allocated evenly over six time steps.`
-const notices =
-  stationNotice + '\n' + packages.map((name) => name + '\n' + license(name)).join('\n')
+const notices = [
+  stationNotice,
+  'shadcn/ui\n' + readFileSync(new URL('./src/components/ui/LICENSE.md', import.meta.url), 'utf8'),
+  ...packages.map((name) => name + '\n' + license(name)),
+].join('\n')
 export default defineConfig({
   base: './',
-  resolve: { dedupe: ['three'] },
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    dedupe: ['three', 'react', 'react-dom'],
+  },
   plugins: [
+    tailwindcss(),
     viteSingleFile(),
     {
       name: 'include-distribution-notices',
@@ -78,5 +114,17 @@ export default defineConfig({
       },
     },
   ],
-  build: { target: 'es2022', outDir: 'dist', reportCompressedSize: false },
+  build: {
+    target: 'es2022',
+    outDir: 'dist',
+    reportCompressedSize: false,
+    rolldownOptions: {
+      onwarn(warning, warn) {
+        // The offline viewer has no server-side React bundle.
+        if (warning.code === 'MODULE_LEVEL_DIRECTIVE' && warning.message.includes('"use client"'))
+          return
+        warn(warning)
+      },
+    },
+  },
 })

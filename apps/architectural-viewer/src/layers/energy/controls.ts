@@ -425,7 +425,6 @@ export function energyUI(
   function show(on: boolean) {
     model.root.visible = on
     panel.hidden = bar.hidden = el('ecPins').hidden = !on
-    press('energy', on)
     playing = false
     if (on) {
       view = 'air'

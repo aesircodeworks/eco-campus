@@ -49,7 +49,7 @@ try {
   await page.goto(pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href + '#structure')
   await el('loading').waitFor({ state: 'hidden', timeout: 20000 })
   await snap('assembly')
-  await active('structure')
+  assert.equal(await page.getAttribute('header', 'data-page'), 'structure')
   await active('frame-assembly')
   await click('bay1')
   await settled()
@@ -110,7 +110,7 @@ try {
   await click('backModel')
   await active('mode-orbit')
   await page.keyboard.press('s')
-  await active('structure')
+  assert.equal(await page.getAttribute('header', 'data-page'), 'structure')
   await page.keyboard.press('Escape')
   await active('mode-orbit')
   for (const width of [
@@ -129,6 +129,10 @@ try {
     assert(clear, 'Header overlap at ' + width)
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  assert.equal(new URL(page.url()).hash, '#interior')
+  await click('studies')
+  await click('structure')
+  await page.waitForSelector('header[data-page="structure"]')
   await page.reload()
   await el('loading').waitFor({ state: 'hidden' })
   await snap('mobile-assembly')

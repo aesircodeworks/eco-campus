@@ -28,9 +28,9 @@ export function fieldWalk(
   viewer.insertAdjacentHTML(
     'beforeend',
     `<div id="tx-walkbar" hidden>
-    <div id="tx-motion"><button id="tx-free">Explore freely</button>
+    <div id="tx-motion"><button id="tx-free">Free walk</button>
       <span id="tx-hint">Drag to look around</span><span id="tx-elevation"></span>
-      <button id="tx-exit" aria-label="Exit ground view">${createElement(X).outerHTML}</button></div>
+      <button id="tx-exit" aria-label="Exit walk route">${createElement(X).outerHTML}</button></div>
     <div id="tx-step" hidden></div></div>`,
   )
   const bar = viewer.querySelector<HTMLElement>('#tx-walkbar')!
@@ -105,7 +105,7 @@ export function fieldWalk(
     free = on
     keys.clear()
     viewer.classList.toggle('tx-free', on)
-    action.textContent = on ? 'Back to route' : 'Explore freely'
+    action.textContent = on ? 'Back to route' : 'Free walk'
     hint.textContent = on ? 'WASD to walk · Drag to look' : 'Drag to look around'
     pad.hidden = !on
   }

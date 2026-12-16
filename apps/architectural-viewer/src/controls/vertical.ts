@@ -27,6 +27,7 @@ export function vertical(
   lift: Elevator,
   actions: {
     mode: (next: Mode) => void
+    changed: () => void
     clear: () => void
     draw: () => void
     relight: () => void
@@ -149,6 +150,7 @@ export function vertical(
     if (nav.mode === 'walk') nav.release()
     if (climb) nav.syncWalkLevel()
     tour = null
+    actions.changed()
     climb = null
     update()
     actions.draw()
@@ -158,6 +160,7 @@ export function vertical(
     if (nav.mode !== 'orbit') actions.mode('orbit')
     actions.clear()
     tour = 'stairs'
+    actions.changed()
     actions.relight()
     nav.stairDetail(smooth)
     update()
@@ -168,6 +171,7 @@ export function vertical(
     if (nav.mode !== 'walk') actions.mode('walk')
     actions.clear()
     tour = 'elevator'
+    actions.changed()
     lobby = nav.level
     nav.clear()
     lift.call(lobby)
@@ -211,6 +215,7 @@ export function vertical(
     if (nav.mode !== 'walk') actions.mode('walk')
     actions.clear()
     tour = 'stairs'
+    actions.changed()
     nav.clear()
     climb = { from, to, elapsed: 0, paused: false }
     sample()

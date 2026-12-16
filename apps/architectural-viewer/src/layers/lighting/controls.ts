@@ -47,6 +47,7 @@ export function lightingUI(
     draw: () => void
     frame: () => void
     compact: () => boolean
+    changed: () => void
     prepare: () => void
     visit: (view: string) => void
   },
@@ -123,10 +124,9 @@ export function lightingUI(
     if (next === open) return
     if (next) actions.prepare()
     open = next
+    actions.changed()
     panel.hidden = !open
     el('viewer').classList.toggle('lighting', open)
-    b('lighting').setAttribute('aria-expanded', String(open))
-    press('lighting', open)
     if (!open) timer.stop()
     else {
       el('sidebar').scrollTop = 0
@@ -194,8 +194,6 @@ export function lightingUI(
     panel.classList.toggle('studio', s.studio)
     panel.classList.toggle('afterDark', night && !s.studio)
     el('viewer').classList.toggle('darkSky', !s.studio && !s.exposure && altitude < 2)
-    b('lighting').classList.toggle('timeActive', !s.studio)
-    b('lighting').title = 'Lighting (L) · ' + (s.studio ? 'Studio' : time)
     check('showShadow', s.shadows || s.exposure)
     check('showPath', s.path)
     check('showExposure', s.exposure)
@@ -209,7 +207,6 @@ export function lightingUI(
     actions.draw()
   }
   const ease = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
-  b('lighting').onclick = () => show(!open)
   b('lightClose').onclick = () => show(false)
   b('lightFold').onclick = () => fold(!!el('lightBody').hidden)
   b('playSun').onclick = () => {

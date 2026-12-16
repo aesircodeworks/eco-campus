@@ -1,16 +1,4 @@
-import {
-  Box,
-  Map,
-  Scan,
-  Plus,
-  Minus,
-  Eye,
-  EyeOff,
-  Download,
-  RotateCcw,
-  Layers3,
-  ArrowUpRight,
-} from 'lucide'
+import { Box, Map, Scan, Plus, Minus, Eye, EyeOff, Download, RotateCcw, Layers3 } from 'lucide'
 import { button, icon, type Screen } from './ui'
 import { stage } from './stage'
 import { buildingStudy, buildModes } from './building'
@@ -24,21 +12,21 @@ export const studies: Record<string, string> = {
   'campus-review': 'places',
   handoff: 'handoff',
 }
+// The standalone files open different tabs in the same two directory entries.
+export function reviewPage(view: string) {
+  return view === 'campus-review' || view === 'handoff' ? 'campus-review' : 'coordination'
+}
 export function coordinationViewer(
   canvas: HTMLCanvasElement,
   viewer: HTMLElement,
   loading: HTMLElement,
   view: string,
 ) {
-  const campus = ['campus-review', 'handoff'].includes(view)
+  const campus = reviewPage(view) === 'campus-review'
   const modes: Record<string, string> = campus ? campusModes : buildModes
   let mode = studies[view]
   const title = campus ? 'Campus review' : 'Coordination'
-  document.title = 'Eco Campus · ' + title
   document.body.classList.add('sp-body', 'co-body')
-  const header = document.querySelector('header')!
-  header.innerHTML = `<a class="identity" href="#home" aria-label="Eco Campus home">${header.querySelector('.mark')!.outerHTML}<h1>Eco Campus</h1><span class="revision">${campus ? 'P11' : 'B01'}</span></a>
- <div class="sp-links">${campus ? '<a href="#coordination">Building ' + icon(ArrowUpRight) + '</a><a href="#terrain">Terrain ' + icon(ArrowUpRight) + '</a>' : '<a href="#stormwater">Stormwater ' + icon(ArrowUpRight) + '</a><a href="#campus-review">Campus ' + icon(ArrowUpRight) + '</a>'}</div>`
   viewer.dataset.mode = view
   viewer.setAttribute('aria-label', title)
   viewer.innerHTML = `<section class="sp-board" aria-label="${title}">

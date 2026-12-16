@@ -26,25 +26,9 @@ function destination(hash: string, icon: IconNode, title: string, text: string) 
 
 export function home(canvas: HTMLCanvasElement, viewer: HTMLElement, loading: HTMLElement) {
   const label = canvas.getAttribute('aria-label')!
-  document.title = 'Eco Campus · Home'
   document.body.classList.add('home')
   viewer.dataset.mode = 'home'
   viewer.setAttribute('aria-label', 'Campus overview')
-  document.querySelector('header .identity')!.setAttribute('aria-current', 'page')
-  document.getElementById('capture')!.hidden = true
-  document.querySelector('.guide-tip')!.textContent =
-    'Drag to orbit the campus. Scroll or pinch to zoom. Choose a place or open Studies, then select Eco Campus to return home.'
-  // Use real links here so Back returns to the overview and links can open in new tabs.
-  const menu = document.getElementById('studyMenu')!
-  for (const button of menu.querySelectorAll('button')) {
-    const link = document.createElement('a')
-    link.href = '#' + (button.id === 'treeStudy' ? 'tree' : button.id)
-    link.append(...button.childNodes)
-    button.replaceWith(link)
-  }
-  menu.querySelector('a[href="#home"]')!.remove()
-  menu.querySelectorAll('a[href="#expansion"], a[href="#terrain"]').forEach((link) => link.remove())
-
   const toast = document.getElementById('toast')!
   viewer.innerHTML = `
     <section class="home-index" aria-labelledby="home-title">

@@ -1,3 +1,5 @@
+import { mountHeader } from './components/ViewerHeader'
+import { mountRoomFinder } from './components/RoomFinder'
 import { home } from './home'
 import { explorer } from './expansion/explorer'
 import { outdoorUI } from './layers/landscape/controls'
@@ -6,9 +8,8 @@ import { envelopeUI } from './layers/envelope/controls'
 import { vertical } from './controls/vertical'
 import { frameUI } from './layers/structure/controls'
 import './styles/ui.css'
-import './styles/navigation.css'
 import { safetyViewer } from './safety/viewer'
-import { coordinationViewer, studies as reviewStudies } from './coordination/viewer'
+import { coordinationViewer, studies as reviewStudies, reviewPage } from './coordination/viewer'
 import { stormViewer } from './stormwater/viewer'
 import { electricalViewer } from './electrical/viewer'
 import { initialLight } from '@aesircodeworks/eco-campus/systems/lighting'
@@ -23,7 +24,6 @@ import { entrances } from '@aesircodeworks/eco-campus/interactions'
 import * as T from 'three'
 import {
   createElement,
-  House,
   Leaf,
   Sprout,
   Shrub,
@@ -31,24 +31,17 @@ import {
   DoorOpen,
   Building2,
   Cuboid,
-  Cable,
   ArrowUpDown,
-  Landmark,
   Armchair,
   PanelTop,
   PanelsTopLeft,
   ArrowRight,
   Layers,
-  Camera,
-  Maximize,
-  Minimize,
-  CircleHelp,
   ChevronUp,
   Plus,
   Minus,
   Scan,
   X,
-  Orbit,
   Map,
   Footprints,
   Globe,
@@ -62,10 +55,6 @@ import {
   Hand,
   ArrowUpRight,
   Move3d,
-  Sun,
-  CloudSun,
-  Zap,
-  Droplets,
   Box,
   type IconNode,
 } from 'lucide'
@@ -92,15 +81,12 @@ import { systems, keys, type Filter } from '@aesircodeworks/eco-campus/systems'
 import { navigation } from './navigation/navigation'
 import { floorTransition } from './camera/floorTransition'
 
+import './styles/navigation.css'
+
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const icons: Record<string, IconNode> = {
-  House,
-  Sun,
-  CloudSun,
-  Zap,
-  Droplets,
+  ArrowRight,
   Box,
-  ArrowUpRight,
   Sprout,
   Trees,
   PanelsTopLeft,
@@ -108,14 +94,9 @@ const icons: Record<string, IconNode> = {
   DoorOpen,
   Building2,
   Cuboid,
-  Cable,
   ArrowUpDown,
   Map,
   Layers,
-  Camera,
-  Maximize,
-  Minimize,
-  CircleHelp,
   ChevronUp,
   Plus,
   Minus,
@@ -126,19 +107,13 @@ const icon = (name: IconNode) => createElement(name)
 document
   .querySelectorAll<HTMLElement>('[data-icon]')
   .forEach((el) => el.replaceWith(icon(icons[el.dataset.icon!])))
-// Each view owns its controls. Keep pristine copies for history navigation,
+// Each view owns its controls. Keep a pristine copy for history navigation,
 // leaving the standalone file's body attributes and license notices intact.
-const initialTitle = document.title
-const templates = ['header', '#viewer', '#guide'].map((selector) => ({
-  selector,
-  node: document.querySelector(selector)!.cloneNode(true),
-}))
+const template = get('viewer').cloneNode(true)
 function restoreShell() {
   clearTimeout(timer)
-  document.title = initialTitle
   document.body.classList.remove('home', 'mp', 'sp-body', 'el-body', 'sw-body', 'co-body')
-  for (const { selector, node } of templates)
-    document.querySelector(selector)!.replaceWith(node.cloneNode(true))
+  get('viewer').replaceWith(template.cloneNode(true))
 }
 let timer = 0
 function toast(text: string) {
@@ -161,64 +136,12 @@ function errorScreen(text: string) {
   overlay.hidden = false
   overlay.textContent = text
 }
-function setupHeader(signal: AbortSignal, clearNavigation?: () => void) {
-  const dialog = get<HTMLDialogElement>('guide')
-  const studies = get('studies')
-  const menu = get('studyMenu')
-  function onFocus(e: FocusEvent) {
-    if (
-      menu.matches(':popover-open') &&
-      e.target !== studies &&
-      e.target instanceof Node &&
-      !menu.contains(e.target)
-    )
-      menu.hidePopover()
-  }
-  document.addEventListener('focusin', onFocus, { signal })
-  menu.addEventListener('click', (e) => {
-    if (!(e.target instanceof Element && e.target.closest('button'))) return
-    menu.hidePopover()
-    studies.focus({ preventScroll: true })
-  })
-  get('help').onclick = () => {
-    clearNavigation?.()
-    dialog.showModal()
-  }
-  get('closeGuide').onclick = () => dialog.close()
-  dialog.addEventListener('click', (e) => {
-    if (
-      e.target === dialog &&
-      (e.clientX < dialog.getBoundingClientRect().left ||
-        e.clientX > dialog.getBoundingClientRect().right ||
-        e.clientY < dialog.getBoundingClientRect().top ||
-        e.clientY > dialog.getBoundingClientRect().bottom)
-    )
-      dialog.close()
-  })
-  const fullscreen = get('fullscreen')
-  if (!document.fullscreenEnabled) fullscreen.hidden = true
-  fullscreen.onclick = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-    } catch {
-      toast('Full screen unavailable in this window')
-    }
-  }
-  function syncFullscreen() {
-    fullscreen.replaceChildren(icon(document.fullscreenElement ? Minimize : Maximize))
-    fullscreen.setAttribute(
-      'aria-label',
-      (fullscreen.title = document.fullscreenElement ? 'Exit full screen' : 'Full screen'),
-    )
-  }
-  syncFullscreen()
-  document.addEventListener('fullscreenchange', syncFullscreen, { signal })
-}
-
 const views: Record<string, Mode> = {
   campus: 'campus',
   interior: 'orbit',
+  walk: 'walk',
+  plan: 'plan',
+  exploded: 'exploded',
   services: 'orbit',
   elevator: 'orbit',
   stairs: 'orbit',
@@ -236,10 +159,10 @@ function run(
   view: string,
   { scene, light, model }: ReturnType<typeof campusScene>,
   signal: AbortSignal,
+  changed: (view: string, level: number, mode: Mode) => void,
 ) {
   const viewer = get('viewer')
   const overlay = get('loading')
-  const dialog = get<HTMLDialogElement>('guide')
   const canvas = light.renderer.domElement
   const illumination = initialLight()
   const sky = daylight(scene, light, model, illumination)
@@ -249,20 +172,6 @@ function run(
   }
   const nav = navigation(canvas, draw, model.layout, signal)
   const state: LayerState = { ...normalLayers }
-  const modes: Record<Mode, [string, IconNode]> = {
-    climate: ['Climate', CloudSun],
-    energy: ['Energy', Zap],
-    water: ['Water', Droplets],
-    landscape: ['Landscape', Sprout],
-    tree: ['Tree & atrium', Trees],
-    envelope: ['Envelope', PanelTop],
-    assembly: ['Assembly', Cuboid],
-    orbit: ['Interior', Orbit],
-    campus: ['Campus', Landmark],
-    plan: ['Plan', Map],
-    walk: ['Walk', Footprints],
-    exploded: ['Exploded', Layers],
-  }
   const layerNames: Record<Layer, [string, IconNode]> = {
     furniture: ['Furniture', Armchair],
     facade: ['Glazing', PanelTop],
@@ -296,7 +205,25 @@ function run(
   }
   let selected: Entry | undefined
   let displayed = -1
+  function activePage() {
+    if (framing.active) return 'structure'
+    if (lighting.open) return 'lighting'
+    if (model.services.filter !== 'off') return 'services'
+    return route.active ?? (nav.mode === 'orbit' ? 'interior' : nav.mode)
+  }
+  // Several controllers can change in a single command. Commit the final view only.
+  let pendingSync = false
+  function syncPage() {
+    if (pendingSync) return
+    pendingSync = true
+    queueMicrotask(() => {
+      pendingSync = false
+      if (signal.aborted) return
+      changed(activePage(), nav.level, nav.mode)
+    })
+  }
   const route = vertical(nav, model.shaft.elevator, {
+    changed: syncPage,
     mode,
     clear: () => {
       select(null)
@@ -361,7 +288,10 @@ function run(
       (p.z ? '+' : '') +
       p.z +
       ' m</small>'
-    b.onclick = () => choose(i)
+    b.onclick = () => {
+      choose(i)
+      if (get('storeyBody').hidden) get('storeyToggle').focus({ preventScroll: true })
+    }
     get('floors').prepend(b)
     return b
   })
@@ -388,8 +318,10 @@ function run(
   }
   get('allSpaces').onclick = () => filterSpaces(false)
   get('supportOnly').onclick = () => filterSpaces(true)
-  directory.onchange = () => {
-    const zone = model.layout.zones.find((z) => z.id === directory.value)
+  const roomFinder = mountRoomFinder(findRoom)
+  directory.onchange = () => findRoom(directory.value)
+  function findRoom(id: string) {
+    const zone = model.layout.zones.find((z) => z.id === id)
     if (!zone) return
     route.close()
     directory.value = ''
@@ -405,6 +337,7 @@ function run(
   function updateFloors() {
     if (displayed === nav.level) return
     displayed = nav.level
+    syncPage()
     updateBelow()
     route.update()
     const p = plates[displayed]
@@ -414,6 +347,10 @@ function run(
     get('supportOnly').setAttribute('aria-pressed', String(supportOnly))
     const zones = model.layout.zones.filter(
       (z) => z.floor === displayed && (!supportOnly || z.support),
+    )
+    roomFinder.update(
+      p.id,
+      model.layout.zones.filter((zone) => zone.floor === displayed),
     )
     const prompt = new Option('Find a space (' + zones.length + ')', '')
     prompt.disabled = true
@@ -772,7 +709,7 @@ function run(
     const f = model.services.filter
     const active = f !== 'off'
     panel.hidden = !active
-    get('services').setAttribute('aria-pressed', String(active))
+    syncPage()
     viewer.classList.toggle('services', active)
     get('layers').hidden =
       active ||
@@ -797,12 +734,8 @@ function run(
     light.relight()
     draw()
   }
-  get('services').onclick = () => {
+  function openServices() {
     if (framing.active) closeStructure()
-    if (!panel.hidden) {
-      setFilter('off')
-      return
-    }
     if (
       nav.mode === 'walk' ||
       nav.mode === 'campus' ||
@@ -838,8 +771,12 @@ function run(
       if (isSmall()) showFloors(false)
     }
   }
+  let walkOrigin: { mode: Mode; level: number; pose: ReturnType<typeof nav.state> } | undefined
   let choosingLightView = false
   function mode(next: Mode) {
+    if (next === 'walk' && nav.mode !== 'walk') {
+      walkOrigin = { mode: nav.mode, level: nav.level, pose: nav.state() }
+    }
     if (!choosingLightView && lighting.open) lighting.show(false)
     route.close()
     transition.clear()
@@ -871,7 +808,7 @@ function run(
     }
     serviceUI()
     viewer.dataset.mode = next
-    get('treeStudy').setAttribute('aria-pressed', String(next === 'tree'))
+    syncPage()
     get('sidebar').scrollTop = 0
     get('storeys').hidden =
       next === 'climate' ||
@@ -888,12 +825,11 @@ function run(
     expand(!isSmall() && next !== 'walk' && innerHeight >= 810)
     get('stick').hidden = next !== 'walk'
     get('position').hidden = next !== 'walk'
-    for (const id of viewIds) get('mode-' + id).setAttribute('aria-pressed', String(id === next))
     updateLayers()
     hint()
     if (isSmall()) expand(false)
     canvas.style.cursor = ''
-    if (next === 'walk' && isSmall()) toast('Move with the pad · Drag to look')
+    get('walkHint').hidden = next !== 'walk'
   }
   let previousView: ReturnType<typeof nav.state> | undefined
   let previousLevel = 0
@@ -974,7 +910,6 @@ function run(
     if (framing.active) closeStructure()
     mode(nav.mode === 'landscape' ? 'orbit' : 'landscape')
   }
-  get('landscape').onclick = toggleLandscape
   const energyScene = energyModel(scene, model)
   const waterScene = waterModel(scene, model)
   const climate = climateUI(scene, energyScene, waterScene, nav, {
@@ -983,30 +918,18 @@ function run(
     draw,
     relight: () => light.relight(),
   })
-  get('climate').onclick = () => {
-    if (framing.active) closeStructure()
-    mode(nav.mode === 'climate' ? 'orbit' : 'climate')
-  }
   const energy = energyUI(energyScene, nav, {
     compact: isSmall,
     close: () => mode('orbit'),
     draw,
     relight: () => light.relight(),
   })
-  get('energy').onclick = () => {
-    if (framing.active) closeStructure()
-    mode(nav.mode === 'energy' ? 'orbit' : 'energy')
-  }
   const water = waterUI(waterScene, nav, {
     compact: isSmall,
     close: () => mode('orbit'),
     draw,
     relight: () => light.relight(),
   })
-  get('water').onclick = () => {
-    if (framing.active) closeStructure()
-    mode(nav.mode === 'water' ? 'orbit' : 'water')
-  }
   const { botany } = model
   const treeIcons = { whole: Trees, crown: Leaf, garden: Shrub, roots: GitFork }
   const treeButtons = (Object.keys(treeViews) as TreeView[]).map((key) => ({
@@ -1067,15 +990,14 @@ function run(
     mode('walk')
     nav.walkGarden()
   }
-  get('envelope').onclick = toggleEnvelope
-  get('structure').onclick = toggleStructure
-  get('treeStudy').onclick = () => {
-    if (framing.active) closeStructure()
-    mode(nav.mode === 'tree' ? 'envelope' : 'tree')
-  }
-  setupHeader(signal, nav.clear)
-  const menu = get('studyMenu')
-  for (const m of viewIds) button(get('modes'), 'mode-' + m, ...modes[m], () => mode(m))
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (event.target instanceof Element && event.target.closest('[data-slot="sheet-content"]'))
+        nav.clear()
+    },
+    { signal },
+  )
   for (const id of layers) {
     const b = button(get('layerOptions'), 'layer-' + id, ...layerNames[id], () => toggle(id))
     const sw = document.createElement('span')
@@ -1121,9 +1043,20 @@ function run(
         -(e.clientY - rect.top - rect.height / 2) / 31,
       )
       .clampLength(0, 1)
+    if (nav.stick.lengthSq() > 0.01) dismissHint()
     thumb.style.transform = `translate(${31 * nav.stick.x}px,${-31 * nav.stick.y}px)`
     draw()
   }
+  const dismissHint = () => {
+    get('walkHint').hidden = true
+  }
+  canvas.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.buttons && nav.mode === 'walk') dismissHint()
+    },
+    { signal },
+  )
   stick.onpointerdown = (e) => {
     stick.setPointerCapture(e.pointerId)
     moveStick(e)
@@ -1187,6 +1120,7 @@ function run(
     press = undefined
   })
   const lighting = lightingUI(illumination, {
+    changed: syncPage,
     compact: isSmall,
     draw,
     frame: frameViewer,
@@ -1238,23 +1172,24 @@ function run(
     draw()
   }
   function onKey(e: KeyboardEvent) {
-    // Native Escape must dismiss the chooser without also exiting the current study.
-    if (menu.matches(':popover-open')) return
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && !dialog.open && !e.repeat) {
+    if (document.querySelector('[data-slot="sheet-content"]')) return
+    if (nav.mode === 'walk' && /^(Key[WASD]|Arrow(Up|Right|Down|Left))$/.test(e.code)) dismissHint()
+    if (e.defaultPrevented) return
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
       if (
         e.key.toLowerCase() === 'c' &&
         !route.locked &&
         !(e.target instanceof HTMLSelectElement)
       ) {
-        get('climate').click()
+        visit(nav.mode === 'climate' ? 'interior' : 'climate')
         return
       }
       if (e.key.toLowerCase() === 'n' && !route.locked) {
-        get('energy').click()
+        visit(nav.mode === 'energy' ? 'interior' : 'energy')
         return
       }
       if (e.key.toLowerCase() === 'h' && !route.locked) {
-        get('water').click()
+        visit(nav.mode === 'water' ? 'interior' : 'water')
         return
       }
       if (
@@ -1265,7 +1200,7 @@ function run(
         return
       }
     }
-    if (e.key === 'Escape' && lighting.open && !dialog.open) {
+    if (e.key === 'Escape' && lighting.open) {
       if (e.target instanceof HTMLSelectElement) {
         e.target.blur()
         return
@@ -1279,14 +1214,13 @@ function run(
       !e.metaKey &&
       !e.altKey &&
       !e.repeat &&
-      !dialog.open &&
       !(e.target instanceof HTMLSelectElement)
     ) {
       lighting.show(!lighting.open)
       return
     }
     if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || dialog.open) return
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
     const k = e.key.toLowerCase()
     if (k === 'escape' && route.active) {
       get('closeRoute').click()
@@ -1323,6 +1257,7 @@ function run(
     }
     if (k === 'escape') {
       if (selected) select(null)
+      else if (nav.mode === 'walk') exit()
       else if (nav.mode !== 'orbit') mode('orbit')
       else expand(false)
     }
@@ -1390,16 +1325,44 @@ function run(
   panels.observe(get('sidebar'))
   panels.observe(panel)
   resize()
-  mode(views[view])
-  nav.home(false)
-  if (view === 'lighting') {
-    illumination.studio = false
-    lighting.show(true)
+  function visit(next: string, initial = false) {
+    if (framing.active) closeStructure()
+    if (lighting.open) lighting.show(false)
+    if (model.services.filter !== 'off') setFilter('off')
+    route.close()
+    const saved = history.state
+    if (saved?.view === next && Number.isInteger(saved.level) && plates[saved.level])
+      nav.choose(saved.level)
+    if (initial && saved?.view !== next && next === 'interior') nav.choose(lastBuildingLevel)
+    if (initial) {
+      mode(views[next])
+      nav.home(false)
+      walkOrigin = undefined
+    }
+    if (next === 'structure') toggleStructure()
+    else if (next === 'services') openServices()
+    else {
+      if (!initial) mode(views[next])
+      if (next === 'lighting') {
+        illumination.studio = false
+        lighting.show(true)
+      } else if (next === 'elevator') get('elevator').click()
+      else if (next === 'stairs') route.detail(false)
+    }
+    syncPage()
   }
-  if (view === 'structure') toggleStructure()
-  else if (view === 'services') get('services').click()
-  else if (view === 'elevator') get('elevator').click()
-  else if (view === 'stairs') route.detail(false)
+  function exit() {
+    if (nav.mode === 'walk' && !lighting.open && walkOrigin) {
+      const origin = walkOrigin
+      nav.choose(origin.level)
+      mode(origin.mode)
+      nav.restore(origin.pose)
+    } else if (framing.active) closeStructure()
+    else visit('interior')
+    canvas.focus({ preventScroll: true })
+  }
+  visit(view, true)
+  if (view === 'stairs') nav.stairDetail(false)
   let last = performance.now(),
     paused = false,
     previousExplosion = -1
@@ -1484,7 +1447,7 @@ function run(
     const elapsed = Math.max(0, (time - last) / 1000)
     const dt = Math.min(0.07, elapsed)
     last = time
-    if (!paused && !dialog.open && !document.hidden) {
+    if (!paused && !document.getElementById('guide') && !document.hidden) {
       route.tick(Math.min(0.35, elapsed))
       lighting.tick(Math.min(0.35, elapsed))
       if (nav.mode === 'climate') climate.tick(Math.min(0.4, elapsed))
@@ -1561,15 +1524,21 @@ function run(
   // View transitions pause animation frames while capturing the destination.
   frame(last)
   canvas.dataset.ready = 'true'
-  return () => {
-    cancelAnimationFrame(pending)
-    clearTimeout(hoverTimer)
-    viewport.disconnect()
-    panels.disconnect()
-    transition.dispose()
-    nav.controls.dispose()
-    model.dispose()
-    light.dispose()
+  return {
+    visit,
+    exit,
+    mode,
+    dispose() {
+      roomFinder.dispose()
+      cancelAnimationFrame(pending)
+      clearTimeout(hoverTimer)
+      viewport.disconnect()
+      panels.disconnect()
+      transition.dispose()
+      nav.controls.dispose()
+      model.dispose()
+      light.dispose()
+    },
   }
 }
 // A fragment takes precedence over the default page of a standalone HTML file.
@@ -1593,6 +1562,8 @@ function entry() {
   if ('masterPlan' in file) return 'expansion'
   return 'home'
 }
+// Keep the selected floor even when a standalone study replaces the building scene.
+let lastBuildingLevel = 0
 type Campus = ReturnType<typeof campusScene>
 function mount(view: string, preview?: Campus) {
   const events = new AbortController()
@@ -1600,13 +1571,34 @@ function mount(view: string, preview?: Campus) {
   const viewer = get('viewer')
   const overlay = get('loading')
   const canvas = get<HTMLCanvasElement>('scene')
+  let building: ReturnType<typeof run> | undefined
   let dispose: ((reuseCampus: boolean) => Campus | void) | undefined
+  const review = Object.hasOwn(reviewStudies, view)
+  const header = mountHeader(review ? reviewPage(view) : view, {
+    onExit() {
+      if (building) building.exit()
+      else location.hash = 'interior'
+    },
+    onMode(mode) {
+      building?.mode(mode)
+    },
+  })
+  function changed(next: string, level: number, mode: Mode) {
+    // Never overwrite a pending native link or Back/Forward transition.
+    if (entry() !== current) return
+    lastBuildingLevel = level
+    if (next !== current) {
+      history.pushState({ view: next, level }, '', '#' + next)
+      current = next
+    } else if (history.state?.level !== level || history.state?.view !== next) {
+      history.replaceState({ view: next, level }, '')
+    }
+    header.update(next, mode)
+  }
   try {
     if (view === 'home') {
-      setupHeader(signal)
       dispose = home(canvas, viewer, overlay)
-    } else if (Object.hasOwn(reviewStudies, view))
-      dispose = coordinationViewer(canvas, viewer, overlay, view)
+    } else if (review) dispose = coordinationViewer(canvas, viewer, overlay, view)
     else if (view === 'stormwater') dispose = stormViewer(canvas, viewer, overlay)
     else if (view === 'electrical') dispose = electricalViewer(canvas, viewer, overlay)
     else if (view === 'safety') dispose = safetyViewer(canvas, viewer, overlay)
@@ -1614,7 +1606,8 @@ function mount(view: string, preview?: Campus) {
       dispose = explorer(canvas, viewer, overlay, view === 'terrain', signal)
     else {
       if (preview) canvas.replaceWith(preview.light.renderer.domElement)
-      dispose = run(view, preview ?? campusScene(canvas), signal)
+      building = run(view, preview ?? campusScene(canvas), signal, changed)
+      dispose = building.dispose
     }
   } catch (e) {
     console.error(e)
@@ -1622,27 +1615,37 @@ function mount(view: string, preview?: Campus) {
       'The model needs WebGL 2. Enable hardware acceleration and reopen this page in a current browser.',
     )
   }
-  return (next: string) => {
-    events.abort()
-    return dispose?.(Object.hasOwn(views, next)) ?? undefined
+  return {
+    building,
+    unmount(next: string) {
+      events.abort()
+      header.dispose()
+      return dispose?.(Object.hasOwn(views, next)) ?? undefined
+    },
   }
 }
 
 let current = entry()
-let unmount = mount(current)
+let mounted = mount(current)
 function switchView() {
   // Re-read the fragment because Back can arrive while the old frame is being captured.
   const next = entry()
   if (next === current) return
-  const preview = unmount(next)
+  const preview = mounted.unmount(next)
   restoreShell()
   current = next
-  unmount = mount(next, preview)
+  mounted = mount(next, preview)
 }
 
 // Native links, Back and Forward all change the fragment, including the empty Home URL.
 window.addEventListener('hashchange', () => {
-  if (entry() === current) return
+  const next = entry()
+  if (next === current) return
+  if (mounted.building && Object.hasOwn(views, next)) {
+    current = next
+    mounted.building.visit(next)
+    return
+  }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return switchView()
   if (document.startViewTransition) document.startViewTransition(switchView)
   else {

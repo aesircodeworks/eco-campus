@@ -1,18 +1,6 @@
 .sp-body {
   color: var(--ink);
 }
-.sp-body header {
-  height: var(--header);
-  padding: 0 var(--s24);
-}
-.sp-body .identity {
-  gap: var(--s12);
-}
-.sp-body .revision {
-  display: inline;
-}
-.sp-links,
-.sp-links a,
 .sp-title,
 .sp-select,
 .sp-footer,
@@ -23,20 +11,6 @@
 #spLegend {
   display: flex;
   align-items: center;
-}
-.sp-links {
-  gap: var(--s24);
-}
-.sp-links a {
-  gap: var(--s4);
-  text-decoration: none;
-  font-size: var(--t14);
-  color: var(--ink);
-  font-weight: 580;
-}
-.sp-links svg {
-  width: 15px;
-  height: 15px;
 }
 .sp-body #viewer {
   display: grid;
@@ -445,31 +419,6 @@
   }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 630px) {
-  .sp-body header {
-    padding: 0 var(--s12);
-  }
-  .sp-body .identity {
-    gap: var(--s8);
-  }
-  .sp-body .mark {
-    width: 27px;
-    height: 27px;
-  }
-  .sp-body h1 {
-    font-size: var(--t16);
-  }
-
-  .sp-links {
-    gap: var(--s12);
-  }
-  .sp-links a {
-    font-size: var(--t12);
-    gap: var(--s2);
-  }
-  .sp-body:not(.el-body) .sp-links a:first-child,
-  .sp-body .identity .revision {
-    display: none;
-  }
   .sp-body #viewer {
     grid-template-columns: 100%;
     grid-template-rows: 53% 47%;

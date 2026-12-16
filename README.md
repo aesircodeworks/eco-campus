@@ -10,7 +10,7 @@ One architectural model, two npm workspaces. The [library](packages/eco-campus/R
 
 ## P11 destination milestone
 
-The [P11 handoff](docs/P11.md) covers the coordinated B01 studies, dome, other buildings, expanded site and destination package API. Open `apps/architectural-viewer/dist/P11.html` after a build, or choose **Studies → Campus review → Handoff**. The package includes a [Three.js example](packages/eco-campus/README.md#destination-candidate-in-this-workspace). The [P11 milestone](docs/milestones/P11/README.md) freezes the reviewed source and records the checksums of the local builds. The workspace package remains at 0.7.0.
+The [P11 handoff](docs/P11.md) covers the coordinated B01 studies, dome, other buildings, expanded site and destination package API. Open `apps/architectural-viewer/dist/P11.html` after a build, or choose **Menu → Campus review → Handoff**. The package includes a [Three.js example](packages/eco-campus/README.md#destination-candidate-in-this-workspace). The [P11 milestone](docs/milestones/P11/README.md) freezes the reviewed source and records the checksums of the local builds. The workspace package remains at 0.7.0.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ npm run dev
 
 Append `#terrain` to the Vite URL for the MP-X02 terrain, rainforest and circulation study. Select **Site layers** to compare water levels or **Walk** to follow a route. Use `#expansion` for the original 30 ha layout. After `npm run build` the corresponding offline files are `MP-X02.html` and `MP-X01.html` under `apps/architectural-viewer/dist/`. The [MP-X01 milestone](docs/milestones/MP-X01/README.md) records the frozen source and plan checksums.
 
-The standard entry opens the campus overview. Choose **Explore central campus**, **Tree building**, **Master plan**, **Terrain** or **Studies**. Select the **Eco Campus** wordmark to return home. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
+The standard entry opens the campus overview. Choose **Explore central campus**, **Tree building**, **Master plan**, **Terrain** or open **Menu** for all places and studies. Select the **Eco Campus** wordmark to return home. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
 
 | Goal | Command |
 | --- | --- |
@@ -40,7 +40,7 @@ Build the package once before running either Node example. The root and viewer a
 
 ### Review the stormwater study · P03.14
 
-Choose **Studies → Stormwater** or open `apps/architectural-viewer/dist/P03.14.html` after `npm run build`. The [Stormwater layer](apps/architectural-viewer/README.md#stormwater--p0314) compares three Manaus weather records with the P03.11 storms, traces drainage through the tree building and tests a provisional overflow transfer to W2. The [package API](packages/eco-campus/README.md#p0314-stormwater-study-in-the-workspace) can replay and export the water balance without a renderer. The [P03.14 milestone](docs/milestones/P03.14/README.md) records the frozen source, checksums and open overflow question.
+Choose **Menu → Stormwater** or open `apps/architectural-viewer/dist/P03.14.html` after `npm run build`. The [Stormwater layer](apps/architectural-viewer/README.md#stormwater--p0314) compares three Manaus weather records with the P03.11 storms, traces drainage through the tree building and tests a provisional overflow transfer to W2. The [package API](packages/eco-campus/README.md#p0314-stormwater-study-in-the-workspace) can replay and export the water balance without a renderer. The [P03.14 milestone](docs/milestones/P03.14/README.md) records the frozen source, checksums and open overflow question.
 
 ### Review the electrical study · P03.13
 

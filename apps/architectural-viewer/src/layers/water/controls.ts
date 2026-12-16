@@ -376,7 +376,6 @@ export function waterUI(
   function show(active: boolean) {
     panel.hidden = bar.hidden = el('waterTags').hidden = !active
     model.root.visible = active
-    pressed('water', active)
     if (active) {
       view = 'system'
       fold(!actions.compact())

@@ -34,6 +34,10 @@ The standard entry opens the campus overview. Choose **Explore central campus**,
 
 Build the package once before running either Node example. The root and viewer are private. Only the library is configured for npm distribution. See the [npm release checklist](docs/npm-release.md) for local installation and verification.
 
+### Review the stormwater study · P03.14
+
+Choose **Studies → Stormwater** or open `apps/architectural-viewer/dist/P03.14.html` after `npm run build`. The [Stormwater layer](apps/architectural-viewer/README.md#stormwater--p0314) compares three Manaus weather records with the P03.11 storms, traces drainage through the tree building and tests a provisional overflow transfer to W2. The [package API](packages/eco-campus/README.md#p0314-stormwater-study-in-the-workspace) can replay and export the water balance without a renderer. The [P03.14 milestone](docs/milestones/P03.14/README.md) records the frozen source, checksums and open overflow question.
+
 ### Review the electrical study · P03.13
 
 Open `apps/architectural-viewer/dist/P03.13.html` after `npm run build` or use `#electrical` in development. The [Electrical layer](apps/architectural-viewer/README.md#electrical--p0313) links equipment to boards and sources, shows daily loads, and lets you isolate a circuit or test loss of supply. The [P03.13 milestone](docs/milestones/P03.13/README.md) records the frozen source, checksums and open engineering questions.

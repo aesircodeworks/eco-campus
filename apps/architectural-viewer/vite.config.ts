@@ -18,7 +18,13 @@ function license(name: string) {
   throw new Error('License missing for ' + name)
 }
 const packages = ['three', 'lucide', '@fontsource/ibm-plex-mono', '@fontsource-variable/dm-sans']
-const notices = packages.map((name) => name + '\n' + license(name)).join('\n')
+const stationNotice = `INMET A101 hourly weather. Iporã Possantti and Rafael Barbedo.
+https://doi.org/10.5281/zenodo.14925215
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Three 48-hour excerpts selected from 2024, converted to UTC-04 and rounded to one decimal.
+Hourly precipitation is allocated evenly over six time steps.`
+const notices =
+  stationNotice + '\n' + packages.map((name) => name + '\n' + license(name)).join('\n')
 export default defineConfig({
   base: './',
   resolve: { dedupe: ['three'] },
@@ -30,6 +36,10 @@ export default defineConfig({
       writeBundle(options) {
         if (!options.dir) return
         const html = readFileSync(join(options.dir, 'index.html'), 'utf8')
+        writeFileSync(
+          join(options.dir, 'P03.14.html'),
+          html.replace('<body>', '<body data-stormwater>'),
+        )
         writeFileSync(
           join(options.dir, 'P03.13.html'),
           html.replace('<body>', '<body data-electrical>'),

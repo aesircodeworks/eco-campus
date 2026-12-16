@@ -2,6 +2,33 @@
 
 Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
 
+## P03.14 stormwater study in the workspace
+
+```ts
+import { stormRun, stormCSV, siteSun } from '@aesircodeworks/eco-campus/systems/stormwater'
+
+const local = stormRun({ event: 'april' })
+const stress = stormRun()
+const trial = stormRun({ transfer: true, receiverFill: 50 })
+console.log(local.totals.rain, stress.last.uncontained, trial.last.uncontained)
+const noon = siteSun('2024-04-11', 12)
+const csv = stormCSV(trial)
+```
+
+`stormRun` produces 288 ten-minute intervals. Choose `april`, `august`, `may`, `twin` or `stress`. The default reproduces P03.11 with two 100 mm storms, vented D01, a 40% full cistern, empty gallery and vault, ordinary power and W2 disconnected. `closed` switches to one 12° collector. `fill`, `reserve` (gallery and vault together) and `receiverFill` are percentages from 0 to 100. `transfer` enables the finite W2 trial. `fault` accepts `normal`, `outage`, `reuse`, `recovery` or `transfer` for the entire run.
+
+Each frame starts at elapsed hour `t`. Water volumes in m³ and cumulative balances are reported at the end of that interval. `water.excess` and `dirtyExcess` are incremental. `uncontained` is cumulative and `error` is the residual after losses, reuse, first flush, all stores and excess. `firstSpill` is absent when the system contains the run. The [viewer guide](https://github.com/aesircodeworks/eco-campus/tree/main/apps/architectural-viewer#stormwater--p0314) explains the assumptions. The W2 transfer is a sensitivity test. There is no authorized discharge or assumed infiltration.
+
+### Site and hourly weather
+
+MP-X01 uses 2.60° S, 60.55° W and 85 m nominal elevation for sky and clock. EC-LOCAL stays in metres, +X east, +Y true north and +Z up. `siteSun` uses the [NOAA fractional-year equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) with Manaus civil time (UTC−04), geometric altitude and clockwise azimuth from true north. `bearing` is relative to project north, currently aligned to true north. The fictional site has no survey tie.
+
+The three 48-hour excerpts come from INMET automatic station A101, Manaus (3.10333° S, 60.01639° W, 61.25 m). Credit goes to Iporã Possantti and Rafael Barbedo, [A mirror dataset designed for hydrometeorological time series analysis in Brazil](https://doi.org/10.5281/zenodo.14925215), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These observations represent regional conditions. Canopy wind, local sub-hourly peaks and long-term storm frequency remain unknown.
+
+To reproduce the selection from `inmet_autoh_db.parquet`, filter `station_id` to A101 and convert UTC `datetime` to UTC−04. Keep local timestamps in 2024. Round hourly precipitation `p` (mm), dry-bulb temperature `temp_db` (°C), relative humidity `rm` (%), wind speed `ws` (m/s) and direction from true north `wd` (°) to one decimal. Require all five fields to be finite and within 0–400, 0–55, 0–100, 0–90 and 0–360 respectively. These are selection filters only. No missing data were filled. This left 8,702 distinct hourly timestamps. Require all 48 hour ends from 01:00 on day one to 00:00 following day two. The screen yielded 262 complete pairs. Select the wettest complete pair within April, the first rain-free pair within August and the wettest available pair across the screened year.
+
+The viewer spreads each hourly total over six equal increments and holds the other end samples constant. The CSV includes the source sample timestamp, station, credit and link. Solar geometry uses each interval end. Temperature, wind and humidity provide context. Rain is the measured input to the hydraulic balance. The two synthetic comparisons keep the original P03.11 solar clock, without assigning observations to undated events.
+
 ## P03.13 electrical study in the workspace
 
 ```ts
@@ -159,10 +186,11 @@ One unit equals one metre. The tree axis is the origin. Model coordinates use ea
 | `/interactions`, `/spatial` | Door and lift components, collision map, destinations, floors and stairs |
 | `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |
+| `/systems/stormwater` | P03.14 site sun, A101 weather, 48-hour drainage, W2 transfer trial and CSV |
 | `/systems/electrical` | P03.13 boards, circuit and equipment schedule, daily supply, emergency snapshots and CSV |
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |
 
-Environmental results use the original illustrative assumptions. They support design comparisons. The package version and model revision are independent.
+The P03.11 studies retain their illustrative weather. P03.14 adds dated regional samples. They support design comparisons. The package version and model revision are independent.
 
 ## Examples
 
@@ -170,7 +198,7 @@ The [minimal Three.js scene](https://github.com/aesircodeworks/eco-campus/tree/m
 
 ## License
 
-The library and bundled campus geometry are distributed under the MIT License. See the LICENSE file in this package.
+The library and bundled campus geometry are distributed under the MIT License. See the LICENSE file in this package. The [adapted A101 weather excerpts](#site-and-hourly-weather) retain their separate CC BY 4.0 attribution.
 
 ## Spatial API
 

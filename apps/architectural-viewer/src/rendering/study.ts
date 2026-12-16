@@ -43,8 +43,9 @@ export function studyCamera(
   draw: (view: Projection) => void,
   width = 58,
   height = 61,
+  distance = 1,
 ) {
-  const camera = new T.OrthographicCamera(-30, 30, 30, -30, 0.1, 400)
+  const camera = new T.OrthographicCamera(-30, 30, 30, -30, 0.1, 400 * distance)
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = false
   controls.minZoom = 0.66
@@ -72,7 +73,9 @@ export function studyCamera(
     controls.enableRotate = !top
     camera.position
       .copy(controls.target)
-      .add(top ? new T.Vector3(0, 85, 0.001) : new T.Vector3(-21, 58, 55))
+      .add(
+        (top ? new T.Vector3(0, 85, 0.001) : new T.Vector3(-21, 58, 55)).multiplyScalar(distance),
+      )
     controls.update()
     dirty = true
   }
@@ -162,6 +165,11 @@ export function studyCamera(
       controls.dispose()
       model.dispose()
       light.dispose()
+    },
+    fitSpan(x: number, y: number) {
+      width = x
+      height = y
+      resize()
     },
     show,
     orient,

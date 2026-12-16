@@ -10,6 +10,38 @@ Open `dist/index.html` or the development URL for a live overview. Drag to orbit
 
 Direct links such as `#campus`, `#interior`, `#climate` and `#services` skip the overview. Switching pages reloads the model and resets the local view.
 
+## Stormwater · P03.14
+
+Open **Studies → Stormwater**, append `#stormwater` to the dev URL or open `dist/P03.14.html` after `npm run build`. The white model starts at peak rain on 12 April. Use the timeline to move between ten-minute intervals. The clock shows the interval end. **First spill** selects the first affected interval and the Overflow panel gives its start. The CSV always covers all 48 hours.
+
+- **Weather** shows the fictional MP-X01 site at 2.60° S, 60.55° W, 85 m nominal, Manaus time (UTC−04). +Y is true north. The compass follows the orbit. Gold marks the daytime sun, blue the wind origin. Dated runs drive the sun direction, with ambient light retained for inspection at night. The cutaways use studio lighting. See [station, date selection and solar calculations](../../packages/eco-campus/README.md#site-and-hourly-weather).
+- **Drainage** cuts through the cistern, planted gallery, lined vault and separate first-flush chamber. Set the initial cistern and downstream occupancy, or isolate pumps. Select the vault label to follow the overflow route.
+- **Overflow** shows the proposed pressure line on MP-X02. The dashed W2 footprint shows the occupied fraction in blue. Enable the trial, vary W2 occupancy and test a power loss. The route and storage are proposals. The depicted basin and terrain provide no verified receiving capacity.
+
+### Catchments and storage
+
+Vented D01 assumes low inlets and high vents open. Rain reaches 1,468.37 m² of exposed terraces after subtracting overlapping plates, with 70% runoff. Closed D01 shelters the decks and blocks those openings. Only a 12° sector (513.13 m² projected, 85% runoff) connects to the plant in this comparison. The rest of the dome needs a separate drainage strategy. The viewer makes no airflow or whole-shell performance claim.
+
+The first 1 mm of runoff per event goes to a proposed 5 m³ chamber at the existing diversion endpoint. Six dry hours reset the diversion. The chamber stays isolated across both days and any excess counts as uncontained. Harvest passes through the 48 m³ cistern, 8.4 m³ effective gallery and 96 m³ vault in order. Recovery during dry intervals returns up to 1.5 m³/h to free cistern space before draining the gallery sump into the emptied vault. Irrigation and return use the ordinary P03.13 circuits `L00-REUSE` and `L00-RECOVERY`. Missed demand remains visible.
+
+### What the scenarios show
+
+The table uses a vented dome, a 40% full cistern, empty local reserves and W2 disconnected. Station cases are selected observations from [INMET A101 via Possantti and Barbedo](https://doi.org/10.5281/zenodo.14925215). Peak rates for these cases are hourly averages.
+
+| 48-hour case | Rain (mm) | Peak (mm/h) | Harvest (m³) | Spill (m³) |
+| --- | ---: | ---: | ---: | ---: |
+| 11–12 April 2024 | 91.6 | 28.2 | 91.22 | 0.00 |
+| 1–2 August 2024 | 0.0 | 0.0 | 0.00 | 0.00 |
+| 6–7 May 2024 | 106.0 | 45.2 | 106.02 | 0.00 |
+| P03.11 two 60 mm storms | 120 | 42 | 120.41 | 0.00 |
+| P03.11 two 100 mm storms | 200 | 70 | 202.64 | 67.62 |
+
+**P03.11 stress test** resets all settings and shows the final interval. The two synthetic storms run from 15:00 to 17:00 each day. First flush removes 2.937 m³ before harvest. The remaining balance is 19.200 m³ initially stored + 202.635 m³ harvested − 1.811 m³ irrigated − 152.400 m³ held locally = **67.624 m³** uncontained. The first spill starts in the interval beginning at 15:40 on day two. Transfers between local stores cancel in this balance. Prior occupancy matters even in measured rain. With all local stores initially full, the May case spills 105.11 m³.
+
+The trial moves water from the vault only in dry intervals after local recovery. It assumes an additional 4 m³/h pump and a separate lined 12 × 10 × 1 m working volume centered at EC-LOCAL (161, −50) in the W2 reservation. It has no credited outlet. With W2 initially empty, 98.71 m³ moves over 48 hours, including after the second storm, and the spill falls to zero. With W2 half full, 7.62 m³ spills. Loss of normal power disables all three pumps and leaves 69.44 m³ uncontained. Later transfers never erase prior spills.
+
+**WTR-01 remains open.** W2 drawdown depends on power, free space and a dry interval. No emergency outfall, infiltration or forest discharge is assumed. Verify survey levels, route clearances, head, electrical allocation for the extra pump, treatment, groundwater, freeboard, final disposal and a permitted emergency receiver. Coordinate the remainder of D01 with P04 and site systems with P10.1 and P10.7. See the [open tasks](../../docs/open-tasks.md#water).
+
 ## Electrical · P03.13
 
 Open `dist/P03.13.html` after `npm run build`, choose **Electrical** in **Studies**, or append `#electrical` to the development URL. Select **Safety** to compare the routes. The white model uses the P03.12 building option. Switching floors keeps the orbit and moves the target vertically. Use the eye to hide the diagram.

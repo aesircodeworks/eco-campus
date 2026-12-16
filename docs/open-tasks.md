@@ -6,6 +6,8 @@
 
 ## Where to start
 
+**[Frozen design study · P03.14](milestones/P03.14/README.md) · 16 December 2026.** The [Stormwater layer](../apps/architectural-viewer/README.md#stormwater--p0314) uses MP-X01 north and Manaus A101 records. Vented D01 is the working comparison. The closed case collects only one sector. First flush is isolated and the W2 trial is off by default. The emergency route remains open under WTR-01.
+
 **[Frozen design study · P03.13](milestones/P03.13/README.md) · 15 December 2026.** The [Electrical layer](../apps/architectural-viewer/README.md#electrical--p0313) traces 534 entries on 50 circuits. See the [site allowance and emergency assumptions](../apps/architectural-viewer/README.md#assumptions-for-the-p107-review). CLM-09 and CLM-11 stay open while the ratings, supply, routing and lighting concept are provisional.
 
 **[Frozen design study · P03.12](milestones/P03.12/README.md) · 15 December 2026.** The [Safety layer](../apps/architectural-viewer/README.md#safety--p0312) records 140 original exit alternatives plus 58 west traces and 116 approaches to assistance bays. All six model conflicts have been addressed. BLD-04 is documented. BLD-01–03 remain open for specialist review.
@@ -87,6 +89,8 @@ These illustrative runs use the vented dome, exposed decks, automatic controls a
 
 ### High priority
 
+P03.14 reproduces 67.62 m³. Dry-interval transfer to an empty trial store at W2 reduces the modeled spill to zero. Starting half full leaves 7.62 m³ and loss of normal power leaves 69.44 m³. The [trial and its limits](../apps/architectural-viewer/README.md#what-the-scenarios-show) leave WTR-01–08 open. Coordinate a permitted receiving system with P04, P10.1 and P10.7.
+
 - [ ] **WTR-01** Identify a permitted emergency overflow route and receiving point. Retest the two-storm case with the proposed route.
 - [ ] **WTR-02** Define where the first flush of roof runoff goes and how it is handled separately from stored irrigation water.
 - [ ] **WTR-03** Test the cistern, gallery and vault against local storm sequences, partially occupied storage, recovery time and freeboard.
@@ -106,8 +110,8 @@ These illustrative runs use the vented dome, exposed decks, automatic controls a
 ### High priority
 
 - [ ] **CLM-01** Choose a vented, closed or hybrid strategy for D01. Document which surfaces collect rain, where air enters and exits, and how the shell supports solar panels. P03.11 compares vented and closed cases.
-- [ ] **CLM-02** Establish the site latitude and true-north rotation. The current solar study assumes 23.5° south and uses project north.
-- [ ] **CLM-03** Obtain local weather and rainfall records, including storm durations and spacing. Use them to update the climate scenarios.
+- [x] **CLM-02** [MP-X01 and P03.14](../packages/eco-campus/README.md#site-and-hourly-weather) set the fictional sky at 2.60° S, 60.55° W and +Y true north. The P03.11 comparison retains 23.5° S.
+- [ ] **CLM-03** P03.14 adds three 48-hour Manaus A101 series. Check canopy conditions, sub-hourly rainfall and long-term spacing before calibrating the wider climate model.
 
 ### Medium priority
 

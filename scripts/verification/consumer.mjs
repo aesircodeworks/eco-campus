@@ -92,6 +92,7 @@ try {
     `
     ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
     import { createCampus, type Campus, type RenderOptions, type FocusOptions } from '@aesircodeworks/eco-campus'
+    import { stormRun, stormCSV } from '@aesircodeworks/eco-campus/systems/stormwater'
     import { electricalDay } from '@aesircodeworks/eco-campus/systems/electrical'
     import { reviewSafety } from '@aesircodeworks/eco-campus/safety'
     import { createTerrainSite, terrainJourneys, walkNetwork } from '@aesircodeworks/eco-campus/terrain'
@@ -104,6 +105,8 @@ try {
     const focus: FocusOptions = { detailDistance: 0 }
     const campus: Campus = createCampus({}, options)
     const design = createCampus({}, { safetyStudy: true })
+    const storm = stormRun()
+    if (storm.last.uncontained.toFixed(2) !== '67.62' || !stormCSV(storm).includes('stress,')) throw Error('Invalid P03.14 water ledger')
     const day = electricalDay(undefined, { mode: 'outage' })
     if (day.frames.length !== 144 || day.frames[0].power.grid || !day.essentialKW) throw Error('Invalid P03.13 electrical supply')
     const safety = reviewSafety(design)

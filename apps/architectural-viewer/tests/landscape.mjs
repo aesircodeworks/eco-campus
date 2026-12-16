@@ -58,6 +58,21 @@ try {
   }
   await active('landscape')
   await snap('roof-garden')
+  // Sample the WebGL canvas alone so a switch changing color cannot pass this check.
+  const roofView = () =>
+    el('scene').evaluate(async (canvas) => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      const sample = document.createElement('canvas')
+      sample.width = 160
+      sample.height = 100
+      sample.getContext('2d').drawImage(canvas, 0, 0, sample.width, sample.height)
+      return sample.toDataURL()
+    })
+  const planted = await roofView()
+  await click('deck-planting')
+  await checked('deck-planting', false)
+  assert((await roofView()) !== planted, 'Vegetation should redraw without moving the camera')
+  await click('deck-planting')
   await place('B32 · Island')
   await snap('island')
   assert.match(await el('bedNote').innerText(), /Drains to RF-RW/)

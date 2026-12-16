@@ -116,6 +116,7 @@ export function outdoorUI(
         )),
       )
     }
+    actions.refresh()
   }
   function inspect(p?: Focus, smooth = true) {
     focus = p

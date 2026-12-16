@@ -64,6 +64,8 @@ export function safetyViewer(canvas: HTMLCanvasElement, viewer: HTMLElement, loa
     logo +
     '<h1>Eco Campus</h1><span class="revision">P03.12</span></div><div class="sp-links"><a href="#terrain">Site ' +
     glyph(ArrowUpRight) +
+    '</a><a href="#electrical">Electrical ' +
+    glyph(ArrowUpRight) +
     '</a><a href="#interior">Tree building ' +
     glyph(ArrowUpRight) +
     '</a></div>'

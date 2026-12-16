@@ -34,6 +34,10 @@ The standard entry still opens P03.11. For specific building views, append `#cli
 
 Build the package once before running either Node example. The root and viewer are private. Only the library is configured for npm distribution. See the [npm release checklist](docs/npm-release.md) for local installation and verification.
 
+### Review the electrical study · P03.13
+
+Open `apps/architectural-viewer/dist/P03.13.html` after `npm run build` or use `#electrical` in development. The [Electrical layer](apps/architectural-viewer/README.md#electrical--p0313) links equipment to boards and sources, shows daily loads, and lets you isolate a circuit or test loss of supply. The [P03.13 milestone](docs/milestones/P03.13/README.md) records the frozen source, checksums and open engineering questions.
+
 ### Review the tree building · P03.12
 
 Run `npm run build` and open `apps/architectural-viewer/dist/P03.12.html`, or use `#safety` during development. The [Safety layer](apps/architectural-viewer/README.md#safety--p0312) traces the furnished building to each ground threshold, checks turning and boarding space, and inspects the shared stair. Compare the east and west stairs, inspect assisted routes, or select **6 resolved** to see the revised clearances. The [P03.12 milestone](docs/milestones/P03.12/README.md) records the frozen design and its open engineering questions.

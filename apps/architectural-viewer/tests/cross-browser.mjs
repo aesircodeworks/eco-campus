@@ -154,6 +154,56 @@ try {
     )
     assert.deepEqual(errors, [])
     console.log(engine, 'safety routes, access flags, lift, stair and mobile controls passed')
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await open('P03.13.html', 'electrical')
+    assert.match(await page.textContent('#spCode'), /L02.*16:00/)
+    await page.selectOption('#elCircuit', 'L02-COOLING')
+    await act('trip')
+    assert.match(await panel(), /L02-COOLING isolated/)
+    await act('restore')
+    await act('supply')
+    await page.fill('#elTime', '72')
+    assert.match(await page.textContent('#spCode'), /12:00/)
+    assert.match(await panel(), /Review capacity/)
+    await act('emergency')
+    await act('outage')
+    await act('plan')
+    await act('floor-4')
+    assert.equal(await page.inputValue('#elCircuit'), 'RF-WEST')
+    await act('trip')
+    assert.match(await panel(), /32 W of emergency demand unavailable/)
+    await act('restore')
+    await page.fill('#elElapsed', '42')
+    assert.equal(await page.textContent('#elState'), 'Depleted')
+    await act('normal')
+    await page.selectOption('#elCircuit', 'RF-CALLS')
+    await page.selectOption('#elItem', { index: 1 })
+    assert.match(await page.textContent('#spHud'), /East bay/)
+    await act('layer')
+    assert.ok(await page.isHidden('#spHud'))
+    await act('layer')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await act('floor-0')
+    await page.selectOption('#elCircuit', 'L00-EXITS')
+    await act('depleted')
+    assert.match(await panel(), /336 W of emergency demand unavailable/)
+    await act('3d')
+    await act('plus')
+    await act('reset')
+    assert.ok(
+      await page.evaluate(() =>
+        ['#viewer', '.sp-board', '#spPanel', '#spStage'].every((id) => {
+          const el = document.querySelector(id)
+          return el.scrollWidth <= el.clientWidth + 1
+        }),
+      ),
+    )
+    assert.deepEqual(errors, [])
+    console.log(
+      engine,
+      'electrical supply, isolation, reserve, terminals and mobile controls passed',
+    )
   } catch (error) {
     console.error(engine, page.url(), errors)
     await mkdir('test-results', { recursive: true })

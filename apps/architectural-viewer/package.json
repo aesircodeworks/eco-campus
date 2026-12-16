@@ -28,7 +28,7 @@
     "@aesircodeworks/eco-campus": "0.7.0",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
-    "lucide": "^0.544.0",
+    "lucide": "^1.91.0",
     "three": "^0.180.0"
   },
   "devDependencies": {

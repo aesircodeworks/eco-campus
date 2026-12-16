@@ -113,6 +113,7 @@ test('Fittings follow the original plates, pendant grid, stair flights and all 3
 test('All non-linear light sources are indexed at their floor without dropping overlapping lights', () => {
   const { map, slots } = lampGrid()
   const data = map.image.data
+  assert(data instanceof Float32Array, 'Lamp grid must have floating-point texture data')
   assert(slots > 0 && map.image.width <= 2048)
   for (const l of lamps.filter((l) => l.reach > 0)) {
     const index = ((Math.floor(l.y) + 32 + l.floor * 64) * 64 + Math.floor(l.x) + 32) * slots * 4

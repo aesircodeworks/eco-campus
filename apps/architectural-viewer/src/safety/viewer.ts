@@ -1,7 +1,6 @@
 import {
   CircleCheck,
   createElement,
-  ArrowUpRight,
   ShieldCheck,
   Accessibility,
   Route,
@@ -55,20 +54,7 @@ const heading = (id: string) => '<span class="sp-eyebrow">' + id + '</span>'
 const sub = (s: string) => '<p class="sp-sub">' + s + '</p>'
 
 export function safetyViewer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading: HTMLElement) {
-  document.title = 'Eco Campus · P03.12 Safety'
   document.body.classList.add('sp-body')
-  const header = document.querySelector('header')!
-  const logo = header.querySelector('.mark')!.outerHTML
-  header.innerHTML =
-    '<a class="identity" href="#home" title="Home" aria-label="Eco Campus home">' +
-    logo +
-    '<h1>Eco Campus</h1><span class="revision">P03.12</span></a><div class="sp-links"><a href="#terrain">Site ' +
-    glyph(ArrowUpRight) +
-    '</a><a href="#electrical">Electrical ' +
-    glyph(ArrowUpRight) +
-    '</a><a href="#interior">Tree building ' +
-    glyph(ArrowUpRight) +
-    '</a></div>'
   viewer.dataset.mode = 'safety'
   viewer.setAttribute('aria-label', 'Tree building safety study')
   viewer.innerHTML = `

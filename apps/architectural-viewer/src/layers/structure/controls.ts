@@ -1,7 +1,5 @@
 import { planOverlay } from './plan'
 import {
-  ArrowUpDown,
-  Box,
   CircleDashed,
   CircleDot,
   Columns3,
@@ -10,8 +8,6 @@ import {
   EyeOff,
   Layers2,
   MoveUpRight,
-  Orbit,
-  PanelTop,
   RectangleVertical,
   Trees,
   createElement,
@@ -40,12 +36,6 @@ const glyphs: Record<Family, IconNode> = {
   reserve: Trees,
   rings: CircleDot,
 }
-const views: [Mode, string, IconNode][] = [
-  ['assembly', 'Assembly', Box],
-  ['orbit', 'Floor', Orbit],
-  ['plan', 'Plan', PanelTop],
-  ['exploded', 'Exploded', ArrowUpDown],
-]
 const atLevel = (z: number) => (z > 0 ? '+' : '') + z.toFixed(2) + ' m'
 export function frameUI(
   frame: ReturnType<typeof buildStudy>,
@@ -72,14 +62,6 @@ export function frameUI(
   }
   el('frameToggle').onclick = () => expand(!!el('frameBody').hidden)
   el('backModel').onclick = actions.close
-  const viewButtons = views.map(([mode, name, glyph]) => {
-    const b = document.createElement('button')
-    b.id = 'frame-' + mode
-    b.append(icon(glyph), name)
-    b.onclick = () => actions.mode(mode)
-    el('frameModes').append(b)
-    return b
-  })
   const levelButtons = plates.map((p, i) => {
     const b = document.createElement('button')
     b.className = 'datum'
@@ -208,10 +190,7 @@ export function frameUI(
   function update() {
     const on = state.active
     el('bayExamples').hidden = !on || !whole()
-    panel.hidden = el('frameModes').hidden = el('frameSummary').hidden = !on
-    el('modes').hidden = on
-    el('structure').setAttribute('aria-pressed', String(on))
-    el('structure').title = on ? 'Close Structure (S)' : 'Structure (S)'
+    panel.hidden = el('frameSummary').hidden = !on
     el('viewer').classList.toggle('framing', on)
     if (!on) {
       overlay(false, 0, 0)
@@ -219,7 +198,6 @@ export function frameUI(
       card.hidden = true
       return
     }
-    viewButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(nav.mode === views[j][0])))
     const i = nav.level
     const all = whole()
     el('storeyToggle').querySelector('small')!.textContent = all ? 'All' : plates[i].id

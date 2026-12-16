@@ -449,7 +449,6 @@ export function climateUI(
   function show(on: boolean) {
     panel.hidden = stage.hidden = !on
     model.root.visible = on
-    press('climate', on)
     setPlaying(false)
     if (!on) {
       probes.forEach((p) => (p.hidden = true))

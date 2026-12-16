@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   Box,
   CloudRain,
   Download,
@@ -84,11 +83,7 @@ function chart(run: StormRun) {
     ${blocks}<polyline points="${lines}" fill="none" stroke="#22634e" stroke-width="2" vector-effect="non-scaling-stroke"/>${spill}</svg>`
 }
 export function stormViewer(canvas: HTMLCanvasElement, viewer: HTMLElement, loading: HTMLElement) {
-  document.title = 'Eco Campus · P03.14 Stormwater'
   document.body.classList.add('sp-body', 'sw-body')
-  const header = document.querySelector('header')!
-  header.innerHTML = `<a class="identity" href="#home" aria-label="Eco Campus home">${header.querySelector('.mark')!.outerHTML}<h1>Eco Campus</h1><span class="revision">P03.14</span></a>
-    <div class="sp-links"><a href="#climate">Climate ${glyph(ArrowUpRight)}</a><a href="#water">Water ${glyph(ArrowUpRight)}</a><a href="#electrical">Electrical ${glyph(ArrowUpRight)}</a></div>`
   viewer.dataset.mode = 'stormwater'
   viewer.setAttribute('aria-label', 'Stormwater study')
   viewer.innerHTML = `<section class="sp-board" aria-label="Stormwater layer">

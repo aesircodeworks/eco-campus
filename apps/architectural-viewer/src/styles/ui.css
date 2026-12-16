@@ -107,8 +107,7 @@ button.icon:hover,
 header,
 .identity,
 .actions,
-nav,
-.guide-title {
+nav {
   display: flex;
   align-items: center;
 }
@@ -464,58 +463,6 @@ h2 {
 }
 #focus:hover {
   background: var(--green);
-}
-dialog {
-  border: none;
-  width: min(430px, 91vw);
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 12px 45px rgb(from var(--ink) r g b / 14%);
-  border-radius: var(--s20);
-  padding: var(--s20) var(--s24) var(--s24);
-}
-dialog::backdrop {
-  background: rgb(from var(--ink) r g b / 38%);
-}
-.guide-title {
-  position: sticky;
-  top: calc(-1 * var(--s20));
-  justify-content: space-between;
-  background: var(--paper);
-  padding-block: var(--s20) var(--s12);
-  margin-top: calc(-1 * var(--s20));
-}
-dialog p,
-dialog dl {
-  font-size: var(--t14);
-  line-height: 1.55;
-  color: rgb(from var(--ink) r g b / 75%);
-}
-dialog dl {
-  display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: var(--s12) var(--s4);
-  padding: var(--s20) 0;
-}
-dialog dt {
-  font-weight: 660;
-  color: var(--green);
-}
-.guide-tip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s8) var(--s12);
-  padding: var(--s12);
-  margin-bottom: var(--s16);
-  background: rgb(from var(--green) r g b / 6%);
-  color: var(--green);
-  border-radius: var(--s8);
-  font-size: var(--t12);
-}
-.fine {
-  font-size: var(--t12);
-  color: rgb(from var(--ink) r g b / 75%);
-  margin-top: var(--s16);
 }
 #toast {
   position: absolute;
@@ -1091,11 +1038,6 @@ dialog dt {
 .services #zoom .stack,
 .services #zoom #iso {
   display: none;
-}
-@media (min-width: 761px) and (max-width: 1110px) {
-  #services {
-    padding: 0 var(--s8);
-  }
 }
 @media (max-width: 980px) {
   #servicePanel {

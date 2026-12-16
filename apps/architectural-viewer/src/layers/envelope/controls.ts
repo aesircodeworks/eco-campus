@@ -134,7 +134,6 @@ export function envelopeUI(
     nav.walkAtDoor(d)
   }
   function update(active: boolean) {
-    el('envelope').setAttribute('aria-pressed', String(active))
     panel.hidden = !active
     pin.hidden = true
     selected?.door.close()

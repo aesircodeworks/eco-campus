@@ -210,7 +210,6 @@ export function outdoorUI(
     inspect(undefined, smooth)
   }
   function update(active: boolean) {
-    el('landscape').setAttribute('aria-pressed', String(active))
     el('deckPanel').hidden = pins.hidden = !active
     if (!active) return
     state.plan = false

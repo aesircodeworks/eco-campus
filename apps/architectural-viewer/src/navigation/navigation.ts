@@ -507,7 +507,7 @@ export function navigation(
       guided ||
       e.target instanceof HTMLSelectElement ||
       e.target instanceof HTMLInputElement ||
-      document.querySelector('dialog[open]') ||
+      document.querySelector('[data-slot="sheet-content"]') ||
       e.metaKey ||
       e.ctrlKey
     )

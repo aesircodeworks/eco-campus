@@ -2,10 +2,7 @@ import * as T from 'three'
 import {
   createElement,
   type IconNode,
-  Orbit,
-  Map,
   ArrowUpRight,
-  Camera,
   Plus,
   Minus,
   Scan,
@@ -35,8 +32,6 @@ import {
   Droplets,
   Landmark,
   Boxes,
-  Maximize,
-  Minimize,
 } from 'lucide'
 import { createCampus } from '@aesircodeworks/eco-campus'
 import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
@@ -195,15 +190,8 @@ export function explorer(
   const journeys = relief ? terrainJourneys : originalJourneys
   let area: Area | undefined
   document.body.classList.add('mp')
-  document.title = 'Eco Campus · ' + revision + ' Master plan'
-  const head = document.querySelector('header')!
-  const mark = head.querySelector('.mark')!.outerHTML
-  head.innerHTML = `<a class="mp-identity" href="#home" title="Home" aria-label="Eco Campus home">${mark}<h1>Eco Campus</h1><b>${revision}</b></a>
-    <div class="mp-toggle" id="mp-views">${control('orbit', 'Orbit view', Orbit, 'Orbit')}${control('plan', 'North-up plan', Map, 'Plan')}${relief ? control('walk', 'Ground view', Footprints, 'Walk') : ''}</div>
-    <div class="mp-actions">${control('capture', 'Capture white model', Camera)}${control('fullscreen', 'Full screen', Maximize)}
-    <a href="#interior" title="Open the original P03.11 viewer">Tree building ${glyph(ArrowUpRight)}</a></div>`
   viewer.dataset.mode = relief ? 'terrain' : 'expansion'
-  viewer.setAttribute('aria-label', revision + ' master plan')
+  viewer.setAttribute('aria-label', relief ? 'Terrain' : 'Master plan')
   canvas.setAttribute(
     'aria-label',
     'Expanded site. Drag to orbit, right drag to pan, scroll to zoom. Select a place or use the site index.',
@@ -218,11 +206,11 @@ export function explorer(
     </svg>
     <div id="mp-pins"></div>
     <aside id="mp-index" aria-label="Site index">
-      <div class="mp-index-head"><strong>Master plan</strong>${control('close', 'Collapse site index', X)}</div>
+      <div class="mp-index-head"><strong>${relief ? 'Terrain' : 'Master plan'}</strong>${control('close', 'Collapse site index', X)}</div>
       <div id="mp-tabs" class="mp-toggle">${control('places', 'Places', Layers, 'Places')}${control('routes', 'Journeys', Route, 'Journeys')}</div>
       <div id="mp-content"></div>
     </aside>
-    ${control('open', 'Open site index', PanelLeft, 'Master plan')}
+    ${control('open', 'Places & journeys', PanelLeft, 'Places & journeys')}
     <div id="mp-tools">
       ${control('forest', 'Forest', Trees, 'Forest')}${control('dome', 'Dome', Globe, 'Dome')}
       ${control('roofs', 'Covered walks', House, 'Walk roofs')}${control('labels', 'Labels', Tags, 'Labels')}
@@ -353,13 +341,13 @@ export function explorer(
       open = walk?.active || !compact
     }
     index.hidden = !open
-    const side = !compact && open ? index.offsetWidth + 32 : 0
     byId('open').hidden = open
     viewer.classList.toggle('mp-small', compact)
     viewer.classList.toggle('mp-expanded', open)
+    // Measure after changing layout. A mobile journey spans the viewport, while the
+    // desktop index reserves only the width of its sidebar.
+    const side = !compact && open ? index.offsetWidth + 32 : 0
     const bottom = sticky() ? index.offsetHeight + 22 : compact ? 68 : 78
-    byId('open').querySelector('span')!.textContent =
-      compact && zone ? (lot ? lot + ' · ' + measurement(rect()) : zones[zone][0]) : 'Master plan'
     views.resize(w, h, side, compact ? 64 : 22, bottom)
     if (walk?.active) {
       if (!walk.free) updateTravel()
@@ -841,16 +829,8 @@ export function explorer(
     link.href = canvas.toDataURL()
     link.click()
   })
-  bind('fullscreen', () => {
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void document.documentElement.requestFullscreen()
-  })
-  function syncFullscreen() {
-    byId('fullscreen').innerHTML = glyph(document.fullscreenElement ? Minimize : Maximize)
-  }
-  syncFullscreen()
-  document.addEventListener('fullscreenchange', syncFullscreen, { signal })
   function onKey(e: KeyboardEvent) {
+    if (e.defaultPrevented) return
     if (e.key === 'Escape' && walk?.active) {
       ground(false)
       return

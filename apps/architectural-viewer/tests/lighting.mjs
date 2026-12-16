@@ -75,7 +75,7 @@ try {
     console.log(name, diff)
     assert(diff > min, name + ' should change rendered pixels')
   }
-  await pressed('lighting')
+  assert.equal(await page.getAttribute('header', 'data-page'), 'lighting')
   await wait()
   await snap('sunrise')
   assert.deepEqual(errors, [])
@@ -145,7 +145,7 @@ try {
   await snap('lighting-menu')
   await click('light-studio')
   await click('lightClose')
-  await pressed('lighting', false)
+  assert.notEqual(await page.getAttribute('header', 'data-page'), 'lighting')
   assert.deepEqual(errors, [])
   console.log(
     'PASS · presets, time, shadows, seasonal arcs, artificial lighting, exposure, nine views and phone',

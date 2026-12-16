@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   BatteryCharging,
   Box,
   Cable,
@@ -62,11 +61,7 @@ export function electricalViewer(
   viewer: HTMLElement,
   loading: HTMLElement,
 ) {
-  document.title = 'Eco Campus · P03.13 Electrical'
   document.body.classList.add('sp-body', 'el-body')
-  const header = document.querySelector('header')!
-  header.innerHTML = `<a class="identity" href="#home" title="Home" aria-label="Eco Campus home">${header.querySelector('.mark')!.outerHTML}<h1>Eco Campus</h1><span class="revision">P03.13</span></a>
-    <div class="sp-links"><a href="#interior">Tree building ${icon(ArrowUpRight)}</a><a href="#stormwater">Stormwater ${icon(ArrowUpRight)}</a><a href="#safety">Safety ${icon(ArrowUpRight)}</a></div>`
   viewer.dataset.mode = 'electrical'
   viewer.setAttribute('aria-label', 'Tree building electrical study')
   viewer.innerHTML = `<section class="sp-board" aria-label="Electrical layer">

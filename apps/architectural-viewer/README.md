@@ -4,6 +4,23 @@ This private Vite application consumes the compiled `@aesircodeworks/eco-campus`
 
 From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` for the standalone viewer at `dist/index.html` within this app.
 
+## Electrical · P03.13
+
+Open `dist/P03.13.html` after `npm run build`, follow **Electrical layer** in Climate or Tree building, or append `#electrical` to the development URL. Select **Safety** to compare the routes. The white model uses the P03.12 building option. Switching floors keeps the orbit and moves the target vertically. Use the eye to hide the diagram.
+
+- **Circuits** opens on the L02 interior lighting at 16:00. Select a circuit and a piece of equipment or click a marker. Read from the source bus through the floor board and protection reference to the selected load. The square is the board. Solid lines show active circuits. Dashes indicate idle or unavailable loads. Select **Isolate selected circuit** to remove one branch from the study, then **Restore** to reconnect it. Isolation persists across floors and tabs.
+- **Supply** plots the 144 ten-minute samples of the default P03.11 storm day. Drag solar time to compare load, photovoltaic generation, grid import, site storage and surplus. The dashed blue line connects the site plant to the selected board. **Power loss** disconnects all three ordinary sources. **Depleted** also removes emergency power.
+- **Emergency** starts with the west descent. Compare the east stair, both exits at L00, the west route to P05 and the eight assistance points above L00. In **Power loss**, drag **Since transfer** to test the dedicated reserve. Try isolating RF-WEST and compare the east and west indicators. The same isolation is assumed from the instant of transfer. The passenger lift is an ordinary circuit only.
+- **CSV** downloads the selected instant for all five levels, including disconnected equipment, EC-LOCAL metres, controls, ratings, protection IDs, sources and available reserve. The 534 entries include grouped allowances and strips. The export is independent of the 27 archived registers.
+
+### Assumptions for the P10.7 review
+
+The default study has 50 branches, 112.46 kW connected and 507.9 kWh of demand over 24 hours. Its 55.08 kW coincident peak at 16:00 plus an unassigned 15 kW site allowance gives **70.08 kW to review**. This figure is a scenario for coordination. Grid import is an unconstrained campus supply placeholder for this isolated site. The study inherits the illustrative climate latitude, solar generation and 180 kWh site battery. Load changes do not feed back into thermal or water states.
+
+The 336 W maintained load combines 32 eight-watt light points and eight ten-watt assistance points. A separate, initially full **2 kWh usable AC** reserve gives **5.95 hours** at constant load in the arithmetic model. The outage view samples instantaneous conditions. It excludes recharge, battery aging, transfer delay and any other emergency loads. A branch failure can extend the indicated runtime while leaving an essential load unavailable. Check the warning alongside the meter.
+
+The overlay is a connectivity diagram. Board positions, feeder paths, device IDs, loads and reserve are provisional. Keep CLM-09 and CLM-11 open for equipment selection, demand and starting currents, source capacity, protection and earthing, shaft space, transfer arrangements, lighting calculations, autonomy and local review. No illuminance, compliance, installation or evacuation performance is established. Background reading includes [Brazil’s NR-10 overview](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-10-nr-10) and [CBMDF NT 21/2021](https://segurancacontraincendio.cbm.df.gov.br/wp-content/uploads/2021/11/NT-021-ILUMINACAO-DE-EMERGENCIA-APROVADO-FINAL.pdf). The latter is a Federal District reference only. The project jurisdiction remains open.
+
 ## Safety · P03.12
 
 Open `dist/P03.12.html` after `npm run build`, follow **Safety layer** in Climate or Tree building, or append `#safety` to the development URL. Use **3D** or **Plan**, drag to orbit, right-drag to pan and scroll to zoom. With the model focused, use the arrow keys in 3D, +/− to zoom and Home to fit. The eye hides the projected overlay. Floor changes keep the orbit and respect reduced motion.

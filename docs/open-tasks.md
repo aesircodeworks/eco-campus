@@ -6,6 +6,8 @@
 
 ## Where to start
 
+**[Frozen design study · P03.13](milestones/P03.13/README.md) · 15 December 2026.** The [Electrical layer](../apps/architectural-viewer/README.md#electrical--p0313) traces 534 entries on 50 circuits. See the [site allowance and emergency assumptions](../apps/architectural-viewer/README.md#assumptions-for-the-p107-review). CLM-09 and CLM-11 stay open while the ratings, supply, routing and lighting concept are provisional.
+
 **[Frozen design study · P03.12](milestones/P03.12/README.md) · 15 December 2026.** The [Safety layer](../apps/architectural-viewer/README.md#safety--p0312) records 140 original exit alternatives plus 58 west traces and 116 approaches to assistance bays. All six model conflicts have been addressed. BLD-04 is documented. BLD-01–03 remain open for specialist review.
 
 Two decisions affect several parts of the building. **CLM-01** determines where rain lands and how air moves through the main dome. **WTR-01** addresses the **67.62 m³** left uncontained in the two-storm stress test. The [water comparison](#water) records the exact scenario.

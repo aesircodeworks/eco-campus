@@ -92,6 +92,7 @@ try {
     `
     ${imports.map((name) => 'import ' + JSON.stringify(name)).join('\n')}
     import { createCampus, type Campus, type RenderOptions, type FocusOptions } from '@aesircodeworks/eco-campus'
+    import { electricalDay } from '@aesircodeworks/eco-campus/systems/electrical'
     import { reviewSafety } from '@aesircodeworks/eco-campus/safety'
     import { createTerrainSite, terrainJourneys, walkNetwork } from '@aesircodeworks/eco-campus/terrain'
     import { createExpansion, expansionPlan, journeys } from '@aesircodeworks/eco-campus/expansion'
@@ -103,6 +104,8 @@ try {
     const focus: FocusOptions = { detailDistance: 0 }
     const campus: Campus = createCampus({}, options)
     const design = createCampus({}, { safetyStudy: true })
+    const day = electricalDay(undefined, { mode: 'outage' })
+    if (day.frames.length !== 144 || day.frames[0].power.grid || !day.essentialKW) throw Error('Invalid P03.13 electrical supply')
     const safety = reviewSafety(design)
     if (!safety.westExit(safety.levels[4].zones[0].zone)?.distance) throw Error('No roof descent')
     design.dispose()

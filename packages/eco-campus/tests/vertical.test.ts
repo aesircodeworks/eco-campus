@@ -161,7 +161,9 @@ test('All 112 tread surfaces match the walking heights, with four full-width hal
     }
     assert(deck)
     for (let j = 0; j < steps; j++) {
-      const tread = j + 1 === half ? deck : flight.getObjectByName('Tread ' + (j + 1))!
+      const tread: T.Object3D | undefined =
+        j + 1 === half ? deck : flight.getObjectByName('Tread ' + (j + 1))
+      assert(tread, `Missing tread ${j + 1} on floor ${i}`)
       for (const r of [stair.inner + 0.21, stairRadius, stair.outer - 0.21]) {
         const a = (stepAngle(j) + stepAngle(j + 1)) * 0.5
         const z = plates[i].z + stairHeight(a)

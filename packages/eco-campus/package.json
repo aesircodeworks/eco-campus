@@ -84,6 +84,10 @@
       "types": "./dist/src/systems/irrigation/water.d.ts",
       "import": "./dist/src/systems/irrigation/water.js"
     },
+    "./systems/electrical": {
+      "types": "./dist/src/systems/electrical/index.d.ts",
+      "import": "./dist/src/systems/electrical/index.js"
+    },
     "./systems/energy": {
       "types": "./dist/src/systems/energy/energy.d.ts",
       "import": "./dist/src/systems/energy/energy.js"
@@ -108,13 +112,10 @@
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "typescript": "5.9",
     "tsx": "^4.23.16",
     "three": "^0.187.0"
-  },
-  "dependencies": {
-    "@webgpu/types": "^0.1.74"
   },
   "peerDependenciesMeta": {
     "@types/three": {

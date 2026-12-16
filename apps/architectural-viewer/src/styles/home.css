@@ -4,8 +4,6 @@
   background: var(--paper);
 }
 .home-index {
-  display: flex;
-  overflow: auto;
   padding: var(--s40);
 }
 .home-index > div {
@@ -144,23 +142,11 @@
   flex: none;
 }
 .home-open {
-  background: var(--green);
-  color: var(--paper);
   font-weight: 620;
-  padding: 0 var(--s20);
-  min-height: var(--s48);
   margin: var(--s24) 0 var(--s32);
-  border-radius: var(--s12);
-  justify-content: space-between;
-}
-.home-open:hover {
-  background: var(--ink);
 }
 .home-open:focus-visible {
   outline-color: var(--paper);
-}
-.home-places {
-  display: grid;
 }
 .home-places a {
   padding: var(--s24) 0;

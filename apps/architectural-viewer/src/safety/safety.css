@@ -1,11 +1,8 @@
 .sp-body {
   color: var(--ink);
 }
-.sp-title,
 .sp-select,
-.sp-footer,
 .sp-float,
-.sp-tabs,
 .sp-gates,
 .sp-metrics,
 #spLegend {
@@ -36,7 +33,6 @@
   font-size: var(--t14);
 }
 .sp-title {
-  gap: var(--s8);
   margin: 0 var(--s2) var(--s20);
 }
 .sp-title > svg {
@@ -244,7 +240,6 @@
   border-bottom: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 .sp-footer {
-  justify-content: space-between;
   border-top: 1px solid rgb(from var(--ink) r g b / 14%);
   padding: var(--s8) 0;
   font-size: var(--t11);
@@ -258,10 +253,6 @@
   width: 15px;
 }
 #spStage {
-  min-width: 0;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
   background: rgb(from var(--ink) r g b / 9%);
 }
 #spStage #scene,
@@ -340,7 +331,6 @@
   flex-direction: column;
 }
 #spTools button {
-  width: 35px;
   padding: 0;
 }
 #spFloors {
@@ -496,9 +486,6 @@
   #spFloors button {
     min-height: 30px;
     height: 30px;
-  }
-  #spTools button {
-    width: 30px;
   }
   #spLegend {
     display: none;

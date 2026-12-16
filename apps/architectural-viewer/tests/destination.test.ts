@@ -1,8 +1,21 @@
+import { MemoryRouter } from 'react-router'
+import { createElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createControls, ControlsContext } from '../src/components/Controls'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createCampus } from '@aesircodeworks/eco-campus'
 import { campusStudy } from '../src/coordination/campus'
 import type { Stage } from '../src/coordination/stage'
+
+const render = (children: ReactNode) =>
+  renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      null,
+      createElement(ControlsContext.Provider, { value: createControls() }, children),
+    ),
+  )
 
 test('handoff shows the restored gate position and follows actual route availability', (t) => {
   const model = createCampus(
@@ -28,13 +41,13 @@ test('handoff shows the restored gate position and follows actual route availabi
   study.cmd('save')
   study.input('gate', 'open')
   study.cmd('restore')
-  const restored = study.render('handoff').panel
+  const restored = render(study.render('handoff').panel)
   assert.equal(model.doors.get('E01')?.state, 'Opening')
   assert.match(restored, /Blocked/)
   assert.match(restored, /E01 · Opening/)
-  assert.match(restored, /data-cmd="gate=open" aria-pressed="false"/)
+  assert.match(restored, /<button(?=[^>]*data-cmd="gate=open")(?=[^>]*aria-pressed="false")/)
   study.input('gate', 'open')
-  const done = study.render('handoff').panel
-  assert.match(done, /data-cmd="gate=open" aria-pressed="true"/)
+  const done = render(study.render('handoff').panel)
+  assert.match(done, /<button(?=[^>]*data-cmd="gate=open")(?=[^>]*aria-pressed="true")/)
   assert.match(done, /189\.34 m/)
 })

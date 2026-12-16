@@ -1,4 +1,3 @@
-import { createRoot } from 'react-dom/client'
 import { ChevronRight, DoorOpen } from 'lucide-react'
 import { Picker } from './Picker'
 import { Button } from './ui/button'
@@ -7,7 +6,7 @@ import { SheetClose } from './ui/sheet'
 type Room = { id: string; title: string }
 type Props = { level: string; rooms: Room[]; select: (id: string) => void }
 
-function RoomFinder({ level, rooms, select }: Props) {
+export function RoomFinder({ level, rooms, select }: Props) {
   return (
     <Picker
       id="roomList"
@@ -34,13 +33,4 @@ function RoomFinder({ level, rooms, select }: Props) {
       ))}
     </Picker>
   )
-}
-
-export function mountRoomFinder(select: Props['select']) {
-  const root = createRoot(document.getElementById('roomFinder')!)
-  return {
-    update: (level: string, rooms: Room[]) =>
-      root.render(<RoomFinder level={level} rooms={rooms} select={select} />),
-    dispose: () => root.unmount(),
-  }
 }

@@ -1,12 +1,14 @@
 // Run after the viewer build. Measures drawing and teardown with a temporary browser profile.
+import { checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { cpus, platform, arch, release } from 'node:os'
-import { stat } from 'node:fs/promises'
 const browser = await chromium.launch({
   headless: true,
+  executablePath: process.env.CHROMIUM_PATH,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({
     viewport: { width: 1024, height: 720 },
     reducedMotion: 'reduce',
@@ -14,10 +16,10 @@ try {
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(Error('Disabled for tests'))
   })
-  const file = new URL('../dist/P11.html', import.meta.url)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(file.href)
+  checkRequests(page, baseURL, errors)
+  await page.goto(baseURL + '/handoff')
   await page.waitForSelector('#scene[data-ready=true]', { timeout: 90000 })
   const result = await page.evaluate(async () => {
     const canvas = document.querySelector('#scene')
@@ -55,6 +57,12 @@ try {
       await click('tab:journey'),
       await click('tab:handoff'),
     ]
+    const sizeBytes = performance
+      .getEntriesByType('resource')
+      .reduce(
+        (total, resource) => total + resource.encodedBodySize,
+        performance.getEntriesByType('navigation')[0].encodedBodySize,
+      )
     const beforeExit = heap()
     const start = time()
     document.querySelector('a.identity').click()
@@ -65,6 +73,7 @@ try {
     await frame()
     return {
       renderer,
+      sizeBytes,
       readyMs,
       moveMs,
       switchMs,
@@ -81,7 +90,6 @@ try {
       {
         system: [platform(), release(), arch(), cpus()[0].model],
         browser: browser.version(),
-        sizeBytes: (await stat(file)).size,
         ...result,
       },
       null,

@@ -1,18 +1,19 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 // Playwright launches an ephemeral profile. No system pointer capture.
 const dir = resolve(process.env.TEST_RESULTS || 'test-results')
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({
-  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  ...chromeOptions,
   headless: true,
   args: ['--disable-gpu-compositing', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const p = await browser.newPage({
     viewport: { width: 1280, height: 820 },
     reducedMotion: 'reduce',
@@ -22,9 +23,7 @@ try {
   p.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
-  p.on('request', (req) => {
-    if (/^https?:/.test(req.url())) errors.push(req.url())
-  })
+  checkRequests(p, baseURL, errors)
   await p.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(Error('No pointer lock in tests'))
   })
@@ -44,8 +43,7 @@ try {
   const press = async (id, val) =>
     assert.equal(await p.locator('#mp-' + id).getAttribute('aria-pressed'), String(val))
   p.on('pageerror', (e) => console.log('ERROR', e.message))
-  const html = pathToFileURL(resolve(process.argv[2] || 'dist/MP-X02.html')).href
-  await p.goto(html)
+  await p.goto(baseURL + '/terrain')
   await load('terrain')
   await shot('overview')
   await click('#tx-open')
@@ -103,15 +101,15 @@ try {
   await shot('mobile-walk')
   await click('#tx-exit')
   await click('#studies')
-  await click('#studyMenu a[href="#interior"]')
+  await click('#studyMenu a[href="/interior"]')
   await load('orbit')
   await click('a.identity')
   await load('home')
-  await click('.home-places a[href="#terrain"]')
+  await click('.home-places a[href="/terrain"]')
   await load('terrain')
-  await p.goto(pathToFileURL(resolve('dist/MP-X01.html')).href)
+  await p.goto(baseURL + '/expansion')
   await load('expansion')
-  await p.goto(pathToFileURL(resolve('dist/index.html')).href)
+  await p.goto(baseURL)
   await load('home')
   assert.deepEqual(errors, [])
   console.log('MP-X02, MP-X01 and P03.11 OK')

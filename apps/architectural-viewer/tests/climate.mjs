@@ -1,16 +1,17 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 const output = resolve('test-results')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...chromeOptions,
   headless: true,
   args: ['--disable-gpu-compositing', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
@@ -28,9 +29,7 @@ try {
       errors.push(msg.text())
     }
   })
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('disabled'))
   })
@@ -42,7 +41,6 @@ try {
     console.log('Checked', name)
   }
   page.setDefaultTimeout(90000)
-  const url = pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href
   const content = (id) => el(id).textContent()
   const see = async (name) => {
     await page.evaluate(
@@ -73,7 +71,7 @@ try {
       JSON.stringify(dims),
     )
   }
-  await page.goto(url + '#climate')
+  await page.goto(baseURL + '/climate')
   await page.waitForSelector('#scene[data-ready=true]', { timeout: 25000 })
   await mode('climate')
   await see('morning')

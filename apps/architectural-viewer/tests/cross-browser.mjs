@@ -1,4 +1,5 @@
-// Run from the repository root after npm run build. No server or system browser required.
+// Run from the repository root after npm run build. The test starts a temporary HTTP server.
+import { checkRequests, serveViewer } from './preview.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium, firefox, webkit } from 'playwright-core'
@@ -11,11 +12,13 @@ if (!Object.hasOwn(engines, engine)) throw Error('Choose chromium, firefox or we
 const browser = await engines[engine].launch({
   headless: process.platform !== 'linux' || engine === 'chromium',
   ...(engine === 'chromium' && {
+    executablePath: process.env.CHROMIUM_PATH,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   }),
   ...(engine === 'firefox' && { firefoxUserPrefs: { 'webgl.force-enabled': true } }),
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({
     viewport: { width: 1024, height: 720 },
     reducedMotion: 'reduce',
@@ -29,12 +32,11 @@ try {
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
-  page.on('request', (request) => {
-    if (/^https?:/.test(request.url())) errors.push('Unexpected network request ' + request.url())
-  })
+  checkRequests(page, baseURL, errors)
 
-  async function open(file, mode) {
-    await page.goto(new URL('../dist/' + file, import.meta.url).href)
+  async function open(mode) {
+    const path = mode === 'home' ? '/' : '/' + mode
+    await page.goto(baseURL + path)
     await page.waitForSelector('#viewer[data-mode="' + mode + '"] #scene[data-ready=true]')
     await page.waitForSelector('#loading', { state: 'hidden' })
     // Check the WebGL canvas itself. A working toolbar can sit over a blank frame.
@@ -49,13 +51,13 @@ try {
       const pixels = ctx.getImageData(0, 0, 64, 64)
       return new Set(new Uint32Array(pixels.data.buffer)).size > 16
     })
-    assert.ok(painted, file + ' did not render a WebGL 2 scene')
+    assert.ok(painted, path + ' did not render a WebGL 2 scene')
     assert.deepEqual(errors, [])
-    console.log(engine, file, 'rendered')
+    console.log(engine, path, 'rendered')
   }
 
   try {
-    await open('index.html', 'home')
+    await open('home')
     assert.equal(await page.locator('.home-index a').count(), 4)
     assert.equal(await page.locator('#climatePanel').count(), 0)
     await page.click('.home-open')
@@ -65,18 +67,18 @@ try {
     await page.click('#homeDome')
     assert.equal(await page.getAttribute('#homeDome', 'aria-pressed'), 'true')
     await page.click('#studies')
-    await page.click('#studyMenu a[href="#climate"]')
+    await page.click('#studyMenu a[href="/climate"]')
     await page.waitForSelector('#viewer[data-mode="climate"] #scene[data-ready=true]')
     assert.equal(await page.textContent('#cwClock'), '09:00')
     await page.fill('#cwSeek', '72')
     assert.equal(await page.textContent('#cwClock'), '12:00')
 
-    await open('MP-X01.html', 'expansion')
+    await open('expansion')
     assert.equal(await page.locator('[data-zone]').count(), 8)
     await page.click('#mp-plan')
     assert.equal(await page.getAttribute('#mp-plan', 'aria-pressed'), 'true')
 
-    await open('MP-X02.html', 'terrain')
+    await open('terrain')
     await page.click('#tx-open')
     await page.click('#tx-low')
     assert.match(await page.textContent('#tx-waterline'), /-1\.38/)
@@ -90,7 +92,7 @@ try {
     assert.deepEqual(errors, [])
     console.log(engine, 'climate, plan, wetland and mobile walk passed')
     await page.setViewportSize({ width: 1280, height: 800 })
-    await open('P03.12.html', 'safety')
+    await open('safety')
     const act = async (key) => page.locator('[data-do="' + key + '"]').click()
     const panel = () => page.textContent('#spPanel')
     assert.match(await page.textContent('#spFlags'), /6 resolved/)
@@ -167,7 +169,7 @@ try {
     console.log(engine, 'safety routes, access flags, lift, stair and mobile controls passed')
 
     await page.setViewportSize({ width: 1280, height: 800 })
-    await open('P03.13.html', 'electrical')
+    await open('electrical')
     assert.match(await page.textContent('#spCode'), /L02.*16:00/)
     await page.selectOption('#elCircuit', 'L02-COOLING')
     await act('trip')
@@ -216,7 +218,7 @@ try {
       'electrical supply, isolation, reserve, terminals and mobile controls passed',
     )
     await page.setViewportSize({ width: 1024, height: 720 })
-    await open('P03.14.html', 'stormwater')
+    await open('stormwater')
     assert.match(await page.textContent('#swSummary'), /91\.6 mm/)
     assert.match(await page.textContent('#swNotes'), /2\.60° S · 60\.55° W/)
     await act('closed')
@@ -260,7 +262,7 @@ try {
     await page.getByRole('link', { name: 'Eco Campus home' }).click()
     await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
     await page.click('#studies')
-    await page.click('#studyMenu a[href="#stormwater"]')
+    await page.click('#studyMenu a[href="/stormwater"]')
     await page.waitForSelector('#viewer[data-mode="stormwater"] #scene[data-ready=true]')
     assert.equal(await page.inputValue('#swEvent'), 'april')
     await page.goBack()
@@ -269,7 +271,7 @@ try {
     console.log(engine, 'stormwater, pump loss, transfer, playback, mobile and navigation passed')
     const choose = (key) => page.locator('[data-cmd="' + key + '"]').click()
     const detail = () => page.textContent('#spPanel')
-    await open('P03.15.html', 'coordination')
+    await open('coordination')
     await page.locator('#spHud [data-cmd="study=east"][role="button"]').press('Enter')
     assert.equal(await page.inputValue('#study'), 'east')
     await choose('tab:routes')
@@ -290,7 +292,7 @@ try {
     assert.match(await page.textContent('#coRef'), /P03\.18/)
     const [review] = await Promise.all([page.waitForEvent('download'), choose('csv')])
     assert.equal(review.suggestedFilename(), 'EC-P03.18-Review.csv')
-    await open('P11.html', 'handoff')
+    await open('handoff')
     assert.match(await detail(), /189\.34 m/)
     await choose('save')
     await choose('gate=closed')

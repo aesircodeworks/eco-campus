@@ -26,7 +26,7 @@ When closing an item, tick its box and add the milestone or a link to the decisi
 
 ## Tree building
 
-**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [Build the circulation viewer](../README.md#open-the-offline-viewers) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
+**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [View floor plans and circulation](../apps/architectural-viewer/README.md#tree-building) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
 
 ### High priority
 
@@ -149,7 +149,7 @@ P03.14 reproduces 67.62 m³. Dry-interval transfer to an empty trial store at W2
 
 ## Campus
 
-**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Run the campus white model](../README.md#run-locally) with `#campus`
+**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Run the campus white model](../README.md#run-locally) at `/campus`
 
 These are the remaining campus elements to develop beyond the exterior study. Existing site identifiers are retained.
 

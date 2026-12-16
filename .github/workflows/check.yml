@@ -45,7 +45,7 @@ jobs:
       - name: Install the locked Playwright browser and Linux dependencies
         run: node_modules/.bin/playwright-core install --with-deps --only-shell ${{ matrix.browser }}
       - run: npm run build
-      - name: Check the offline viewers and WebGL controls
+      - name: Check viewer routes and WebGL controls
         run: xvfb-run -a node apps/architectural-viewer/tests/cross-browser.mjs ${{ matrix.browser }}
       - name: Save the failed view
         if: failure()

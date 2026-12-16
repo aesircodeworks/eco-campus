@@ -7,13 +7,13 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
-    '.github/workflows/offline.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.2.0'
     '.github/workflows/p01-platforms.yml': []
     '.github/workflows/p01.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
+    '.github/workflows/viewer.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'

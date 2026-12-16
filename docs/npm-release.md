@@ -13,7 +13,7 @@ npm run release:npm
 
 The command runs the workspace tests, packs the library and checks the archive against the source tree. A temporary project installs that archive, compiles strict TypeScript, loads all public entry points, exercises the model and runs both Node examples. Only after success does the script copy the tested bytes and their SHA-256 checksum to `release/npm/`. If a run fails, any previous candidate may still be there.
 
-The [package README](../packages/eco-campus/README.md) covers installation in another project. Use the archive under `release/npm/` for npm review. The separate `npm run release` command assembles the offline viewer bundle under `release/`.
+The [package README](../packages/eco-campus/README.md) covers installation in another project. Use the archive under `release/npm/` for npm review.
 
 ## Inspect 0.7.0 without uploading
 

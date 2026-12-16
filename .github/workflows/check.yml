@@ -55,3 +55,40 @@ jobs:
           path: test-results/${{ matrix.browser }}.png
           if-no-files-found: ignore
           retention-days: 7
+
+  deploy:
+    name: Deploy viewer to Cloudflare
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'aesircodeworks/eco-campus'
+    needs: [verify, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: eco-campus-viewer-production
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare the viewer assets
+        run: npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run
+      # An older push can finish its browser checks after a newer one.
+      - name: Check that this commit still heads main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Publish to eco-campus-viewer
+        if: steps.head.outputs.sha == github.sha
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID Actions secret}"
+          : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN Actions secret}"
+          npx --offline cf@1.1.0 deploy --prebuilt --message "main $GITHUB_SHA"

@@ -34,6 +34,14 @@ The standard entry opens the campus overview. Choose **Explore central campus**,
 
 Build the package once before running either Node example. The root and viewer are private. Only the library is configured for npm distribution. See the [npm release checklist](docs/npm-release.md) for local installation and verification.
 
+### Deploy the viewer
+
+The [live viewer](https://eco-campus-viewer.aesircode.workers.dev/) runs on Cloudflare Workers Static Assets. On pushes to `main`, [Check Eco Campus](.github/workflows/check.yml) publishes `apps/architectural-viewer/dist/` after verification and all three browser checks pass. Superseded commits, pull requests and manual checks skip publishing.
+
+Configure the GitHub Actions repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` for Aesir Codeworks. Scope the token to that account with **Workers Scripts → Edit**. To retry a failed deployment, rerun the failed job for the latest push to `main`.
+
+To check the deployment locally without uploading, run `npm run build` followed by `npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run`.
+
 ### Review the stormwater study · P03.14
 
 Choose **Studies → Stormwater** or open `apps/architectural-viewer/dist/P03.14.html` after `npm run build`. The [Stormwater layer](apps/architectural-viewer/README.md#stormwater--p0314) compares three Manaus weather records with the P03.11 storms, traces drainage through the tree building and tests a provisional overflow transfer to W2. The [package API](packages/eco-campus/README.md#p0314-stormwater-study-in-the-workspace) can replay and export the water balance without a renderer. The [P03.14 milestone](docs/milestones/P03.14/README.md) records the frozen source, checksums and open overflow question.

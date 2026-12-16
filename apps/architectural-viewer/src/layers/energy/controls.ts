@@ -414,7 +414,7 @@ export function energyUI(
     playing = !playing
     refresh()
   }
-  el('ecFold').onclick = () => fold(el('ecBody').hidden)
+  el('ecFold').onclick = () => fold(!!el('ecBody').hidden)
   el('ecReset').onclick = () => {
     s = initialEnergy()
     playing = false

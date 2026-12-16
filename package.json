@@ -34,11 +34,11 @@
   },
   "devDependencies": {
     "@aesircodeworks/eco-campus": "0.7.0",
-    "@types/node": "^24.19.5",
-    "@types/three": "^0.180.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
     "prettier": "^3.10.2",
     "tsx": "^4.23.16",
-    "typescript": "5.9",
-    "three": "^0.180.0"
+    "typescript": "7.0",
+    "three": "^0.187.0"
   }
 }

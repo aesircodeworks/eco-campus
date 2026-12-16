@@ -107,18 +107,15 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "peerDependencies": {
-    "three": "^0.180.0",
-    "@types/three": "^0.180.0"
+    "three": "^0.187.0",
+    "@types/three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/three": "^0.180.0",
-    "@types/node": "^24.19.5",
-    "typescript": "5.9",
+    "@types/three": "^0.187.0",
+    "@types/node": "^26.6.12",
+    "typescript": "7.0",
     "tsx": "^4.23.16",
-    "three": "^0.180.0"
-  },
-  "dependencies": {
-    "@webgpu/types": "^0.1.74"
+    "three": "^0.187.0"
   },
   "peerDependenciesMeta": {
     "@types/three": {

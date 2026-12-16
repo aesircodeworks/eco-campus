@@ -2,6 +2,47 @@
 
 Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
 
+## Destination candidate in this workspace
+
+The additive `/coordination` and `/destination` entry points are available in the local P11 build. Install the tested tarball by path alongside Three.js 0.187. The manifest still reports the workspace version 0.7.0. Use the archive digest to identify the build. An existing registry installation may lack these entry points.
+
+```ts
+import { Scene } from 'three'
+import { createDestination, alignDoor } from '@aesircodeworks/eco-campus/destination'
+
+const scene = new Scene()
+const campus = createDestination()
+scene.add(campus.root) // already transformed to Three.js Y-up
+const { core, session } = campus
+const off = session.on(({ action, id }) => console.log(action, id))
+const pose = alignDoor('passenger', [0, 0, 0], 0)
+session.transfer('arrive', 'party', 'passenger', 'origin-site', 12)
+core.interact('E01', 'open')
+core.update(2) // example animation interval in seconds
+const walk = session.travel('A1', 'E01', { role: 'hosted', stepFree: true })
+const links = session.interior('E01', 'L03', true)
+if (walk && links) session.reserve('party', 'B02', 'hosted', 12)
+const saved = session.snapshot()
+session.weather(true)
+session.restore(saved)
+campus.focus([0, -94, 1], 50, false)
+session.release('party')
+session.transfer('depart', 'party', 'passenger', 'origin-site', 12)
+off()
+campus.dispose()
+```
+
+- `places` contains the occupancy brief. `stops` holds named locations. `surfaces` exposes polygon strips in EC-LOCAL metres. `route` is a static connectivity query. `session.travel` checks live exterior gates and rain closures. A missing or forbidden connection returns `null`. Returned points are copies. A route with no segments has length zero and `width: null`. Allow 0.12 m on either side of the stated probe. Strips represent nominal clear corridors. Furniture sweeps and agent avoidance remain separate checks.
+- `session.interior` returns B01 transition IDs between an open entrance and a level, or between levels. Each floor uses all eligible stair and lift landings. Entrances use the exterior approach, independent of link order. Pass `true` for step-free links. L03 is the highest lift stop. Use `core.navigation.build()` for detailed polygons and `core.physics` for collision checks. The host operates lifts, validates access, runs time and handles movement.
+- `session.control` requires a service role. Equipment flags describe intent. Rain closes the crown vents and blocks both travel and reservations for B05 and B06, including their entrances, the B05 interior and the forum bowl. P02 remains open for through travel. The session applies all closures before sending a `control` event for a newly closed vent, one `release` per cancelled booking, then `weather`. Dry weather restores route access. It does not reopen the vents or reinstate bookings. The host handles relocation. Wet snapshots with bookings in closed spaces are rejected before any state changes. `session.reserve` takes one place per actor or party. Release before moving or departing. Roles and actor strings are host assertions. The event stream carries changed IDs. Listeners can query routes and snapshots. Apply further session changes after the callback returns. Listen to `core.events` separately for door and lift transitions.
+- `session.snapshot()` wraps the existing B01 snapshot with schema `EC-P11/1`. Keep the same campus options on restore. Weather and control flags, admissions and transfers round-trip as data. Host time, vehicles, people, save files and camera state stay external. Dispose a standalone `destinationSession(core)` separately from its caller-owned core.
+- `alignDoor(kind, offset, heading)` takes the aircraft-local XYZ door offset in metres and its outward bearing clockwise from north in degrees. It returns a registration transform for the stationary handoff. Passenger and cargo anchors are provisional. `session.transfer` records a round trip. Departure must match the arrival’s actor, kind, count and site identifier. A new arrival can start a different trip. It does not move an aircraft or call a server.
+- `campus.focus(point, radius, roof)` selects building detail, with a simplified canopy at 60 m or less. B01 keeps its detail when the focus includes its center. Use the default radius of 70 m or higher for close review. `placeModel` creates a single EC-LOCAL group except for B01, which uses `createCampus`. `destinationSite` supplies a Three.js sibling for a core with duplicate site geometry omitted. For the integrated model prefer `createDestination()`.
+
+Import `coordinate` or `occupancy` from `/coordination/geometry` to omit the weather series entirely. For reports, import `coordinate`, `occupancy`, `annual` and their CSV functions from `/coordination`. Use a core with `safetyStudy: true`. `coordinate(core, false)` retains the baseline routes. The default comparison uses revised members and envelopes without mutating the original scene.
+
+The annual replay parses its weather series on first use. `yearCSV` exports mean temperature and relative humidity for each period. The in-memory `temperature` and `humidity` totals are sums of hourly readings. The annual replay includes hourly INMET A101 data from [Iporã Possantti and Rafael Barbedo](https://doi.org/10.5281/zenodo.14925215) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The extract selects Manaus 2024, converts UTC hour ends to local time, rounds to tenths and flags gaps. The replay estimates missing hours from the nearest available day at the same hour. This data retains its own license.
+
 ## P03.14 stormwater study in the workspace
 
 ```ts
@@ -186,6 +227,9 @@ One unit equals one metre. The tree axis is the origin. Model coordinates use ea
 | `/interactions`, `/spatial` | Door and lift components, collision map, destinations, floors and stairs |
 | `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |
+| `/coordination/geometry` | Frame, circulation and related CSV reports without the annual weather series |
+| `/coordination` | P03.15–18 frame, circulation, climate and CSV studies |
+| `/destination` | P04–P11 destination assembly, named stops, routes, access, controls, transfers and campus balance |
 | `/systems/stormwater` | P03.14 site sun, A101 weather, 48-hour drainage, W2 transfer trial and CSV |
 | `/systems/electrical` | P03.13 boards, circuit and equipment schedule, daily supply, emergency snapshots and CSV |
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |

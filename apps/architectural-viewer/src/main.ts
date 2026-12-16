@@ -7,9 +7,10 @@ import { vertical } from './controls/vertical'
 import { frameUI } from './layers/structure/controls'
 import './styles/ui.css'
 import './styles/navigation.css'
+import { safetyViewer } from './safety/viewer'
+import { coordinationViewer, studies as reviewStudies } from './coordination/viewer'
 import { stormViewer } from './stormwater/viewer'
 import { electricalViewer } from './electrical/viewer'
-import { safetyViewer } from './safety/viewer'
 import { initialLight } from '@aesircodeworks/eco-campus/systems/lighting'
 import { daylight } from './rendering/daylight'
 import { waterModel } from './layers/water/model'
@@ -135,7 +136,7 @@ const templates = ['header', '#viewer', '#guide'].map((selector) => ({
 function restoreShell() {
   clearTimeout(timer)
   document.title = initialTitle
-  document.body.classList.remove('home', 'mp', 'sp-body', 'el-body', 'sw-body')
+  document.body.classList.remove('home', 'mp', 'sp-body', 'el-body', 'sw-body', 'co-body')
   for (const { selector, node } of templates)
     document.querySelector(selector)!.replaceWith(node.cloneNode(true))
 }
@@ -1575,6 +1576,7 @@ function run(
 function entry() {
   const view = location.hash.slice(1)
   if (view) {
+    if (Object.hasOwn(reviewStudies, view)) return view
     if (
       Object.hasOwn(views, view) ||
       ['terrain', 'expansion', 'safety', 'electrical', 'stormwater'].includes(view)
@@ -1583,6 +1585,7 @@ function entry() {
     return 'home'
   }
   const file = document.body.dataset
+  if (file.study && Object.hasOwn(reviewStudies, file.study)) return file.study
   if ('stormwater' in file) return 'stormwater'
   if ('electrical' in file) return 'electrical'
   if ('safety' in file) return 'safety'
@@ -1602,7 +1605,9 @@ function mount(view: string, preview?: Campus) {
     if (view === 'home') {
       setupHeader(signal)
       dispose = home(canvas, viewer, overlay)
-    } else if (view === 'stormwater') dispose = stormViewer(canvas, viewer, overlay)
+    } else if (Object.hasOwn(reviewStudies, view))
+      dispose = coordinationViewer(canvas, viewer, overlay, view)
+    else if (view === 'stormwater') dispose = stormViewer(canvas, viewer, overlay)
     else if (view === 'electrical') dispose = electricalViewer(canvas, viewer, overlay)
     else if (view === 'safety') dispose = safetyViewer(canvas, viewer, overlay)
     else if (view === 'expansion' || view === 'terrain')

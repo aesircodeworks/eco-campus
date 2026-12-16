@@ -8,6 +8,10 @@ One architectural model, two npm workspaces. The [library](packages/eco-campus/R
 
 [Technical overview · 6-page PDF](docs/overview/Eco-Campus-Technical-Overview.pdf) · [Master plan and regeneration guide](docs/master-plan/README.md)
 
+## P11 destination milestone
+
+The [P11 handoff](docs/P11.md) covers the coordinated B01 studies, dome, other buildings, expanded site and destination package API. Open `apps/architectural-viewer/dist/P11.html` after a build, or choose **Studies → Campus review → Handoff**. The package includes a [Three.js example](packages/eco-campus/README.md#destination-candidate-in-this-workspace). The [P11 milestone](docs/milestones/P11/README.md) freezes the reviewed source and records the checksums of the local builds. The workspace package remains at 0.7.0.
+
 ## Run locally
 
 Use Node 24 and npm from this folder.

@@ -10,17 +10,16 @@ const chalk = 0xfffefa,
   metal = 0xb4bbb7
 export function kit() {
   const shapes = {
-    box: new T.BoxGeometry(),
-    round: new T.CylinderGeometry(0.5, 0.5, 1, 32).rotateX(Math.PI / 2),
-    crown: new T.IcosahedronGeometry(1, 1),
-    trunk: new T.CylinderGeometry(0.28, 0.5, 1, 6).rotateX(Math.PI / 2),
+    box: () => new T.BoxGeometry(),
+    round: () => new T.CylinderGeometry(0.5, 0.5, 1, 32).rotateX(Math.PI / 2),
+    crown: () => new T.IcosahedronGeometry(1, 1),
+    trunk: () => new T.CylinderGeometry(0.28, 0.5, 1, 6).rotateX(Math.PI / 2),
   }
-  const neutral = matte(0xffffff)
+  type Form = keyof typeof shapes
+  const geometries: Partial<Record<Form, T.BufferGeometry>> = {}
+  let neutral: ReturnType<typeof matte> | undefined, foliage: ReturnType<typeof matte> | undefined
   const cached = new T.Object3D()
-  const foliage = matte(0xffffff)
-  foliage.flatShading = true
   return function batch(parent: T.Group) {
-    type Form = keyof typeof shapes
     const buckets = new Map<Form, { matrix: T.Matrix4; tint: number }[]>()
     function add(
       form: Form,
@@ -47,7 +46,12 @@ export function kit() {
     }
     function finish() {
       for (const [key, list] of buckets) {
-        const m = new T.InstancedMesh(shapes[key], key === 'crown' ? foliage : neutral, list.length)
+        // Allocate only resources that will be attached to the model.
+        const geometry = (geometries[key] ??= shapes[key]())
+        const material =
+          key === 'crown' ? (foliage ??= matte(0xffffff)) : (neutral ??= matte(0xffffff))
+        if (key === 'crown') material.flatShading = true
+        const m = new T.InstancedMesh(geometry, material, list.length)
         list.forEach(({ matrix, tint }, i) => {
           m.setMatrixAt(i, matrix)
           m.setColorAt(i, new T.Color(tint))

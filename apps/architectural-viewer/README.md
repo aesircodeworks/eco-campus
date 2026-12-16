@@ -4,6 +4,12 @@ This private Vite application consumes the compiled `@aesircodeworks/eco-campus`
 
 From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` for the standalone viewer at `dist/index.html` within this app.
 
+## P03.15–P11 study views
+
+Use **Studies → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other buildings, change the roof and weather, or follow a journey. The arrow controls move through buildings or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.
+
+The CSV button exports the current study. See [the study guide](../../docs/P11.md) for the reproducible reports, assumptions and limitations. Open `P03.15.html` through `P03.18.html`, `P10.html` or `P11.html` directly from `dist` after a build.
+
 ## Home
 
 Open `dist/index.html` or the development URL for a live overview. Drag to orbit the model, toggle the dome or select **Explore central campus** to inspect places. **Tree building**, **Master plan** and **Terrain** open their respective viewers. **Studies** opens the study directory. The **Eco Campus** wordmark returns home from any viewer, including standalone HTML files.

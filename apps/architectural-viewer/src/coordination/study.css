@@ -1,0 +1,207 @@
+.co-body .sp-tabs button {
+  padding: 0 5px;
+  min-width: 0;
+  font-size: 12px;
+}
+.co-body .sp-title svg {
+  width: 20px;
+}
+.co-body .sp-title button {
+  width: 36px;
+}
+.co-body .sp-gates button {
+  padding: 0 6px;
+}
+.co-body .sp-caption {
+  background: #f5f8f5eb;
+  margin: -6px -9px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  max-width: 51%;
+}
+.co-body .sp-caption strong {
+  font-size: var(--t16);
+  display: block;
+  line-height: 1.25;
+}
+.co-body .sp-metrics strong {
+  font-size: var(--t20);
+}
+.co-body .sp-board dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+  max-width: 57%;
+}
+.co-body .sp-tabs {
+  gap: 0;
+}
+.co-body .sp-board select {
+  width: 100%;
+}
+.co-body #spPanel button {
+  text-wrap: balance;
+}
+.co-body .sp-sub {
+  font-size: 13px;
+}
+.co-body #spCamera [data-cmd='layer'] {
+  background: transparent;
+  color: var(--green);
+  padding: 0 9px;
+}
+.co-body #spCamera button[data-cmd='layer'] svg {
+  display: block;
+}
+.co-body #spCamera [data-cmd='layer'][aria-pressed='false'] {
+  color: var(--amber);
+  background: rgb(from var(--amber) r g b / 5%);
+}
+.co-body #spCamera [data-cmd='layer']:hover {
+  background: rgb(from var(--green) r g b / 10%);
+}
+.co-body .sp-hit:focus-visible rect {
+  stroke: var(--amber);
+  stroke-width: 3px;
+}
+.co-nav,
+.co-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--green);
+  flex-wrap: wrap;
+}
+.co-links a {
+  padding: 9px 3px;
+  font-weight: 620;
+}
+.co-nav button {
+  width: 36px;
+  font-size: 17px;
+}
+.co-nav strong {
+  font-weight: 580;
+}
+#coRail {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  max-width: calc(100% - 116px);
+  display: block;
+  white-space: nowrap;
+}
+#coRail[hidden] {
+  display: none;
+}
+#coRail .co-nav {
+  flex-wrap: nowrap;
+}
+#coRail .sp-gates {
+  background: white;
+  padding: 0;
+}
+.co-chart {
+  height: 98px;
+  display: flex;
+  gap: 3px;
+}
+.co-chart .co-col {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 3px 2px 20px;
+  min-width: 0;
+}
+.co-col i {
+  display: block;
+  width: 38%;
+  background: #2c735e;
+  border-radius: 3px 3px 0 0;
+}
+.co-col i + i {
+  background: #bbc9c4;
+}
+.co-col small {
+  position: absolute;
+  bottom: 3px;
+  font: 11px Plex;
+}
+.co-col[aria-pressed='true'] {
+  background: #e6f0eb;
+}
+.co-body .sp-title h2 {
+  font-size: 22px;
+}
+@media (max-width: 950px) {
+  .co-body .sp-caption strong {
+    font-size: 13px;
+  }
+  .co-body .sp-caption {
+    max-width: 43%;
+  }
+  .co-body .sp-caption .sp-eyebrow {
+    font-size: 10px;
+  }
+  .co-body .sp-links a:first-child {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 630px) {
+  .co-body #viewer {
+    grid-template-columns: 100%;
+    grid-template-rows: 54% 46%;
+  }
+  .co-body #spStage {
+    grid-row: 1;
+  }
+  .co-body .sp-board {
+    grid-row: 2;
+    overflow-y: auto;
+    display: block;
+  }
+  .co-body #spPanel {
+    overflow: visible;
+  }
+  .co-body .sp-tabs {
+    z-index: 3;
+  }
+  .co-body .sp-title {
+    margin-bottom: 8px;
+  }
+  #coRail {
+    bottom: 9px;
+    max-width: calc(100% - 78px);
+  }
+  #coRail .co-nav {
+    font-size: 12px;
+  }
+  #coRail .sp-gates button {
+    padding: 0 9px;
+  }
+  .co-body .sp-caption {
+    max-width: 48%;
+    left: 18px;
+    top: 16px;
+  }
+  .co-body .sp-caption .sp-eyebrow {
+    font-size: 9px;
+  }
+}
+.co-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.co-body .co-links button {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--green);
+  background: #e9f0eb;
+  padding: 7px 10px;
+  border-radius: 8px;
+}

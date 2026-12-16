@@ -24,6 +24,7 @@
     "test:browser:systems": "npm run test:energy -w apps/architectural-viewer && npm run test:water -w apps/architectural-viewer && npm run test:lighting -w apps/architectural-viewer && npm run test:lighting-controls -w apps/architectural-viewer",
     "test:browser:site": "npm run test:landscape -w apps/architectural-viewer && npm run test:climate -w apps/architectural-viewer && npm run test:expansion -w apps/architectural-viewer && npm run test:terrain -w apps/architectural-viewer",
     "pack:local": "npm pack -w packages/eco-campus",
+    "study:destination": "node scripts/verification/destination.mjs",
     "test:package": "node scripts/verification/consumer.mjs",
     "release": "node scripts/release/offline.mjs",
     "example": "npm run build:package && vite examples/basic-scene",

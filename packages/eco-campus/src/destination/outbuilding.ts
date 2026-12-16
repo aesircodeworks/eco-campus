@@ -1,0 +1,196 @@
+import type { KitTools } from './model.js'
+import type { XYZ } from '../core/site.js'
+import type { Place } from './places.js'
+import { receiver } from '../systems/stormwater/index.js'
+type Tools = KitTools & {
+  round: (x: number, y: number, z: number, d: number, h: number, color?: number) => void
+  pane: (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => number
+  seat: (x: number, y: number, a: number) => void
+  plant: (x: number, y: number, k?: number) => void
+  table: (x: number, y: number, width: number, depth: number) => void
+}
+const chalk = 0xfdfcf8,
+  linen = 0xe3e5de,
+  ash = 0xcfc5b5,
+  metal = 0x95a8a4,
+  sage = 0xa0bca5
+export function outbuilding(
+  p: Place,
+  { box, round, pane, seat, plant, table }: Tools,
+  roof: boolean,
+  detail: boolean,
+  wet: boolean,
+) {
+  const [w, d] = p.size,
+    a = w / 2,
+    b = d / 2,
+    id = p.id,
+    home = id.startsWith('H'),
+    farm = id === 'F1' || id === 'F2'
+  const open = ['A2', 'B2', 'E1', 'W2'].includes(id)
+  const eave = home ? 3 : 4
+  box(linen, 0, 0, -0.09, w, d, 0.18)
+  if (!open) {
+    for (const s of [-1, 1]) {
+      for (let i = 0; i <= Math.ceil(w / 4); i++) {
+        const x = (i / Math.ceil(w / 4) - 0.5) * (w - 0.36)
+        if (
+          (farm && s < 0 && Math.abs(x) <= 11) ||
+          Math.abs(x) < 1.6 ||
+          Math.abs(x + p.center[0] - p.entry[0]) < 1.5 ||
+          (id === 'A1' && x > 21)
+        )
+          continue
+        box(chalk, x, s * (b - 0.18), eave / 2, 0.2, 0.2, eave)
+      }
+      for (let i = 1; i < Math.ceil(d / 4); i++) {
+        const y = (i / Math.ceil(d / 4) - 0.5) * (d - 0.36)
+        if (Math.abs(y) < 1.6 || (id === 'A1' && Math.abs(y + 2) < 2)) continue
+        box(chalk, s * (a - 0.18), y, eave / 2, 0.2, 0.2, eave)
+      }
+      box(chalk, 0, s * (b - 0.17), eave, w, 0.32, 0.28)
+      box(chalk, s * (a - 0.17), 0, eave, 0.32, d, 0.28)
+      if (roof) {
+        const h = eave + b * 0.075 + 0.18
+        box(
+          farm ? 0xc6d8d6 : chalk,
+          0,
+          (s * (b + 0.6)) / 2,
+          h,
+          w + 0.95,
+          (b + 0.64) * 1.011,
+          0.18,
+          0,
+          -s * 0.15,
+        )
+        box(wet ? 0x789ba0 : metal, 0, s * (b + 0.56), eave, w + 1, 0.14, 0.16)
+      }
+      if (home) {
+        for (const t of [-1, 1]) {
+          box(chalk, s * 5.9, t * 2.46, 1.48, 0.2, 4.92, 2.96)
+          box(chalk, s * 3.55, t * 4.9, 0.48, 4.8, 0.2, 0.96)
+          pane(
+            [s * 1.2, t * 4.9, 0.96],
+            [s * 5.9, t * 4.9, 0.96],
+            [s * 5.9, t * 4.9, 3],
+            [s * 1.2, t * 4.9, 3],
+          )
+        }
+        box(chalk, s * 1.38, 2.2, 1.4, 0.16, 5.5, 2.8)
+        box(chalk, s * 1.38, -3.45, 1.4, 0.16, 3, 2.8)
+        box(chalk, s * 3.6, -2.35, 1.4, 4.4, 0.16, 2.8)
+        box(ash, s * 4.6, 2.62, 0.24, 1.4, 2.35, 0.48)
+        box(chalk, s * 4.6, 2.62, 0.58, 1.35, 2.3, 0.2)
+        box(linen, s * 4.6, 3.35, 0.76, 1, 0.46, 0.16)
+        if (detail) {
+          table(s * 3.1, -0.3, 1.58, 0.66)
+          seat(s * 3.1, 0.68, Math.PI)
+          box(ash, s * 4.9, -1.84, 1, 0.98, 0.78, 2)
+        }
+      }
+    }
+    if (home) {
+      box(chalk, 0, 4.9, 1.42, 2.68, 0.2, 2.84)
+      box(chalk, -0.52, 1.8, 1.42, 1.6, 0.14, 2.84)
+      box(metal, 0, 4.18, 0.4, 1.9, 0.73, 0.8)
+      round(-0.6, 2.67, 0.23, 0.59, 0.46)
+    }
+  }
+  if (id === 'A2') {
+    for (const x of [0, 24]) {
+      box(chalk, x, 10, 0.015, 3, 14, 0.03)
+      for (let i = 0; i < 14; i++) box(metal, x, 3.5 + i, 0.04, 0.11, 0.6, 0.035)
+      for (const s of [-1, 1]) box(metal, x + 1.6 * s, 16, 0.06, 0.18, 2, 0.12)
+    }
+  } else if (id === 'A1') {
+    for (const s of [-1, 1]) {
+      box(ash, s * 5, 3, 0.5, 5, 1.4, 1)
+      box(chalk, s * 5, 3, 1.1, 5.3, 1.6, 0.2)
+      plant(s * 12, 5, 1.6)
+      for (let i = 0; i < 6; i++) seat(-21 + i * 2.4, s * 3, s === 1 ? Math.PI : 0)
+    }
+    for (let i = 0; i < 4; i++) box(metal, -24 + i * 2.6, 7, 0.84, 2.5, 2.1, 1.68)
+    box(chalk, 19, 0, 1.67, 0.2, d, 3.34)
+    for (let i = 0; i < 4; i++)
+      box(ash, 23 + (i % 2) * 2, 2 + Math.floor(i / 2) * 2, 0.8, 1.92, 1.9, 1.6)
+    if (roof) box(chalk, 24, -13, 3.8, 4.4, 6.3, 0.24)
+  } else if (id === 'B2') {
+    round(0, 3, 3.1, 0.16, 6.2, metal)
+    for (const s of [-1, 1]) {
+      round(s * 3, -3, 1, 0.14, 2, metal)
+      round(s * 3, -3, 2, 0.88, 0.55)
+      round(s * 3, -3, 2.29, 0.72, 0.03, metal)
+    }
+    box(metal, 0, 3, 6.21, 2, 0.09, 0.09)
+  } else if (id === 'B1') {
+    for (const s of [-1, 1])
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 7,
+          y = s * 5
+        table(x, y, 4, 1.46)
+        round(x + 1, y, 1.12, 0.8, 0.67)
+        if (detail) for (const u of [-1, 1]) seat(x + u, y - s * 1.44, s > 0 ? 0 : Math.PI)
+      }
+  } else if (id === 'V1') {
+    for (const s of [-1, 1])
+      for (let j = 0; j < 2; j++) {
+        const y = s * (3 + j * 3.5)
+        table(-1, y, 9, 1.3)
+        for (const t of [-1, 1])
+          for (let i = 0; i < 4; i++) seat(-4.2 + i * 2.13, y + t * 1.2, t === 1 ? Math.PI : 0)
+      }
+    for (const s of [-1, 1]) {
+      box(ash, 6.5, s * 4, 0.55, 1.2, 5, 1.1)
+      seat(-7.3, s * 2, Math.PI * 1.5)
+    }
+  } else if (farm) {
+    for (const x of [-10, -4, 4, 10]) {
+      box(ash, x, 0, 0.45, 4.5, 49, 0.9)
+      box(sage, x, 0, 0.94, 4.38, 48.9, 0.1)
+      for (const dx of [-1, 1]) {
+        box(metal, x + dx, 0, 1.03, 0.07, 49, 0.07)
+        if (detail) for (let j = -15; j <= 15; j++) round(x + dx, j * 1.56, 1.16, 1.2, 0.26, sage)
+      }
+    }
+  } else if (id === 'E1') {
+    for (let j = 0; j < 11; j++)
+      for (const s of [-1, 1]) {
+        const y = j === 0 ? -24 : -14.7 + (j - 1) * 4.4
+        box(metal, s * 8.2, y, 1.18, 14, 3.6, 0.15, 0, -0.16)
+        for (const t of [-1, 1]) box(chalk, s * 8.2 + t * 5, y, 0.58, 0.19, 0.24, 1.16)
+      }
+  } else if (id === 'W2') {
+    const { width, depth } = receiver
+    for (const s of [-1, 1]) {
+      box(chalk, 0, (s * depth) / 2, 0.44, width, 0.26, 0.88)
+      box(chalk, (s * width) / 2, 0, 0.44, 0.26, depth, 0.88)
+    }
+    box(0xa0babf, 0, 0, wet ? 0.65 : 0.17, width - 0.26, depth - 0.26, 0.16)
+  } else if (id === 'W1') {
+    for (const s of [-1, 1])
+      for (let j = 0; j < 3; j++) {
+        const x = [-10, -4, 7][j]
+        round(x, s * 6, 1.5, 5, 3)
+        round(x, s * 6, 3.01, 4.6, 0.08, metal)
+      }
+  } else if (!home) {
+    const n = Math.max(1, Math.floor((a - 1) / 3))
+    for (const s of [-1, 1])
+      for (const t of [-1, 1])
+        for (let j = 0; j < n; j++) {
+          const x = s * (2.55 + 3 * j),
+            y = t * b * 0.55
+          if (id === 'V2' && s === -1) {
+            box(ash, x, y, 0.32, 1.33, 2.36, 0.64)
+            box(chalk, x, y, 0.73, 1.3, 2.3, 0.18)
+          } else if (id === 'S2' || (id === 'F3' && s === -1)) table(x, y, 2.35, 1.34)
+          else {
+            const h = id === 'E2' || id === 'F3' ? 2.36 : 1.75
+            box(id === 'S1' ? ash : chalk, x, y, h / 2, 2.23, Math.min(3, b * 0.48), h)
+            if (detail)
+              for (let k = 1; k < 4; k++)
+                box(metal, x, y, (h * k) / 4, 2.31, Math.min(3, b * 0.48) + 0.05, 0.05)
+          }
+        }
+  }
+}

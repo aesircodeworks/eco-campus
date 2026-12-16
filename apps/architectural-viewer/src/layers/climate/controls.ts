@@ -431,7 +431,7 @@ export function climateUI(
     const d = el('cwSummary') as HTMLDetailsElement
     if (d.open) d.scrollIntoView({ block: 'nearest' })
   }
-  el('cwFold').onclick = () => fold(el('cwBody').hidden)
+  el('cwFold').onclick = () => fold(!!el('cwBody').hidden)
   el('cwReset').onclick = () => {
     setPlaying(false)
     run = defaultRun()

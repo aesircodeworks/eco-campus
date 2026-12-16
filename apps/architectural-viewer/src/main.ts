@@ -281,7 +281,7 @@ function run() {
     }
     draw()
   }
-  get('storeyToggle').onclick = () => showFloors(get('storeyBody').hidden)
+  get('storeyToggle').onclick = () => showFloors(!!get('storeyBody').hidden)
   const directory = get<HTMLSelectElement>('spaces')
   let supportOnly = false
   function filterSpaces(active: boolean) {
@@ -962,7 +962,7 @@ function run() {
     get('treeToggle').setAttribute('aria-expanded', String(open))
     get('treeBody').hidden = !open
   }
-  get('treeToggle').onclick = () => expandTree(get('treeBody').hidden)
+  get('treeToggle').onclick = () => expandTree(!!get('treeBody').hidden)
   get('studyTree').onclick = () => mode('tree')
   get('treeExterior').onclick = () => {
     model.envelope.state.tree = true
@@ -990,7 +990,7 @@ function run() {
     draw()
   }
   expand(!isSmall())
-  get('layersToggle').onclick = () => expand(get('layersContent').hidden)
+  get('layersToggle').onclick = () => expand(!!get('layersContent').hidden)
   get('iso').onclick = () => {
     route.close()
     if (nav.mode !== 'orbit') mode('orbit')

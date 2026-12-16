@@ -214,7 +214,7 @@ export function lightingUI(
   const ease = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
   b('lighting').onclick = () => show(!open)
   b('lightClose').onclick = () => show(false)
-  b('lightFold').onclick = () => fold(el('lightBody').hidden)
+  b('lightFold').onclick = () => fold(!!el('lightBody').hidden)
   b('playSun').onclick = () => {
     timer.play()
     refresh()

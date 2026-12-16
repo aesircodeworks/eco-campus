@@ -54,7 +54,7 @@ export function envelopeUI(
     el('envelopeToggle').setAttribute('aria-expanded', String(open))
     el('envelopeBody').hidden = !open
   }
-  el('envelopeToggle').onclick = () => expand(el('envelopeBody').hidden)
+  el('envelopeToggle').onclick = () => expand(!!el('envelopeBody').hidden)
   el('returnInside').onclick = actions.close
   const links = doors
     .filter((d) => !d.door.spec.floor)

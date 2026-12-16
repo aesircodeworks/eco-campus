@@ -78,7 +78,12 @@ export function firstState() {
   }
 }
 type State = ReturnType<typeof firstState>
-export function advanceWater(s: State, w: ReturnType<typeof weather>, closed: boolean) {
+export function advanceWater(
+  s: State,
+  w: Pick<ReturnType<typeof weather>, 'rate' | 'h'>,
+  closed: boolean,
+  pumps = { reuse: true, recovery: true },
+) {
   const mm = w.rate * dt,
     wet = mm > 0
   const c = collect(closed, mm, s.flush)
@@ -94,8 +99,9 @@ export function advanceWater(s: State, w: ReturnType<typeof weather>, closed: bo
   const scheduled = (w.h >= 6 && w.h < 6.5) || (w.h >= 19 && w.h < 19.5)
   const hold = wet || (!closed && s.dry < 12)
   const demand = scheduled && !hold ? dose * 2 * dt : 0
-  const reuse = Math.min(s.tank + captured, demand)
-  const returned = wet ? 0 : Math.min(s.vault, 1.5 * dt, capacity - s.tank - captured + reuse)
+  const reuse = pumps.reuse ? Math.min(s.tank + captured, demand) : 0
+  const returned =
+    wet || !pumps.recovery ? 0 : Math.min(s.vault, 1.5 * dt, capacity - s.tank - captured + reuse)
   const drained = !wet && s.vault - returned < 1e-7 ? Math.min(s.gallery, 1.5 * dt) : 0
   const tank = s.tank + captured - reuse + returned
   const gallery = s.gallery + held - drained

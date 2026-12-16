@@ -7,6 +7,7 @@ import { vertical } from './controls/vertical'
 import { frameUI } from './layers/structure/controls'
 import './styles/ui.css'
 import './styles/navigation.css'
+import { stormViewer } from './stormwater/viewer'
 import { electricalViewer } from './electrical/viewer'
 import { safetyViewer } from './safety/viewer'
 import { initialLight } from '@aesircodeworks/eco-campus/systems/lighting'
@@ -134,7 +135,7 @@ const templates = ['header', '#viewer', '#guide'].map((selector) => ({
 function restoreShell() {
   clearTimeout(timer)
   document.title = initialTitle
-  document.body.classList.remove('home', 'mp', 'sp-body', 'el-body')
+  document.body.classList.remove('home', 'mp', 'sp-body', 'el-body', 'sw-body')
   for (const { selector, node } of templates)
     document.querySelector(selector)!.replaceWith(node.cloneNode(true))
 }
@@ -1576,12 +1577,13 @@ function entry() {
   if (view) {
     if (
       Object.hasOwn(views, view) ||
-      ['terrain', 'expansion', 'safety', 'electrical'].includes(view)
+      ['terrain', 'expansion', 'safety', 'electrical', 'stormwater'].includes(view)
     )
       return view
     return 'home'
   }
   const file = document.body.dataset
+  if ('stormwater' in file) return 'stormwater'
   if ('electrical' in file) return 'electrical'
   if ('safety' in file) return 'safety'
   if ('terrain' in file) return 'terrain'
@@ -1600,7 +1602,8 @@ function mount(view: string, preview?: Campus) {
     if (view === 'home') {
       setupHeader(signal)
       dispose = home(canvas, viewer, overlay)
-    } else if (view === 'electrical') dispose = electricalViewer(canvas, viewer, overlay)
+    } else if (view === 'stormwater') dispose = stormViewer(canvas, viewer, overlay)
+    else if (view === 'electrical') dispose = electricalViewer(canvas, viewer, overlay)
     else if (view === 'safety') dispose = safetyViewer(canvas, viewer, overlay)
     else if (view === 'expansion' || view === 'terrain')
       dispose = explorer(canvas, viewer, overlay, view === 'terrain', signal)

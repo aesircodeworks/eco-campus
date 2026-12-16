@@ -391,6 +391,46 @@ export function waterModel(scene: T.Scene, model: Campus) {
     }
     tick(0)
   }
+  // Replay measured or synthetic time steps on the same collectors and cutaway.
+  function storm(
+    w: import('@aesircodeworks/eco-campus/systems/stormwater').StormFrame['water'],
+    closed: boolean,
+    plant: boolean,
+    elapsed: number,
+  ) {
+    time = elapsed
+    traces = []
+    tree.visible = atrium.visible = plinth.visible = !plant
+    dome.visible = !plant && closed
+    shellArrows.visible = dome.visible && w.runoff > 0
+    if (shellArrows.visible) traces.push(...shellFlow)
+    equipment.visible = true
+    updateLevel({ stored: w.vault, final: w.tank, retained: w.gallery })
+    for (const { frame } of floors) frame.visible = !plant
+    for (const { node, p, markers, trace } of plumbing) {
+      node.visible = plant
+        ? p.zone === undefined && !p.dome
+        : p.dome === undefined || p.dome === closed
+      const rates = {
+        rain: p.from === 'Screen' ? w.harvest : w.runoff,
+        supply: w.reuse,
+        flush: w.diverted,
+        spill: w.overflow,
+        bypass: w.buffered,
+        return: w.returned,
+        drain: w.drained,
+      }
+      markers.visible = node.visible && rates[p.kind] > 0
+      if (markers.visible) traces.push(trace)
+    }
+    for (const { circuits } of overlay)
+      for (const c of circuits) {
+        c.node.visible = !plant && !closed && !c.irrigation
+        c.markers.visible = c.node.visible && w.runoff > 0
+        if (c.markers.visible) traces.push(...c.traces)
+      }
+    tick(0)
+  }
   function update(view: WaterView, i: number, s: Scenario, b: Budget, play: boolean, cycles = 0) {
     traces = []
     const all = view === 'system',
@@ -441,6 +481,7 @@ export function waterModel(scene: T.Scene, model: Campus) {
   return {
     root,
     storage,
+    storm,
     update,
     tick,
     get moving() {

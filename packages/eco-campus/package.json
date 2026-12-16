@@ -32,6 +32,18 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
     },
+    "./destination": {
+      "types": "./dist/src/destination/index.d.ts",
+      "import": "./dist/src/destination/index.js"
+    },
+    "./coordination/geometry": {
+      "types": "./dist/src/coordination/geometry.d.ts",
+      "import": "./dist/src/coordination/geometry.js"
+    },
+    "./coordination": {
+      "types": "./dist/src/coordination/index.d.ts",
+      "import": "./dist/src/coordination/index.js"
+    },
     "./safety": {
       "types": "./dist/src/safety/index.d.ts",
       "import": "./dist/src/safety/index.js"

@@ -2,6 +2,10 @@
 
 [Installation, entry points and units](../../packages/eco-campus/README.md) · [Minimal Three.js scene](../../examples/basic-scene/main.js) · [Door and elevator example](../../examples/interactions/index.mjs) · [Climate example](../../examples/environmental-systems/index.mjs)
 
+## Expanded destination
+
+See [the package example](../../packages/eco-campus/README.md#destination-candidate-in-this-workspace) for `createDestination`, exterior routes, transfers and snapshots. The [handoff register](../P11.md) documents the relationship between the core and destination layers.
+
 ## Walk through the south entrance
 
 ```ts

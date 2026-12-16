@@ -1,0 +1,350 @@
+import type { Campus, CampusState } from '../index.js'
+import { route, type RouteOptions } from './network.js'
+import { allowed, aircraft, places, roles, type Role } from './places.js'
+export const devices = [
+  'D01.vents',
+  'F1.irrigation',
+  'F2.irrigation',
+  'E2.backup',
+  'W1.treatment',
+] as const
+type Device = (typeof devices)[number]
+type Reservation = { actor: string; place: string; role: Role; count: number }
+type Transfer = {
+  actor: string
+  kind: keyof typeof aircraft
+  phase: 'arrived' | 'departed'
+  destination: string
+  count: number
+}
+export type Snapshot = {
+  schema: 'EC-P11/1'
+  core: CampusState
+  devices: Record<Device, boolean>
+  reservations: Reservation[]
+  transfers: Transfer[]
+  wet: boolean
+}
+type Change = {
+  action: 'control' | 'reserve' | 'release' | 'arrive' | 'depart' | 'restore' | 'weather'
+  id: string
+}
+const validId = (id: string) =>
+  typeof id === 'string' &&
+  id.length > 0 &&
+  id.length <= 160 &&
+  id.trim() === id &&
+  id !== '__proto__'
+const quantity = (n: number) => Number.isSafeInteger(n) && n > 0
+function validTransfer(t: Transfer) {
+  return (
+    t &&
+    Object.keys(t).length === 5 &&
+    typeof t.kind === 'string' &&
+    validId(t.actor) &&
+    validId(t.destination) &&
+    Object.hasOwn(aircraft, t.kind) &&
+    ['arrived', 'departed'].includes(t.phase) &&
+    quantity(t.count) &&
+    t.count <= (t.kind === 'passenger' ? 12 : 1)
+  )
+}
+const entryGates = new Set(['E01', 'E08'])
+const rainClosures = new Set(['B05', 'B06'])
+export const closedInRain = (place: string) => rainClosures.has(place)
+const wetBlocks = [
+  ...[...rainClosures].flatMap((id) => [id, id + '.inside']),
+  'bowl',
+  'forum-ramp',
+  'forum-steps',
+]
+function validate(list: Reservation[], trips: Transfer[], wet: boolean) {
+  const actors = new Set<string>(),
+    loads = new Map<string, number>()
+  let visitors = 0,
+    cargo = 0
+  for (const t of trips) {
+    if (!validTransfer(t) || actors.has(t.actor)) return false
+    actors.add(t.actor)
+    if (t.phase === 'arrived' && t.kind === 'passenger') visitors += t.count
+    if (t.phase === 'arrived' && t.kind === 'cargo') cargo++
+  }
+  if (visitors > 12 || cargo > 1) return false
+  actors.clear()
+  for (const a of list) {
+    if (
+      !a ||
+      Object.keys(a).length !== 4 ||
+      typeof a.place !== 'string' ||
+      !validId(a.actor) ||
+      actors.has(a.actor) ||
+      !Object.hasOwn(places, a.place) ||
+      (wet && rainClosures.has(a.place)) ||
+      !roles.includes(a.role) ||
+      !quantity(a.count)
+    )
+      return false
+    const p = places[a.place],
+      total = (loads.get(p.id) ?? 0) + a.count
+    const trip = trips.find((t) => t.actor === a.actor)
+    if (
+      trip &&
+      (trip.phase !== 'arrived' ||
+        trip.count !== a.count ||
+        (trip.kind === 'cargo') !== (a.role === 'service'))
+    )
+      return false
+    if (!allowed(a.role, p.access) || total > p.capacity) return false
+    actors.add(a.actor)
+    loads.set(p.id, total)
+  }
+  return true
+}
+/** Lightweight destination state. The caller retains ownership of the supplied B01. */
+export function destinationSession(core: Campus) {
+  const listeners = new Set<(event: Change) => void>()
+  let disposed = false,
+    emitting = false,
+    restoring = false
+  function active() {
+    if (disposed) throw Error('Disposed destination session')
+  }
+  function ready() {
+    active()
+    if (emitting || restoring) throw Error('Cannot perform a reentrant destination change')
+  }
+  function emit(action: Change['action'], id: string) {
+    emitting = true
+    try {
+      for (const fn of [...listeners])
+        if (listeners.has(fn)) {
+          try {
+            fn({ action, id })
+          } catch (e) {
+            console.error('Destination listener failed', e)
+          }
+        }
+    } finally {
+      emitting = false
+    }
+    return true
+  }
+  let wet = false,
+    reservations: Reservation[] = [],
+    transfers: Transfer[] = []
+  let equipment: Snapshot['devices'] = {
+    'D01.vents': true,
+    'F1.irrigation': false,
+    'F2.irrigation': false,
+    'W1.treatment': true,
+    'E2.backup': true,
+  }
+  function snapshot(): Snapshot {
+    active()
+    return structuredClone({
+      schema: 'EC-P11/1',
+      core: core.getState(),
+      devices: equipment,
+      reservations,
+      transfers,
+      wet,
+    })
+  }
+  function restore(input: Snapshot) {
+    ready()
+    let s: Snapshot
+    try {
+      s = structuredClone(input)
+    } catch {
+      throw RangeError('Invalid destination snapshot')
+    }
+    if (
+      !s ||
+      s.schema !== 'EC-P11/1' ||
+      typeof s.wet !== 'boolean' ||
+      !s.devices ||
+      Object.keys(s.devices).length !== devices.length ||
+      devices.some((d) => typeof s.devices[d] !== 'boolean') ||
+      (s.wet && s.devices['D01.vents']) ||
+      !Array.isArray(s.reservations) ||
+      !Array.isArray(s.transfers) ||
+      !validate(s.reservations, s.transfers, s.wet)
+    )
+      throw RangeError('Invalid destination snapshot')
+    // Core validates before committing. Stage the companion fields so
+    // observers of the new core see the same revision of the destination.
+    const previous = { equipment, wet, reservations, transfers }
+    restoring = true
+    try {
+      equipment = s.devices
+      wet = s.wet
+      reservations = s.reservations
+      transfers = s.transfers
+      core.restoreState(s.core)
+    } catch (error) {
+      ;({ equipment, wet, reservations, transfers } = previous)
+      throw error
+    } finally {
+      restoring = false
+    }
+    emit('restore', 'EC-P11')
+  }
+  function reserve(actor: string, place: string, role: Role, count = 1) {
+    ready()
+    const next = [...reservations, { actor, place, role, count }]
+    if (!validate(next, transfers, wet)) return false
+    reservations = next
+    return emit('reserve', actor)
+  }
+  function release(actor: string) {
+    ready()
+    if (!reservations.some((r) => r.actor === actor)) return false
+    reservations = reservations.filter((r) => r.actor !== actor)
+    return emit('release', actor)
+  }
+  function transfer(
+    action: 'arrive' | 'depart',
+    actor: string,
+    kind: Transfer['kind'],
+    destination: string,
+    count = 1,
+  ) {
+    ready()
+    const old = transfers.find((t) => t.actor === actor)
+    if ((action !== 'arrive' && action !== 'depart') || reservations.some((r) => r.actor === actor))
+      return false
+    if (
+      (action === 'depart' &&
+        (!old ||
+          old.phase !== 'arrived' ||
+          old.kind !== kind ||
+          old.count !== count ||
+          old.destination !== destination)) ||
+      (action === 'arrive' && old?.phase === 'arrived')
+    )
+      return false
+    const next: Transfer[] = [
+      ...transfers.filter((t) => t.actor !== actor),
+      { actor, kind, phase: action === 'arrive' ? 'arrived' : 'departed', destination, count },
+    ]
+    if (!validate(reservations, next, wet)) return false
+    transfers = next
+    return emit(action, actor)
+  }
+  function control(device: Device, on: boolean, role: Role) {
+    ready()
+    if (
+      role !== 'service' ||
+      !devices.includes(device) ||
+      typeof on !== 'boolean' ||
+      (wet && device === 'D01.vents' && on)
+    )
+      return false
+    equipment[device] = on
+    return emit('control', device)
+  }
+  function weather(raining: boolean) {
+    ready()
+    if (typeof raining !== 'boolean') return false
+    wet = raining
+    if (wet) {
+      const closing = equipment['D01.vents']
+      equipment['D01.vents'] = false
+      // Apply all closures before notifying listeners so every snapshot can be restored.
+      const released = reservations.filter((r) => rainClosures.has(r.place))
+      reservations = reservations.filter((r) => !rainClosures.has(r.place))
+      if (closing) emit('control', 'D01.vents')
+      for (const r of released) emit('release', r.actor)
+    }
+    return emit('weather', wet ? 'rain' : 'dry')
+  }
+  function travel(from: string, to: string, options: RouteOptions = {}) {
+    active()
+    const blocked = [...(options.blocked ?? [])]
+    if (wet) blocked.push(...wetBlocks)
+    for (const k of entryGates) if (core.doors.get(k)?.state !== 'Open') blocked.push(k)
+    return route(from, to, { ...options, blocked })
+  }
+  const portals = new Map(core.physics.portals.map((p) => [p.id, p]))
+  let mesh: ReturnType<Campus['navigation']['build']> | undefined
+  function interior(from: string, to: string, stepFree = false) {
+    active()
+    mesh ??= core.navigation.build()
+    const links = mesh.available({ stepFree })
+    // A region identifies a walkable area. The two exterior thresholds
+    // need distinct approach nodes because they share that same area.
+    type Node = number | string
+    const edges = new Map<Node, { next: Node; id: string }[]>()
+    const graph = mesh.polygons
+    const targets = new Map<string, Set<Node>>()
+    function target(id: string, region: Node) {
+      if (!targets.has(id)) targets.set(id, new Set())
+      targets.get(id)!.add(region)
+    }
+    for (const l of links) {
+      const u = graph[l.from],
+        v = graph[l.to]
+      let start: Node = u.region,
+        end: Node = v.region
+      if (l.kind === 'door') {
+        // The portal's positive local Y points inside. Select the outside
+        // approach even if the bidirectional transition is stored in reverse.
+        const portal = portals.get(l.id)
+        if (portal) {
+          const inward =
+            (l.exit.y - l.entry.y) * Math.cos(portal.yaw) -
+            (l.exit.x - l.entry.x) * Math.sin(portal.yaw)
+          if (entryGates.has(l.id)) {
+            if (inward > 0) start = l.id
+            else end = l.id
+          }
+          target(l.id, inward > 0 ? start : end)
+        }
+      }
+      if (l.kind === 'elevator' || l.kind === 'stairs') {
+        target(u.floor, u.region)
+        target(v.floor, v.region)
+      }
+      for (const [a, b] of [
+        [start, end],
+        [end, start],
+      ]) {
+        if (!edges.has(a)) edges.set(a, [])
+        edges.get(a)!.push({ next: b, id: l.id })
+      }
+    }
+    const start = targets.get(from),
+      end = targets.get(to)
+    if (start === undefined || end === undefined) return null
+    const seen = new Map<Node, string[]>()
+    for (const region of start) seen.set(region, [])
+    for (const [here, hops] of seen) {
+      if (end.has(here)) return hops
+      for (const e of edges.get(here) ?? [])
+        if (!seen.has(e.next)) seen.set(e.next, [...hops, e.id])
+    }
+    return null
+  }
+  return {
+    core,
+    snapshot,
+    restore,
+    control,
+    weather,
+    reserve,
+    release,
+    transfer,
+    travel,
+    interior,
+    on(fn: (e: Change) => void) {
+      ready()
+      listeners.add(fn)
+      return () => listeners.delete(fn)
+    },
+    dispose() {
+      disposed = true
+      listeners.clear()
+      mesh = undefined
+    },
+  }
+}

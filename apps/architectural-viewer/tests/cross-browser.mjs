@@ -267,6 +267,87 @@ try {
     await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
     assert.deepEqual(errors, [])
     console.log(engine, 'stormwater, pump loss, transfer, playback, mobile and navigation passed')
+    const choose = (key) => page.locator('[data-cmd="' + key + '"]').click()
+    const detail = () => page.textContent('#spPanel')
+    await open('P03.15.html', 'coordination')
+    await page.locator('#spHud [data-cmd="study=east"][role="button"]').press('Enter')
+    assert.equal(await page.inputValue('#study'), 'east')
+    await choose('tab:routes')
+    assert.match(await detail(), /Frame contacts0Service pairs0/)
+    await choose('variant=baseline')
+    assert.match(await detail(), /Frame contacts14Service pairs55/)
+    await page.selectOption('#focus', '2')
+    await choose('scope=detail')
+    assert.equal(await page.inputValue('#focus'), '2')
+    await choose('variant=refined')
+    assert.equal(await page.inputValue('#focus'), '2')
+    await choose('tab:use')
+    await choose('plan')
+    await choose('tab:year')
+    assert.match(await detail(), /132\.8 MWh/)
+    assert.match(await page.getAttribute('[data-cmd="month=0"]', 'aria-label'), /^January/)
+    await choose('tab:review')
+    assert.match(await page.textContent('#coRef'), /P03\.18/)
+    const [review] = await Promise.all([page.waitForEvent('download'), choose('csv')])
+    assert.equal(review.suggestedFilename(), 'EC-P03.18-Review.csv')
+    await open('P11.html', 'handoff')
+    assert.match(await detail(), /189\.34 m/)
+    await choose('save')
+    await choose('gate=closed')
+    assert.match(await detail(), /Blocked/)
+    await choose('restore')
+    assert.match(await detail(), /189\.34 m/)
+    await choose('tab:places')
+    await page.selectOption('#building', 'B06')
+    await choose('weather=wet')
+    for (const id of ['B06', 'B05']) {
+      await page.selectOption('#building', id)
+      assert.match(await detail(), /Closed during rain/)
+      assert.match(await detail(), /AccessClosed/)
+      await page.locator('#spHud text').filter({ hasText: 'Entry closed' }).first().waitFor()
+    }
+    await choose('tab:handoff')
+    for (const id of ['B05', 'B06']) {
+      await page.selectOption('#to', id)
+      assert.match(await detail(), /Blocked/)
+    }
+    await page.selectOption('#to', 'E01')
+    assert.match(await detail(), /189\.34 m/)
+    await choose('tab:journey')
+    await page.selectOption('#itinerary', 'stage')
+    assert.match(await detail(), /Blocked/)
+    await choose('weather=dry')
+    assert.match(await detail(), /forum-ramp/)
+    await choose('direction=back')
+    await choose('next')
+    await choose('tab:handoff')
+    assert.match(await page.textContent('.co-nav strong'), /^0 m /)
+    await page.selectOption('#to', 'B06')
+    assert.match(await detail(), /134\.79 m/)
+    await choose('tab:resources')
+    assert.match(await detail(), /80\.3 MWh/)
+    await page.setViewportSize({ width: 390, height: 844 })
+    const layer = page.locator('#spCamera [data-cmd="layer"]')
+    for (const on of ['false', 'true']) {
+      await layer.click()
+      assert.equal(await layer.getAttribute('aria-pressed'), on)
+      assert.ok(await layer.locator('svg').isVisible())
+    }
+    await choose('system=water')
+    await choose('tab:places')
+    assert.ok(
+      await page.evaluate(() =>
+        ['#viewer', '.sp-board', '#spPanel', '#spStage'].every((id) => {
+          const el = document.querySelector(id)
+          return el.scrollWidth <= el.clientWidth + 1
+        }),
+      ),
+    )
+    assert.deepEqual(errors, [])
+    console.log(
+      engine,
+      'coordination, annual replay, destination, rain closure, snapshot and mobile passed',
+    )
   } catch (error) {
     console.error(engine, page.url(), errors)
     await mkdir('test-results', { recursive: true })

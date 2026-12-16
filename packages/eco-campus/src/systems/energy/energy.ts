@@ -116,9 +116,23 @@ export function ventPair(i: number, bearing: number) {
   return [byWind[0], byWind.at(-1)!]
 }
 // The independent Energy study retains its original one-hour baseline.
-export type ThermalStep = { sunFactor: number; initial: number[]; dt: number; lamps: number }
+export type ThermalStep = {
+  sun?: ReturnType<typeof solar>
+  sunFactor: number
+  initial: number[]
+  dt: number
+  lamps: number
+}
+export function intakeTemperature(
+  temperature: number,
+  closed: boolean,
+  sz: number,
+  exposureFactor: number,
+) {
+  return temperature + (closed ? 4 : 1) * Math.max(0, sz) * exposureFactor
+}
 export function hourResult(s: Energy, h: number, step?: ThermalStep) {
-  const sun = solar(h, s.season)
+  const sun = step?.sun ?? solar(h, s.season)
   const [sx, sy, sz] = sun.direction
   const exposureFactor = step?.sunFactor ?? 1
   const beam = sz > 0 ? 0.92 * Math.sqrt(sz) * exposureFactor : 0
@@ -130,7 +144,7 @@ export function hourResult(s: Energy, h: number, step?: ThermalStep) {
     : 0
   const busy = h >= 8 && h < 19
   const speed = s.speed * (s.closed ? 0.13 : 0.8)
-  const outside = s.temperature + (s.closed ? 4 : 1) * Math.max(0, sz) * exposureFactor
+  const outside = intakeTemperature(s.temperature, s.closed, sz, exposureFactor)
   const floors = branches.map(({ area, bays, vents, i }) => {
     const open = (vents.reduce((v, b) => v + b.w, 0) * 1.04 * 0.52 * s.vents) / 100
     const exposure = (b: Bay) => b.nx * Math.sin(s.bearing * rad) + b.ny * Math.cos(s.bearing * rad)

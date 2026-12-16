@@ -555,3 +555,15 @@ body.mp {
     gap: 4px;
   }
 }
+
+#mp-pins .mp-long {
+  display: none;
+}
+@media (min-width: 521px) and (min-height: 541px) {
+  #mp-pins .mp-long {
+    display: inline;
+  }
+  #mp-pins .mp-short {
+    display: none;
+  }
+}

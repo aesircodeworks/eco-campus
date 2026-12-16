@@ -1,8 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-import { viteSingleFile } from 'vite-plugin-singlefile'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
@@ -25,10 +24,12 @@ function license(name: string) {
 }
 const packages = [
   'three',
-  'lucide',
   'lucide-react',
   'react',
   'react-dom',
+  'react-router',
+  'cookie',
+  'set-cookie-parser',
   'scheduler',
   'tailwindcss',
   'tailwind-merge',
@@ -58,69 +59,46 @@ const notices = [
   ...packages.map((name) => name + '\n' + license(name)),
 ].join('\n')
 export default defineConfig({
-  base: './',
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     dedupe: ['three', 'react', 'react-dom'],
   },
   plugins: [
     tailwindcss(),
-    viteSingleFile(),
     {
       name: 'include-distribution-notices',
-      // The portable entries retain all of the original deep links.
-      writeBundle(options) {
-        if (!options.dir) return
-        const html = readFileSync(join(options.dir, 'index.html'), 'utf8')
-        for (const [name, mode] of Object.entries({
-          'P03.15': 'coordination',
-          'P03.16': 'occupancy',
-          'P03.17': 'annual',
-          'P03.18': 'building-review',
-          P10: 'campus-review',
-          P11: 'handoff',
-        })) {
-          writeFileSync(
-            join(options.dir, name + '.html'),
-            html.replace('<body>', '<body data-study="' + mode + '">'),
-          )
-        }
-        writeFileSync(
-          join(options.dir, 'P03.14.html'),
-          html.replace('<body>', '<body data-stormwater>'),
-        )
-        writeFileSync(
-          join(options.dir, 'P03.13.html'),
-          html.replace('<body>', '<body data-electrical>'),
-        )
-        writeFileSync(
-          join(options.dir, 'P03.12.html'),
-          html.replace('<body>', '<body data-safety>'),
-        )
-        writeFileSync(
-          join(options.dir, 'MP-X02.html'),
-          html.replace('<body>', '<body data-terrain>'),
-        )
-        writeFileSync(
-          join(options.dir, 'MP-X01.html'),
-          html.replace('<body>', '<body data-master-plan>'),
-        )
+      configureServer(server) {
+        server.middlewares.use('/notices.txt', (_request, response) => {
+          response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+          response.end(notices)
+        })
       },
-      transformIndexHtml(html) {
-        return html.replace(
-          '</body>',
-          '<script type="text/plain" id="third-party-licenses">' + notices + '</script></body>',
-        )
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'notices.txt', source: notices })
       },
     },
   ],
   build: {
     target: 'es2022',
-    outDir: 'dist',
-    reportCompressedSize: false,
+    assetsInlineLimit: 0,
     rolldownOptions: {
+      // Cache the shared libraries independently of changes to individual studies.
+      output: {
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: 'three-core', test: /[\\/]three[\\/]build[\\/]three\.core\.js/ },
+            { name: 'three', test: /[\\/]three[\\/]build[\\/]three\.module\.js/ },
+            {
+              name: 'react',
+              test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler|react-router)[\\/]/,
+            },
+            { name: 'icons', test: /[\\/]lucide-react[\\/]/ },
+          ],
+        },
+      },
       onwarn(warning, warn) {
-        // The offline viewer has no server-side React bundle.
+        // Client-only bundles don't need React server component directives.
         if (warning.code === 'MODULE_LEVEL_DIRECTIVE' && warning.message.includes('"use client"'))
           return
         warn(warning)

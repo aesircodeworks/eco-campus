@@ -1,8 +1,7 @@
+import { ViewLink } from '@/components/ViewLink'
 import type { Mode } from '@aesircodeworks/eco-campus/core'
 import { ViewSelector } from './ViewSelector'
 import { useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
-import { flushSync } from 'react-dom'
 import {
   ArrowLeft,
   Building2,
@@ -81,7 +80,7 @@ const revisions: Record<string, string> = {
   coordination: 'B01',
   'campus-review': 'P11',
 }
-const nameOf = (view: string) => destinations[view]?.[0] ?? cameras[view]
+export const nameOf = (view: string) => destinations[view]?.[0] ?? cameras[view]
 
 function RelatedViews({ view }: { view: string }) {
   return (
@@ -90,10 +89,10 @@ function RelatedViews({ view }: { view: string }) {
         const [label, Icon] = destinations[key]
         return (
           <Button asChild key={key} variant="ghost" className="text-primary">
-            <a href={'#' + key}>
+            <ViewLink view={key}>
               <Icon aria-hidden="true" />
               {label}
-            </a>
+            </ViewLink>
           </Button>
         )
       })}
@@ -103,8 +102,8 @@ function RelatedViews({ view }: { view: string }) {
 
 function Brand({ view }: { view: string }) {
   return (
-    <a
-      href="#home"
+    <ViewLink
+      view="home"
       className="identity"
       aria-label="Eco Campus home"
       aria-current={view === 'home' ? 'page' : undefined}
@@ -131,7 +130,7 @@ function Brand({ view }: { view: string }) {
         )}
       </div>
       {view !== 'home' && <span className="revision">{revisions[view] ?? 'P03.11'}</span>}
-    </a>
+    </ViewLink>
   )
 }
 
@@ -159,10 +158,10 @@ function DestinationGroup({
                 variant={active ? 'default' : 'ghost'}
                 className="justify-start px-2 text-[13px] min-[380px]:px-3 min-[380px]:text-[14px]"
               >
-                <a id={key} href={'#' + key} aria-current={active ? 'page' : undefined}>
+                <ViewLink id={key} view={key} aria-current={active ? 'page' : undefined}>
                   <Icon aria-hidden="true" />
                   {name}
-                </a>
+                </ViewLink>
               </Button>
             </SheetClose>
           )
@@ -204,10 +203,11 @@ function Fullscreen({ compact }: { compact: boolean }) {
   )
 }
 
-type HeaderActions = { onExit: () => void; onMode: (mode: Mode) => void }
-function ViewerHeader({
+type HeaderActions = { onCapture: () => void; onExit: () => void; onMode: (mode: Mode) => void }
+export function ViewerHeader({
   view,
   mode,
+  onCapture,
   onExit,
   onMode,
 }: HeaderActions & { view: string; mode?: Mode }) {
@@ -248,6 +248,7 @@ function ViewerHeader({
           {(building || site) && (
             <Button
               id={capture}
+              onClick={onCapture}
               variant="ghost"
               size="icon"
               aria-label="Capture image"
@@ -275,7 +276,7 @@ function ViewerHeader({
           <div className="mobile-tools">
             {(building || site) && (
               <SheetClose asChild>
-                <Button variant="ghost" onClick={() => document.getElementById(capture)?.click()}>
+                <Button variant="ghost" onClick={onCapture}>
                   <Camera />
                   Save image
                 </Button>
@@ -287,21 +288,4 @@ function ViewerHeader({
       </div>
     </>
   )
-}
-
-export function mountHeader(view: string, actions: HeaderActions) {
-  const header = document.querySelector('header')!
-  const root = createRoot(header)
-  let page: string | undefined
-  let selected: Mode | undefined
-  function update(next: string, mode?: Mode) {
-    if (page === next && selected === mode) return
-    page = next
-    selected = mode
-    document.title = 'Eco Campus · ' + nameOf(next)
-    header.dataset.page = next
-    flushSync(() => root.render(<ViewerHeader view={next} mode={mode} {...actions} />))
-  }
-  update(view)
-  return { update, dispose: () => root.unmount() }
 }

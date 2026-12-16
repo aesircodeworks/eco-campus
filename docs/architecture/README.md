@@ -19,7 +19,7 @@ The site data uses metres and keeps the central tree at (0, 0, 0). Only the root
 
 ## Viewer ownership
 
-The app constructs the renderer and canvas, installs controls, selects cameras, advances playback, and renders study overlays. Its layer folders correspond to Structure, Envelope, Landscape, Lighting, Water, Energy and Climate. The services panel uses the package's plumbing and ventilation filters. Navigation and stair or elevator tours are viewer concerns. Only the viewer loads Lucide, fonts, CSS and Vite's single-file plugin.
+The app constructs the renderer and canvas, installs controls, selects cameras, advances playback, and renders study overlays. Its layer folders correspond to Structure, Envelope, Landscape, Lighting, Water, Energy and Climate. The services panel uses the package's plumbing and ventilation filters. Navigation and stair or elevator tours are viewer concerns. React Router connects all destinations to one React root. The viewer owns the shared shadcn/ui controls, Tailwind styles, Lucide icons and fonts.
 
 ## Development rule
 

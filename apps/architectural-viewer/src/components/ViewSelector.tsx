@@ -1,3 +1,4 @@
+import { useControl } from './Controls'
 import { viewIds, type Mode } from '@aesircodeworks/eco-campus/core'
 import {
   ArrowUpDown,
@@ -44,6 +45,10 @@ export function ViewSelector({
   onMode: (mode: Mode) => void
 }) {
   const map = view === 'terrain' || view === 'expansion'
+  const orbit = useControl('mp-orbit'),
+    plan = useControl('mp-plan'),
+    walk = useControl('mp-walk')
+  const siteState: Partial<Record<Mode, typeof orbit>> = { orbit, plan, walk }
   const frame = view === 'structure'
   const options = map ? (view === 'terrain' ? terrain : site) : frame ? structure : building
   const prefix = map ? 'mp' : frame ? 'frame' : 'mode'
@@ -60,8 +65,8 @@ export function ViewSelector({
           id={prefix + '-' + id}
           aria-label={name ?? label}
           title={label}
-          aria-pressed={map ? undefined : mode === id}
-          onClick={map ? undefined : () => onMode(id)}
+          aria-pressed={map ? siteState[id]?.pressed : mode === id}
+          onClick={map ? siteState[id]?.onClick : () => onMode(id)}
         >
           <Icon aria-hidden="true" />
           <span>{label}</span>

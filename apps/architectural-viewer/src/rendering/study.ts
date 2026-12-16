@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createCampus } from '@aesircodeworks/eco-campus'
 import { plates, type Point, type XYZ } from '@aesircodeworks/eco-campus/core'
+import { labelLayout, type Bounds } from './labels'
 import { studio } from './studio'
 import { floorTransition } from '../camera/floorTransition'
 
@@ -12,6 +13,7 @@ export type Projection = {
   heading: number
   camera: T.OrthographicCamera
   project: (p: XYZ) => Point
+  placeLabel: ReturnType<typeof labelLayout>
 }
 
 // Both building studies use the same cutaway, floor transition and orbit pivot.
@@ -119,6 +121,24 @@ export function studyCamera(
     camera.updateProjectionMatrix()
     dirty = true
   }
+  // Read the React toolbars on layout changes, outside the animation loop.
+  const tools = stage.querySelectorAll<HTMLElement>('.sp-float, .sp-caption, #spLegend')
+  let bounds: Bounds[] = []
+  const toolObserver = new ResizeObserver(() => {
+    const origin = stage.getBoundingClientRect()
+    bounds = Array.from(tools)
+      .map((element) => element.getBoundingClientRect())
+      .filter((rect) => rect.width && rect.height)
+      .map((rect) => ({
+        left: rect.left - origin.left,
+        right: rect.right - origin.left,
+        top: rect.top - origin.top,
+        bottom: rect.bottom - origin.top,
+      }))
+    dirty = true
+  })
+  toolObserver.observe(stage)
+  tools.forEach((element) => toolObserver.observe(element))
   const observer = new ResizeObserver(resize)
   observer.observe(stage)
   resize()
@@ -133,7 +153,15 @@ export function studyCamera(
       const q = position([x, y], z).project(camera)
       return [((1 + q.x) * w) / 2, ((1 - q.y) * h) / 2]
     }
-    draw({ camera, plan, heading: controls.getAzimuthalAngle(), project, w, h })
+    draw({
+      camera,
+      plan,
+      heading: controls.getAzimuthalAngle(),
+      project,
+      w,
+      h,
+      placeLabel: labelLayout(w, h, bounds),
+    })
     transition.play()
     canvas.dataset.ready = 'true'
   }
@@ -161,6 +189,7 @@ export function studyCamera(
     dispose() {
       cancelAnimationFrame(pending)
       observer.disconnect()
+      toolObserver.disconnect()
       transition.dispose()
       controls.dispose()
       model.dispose()

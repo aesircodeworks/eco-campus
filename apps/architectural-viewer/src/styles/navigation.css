@@ -1,7 +1,7 @@
-/* Leave the legacy scene styles intact. Only scan the React components. */
+/* Keep Three.js canvas and projection rules independent of Tailwind preflight. */
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' source(none) important;
-@source '../components';
+@source '../**/*.tsx';
 @theme inline {
   --color-primary: var(--green);
   --color-primary-foreground: var(--paper);

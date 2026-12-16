@@ -1096,22 +1096,9 @@ h2 {
   width: 256px;
 }
 #frameToggle {
-  width: 100%;
   height: 46px;
   gap: var(--s8);
   padding: 0 var(--s16);
-  font-size: var(--t16);
-  font-weight: 660;
-}
-#frameToggle svg:last-child {
-  margin-left: auto;
-  width: 16px;
-}
-#frameToggle[aria-expanded='false'] svg:last-child {
-  transform: rotate(180deg);
-}
-#frameBody {
-  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 #frameFamilies {
   padding: var(--s8) var(--s8) var(--s4);
@@ -1650,22 +1637,9 @@ h2 {
   width: 256px;
 }
 :is(#envelopeToggle, #treeToggle, #deckToggle) {
-  width: 100%;
   padding: 0 var(--s16);
   height: 49px;
-  font-size: var(--t16);
-  font-weight: 660;
   gap: var(--s12);
-}
-:is(#envelopeToggle, #treeToggle, #deckToggle) svg:last-child {
-  margin-left: auto;
-  width: 16px;
-}
-:is(#envelopeToggle, #treeToggle, #deckToggle)[aria-expanded='false'] svg:last-child {
-  transform: rotate(180deg);
-}
-:is(#envelopeBody, #treeBody, #deckBody) {
-  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 .skinViews,
 .doorButtons {

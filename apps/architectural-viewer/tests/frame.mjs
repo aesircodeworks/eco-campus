@@ -1,12 +1,12 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 const output = resolve('test-results')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...chromeOptions,
   headless: true,
   args: [
     '--disable-gpu-compositing',
@@ -15,6 +15,7 @@ const browser = await chromium.launch({
   ],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(6000)
   const errors = []
@@ -28,9 +29,7 @@ try {
       errors.push(msg.text())
     }
   })
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('disabled'))
   })
@@ -46,7 +45,7 @@ try {
     await page.waitForTimeout(820)
     await page.waitForFunction(() => !document.querySelector('.previous-floor'))
   }
-  await page.goto(pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href + '#structure')
+  await page.goto(baseURL + '/structure')
   await el('loading').waitFor({ state: 'hidden', timeout: 20000 })
   await snap('assembly')
   assert.equal(await page.getAttribute('header', 'data-page'), 'structure')
@@ -129,7 +128,7 @@ try {
     assert(clear, 'Header overlap at ' + width)
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  assert.equal(new URL(page.url()).hash, '#interior')
+  assert.equal(new URL(page.url()).pathname, '/interior')
   await click('studies')
   await click('structure')
   await page.waitForSelector('header[data-page="structure"]')
@@ -145,7 +144,7 @@ try {
   await snap('mobile-frame')
   await active('floor-RF')
   assert.deepEqual(errors, [])
-  console.log('PASS · Structure, floors, filters, member inspection, offline export, modes and phone')
+  console.log('PASS · Structure, floors, filters, member inspection, export, modes and phone')
 } finally {
   await browser.close()
 }

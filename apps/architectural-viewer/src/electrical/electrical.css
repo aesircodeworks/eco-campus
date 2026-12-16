@@ -1,26 +1,26 @@
 .el-body .sp-tabs button {
-  padding: 0 5px;
-  font-size: 12px;
+  padding: 0 var(--s4);
+  font-size: var(--t12);
 }
 .el-body .sp-tabs button svg {
   width: 14px;
 }
 #elState {
-  font: 11px Plex;
+  font: var(--t11) Plex;
   letter-spacing: 0.2px;
-  color: #15523c;
-  background: #e7f3ea;
-  padding: 6px 10px;
-  border-radius: 14px;
+  color: var(--green);
+  background: rgb(from var(--green) r g b / 5%);
+  padding: var(--s8) var(--s12);
+  border-radius: var(--s16);
 }
 #elState[data-state='Backup'] {
-  background: #fcf2de;
-  color: #935213;
+  background: rgb(from var(--green) r g b / 5%);
+  color: var(--amber);
 }
 #elState[data-state='Depleted'],
 .el-warning {
-  background: #ffede8;
-  color: #933326;
+  background: rgb(from var(--amber) r g b / 5%);
+  color: var(--amber);
 }
 .el-body .el-slider label,
 .el-energy,
@@ -28,7 +28,7 @@
 .el-chart div,
 .el-warning {
   display: flex;
-  gap: 8px;
+  gap: var(--s8);
   align-items: center;
   justify-content: space-between;
 }
@@ -37,27 +37,27 @@
   justify-content: space-between;
 }
 .el-slider output {
-  font: 13px Plex;
-  color: #135f47;
+  font: var(--t14) Plex;
+  color: var(--green);
 }
 .el-slider input {
   width: 100%;
-  accent-color: #17604b;
+  accent-color: var(--green);
   cursor: pointer;
   display: block;
 }
 .el-trace {
-  background: #eef4f0;
-  border-radius: 9px;
-  padding: 12px 10px;
-  gap: 3px;
-  font: 11px Plex;
-  color: #154433;
+  background: rgb(from var(--ink) r g b / 5%);
+  border-radius: var(--s8);
+  padding: var(--s12) var(--s12);
+  gap: var(--s4);
+  font: var(--t11) Plex;
+  color: var(--green);
 }
 .el-trace span + span:before {
   content: '→';
-  margin-right: 9px;
-  color: #5b786b;
+  margin-right: var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .el-body .sp-board dd {
   max-width: 59%;
@@ -65,41 +65,41 @@
   line-height: 1.4;
 }
 .el-body .sp-board dt {
-  font-size: 12px;
+  font-size: var(--t12);
 }
 .el-body .sp-board button[data-do='trip'] {
   width: 100%;
-  background: #fff;
-  border: 1px solid #c7d6cd;
-  color: #244e40;
+  background: var(--paper);
+  border: 1px solid rgb(from var(--ink) r g b / 22%);
+  color: var(--green);
 }
 .el-body .sp-board button[data-do='trip']:hover {
-  background: #eaf3ee;
+  background: rgb(from var(--ink) r g b / 5%);
 }
 .el-warning {
-  padding: 3px 9px 3px 12px;
-  border-radius: 8px;
-  font-size: 12px;
+  padding: var(--s4) var(--s8) var(--s4) var(--s12);
+  border-radius: var(--s8);
+  font-size: var(--t12);
 }
 .el-warning button {
   text-decoration: underline;
-  padding: 0 5px;
+  padding: 0 var(--s4);
 }
 .el-energy meter {
   flex: 1;
-  accent-color: #1d674b;
+  accent-color: var(--green);
   min-width: 0;
 }
 .el-energy svg {
   width: 20px;
 }
 .el-energy {
-  font: 12px Plex;
-  color: #12533f;
+  font: var(--t12) Plex;
+  color: var(--green);
 }
 .el-chart div {
-  font: 11px Plex;
-  color: var(--muted);
+  font: var(--t11) Plex;
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .el-chart div:first-child {
   justify-content: flex-start;
@@ -112,17 +112,17 @@
   width: 100%;
   max-height: 100px;
   display: block;
-  margin: 6px auto;
+  margin: var(--s8) auto;
   overflow: visible;
 }
 .el-chart i {
   width: 13px;
   height: 3px;
-  background: #00684f;
-  border-radius: 3px;
+  background: var(--green);
+  border-radius: var(--s4);
 }
 .el-chart i + i {
-  background: #b5611a;
+  background: var(--amber);
 }
 .el-body #spLegend[hidden] {
   display: none;
@@ -131,13 +131,13 @@
   bottom: 87px;
 }
 .el-body #spLegend i + i {
-  margin-left: 6px;
+  margin-left: var(--s8);
 }
 @media (max-width: 1040px) {
   .el-body .sp-tabs button {
-    gap: 3px;
-    font-size: 11px;
-    padding: 0 3px;
+    gap: var(--s4);
+    font-size: var(--t11);
+    padding: 0 var(--s4);
   }
 }
 @media (max-width: 760px) {
@@ -153,7 +153,7 @@
 }
 
 #elReadout > * + * {
-  margin-top: 13px;
+  margin-top: var(--s12);
 }
 .el-body #spPanel > :empty {
   display: none;
@@ -163,6 +163,6 @@
 }
 @media (max-height: 770px), (max-width: 760px) {
   #elReadout > * + * {
-    margin-top: 9px;
+    margin-top: var(--s8);
   }
 }

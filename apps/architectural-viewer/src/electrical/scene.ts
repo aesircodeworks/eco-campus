@@ -16,14 +16,14 @@ type Drawing = {
 }
 export const tone = (c: Circuit) =>
   c.reason === 'Idle'
-    ? '#687b75'
+    ? 'var(--ink)'
     : c.reason !== 'On'
-      ? '#a13932'
+      ? 'var(--amber)'
       : c.branch.group === 'calls'
-        ? '#1c6095'
+        ? 'var(--blue)'
         : c.branch.emergency
-          ? '#ad5009'
-          : '#00684f'
+          ? 'var(--amber)'
+          : 'var(--green)'
 
 // The lines show connectivity. Heights at the symbols follow the equipment register.
 // A schematic ring keeps the atrium void legible without suggesting cable lengths.
@@ -68,7 +68,7 @@ function overlay(
   }
   let svg = `<svg width="100%" height="100%" aria-hidden="true">`
   for (const [stroke, sw] of [
-    ['white', 4],
+    ['var(--paper)', 4],
     [ink, 2],
   ]) {
     svg += `<g stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${sw}" fill="none" ${selected.reason === 'On' ? '' : 'stroke-dasharray="5 5"'}>`
@@ -78,7 +78,7 @@ function overlay(
   if (plant) {
     const base = selected.branch.emergency ? boards[0].emergencyAt : boards[0].at
     const feeder = path([supply.plant, [-15, 30, 0], base, anchor])
-    svg += `<polyline points="${feeder}" stroke="white" stroke-width="5" fill="none"/><polyline points="${feeder}" stroke="#1c6095" stroke-dasharray="7 4" stroke-width="2.5" fill="none"/>`
+    svg += `<polyline points="${feeder}" stroke="var(--paper)" stroke-width="5" fill="none"/><polyline points="${feeder}" stroke="var(--blue)" stroke-dasharray="7 4" stroke-width="2.5" fill="none"/>`
   }
   const pins = [...level.filter((c) => c !== selected && c.branch.emergency), selected]
   for (const c of pins) {
@@ -89,8 +89,8 @@ function overlay(
       if (c.reason === 'On' && c.branch.emergency)
         svg += `<circle cx="${x}" cy="${y}" r="13" fill="${color}" opacity=".16"/>`
       svg += `<g class="sp-hit" data-item="${point.id}"><title>${point.name} · ${point.watts} W · ${c.reason}</title>
-        <circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="white" stroke-width="1.7"/>
-        ${c.reason === 'On' ? '' : `<path d="M${x - 2},${y}h4" stroke="white" stroke-width="1.6"/>`}
+        <circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--paper)" stroke-width="1.7"/>
+        ${c.reason === 'On' ? '' : `<path d="M${x - 2},${y}h4" stroke="var(--paper)" stroke-width="1.6"/>`}
       </g>`
     }
   }
@@ -101,13 +101,13 @@ function overlay(
       u = Math.max(width / 2 + 4, Math.min(w - width / 2 - 4, x)),
       v = Math.max(20, Math.min(h - 20, y + dy))
     svg += `<path d="M${x},${y}L${u},${v}" stroke="${color}" stroke-width="1.5"/>
-      <rect x="${u - width / 2}" y="${v - 12}" width="${width}" height="24" rx="7" fill="${color}" stroke="white"/>
-      <text x="${u}" y="${v + 4}" fill="white" text-anchor="middle">${name}</text>`
+      <rect x="${u - width / 2}" y="${v - 12}" width="${width}" height="24" rx="7" fill="${color}" stroke="var(--paper)"/>
+      <text x="${u}" y="${v + 4}" fill="var(--paper)" text-anchor="middle">${name}</text>`
   }
   const [bx, by] = project(anchor)
-  svg += `<rect x="${bx - 6}" y="${by - 6}" width="12" height="12" rx="2.5" stroke="white" stroke-width="2" fill="${ink}"/>`
+  svg += `<rect x="${bx - 6}" y="${by - 6}" width="12" height="12" rx="2.5" stroke="var(--paper)" stroke-width="2" fill="${ink}"/>`
   label(anchor, selected.branch.board, selected.branch.emergency ? 42 : -43, ink)
-  if (plant) label(supply.plant, 'SITE SUPPLY', 40, '#1c6095')
+  if (plant) label(supply.plant, 'SITE SUPPLY', 40, 'var(--blue)')
   const picked = nodes.find((e) => e.id === item)
   if (picked) label(picked.at, picked.name + ' · ' + picked.watts + ' W', -38, ink)
   else if (emergency && w > 510) {
@@ -125,7 +125,7 @@ export function electricalScene(canvas: HTMLCanvasElement, stage: HTMLElement, h
     canvas,
     stage,
     hud,
-    light,
+    { light, model },
     (view) => {
       const { floor } = active
       if (

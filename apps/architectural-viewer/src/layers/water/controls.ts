@@ -131,7 +131,11 @@ export function waterUI(
     }
   }
   function fold(expand: boolean) {
-    el('waterBody').hidden = !expand
+    const body = el('waterBody')
+    if (!expand && body.contains(document.activeElement))
+      el('waterFold').focus({ preventScroll: true })
+    body.hidden = !expand
+    body.scrollTop = 0
     el('waterFold').setAttribute('aria-expanded', String(expand))
     el('sidebar').scrollTop = 0
   }
@@ -181,7 +185,7 @@ export function waterUI(
     text('rainOverflow', fmt(b.overflow))
     text('surgeIn', fmt(b.buffered))
     text('rainExcess', fmt(b.excess))
-    el('rainExcess').style.color = b.excess > 0 ? '#ad491f' : '#12634a'
+    el('rainExcess').style.color = b.excess > 0 ? 'var(--amber)' : 'var(--green)'
     text('tankLabel', cycles ? 'Cistern after recovery' : 'Tank after use')
     el('surgeControls').hidden = view !== 'garden'
     input('vaultStart').value = String(s.reserve)

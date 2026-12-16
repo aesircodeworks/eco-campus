@@ -14,6 +14,7 @@ export function fieldWalk(
   canvas: HTMLCanvasElement,
   draw: () => void,
   exit: () => void,
+  signal: AbortSignal,
 ) {
   const camera = new T.PerspectiveCamera(66, 1, 0.08, 1200)
   const keys = new Set<string>()
@@ -50,15 +51,16 @@ export function fieldWalk(
     btn.onlostpointercapture = () => keys.delete(axes[i])
     pad.append(btn)
   }
-  window.addEventListener('blur', () => keys.clear())
-  document.addEventListener('visibilitychange', () => keys.clear())
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener('blur', () => keys.clear(), { signal })
+  document.addEventListener('visibilitychange', () => keys.clear(), { signal })
+  function walkKey(e: KeyboardEvent) {
     if (enabled && free && !e.altKey && !e.ctrlKey && !e.metaKey && axes.includes(e.code)) {
       e.preventDefault()
       keys.add(e.code)
     }
-  })
-  window.addEventListener('keyup', (e) => keys.delete(e.code))
+  }
+  window.addEventListener('keydown', walkKey, { signal })
+  window.addEventListener('keyup', (e) => keys.delete(e.code), { signal })
   function update() {
     camera.aspect = canvas.clientWidth / canvas.clientHeight
     camera.updateProjectionMatrix()

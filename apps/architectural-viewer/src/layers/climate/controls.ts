@@ -86,12 +86,13 @@ function graph(frames: Frame[]) {
   const n = 1000 / (frames.length - 1)
   frames.forEach((f, i) => {
     if (f.w.rate || f.h.sun.altitude < 0)
-      body += `<rect x="${i * n}" width="${n + 0.1}" y="0" height="60" fill="${f.w.rate ? '#c6deed' : '#edf1f3'}"/>`
+      body += `<rect x="${i * n}" width="${n + 0.1}" y="0" height="60" fill="${f.w.rate ? 'rgb(from var(--blue) r g b / 24%)' : 'rgb(from var(--ink) r g b / 6%)'}"/>`
   })
-  for (let j = 1; j < 8; j++) body += `<path d="M${125 * j} 0v60" stroke="#17293018"/>`
+  for (let j = 1; j < 8; j++)
+    body += `<path d="M${125 * j} 0v60" stroke="rgb(from var(--ink) r g b / 10%)"/>`
   const curve = path((f) => f.h.pv)
   el('cwChart').innerHTML =
-    `<svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">${body}<path d="${curve} L1000 59H0Z" fill="#f5be5942"/><path d="${curve}" stroke="#d89425"/><path d="${path((f) => f.demand)}" stroke="#21836e"/></svg>`
+    `<svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">${body}<path d="${curve} L1000 59H0Z" fill="rgb(from var(--amber) r g b / 12%)"/><path d="${curve}" stroke="var(--amber)"/><path d="${path((f) => f.demand)}" stroke="var(--green)"/></svg>`
   el('cwHours').innerHTML = Array.from(
     { length: 9 },
     (_, j) =>
@@ -125,8 +126,6 @@ export function climateUI(
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   panel.innerHTML = `<div class="cwHeader"><button id="cwFold" aria-controls="cwBody">${symbol(CloudSun)}Climate<span id="cwMini"></span>${symbol(ChevronUp)}</button><button id="cwReset" title="Reset study" aria-label="Reset climate">${symbol(RotateCcw)}</button><button id="cwClose" title="Close" aria-label="Close climate">${symbol(X)}</button></div>
  <div id="cwBody">
- <a class="sp-entry" href="#safety">Safety layer <span>P03.12 ↗</span></a>
- <a class="sp-entry" href="#electrical">Electrical layer <span>P03.13 ↗</span></a>
  <section class="cwWeather">
  <div class="cwNow"><div id="cwSymbol"></div><div><strong id="cwTemp"></strong><div id="cwCondition"></div></div><div class="cwWeatherData"><span>${symbol(Wind)}<b id="cwWind"></b></span><span>${symbol(Droplets)}<b id="cwRain"></b></span></div></div>
  <div class="cwMoments">${moments.map((m, i) => `<button id="cwMoment${i}" title="${m.title} · ${clock(m.h)}" aria-label="${m.title}">${symbol(weatherIcons[i])}${m.short}</button>`).join('')}</div>
@@ -204,7 +203,10 @@ export function climateUI(
   }
   const seek = el('cwSeek') as HTMLInputElement
   function fold(on: boolean) {
+    if (!on && el('cwBody').contains(document.activeElement))
+      btn('cwFold').focus({ preventScroll: true })
     el('cwBody').hidden = !on
+    el('cwBody').scrollTop = 0
     el('cwFold').setAttribute('aria-expanded', String(on))
     el('sidebar').scrollTop = 0
   }
@@ -244,7 +246,7 @@ export function climateUI(
     const day = 1 + Math.floor(t / 24)
     const temp = one(w.temperature) + '°C'
     text('cwTemp', temp)
-    text('cwMini', w.temperature.toFixed(0) + '°C · ' + clock(w.h))
+    text('cwMini', moments[period].short + ' · ' + w.temperature.toFixed(0) + '°C')
     text('cwCondition', moments[period].title)
     if (el('cwSymbol').dataset.period !== String(period)) {
       el('cwSymbol').dataset.period = String(period)

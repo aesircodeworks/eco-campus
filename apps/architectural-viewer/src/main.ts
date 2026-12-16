@@ -1,3 +1,4 @@
+import { home } from './home'
 import { explorer } from './expansion/explorer'
 import { outdoorUI } from './layers/landscape/controls'
 import { treeViews, type TreeView } from './camera/treeViews'
@@ -5,6 +6,7 @@ import { envelopeUI } from './layers/envelope/controls'
 import { vertical } from './controls/vertical'
 import { frameUI } from './layers/structure/controls'
 import './styles/ui.css'
+import './styles/navigation.css'
 import { electricalViewer } from './electrical/viewer'
 import { safetyViewer } from './safety/viewer'
 import { initialLight } from '@aesircodeworks/eco-campus/systems/lighting'
@@ -19,6 +21,7 @@ import { entrances } from '@aesircodeworks/eco-campus/interactions'
 import * as T from 'three'
 import {
   createElement,
+  House,
   Leaf,
   Sprout,
   Shrub,
@@ -64,7 +67,7 @@ import {
   Box,
   type IconNode,
 } from 'lucide'
-import { createCampus, entries, levelEntries, type Entry } from '@aesircodeworks/eco-campus'
+import { entries, levelEntries, type Entry } from '@aesircodeworks/eco-campus'
 import { world } from '@aesircodeworks/eco-campus/three'
 import {
   site,
@@ -75,7 +78,7 @@ import {
   type LayerState,
   type Mode,
 } from '@aesircodeworks/eco-campus/core'
-import { studio } from './rendering/studio'
+import { campusScene } from './rendering/studio'
 import {
   floors,
   netArea,
@@ -89,11 +92,13 @@ import { floorTransition } from './camera/floorTransition'
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const icons: Record<string, IconNode> = {
+  House,
   Sun,
   CloudSun,
   Zap,
   Droplets,
   Box,
+  ArrowUpRight,
   Sprout,
   Trees,
   PanelsTopLeft,
@@ -119,10 +124,20 @@ const icon = (name: IconNode) => createElement(name)
 document
   .querySelectorAll<HTMLElement>('[data-icon]')
   .forEach((el) => el.replaceWith(icon(icons[el.dataset.icon!])))
-const canvas = get<HTMLCanvasElement>('scene')
-const viewer = get('viewer')
-const dialog = get<HTMLDialogElement>('guide')
-const overlay = get('loading')
+// Each view owns its controls. Keep pristine copies for history navigation,
+// leaving the standalone file's body attributes and license notices intact.
+const initialTitle = document.title
+const templates = ['header', '#viewer', '#guide'].map((selector) => ({
+  selector,
+  node: document.querySelector(selector)!.cloneNode(true),
+}))
+function restoreShell() {
+  clearTimeout(timer)
+  document.title = initialTitle
+  document.body.classList.remove('home', 'mp', 'sp-body', 'el-body')
+  for (const { selector, node } of templates)
+    document.querySelector(selector)!.replaceWith(node.cloneNode(true))
+}
 let timer = 0
 function toast(text: string) {
   const el = get('toast')
@@ -140,21 +155,97 @@ function button(el: HTMLElement, id: string, name: string, glyph: IconNode, acti
   return b
 }
 function errorScreen(text: string) {
+  const overlay = get('loading')
   overlay.hidden = false
   overlay.textContent = text
 }
-function run() {
-  const scene = new T.Scene()
-  const light = studio(scene, canvas)
-  const model = createCampus()
-  scene.add(model.root)
+function setupHeader(signal: AbortSignal, clearNavigation?: () => void) {
+  const dialog = get<HTMLDialogElement>('guide')
+  const studies = get('studies')
+  const menu = get('studyMenu')
+  function onFocus(e: FocusEvent) {
+    if (
+      menu.matches(':popover-open') &&
+      e.target !== studies &&
+      e.target instanceof Node &&
+      !menu.contains(e.target)
+    )
+      menu.hidePopover()
+  }
+  document.addEventListener('focusin', onFocus, { signal })
+  menu.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element && e.target.closest('button'))) return
+    menu.hidePopover()
+    studies.focus({ preventScroll: true })
+  })
+  get('help').onclick = () => {
+    clearNavigation?.()
+    dialog.showModal()
+  }
+  get('closeGuide').onclick = () => dialog.close()
+  dialog.addEventListener('click', (e) => {
+    if (
+      e.target === dialog &&
+      (e.clientX < dialog.getBoundingClientRect().left ||
+        e.clientX > dialog.getBoundingClientRect().right ||
+        e.clientY < dialog.getBoundingClientRect().top ||
+        e.clientY > dialog.getBoundingClientRect().bottom)
+    )
+      dialog.close()
+  })
+  const fullscreen = get('fullscreen')
+  if (!document.fullscreenEnabled) fullscreen.hidden = true
+  fullscreen.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      toast('Full screen unavailable in this window')
+    }
+  }
+  function syncFullscreen() {
+    fullscreen.replaceChildren(icon(document.fullscreenElement ? Minimize : Maximize))
+    fullscreen.setAttribute(
+      'aria-label',
+      (fullscreen.title = document.fullscreenElement ? 'Exit full screen' : 'Full screen'),
+    )
+  }
+  syncFullscreen()
+  document.addEventListener('fullscreenchange', syncFullscreen, { signal })
+}
+
+const views: Record<string, Mode> = {
+  campus: 'campus',
+  interior: 'orbit',
+  services: 'orbit',
+  elevator: 'orbit',
+  stairs: 'orbit',
+  structure: 'orbit',
+  climate: 'climate',
+  energy: 'energy',
+  water: 'water',
+  lighting: 'envelope',
+  envelope: 'envelope',
+  tree: 'tree',
+  landscape: 'landscape',
+}
+
+function run(
+  view: string,
+  { scene, light, model }: ReturnType<typeof campusScene>,
+  signal: AbortSignal,
+) {
+  const viewer = get('viewer')
+  const overlay = get('loading')
+  const dialog = get<HTMLDialogElement>('guide')
+  const canvas = light.renderer.domElement
   const illumination = initialLight()
   const sky = daylight(scene, light, model, illumination)
   let invalid = true
   function draw() {
     invalid = true
   }
-  const nav = navigation(canvas, draw, model.layout)
+  const nav = navigation(canvas, draw, model.layout, signal)
   const state: LayerState = { ...normalLayers }
   const modes: Record<Mode, [string, IconNode]> = {
     climate: ['Climate', CloudSun],
@@ -672,7 +763,6 @@ function run() {
     b.textContent = title
     b.onclick = () => setFilter(k === model.services.filter ? 'all' : k)
     if (k in systems) {
-      b.style.setProperty('--swatch', systems[k as keyof typeof systems].color)
       get('traces').append(b)
     } else get('networks').append(b)
   }
@@ -779,6 +869,8 @@ function run() {
     }
     serviceUI()
     viewer.dataset.mode = next
+    get('treeStudy').setAttribute('aria-pressed', String(next === 'tree'))
+    get('sidebar').scrollTop = 0
     get('storeys').hidden =
       next === 'climate' ||
       next === 'energy' ||
@@ -975,6 +1067,12 @@ function run() {
   }
   get('envelope').onclick = toggleEnvelope
   get('structure').onclick = toggleStructure
+  get('treeStudy').onclick = () => {
+    if (framing.active) closeStructure()
+    mode(nav.mode === 'tree' ? 'envelope' : 'tree')
+  }
+  setupHeader(signal, nav.clear)
+  const menu = get('studyMenu')
   for (const m of viewIds) button(get('modes'), 'mode-' + m, ...modes[m], () => mode(m))
   for (const id of layers) {
     const b = button(get('layerOptions'), 'layer-' + id, ...layerNames[id], () => toggle(id))
@@ -1011,38 +1109,6 @@ function run() {
   get('compass').onclick = nav.faceNorth
   get('plus').onclick = () => nav.zoom(1.28)
   get('minus').onclick = () => nav.zoom(1 / 1.28)
-  get('help').onclick = () => {
-    nav.clear()
-    dialog.showModal()
-  }
-  get('closeGuide').onclick = () => dialog.close()
-  dialog.addEventListener('click', (e) => {
-    if (
-      e.target === dialog &&
-      (e.clientX < dialog.getBoundingClientRect().left ||
-        e.clientX > dialog.getBoundingClientRect().right ||
-        e.clientY < dialog.getBoundingClientRect().top ||
-        e.clientY > dialog.getBoundingClientRect().bottom)
-    )
-      dialog.close()
-  })
-  const fullscreen = get('fullscreen')
-  if (!document.fullscreenEnabled) fullscreen.hidden = true
-  fullscreen.onclick = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-    } catch {
-      toast('Full screen unavailable in this window')
-    }
-  }
-  document.addEventListener('fullscreenchange', () => {
-    fullscreen.replaceChildren(icon(document.fullscreenElement ? Minimize : Maximize))
-    fullscreen.setAttribute(
-      'aria-label',
-      (fullscreen.title = document.fullscreenElement ? 'Exit full screen' : 'Full screen'),
-    )
-  })
   const stick = get('stick')
   const thumb = stick.firstElementChild as HTMLElement
   function moveStick(e: PointerEvent) {
@@ -1169,7 +1235,9 @@ function run() {
     room.slide.requested = !room.slide.requested
     draw()
   }
-  window.addEventListener('keydown', (e) => {
+  function onKey(e: KeyboardEvent) {
+    // Native Escape must dismiss the chooser without also exiting the current study.
+    if (menu.matches(':popover-open')) return
     if (!e.ctrlKey && !e.metaKey && !e.altKey && !dialog.open && !e.repeat) {
       if (
         e.key.toLowerCase() === 'c' &&
@@ -1269,7 +1337,8 @@ function run() {
       if (framing.active) closeStructure()
       mode(viewIds[Number(k) - 1])
     }
-  })
+  }
+  window.addEventListener('keydown', onKey, { signal })
   let compact = isSmall()
   function frameViewer() {
     const w = viewer.clientWidth
@@ -1313,34 +1382,22 @@ function run() {
     light.resize(viewer.clientWidth, viewer.clientHeight)
     frameViewer()
   }
-  new ResizeObserver(resize).observe(viewer)
+  const viewport = new ResizeObserver(resize)
+  viewport.observe(viewer)
   const panels = new ResizeObserver(frameViewer)
   panels.observe(get('sidebar'))
   panels.observe(panel)
   resize()
-  mode(
-    ['#structure', '#elevator', '#stairs', '#interior'].includes(location.hash)
-      ? 'orbit'
-      : ['', '#climate'].includes(location.hash)
-        ? 'climate'
-        : location.hash === '#energy'
-          ? 'energy'
-          : location.hash === '#water'
-            ? 'water'
-            : ['#lighting', '#envelope'].includes(location.hash)
-              ? 'envelope'
-              : location.hash === '#tree'
-                ? 'tree'
-                : 'landscape',
-  )
+  mode(views[view])
   nav.home(false)
-  if (location.hash === '#lighting') {
+  if (view === 'lighting') {
     illumination.studio = false
     lighting.show(true)
   }
-  if (location.hash === '#structure') toggleStructure()
-  else if (location.hash === '#elevator') get('elevator').click()
-  else if (location.hash === '#stairs') route.detail(false)
+  if (view === 'structure') toggleStructure()
+  else if (view === 'services') get('services').click()
+  else if (view === 'elevator') get('elevator').click()
+  else if (view === 'stairs') route.detail(false)
   let last = performance.now(),
     paused = false,
     previousExplosion = -1
@@ -1420,6 +1477,7 @@ function run() {
     overlay.hidden = true
     invalid = false
   }
+  let pending = 0
   function frame(time: number) {
     const elapsed = Math.max(0, (time - last) / 1000)
     const dt = Math.min(0.07, elapsed)
@@ -1438,13 +1496,17 @@ function run() {
       }
     }
     if (!paused && (nav.tick(dt) || invalid)) paint()
-    requestAnimationFrame(frame)
+    pending = requestAnimationFrame(frame)
   }
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault()
-    paused = true
-    errorScreen('Restoring the 3D view…')
-  })
+  canvas.addEventListener(
+    'webglcontextlost',
+    (e) => {
+      e.preventDefault()
+      paused = true
+      errorScreen('Restoring the 3D view…')
+    },
+    { signal },
+  )
   canvas.addEventListener('webglcontextrestored', () => {
     paused = false
     light.relight()
@@ -1494,46 +1556,89 @@ function run() {
       toast('View captured as PNG')
     })
   }
+  // View transitions pause animation frames while capturing the destination.
+  frame(last)
   canvas.dataset.ready = 'true'
-  requestAnimationFrame(frame)
-}
-// Keep the frozen plan and the relief study separately addressable.
-const expanded = () => {
-  if (
-    location.hash === '#electrical' ||
-    (!location.hash && document.body.hasAttribute('data-electrical'))
-  )
-    return 'electrical'
-  if (location.hash === '#safety' || (!location.hash && document.body.hasAttribute('data-safety')))
-    return 'safety'
-  if (
-    location.hash === '#terrain' ||
-    (!location.hash && document.body.hasAttribute('data-terrain'))
-  )
-    return 'terrain'
-  if (
-    location.hash === '#expansion' ||
-    (!location.hash && document.body.hasAttribute('data-master-plan'))
-  )
-    return 'expansion'
-  return undefined
-}
-const showingExpansion = expanded()
-window.addEventListener('hashchange', () => {
-  if (showingExpansion !== expanded()) location.reload()
-})
-try {
-  if (showingExpansion === 'electrical') electricalViewer(canvas, viewer, overlay)
-  else if (showingExpansion === 'safety') safetyViewer(canvas, viewer, overlay)
-  else if (showingExpansion) explorer(canvas, viewer, overlay, showingExpansion === 'terrain')
-  else {
-    if (document.body.hasAttribute('data-terrain'))
-      document.querySelector<HTMLAnchorElement>('a.identity')!.href = '#terrain'
-    run()
+  return () => {
+    cancelAnimationFrame(pending)
+    clearTimeout(hoverTimer)
+    viewport.disconnect()
+    panels.disconnect()
+    transition.dispose()
+    nav.controls.dispose()
+    model.dispose()
+    light.dispose()
   }
-} catch (e) {
-  console.error(e)
-  errorScreen(
-    'The model needs WebGL 2. Enable hardware acceleration and reopen this page in a current browser.',
-  )
 }
+// A fragment takes precedence over the default page of a standalone HTML file.
+function entry() {
+  const view = location.hash.slice(1)
+  if (view) {
+    if (
+      Object.hasOwn(views, view) ||
+      ['terrain', 'expansion', 'safety', 'electrical'].includes(view)
+    )
+      return view
+    return 'home'
+  }
+  const file = document.body.dataset
+  if ('electrical' in file) return 'electrical'
+  if ('safety' in file) return 'safety'
+  if ('terrain' in file) return 'terrain'
+  if ('masterPlan' in file) return 'expansion'
+  return 'home'
+}
+type Campus = ReturnType<typeof campusScene>
+function mount(view: string, preview?: Campus) {
+  const events = new AbortController()
+  const { signal } = events
+  const viewer = get('viewer')
+  const overlay = get('loading')
+  const canvas = get<HTMLCanvasElement>('scene')
+  let dispose: ((reuseCampus: boolean) => Campus | void) | undefined
+  try {
+    if (view === 'home') {
+      setupHeader(signal)
+      dispose = home(canvas, viewer, overlay)
+    } else if (view === 'electrical') dispose = electricalViewer(canvas, viewer, overlay)
+    else if (view === 'safety') dispose = safetyViewer(canvas, viewer, overlay)
+    else if (view === 'expansion' || view === 'terrain')
+      dispose = explorer(canvas, viewer, overlay, view === 'terrain', signal)
+    else {
+      if (preview) canvas.replaceWith(preview.light.renderer.domElement)
+      dispose = run(view, preview ?? campusScene(canvas), signal)
+    }
+  } catch (e) {
+    console.error(e)
+    errorScreen(
+      'The model needs WebGL 2. Enable hardware acceleration and reopen this page in a current browser.',
+    )
+  }
+  return (next: string) => {
+    events.abort()
+    return dispose?.(Object.hasOwn(views, next)) ?? undefined
+  }
+}
+
+let current = entry()
+let unmount = mount(current)
+function switchView() {
+  // Re-read the fragment because Back can arrive while the old frame is being captured.
+  const next = entry()
+  if (next === current) return
+  const preview = unmount(next)
+  restoreShell()
+  current = next
+  unmount = mount(next, preview)
+}
+
+// Native links, Back and Forward all change the fragment, including the empty Home URL.
+window.addEventListener('hashchange', () => {
+  if (entry() === current) return
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return switchView()
+  if (document.startViewTransition) document.startViewTransition(switchView)
+  else {
+    switchView()
+    get('viewer').animate({ opacity: [0, 1] }, 400)
+  }
+})

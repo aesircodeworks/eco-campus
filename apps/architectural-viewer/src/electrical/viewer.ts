@@ -48,12 +48,12 @@ const line = (day: ElectricalDay, index: number) => {
     day.frames.map((f, i) => i * 2 + ',' + (78 - (73 * f[k]) / max)).join(' ')
   return `<div class="el-chart"><div><i></i>Demand <i></i>Solar <b>${max.toFixed(1)} kW</b></div>
     <svg viewBox="0 0 286 82" role="img" aria-label="Daily load and solar generation in ten-minute intervals">
-      <path d="M0 5 H286 M0 42 H286 M0 78 H286" stroke="#dce5df" fill="none"/>
-      <polygon points="0,78 ${plot('pv')} 286,78" fill="#efd4a2" opacity=".52"/>
-      <polyline points="${plot('pv')}" fill="none" stroke="#b5611a" stroke-width="1.5"/>
-      <polyline points="${plot('kW')}" fill="none" stroke="#00684f" stroke-width="2"/>
-      <path d="M${index * 2} 1 V80" stroke="#294e42" stroke-dasharray="3 2"/>
-      <circle cx="${index * 2}" cy="${78 - (73 * day.frames[index].kW) / max}" r="4" fill="#00684f" stroke="white"/>
+      <path d="M0 5 H286 M0 42 H286 M0 78 H286" stroke="rgb(from var(--ink) r g b / 14%)" fill="none"/>
+      <polygon points="0,78 ${plot('pv')} 286,78" fill="rgb(from var(--amber) r g b / 35%)" opacity=".52"/>
+      <polyline points="${plot('pv')}" fill="none" stroke="var(--amber)" stroke-width="1.5"/>
+      <polyline points="${plot('kW')}" fill="none" stroke="var(--green)" stroke-width="2"/>
+      <path d="M${index * 2} 1 V80" stroke="var(--green)" stroke-dasharray="3 2"/>
+      <circle cx="${index * 2}" cy="${78 - (73 * day.frames[index].kW) / max}" r="4" fill="var(--green)" stroke="var(--paper)"/>
     </svg><div>00<span>06</span><span>12</span><span>18</span>24</div></div>`
 }
 
@@ -65,7 +65,7 @@ export function electricalViewer(
   document.title = 'Eco Campus · P03.13 Electrical'
   document.body.classList.add('sp-body', 'el-body')
   const header = document.querySelector('header')!
-  header.innerHTML = `<div class="identity">${header.querySelector('.mark')!.outerHTML}<h1>Eco Campus</h1><span class="revision">P03.13</span></div>
+  header.innerHTML = `<a class="identity" href="#home" title="Home" aria-label="Eco Campus home">${header.querySelector('.mark')!.outerHTML}<h1>Eco Campus</h1><span class="revision">P03.13</span></a>
     <div class="sp-links"><a href="#interior">Tree building ${icon(ArrowUpRight)}</a><a href="#safety">Safety ${icon(ArrowUpRight)}</a></div>`
   viewer.dataset.mode = 'electrical'
   viewer.setAttribute('aria-label', 'Tree building electrical study')
@@ -298,4 +298,5 @@ export function electricalViewer(
   })
   draw()
   loading.hidden = true
+  return scene.dispose
 }

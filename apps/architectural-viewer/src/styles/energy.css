@@ -1,7 +1,6 @@
-#energy[aria-pressed='true'],
 #ecBar button[aria-pressed='true'] {
   background: var(--green);
-  color: white;
+  color: var(--paper);
   border-color: var(--green);
 }
 [data-mode='energy'] #hint {
@@ -12,12 +11,12 @@
   z-index: 3;
 }
 #energyPanel {
-  width: 298px;
+  width: 320px;
   max-width: calc(100vw - 28px);
-  font-size: 12px;
+  font-size: var(--t12);
 }
 #energyPanel:has(#ecBody[hidden]) {
-  width: 224px;
+  width: 240px;
 }
 .ecTop,
 .ecRow,
@@ -30,12 +29,12 @@
   justify-content: space-between;
 }
 .ecTop {
-  padding: 0 9px 0 14px;
+  padding: 0 var(--s8) 0 var(--s16);
 }
 #ecFold {
   height: 44px;
   flex: 1;
-  font-size: 14px;
+  font-size: var(--t14);
   font-weight: 670;
   justify-content: start;
 }
@@ -61,36 +60,36 @@
 #ecClose {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
-  color: #546860;
-  margin-left: 5px;
+  border-radius: var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
+  margin-left: var(--s4);
 }
 #ecReset:hover,
 #ecClose:hover,
 #ecBar button:hover {
-  background: #e2eee8;
-  color: #174d40;
+  background: rgb(from var(--green) r g b / 9%);
+  color: var(--green);
 }
 #ecBody section {
-  border-top: 1px solid var(--line);
-  padding: 11px 14px;
+  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
+  padding: var(--s12) var(--s16);
 }
 #ecWeather {
   margin-top: 0;
 }
 .ecRow strong {
-  font-size: 13px;
+  font-size: var(--t14);
 }
 .ecSplit,
 .ecPair,
 .ecChecks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 9px 13px;
-  margin-top: 11px;
+  gap: var(--s8) var(--s12);
+  margin-top: var(--s12);
 }
 .ecSplit {
-  gap: 6px;
+  gap: var(--s8);
 }
 .ecPair label {
   display: flex;
@@ -98,17 +97,17 @@
   align-items: baseline;
   white-space: nowrap;
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: var(--t12);
 }
 .ecPair output,
 #ecTime,
 #ecMini,
 #ecSoc {
-  font: 11px Plex;
-  color: #23634f;
+  font: var(--t11) Plex;
+  color: var(--green);
 }
 #ecBody input {
-  accent-color: #227258;
+  accent-color: var(--green);
   cursor: pointer;
   margin: 0;
 }
@@ -116,61 +115,61 @@
   display: block;
   width: 100%;
   height: 16px;
-  margin-top: 4px;
+  margin-top: var(--s4);
 }
 #ecBody select {
-  background: white;
-  border: 1px solid #cfdbd4;
+  background: var(--paper);
+  border: 1px solid rgb(from var(--ink) r g b / 22%);
   color: var(--green);
-  font: 550 12px DM;
+  font: 550 var(--t12) DM;
   height: 31px;
   min-width: 0;
-  border-radius: 7px;
-  padding: 0 5px;
+  border-radius: var(--s8);
+  padding: 0 var(--s4);
   cursor: pointer;
 }
 .ecChecks {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px 12px;
+  gap: var(--s8) var(--s12);
 }
 .ecChecks label {
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--s4);
 }
 #ecMetrics {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0 7px;
+  padding: var(--s12) 0 var(--s8);
 }
 #ecMetrics div {
   display: grid;
-  gap: 2px;
+  gap: var(--s2);
 }
 #ecMetrics b {
-  font-size: 18px;
+  font-size: var(--t20);
   font-weight: 610;
   color: var(--green);
   font-variant-numeric: tabular-nums;
 }
 #ecMetrics small,
 #ecBody p {
-  font-size: 11.6px;
+  font-size: var(--t12);
   line-height: 1.42;
-  color: #52615d;
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #ecKey {
   justify-content: flex-start;
-  gap: 14px;
-  font-size: 11px;
+  gap: var(--s16);
+  font-size: var(--t11);
   font-weight: 570;
-  margin-top: 7px;
+  margin-top: var(--s8);
 }
 #ecKey span {
   display: flex;
-  gap: 5px;
+  gap: var(--s4);
   align-items: center;
 }
 #ecKey:not(:has(i)) span:before {
@@ -178,107 +177,117 @@
   display: block;
   width: 16px;
   height: 3px;
-  background: #227ea6;
-  border-radius: 3px;
+  background: var(--blue);
+  border-radius: var(--s4);
 }
 #ecKey:not(:has(i)) span:nth-child(2):before {
-  background: #188462;
+  background: var(--green);
 }
 #ecKey:not(:has(i)) span:nth-child(3):before {
-  background: #d67432;
+  background: var(--amber);
 }
 .tempRamp {
+  display: flex;
+  justify-content: space-between;
   height: 6px;
   flex: 1;
-  background: linear-gradient(90deg, #4698bc, #8dc9ad, #e47843);
-  border-radius: 4px;
+  background: var(--green);
+  border-radius: var(--s4);
+}
+.tempRamp::before,
+.tempRamp::after {
+  content: '';
+  width: 33%;
+  background: var(--blue);
+}
+.tempRamp::after {
+  background: var(--amber);
 }
 .ecLast {
-  background: #f4f8f5;
+  background: rgb(from var(--ink) r g b / 5%);
 }
 #ecChart {
   display: flex;
-  gap: 1px;
+  gap: var(--s2);
   height: 69px;
-  border-bottom: 1px solid #b7ccc1;
-  margin-top: 6px;
-  background: repeating-linear-gradient(0deg, transparent 0 21px, #dbe3de 22px 23px);
+  border-bottom: 1px solid rgb(from var(--ink) r g b / 22%);
+  margin-top: var(--s8);
 }
 #ecChart button {
   flex: 1;
   display: flex;
   align-items: end;
-  gap: 1px;
-  border-radius: 3px 3px 0 0;
+  gap: var(--s2);
+  border-radius: var(--s4) var(--s4) 0 0;
   height: 100%;
-  padding-inline: 1px;
+  padding-inline: 0;
 }
 #ecChart button:hover,
 #ecChart button[aria-pressed='true'] {
-  background: #b9d0c7;
+  background: rgb(from var(--green) r g b / 25%);
 }
 #ecChart i {
-  width: 43%;
+  flex: 1;
   height: var(--pv);
-  background: #cc8b2a;
+  background: var(--amber);
 }
 #ecChart i + i {
-  background: #267a66;
+  background: var(--green);
   height: var(--load);
 }
 #ecAxis {
-  font: 10px Plex;
-  color: #6a7d72;
-  margin-top: 3px;
+  font: var(--t11) Plex;
+  color: rgb(from var(--ink) r g b / 75%);
+  margin-top: var(--s4);
 }
 #ecTotals {
-  font-size: 11px;
-  margin-top: 7px;
+  font-size: var(--t11);
+  margin-top: var(--s8);
 }
 #ecTotals div {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--s4);
 }
 #ecTotals div:before {
   content: '';
   display: block;
   width: 7px;
   height: 7px;
-  border-radius: 2px;
-  background: #cc8b2a;
+  border-radius: var(--s2);
+  background: var(--amber);
 }
 #ecTotals div:nth-child(2):before {
-  background: #267a66;
+  background: var(--green);
 }
 #ecTotals div:nth-child(3):before {
   display: none;
 }
 #ecBody summary {
   cursor: pointer;
-  font-size: 11px;
-  color: #516b5f;
-  margin-top: 8px;
+  font-size: var(--t11);
+  color: rgb(from var(--ink) r g b / 75%);
+  margin-top: var(--s8);
 }
 #ecBody details p {
-  margin: 7px 0;
+  margin: var(--s8) 0;
 }
 #ecBar {
   position: absolute;
   bottom: var(--edge);
   left: calc(50% + 113px);
   transform: translateX(-50%);
-  padding: 5px;
+  padding: var(--s4);
   z-index: 2;
-  font-size: 12px;
+  font-size: var(--t12);
   font-weight: 580;
-  gap: 2px;
+  gap: var(--s2);
 }
 #ecBar button {
   height: 33px;
-  padding-inline: 11px;
-  border-radius: 8px;
-  gap: 6px;
+  padding-inline: var(--s12);
+  border-radius: var(--s8);
+  gap: var(--s8);
   white-space: nowrap;
 }
 #ecBar svg {
@@ -286,72 +295,14 @@
   height: 16px;
 }
 .ecTag {
-  font-size: 11.5px;
-}
-@media (max-width: 1720px) {
-  #structure span,
-  #structure svg:last-child {
-    display: none;
-  }
-}
-@media (max-width: 1600px) {
-  #lighting span,
-  #landscape span,
-  #envelope span {
-    display: none;
-  }
-}
-@media (max-width: 1480px) {
-  header .model-name {
-    display: none;
-  }
-  #water span {
-    display: none;
-  }
-}
-@media (max-width: 1350px) {
-  #energy span {
-    display: none;
-  }
-}
-@media (max-width: 1220px) {
-  header .revision,
-  header nav button svg {
-    display: none;
-  }
-  header .actions {
-    gap: 1px;
-  }
-  header .actions .outline {
-    padding-inline: 5px;
-  }
+  font-size: var(--t12);
 }
 @media (max-width: 1050px) {
-  header .actions .outline,
-  header .actions button.icon {
-    width: 29px;
-    padding-inline: 0;
-  }
-  header .actions {
-    gap: 0;
-  }
   #ecBar button {
-    padding-inline: 7px;
+    padding-inline: var(--s8);
   }
   #ecBar button:not(#ecPlay) svg {
     display: none;
-  }
-}
-@media (max-width: 885px) {
-  header .identity .mark {
-    display: none;
-  }
-  header nav button {
-    padding-inline: 4px;
-  }
-  header .actions .outline,
-  header .actions button.icon {
-    width: 27px;
   }
 }
 @media (max-width: 760px), (max-height: 540px) {
@@ -359,12 +310,12 @@
     left: 50%;
     bottom: 10px;
     max-width: calc(100% - 10px);
-    font-size: 11px;
+    font-size: var(--t11);
     gap: 0;
-    padding: 4px;
+    padding: var(--s4);
   }
   #ecBar button {
-    padding-inline: 6px;
+    padding-inline: var(--s8);
   }
   #ecBar button:not(#ecPlay) svg {
     display: none;
@@ -375,35 +326,24 @@
   [data-mode='energy'] #scale {
     display: none;
   }
+  #ecBody section {
+    padding-block: var(--s8);
+  }
+  .ecSplit,
+  .ecPair,
+  .ecChecks {
+    margin-top: var(--s8);
+  }
+  #ecMetrics {
+    padding-top: var(--s8);
+  }
   #ecFold {
     height: 39px;
-    font-size: 13px;
-  }
-}
-@media (max-width: 410px) {
-  header .actions .outline,
-  header .actions button.icon {
-    width: 25px;
-  }
-  header .identity h1 {
-    font-size: 14px;
-  }
-  header {
-    padding-inline: 6px;
+    font-size: var(--t14);
   }
 }
 @media (max-width: 360px) {
-  body header .actions .outline,
-  body header .actions button.icon {
-    width: 22px;
-  }
-  body header .identity h1 {
-    font-size: 12px;
-  }
-  body header {
-    padding-inline: 4px;
-  }
   #ecBar button {
-    padding-inline: 4px;
+    padding-inline: var(--s4);
   }
 }

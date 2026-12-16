@@ -1,8 +1,7 @@
-#climate[aria-pressed='true'],
 #cwLenses button[aria-pressed='true'],
 #cwPlay {
   background: var(--green);
-  color: white;
+  color: var(--paper);
   border-color: var(--green);
 }
 [data-mode='climate'] #hint {
@@ -14,12 +13,18 @@
 }
 #climatePanel,
 #climateStage {
-  font-size: 12px;
+  font-size: var(--t12);
   line-height: 1.32;
   font-variant-numeric: tabular-nums;
 }
+#sidebar > #climatePanel {
+  flex-shrink: 1;
+}
 #climatePanel {
-  width: 296px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 320px;
   max-width: calc(100vw - 30px);
 }
 #climatePanel:has(#cwBody[hidden]) {
@@ -38,12 +43,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: var(--s4);
 }
 .cwHeader {
-  height: 45px;
-  padding: 0 11px 0 15px;
-  gap: 3px;
+  flex-shrink: 0;
+  height: var(--s48);
+  padding: 0 var(--s12) 0 var(--s16);
+  gap: var(--s4);
 }
 #climatePanel svg,
 #climateStage button svg {
@@ -54,17 +60,17 @@
 }
 .cwHeader button:not(#cwFold),
 .cwControl button {
-  height: 28px;
-  width: 28px;
-  border-radius: 7px;
-  color: #52675c;
+  height: var(--s32);
+  width: var(--s32);
+  border-radius: var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #cwFold {
-  gap: 4px;
+  gap: var(--s8);
   flex: 1;
   justify-content: flex-start;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--t16);
   height: 100%;
 }
 #cwFold svg:last-child {
@@ -78,17 +84,22 @@
 }
 #cwMini {
   white-space: nowrap;
-  font: 10px Plex;
+  font: var(--t11) Plex;
   color: var(--green);
+}
+#cwBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 #cwBody section,
 #cwSummary {
-  padding: 12px 15px;
-  border-top: 1px solid var(--line);
+  padding: var(--s12) var(--s16);
+  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 #cwBody .cwWeather {
-  background: linear-gradient(138deg, #f4f8f7, #f8fbfa);
-  padding-top: 15px;
+  background: rgb(from var(--green) r g b / 5%);
+  padding-top: var(--s16);
 }
 #cwSymbol svg {
   height: 35px;
@@ -97,170 +108,171 @@
 }
 #cwSymbol {
   display: flex;
-  color: #e6a035;
+  color: var(--amber);
 }
 #cwSymbol[data-period='2'],
 #cwSymbol[data-period='4'] {
-  color: #427fa7;
+  color: var(--blue);
 }
 .cwNow {
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--s12);
+  margin-bottom: var(--s16);
 }
 #cwTemp {
-  font-size: 26px;
+  font-size: var(--t28);
   letter-spacing: -1px;
   line-height: 1.12;
   font-weight: 650;
 }
 #cwCondition {
-  font-size: 12px;
-  color: #52625c;
+  font-size: var(--t12);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .cwWeatherData {
   margin-left: auto;
   display: grid;
-  gap: 5px;
-  color: #536b68;
-  font-size: 11.5px;
+  gap: var(--s4);
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t12);
 }
 .cwWeatherData span {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--s8);
 }
 .cwWeatherData b {
   font-weight: 520;
 }
 .cwMoments {
-  gap: 3px;
+  gap: var(--s4);
 }
 .cwMoments button {
-  height: 47px;
-  font-size: 10.5px;
+  height: var(--s48);
+  font-size: var(--t11);
   flex: 1;
-  gap: 4px;
+  gap: var(--s4);
   flex-direction: column;
   font-weight: 550;
-  border-radius: 7px;
-  color: #465f57;
+  border-radius: var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .cwMoments button[aria-pressed='true'],
 .cwGroup button[aria-pressed='true'] {
-  color: #15513e;
-  background: #deede6;
+  color: var(--green);
+  background: rgb(from var(--green) r g b / 9%);
   font-weight: 690;
 }
 .cwRow strong {
   font-weight: 680;
-  font-size: 13px;
+  font-size: var(--t14);
 }
 .cwRow span {
-  color: #266f5a;
+  color: var(--green);
   font-weight: 550;
-  font-size: 11.5px;
+  font-size: var(--t12);
 }
 .cwGroup {
-  border-radius: 8px;
-  background: #f1f4f2;
+  border-radius: var(--s8);
+  background: rgb(from var(--ink) r g b / 5%);
   gap: 0;
-  padding: 2px;
+  padding: var(--s2);
 }
 .cwGroup button {
-  height: 25px;
+  height: 28px;
   min-width: 65px;
-  font-size: 11.5px;
+  font-size: var(--t12);
   font-weight: 550;
-  color: #55655f;
-  border-radius: 6px;
+  color: rgb(from var(--ink) r g b / 75%);
+  border-radius: var(--s8);
 }
 .cwGroup button[aria-pressed='true'] {
-  background: #fff;
-  box-shadow: 0 1px 3px #132b2420;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(from var(--ink) r g b / 13%);
 }
 .cwSetup .cwRow + .cwRow,
 .cwSelect {
-  margin-top: 7px;
+  margin-top: var(--s8);
 }
 #climatePanel select,
 #cwSpeed {
-  background: #f9fbfa;
-  color: #28463b;
-  border: 1px solid #ccd7d1;
-  font: 550 11.5px DM;
-  padding: 4px 5px;
-  border-radius: 7px;
-  height: 29px;
+  background: var(--paper);
+  color: var(--green);
+  border: 1px solid rgb(from var(--ink) r g b / 22%);
+  font: 550 var(--t12) DM;
+  padding: var(--s4) var(--s4);
+  border-radius: var(--s8);
+  height: var(--s32);
   cursor: pointer;
 }
 .cwSelect select {
-  width: 50%;
+  min-width: 0;
+  flex: 1;
 }
 .cwData {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  margin: 9px 0;
-  color: #60736d;
-  font-size: 11px;
-  gap: 4px;
+  margin: var(--s8) 0;
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t11);
+  gap: var(--s4);
 }
 .cwData div + div {
-  border-left: 1px solid var(--line);
-  padding-left: 9px;
+  border-left: 1px solid rgb(from var(--ink) r g b / 14%);
+  padding-left: var(--s8);
 }
 .cwData b {
   display: block;
-  font-size: 17px;
+  font-size: var(--t20);
   font-weight: 630;
   letter-spacing: -0.4px;
-  color: #203932;
+  color: var(--ink);
 }
 .cwData #cwPV {
-  color: #a56513;
+  color: var(--amber);
 }
 #cwActions,
 #cwActionNote,
 #cwGallery,
 #cwExcess {
-  color: #516963;
-  font-size: 11.5px;
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t12);
   line-height: 1.55;
 }
 #cwExcess {
-  color: #aa4b23;
+  color: var(--amber);
   font-weight: 650;
 }
 .cwMeter {
-  margin: 8px 0 4px;
-  color: #495e58;
-  font-size: 11.5px;
+  margin: var(--s8) 0 var(--s4);
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t12);
 }
 .cwMeter b {
-  font: 11px Plex;
-  color: #28463b;
+  font: var(--t11) Plex;
+  color: var(--green);
 }
 .cwMeter i {
   display: block;
   height: 5px;
-  background: #e4ecea;
-  border-radius: 8px;
+  background: rgb(from var(--ink) r g b / 9%);
+  border-radius: var(--s8);
   overflow: hidden;
-  margin: 4px 0 2px;
+  margin: var(--s4) 0 var(--s2);
 }
 .cwMeter span {
   display: block;
   height: 100%;
-  background: #5394b3;
-  border-radius: 8px;
+  background: var(--blue);
+  border-radius: var(--s8);
 }
 #cwBatteryFill {
-  background: #368468;
+  background: var(--green);
 }
 #cwGallery {
-  margin-top: 6px;
+  margin-top: var(--s8);
 }
 #cwSummary {
-  background: #f6f9f7;
+  background: rgb(from var(--ink) r g b / 5%);
 }
 #cwSummary summary {
   cursor: pointer;
@@ -268,28 +280,28 @@
   font-weight: 650;
 }
 #cwSummary p {
-  margin-top: 8px;
-  color: #5b6d65;
-  font-size: 11.5px;
+  margin-top: var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t12);
   line-height: 1.45;
 }
 #cwCompare table {
-  margin: 9px 0;
+  margin: var(--s8) 0;
   width: 100%;
-  font-size: 11.5px;
+  font-size: var(--t12);
   text-align: right;
   border-collapse: collapse;
 }
 #cwCompare :is(th, td) {
-  padding: 4px 0;
-  border-bottom: 1px solid var(--line);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 #cwCompare :is(th, td):first-child {
   text-align: left;
 }
 #climateStage {
   position: absolute;
-  inset: 0 86px 0 calc(312px + var(--edge));
+  inset: 0 86px 0 calc(336px + var(--edge));
   pointer-events: none;
   z-index: 2;
 }
@@ -302,25 +314,25 @@
 #cwLenses {
   top: var(--edge);
   display: flex;
-  padding: 4px;
-  gap: 2px;
+  padding: var(--s4);
+  gap: var(--s2);
   white-space: nowrap;
 }
 #cwLenses button {
   height: 32px;
-  border-radius: 9px;
-  padding: 0 11px;
+  border-radius: var(--s8);
+  padding: 0 var(--s12);
   font-weight: 570;
-  gap: 6px;
+  gap: var(--s8);
 }
 #cwTimeline {
   bottom: var(--edge);
   width: min(100% - 18px, 810px);
-  padding: 10px 17px 7px;
+  padding: var(--s12) var(--s16) var(--s8);
 }
 .cwControl {
   justify-content: flex-start;
-  gap: 6px;
+  gap: var(--s8);
 }
 #cwPlay {
   width: 34px;
@@ -332,18 +344,18 @@
 }
 .cwTime {
   display: flex;
-  gap: 8px;
+  gap: var(--s8);
   align-items: baseline;
   min-width: 108px;
-  margin-left: 6px;
+  margin-left: var(--s8);
 }
 #cwClock {
-  font: 18px Plex;
+  font: var(--t20) Plex;
   letter-spacing: -0.7px;
 }
 #cwDay {
-  font-size: 11px;
-  color: #53685f;
+  font-size: var(--t11);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .cwControl .cwGroup {
   margin-left: auto;
@@ -353,28 +365,28 @@
   min-width: 41px;
 }
 .cwKey {
-  gap: 5px;
+  gap: var(--s4);
   margin-left: auto;
-  color: #55675f;
+  color: rgb(from var(--ink) r g b / 75%);
   font-weight: 550;
-  font-size: 11px;
+  font-size: var(--t11);
 }
 .cwKey i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d89425;
-  margin-left: 8px;
+  background: var(--amber);
+  margin-left: var(--s8);
 }
 .cwKey i:nth-child(2) {
-  background: #21836e;
+  background: var(--green);
 }
 .cwKey i:last-child {
-  background: #75accd;
+  background: var(--blue);
 }
 #cwPlot {
   position: relative;
-  margin: 10px 0 3px;
+  margin: var(--s12) 0 var(--s4);
   height: 49px;
 }
 #cwChart,
@@ -382,7 +394,7 @@
   height: 100%;
   width: 100%;
   display: block;
-  border-radius: 5px;
+  border-radius: var(--s4);
 }
 #cwChart path[stroke] {
   fill: none;
@@ -394,7 +406,7 @@
   position: absolute;
   top: -3px;
   height: calc(100% + 5px);
-  border-left: 2px solid #164434;
+  border-left: 2px solid var(--green);
 }
 #cwNeedle:before {
   content: '';
@@ -404,7 +416,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #164434;
+  background: var(--green);
 }
 #cwSeek {
   position: absolute;
@@ -417,11 +429,11 @@
   touch-action: none;
 }
 #cwPlot:has(:focus-visible) {
-  outline: 2px solid #468f7a;
+  outline: 2px solid var(--green);
 }
 #cwHours {
-  font: 10px Plex;
-  color: #5e6d68;
+  font: var(--t11) Plex;
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #climatePanel button:disabled,
 .cwControl button:disabled {
@@ -430,93 +442,27 @@
 }
 #climatePanel button:not(:disabled):hover,
 #climateStage button:not(:disabled):hover {
-  background: #e4ede8;
-  color: #154333;
-}
-@media (max-width: 1900px) {
-  header .actions .outline:not(#climate) span,
-  header .actions #structure svg:last-child {
-    display: none;
-  }
-}
-@media (max-width: 1430px) {
-  header .actions #climate span {
-    display: none;
-  }
-  header nav button {
-    padding-inline: 10px;
-  }
-}
-@media (max-width: 1290px) {
-  header .actions {
-    gap: 2px;
-  }
-  header .actions .outline {
-    padding-inline: 6px;
-  }
-  header nav button {
-    padding-inline: 8px;
-  }
-}
-@media (max-width: 1100px) {
-  header .actions .outline,
-  header .actions button.icon {
-    width: 28px;
-    padding: 0;
-  }
-  header .actions {
-    gap: 0;
-  }
-  header nav button {
-    padding-inline: 5px;
-  }
-  header .identity .mark {
-    display: none;
-  }
-}
-@media (max-width: 960px) {
-  header .actions .outline,
-  header .actions button.icon {
-    width: 25px;
-  }
-  header {
-    padding-inline: 9px;
-  }
-  header nav button {
-    padding-inline: 4px;
-  }
-}
-@media (max-width: 890px) and (min-width: 761px) {
-  header nav button {
-    font-size: 11px;
-    padding-inline: 3px;
-  }
-  header .identity h1 {
-    font-size: 15px;
-  }
-  header #modes,
-  header #frameModes {
-    left: 42%;
-  }
+  background: rgb(from var(--ink) r g b / 9%);
+  color: var(--green);
 }
 @media (max-height: 900px) {
   #cwBody section,
   #cwSummary {
-    padding-block: 9px;
+    padding-block: var(--s8);
   }
   .cwMeter {
-    margin: 6px 0 3px;
+    margin: var(--s8) 0 var(--s4);
   }
   .cwData {
-    margin: 6px 0;
+    margin: var(--s8) 0;
   }
   .cwNow {
-    margin-bottom: 9px;
+    margin-bottom: var(--s8);
   }
 }
 @media (max-width: 1070px) {
   #cwLenses button {
-    padding: 0 7px;
+    padding: 0 var(--s8);
   }
   #cwLenses button svg {
     display: none;
@@ -525,23 +471,23 @@
     display: none;
   }
   #cwTimeline {
-    padding-inline: 12px;
+    padding-inline: var(--s12);
   }
   .cwControl {
-    gap: 2px;
+    gap: var(--s2);
   }
 }
 @media (max-width: 930px) {
   #cwLenses button {
-    padding-inline: 5px;
-    font-size: 11px;
+    padding-inline: var(--s4);
+    font-size: var(--t11);
   }
   .cwTime {
     min-width: 80px;
-    gap: 4px;
+    gap: var(--s4);
   }
   #cwClock {
-    font-size: 15px;
+    font-size: var(--t16);
   }
   #cwBack,
   #cwNext {
@@ -556,8 +502,8 @@
     height: 32px;
   }
   #cwTimeline {
-    bottom: 9px;
-    padding-block: 6px;
+    bottom: var(--s12);
+    padding-block: var(--s8);
   }
   #cwLenses {
     top: 10px;
@@ -565,30 +511,30 @@
 }
 @media (max-width: 760px), (max-height: 540px) {
   #climateStage {
-    inset: 0 10px;
+    inset: 0 var(--edge);
   }
   #cwLenses {
     top: auto;
-    bottom: 125px;
+    bottom: 152px;
     max-width: 100%;
   }
   #cwLenses button {
-    padding-inline: 8px;
-    font-size: 12px;
+    padding-inline: var(--s8);
+    font-size: var(--t12);
   }
   #cwTimeline {
-    bottom: 9px;
-    padding: 8px 12px 5px;
+    bottom: var(--s12);
+    padding: var(--s8) var(--s12) var(--s4);
     width: min(100%, 550px);
   }
   #cwPlot {
-    height: 33px;
+    height: var(--s32);
   }
-  [data-mode='climate'] #sidebar {
-    max-height: calc(100% - 227px);
+  #viewer[data-mode='climate'] #sidebar {
+    max-height: calc(100% - 256px);
   }
   [data-mode='climate'] #zoom {
-    bottom: 176px;
+    bottom: 208px;
   }
   [data-mode='climate'] #scale {
     display: none;
@@ -611,40 +557,48 @@
 @media (max-width: 460px) {
   #cwLenses {
     width: 100%;
-    bottom: 119px;
+    bottom: 152px;
   }
   #cwLenses button {
     flex: 1;
-    padding: 0 3px;
-    font-size: 11px;
+    padding: 0 var(--s4);
+    font-size: var(--t11);
   }
   #cwBack,
   #cwNext {
     display: none;
   }
   #climatePanel:has(#cwBody[hidden]) {
-    width: min(260px, 100vw - 87px);
+    width: min(280px, 100vw - 88px);
+  }
+  .cwControl {
+    flex-wrap: wrap;
+    row-gap: var(--s4);
+  }
+  .cwKey {
+    order: 1;
+    width: 100%;
+    justify-content: center;
+    gap: var(--s4);
+    padding-top: var(--s4);
+    display: flex;
+  }
+  .cwKey i:first-child {
+    margin-left: 0;
   }
   .cwTime {
     min-width: 84px;
   }
   #cwMini {
-    font-size: 10px;
+    font-size: var(--t11);
   }
 }
 @media (max-width: 355px) {
-  body header .actions .outline,
-  body header .actions button.icon {
-    width: 20px;
-  }
-  body header .identity h1 {
-    font-size: 11px;
-  }
   #cwMini {
     display: none;
   }
   #cwLenses button {
-    font-size: 10px;
+    font-size: var(--t11);
   }
   .cwControl .cwGroup button {
     min-width: 36px;
@@ -652,17 +606,20 @@
 }
 @media (max-height: 540px) {
   #cwLenses {
-    bottom: 105px;
+    bottom: 104px;
   }
   #cwTimeline {
-    bottom: 4px;
+    bottom: var(--s4);
+  }
+  .cwKey {
+    display: none;
   }
   #cwPlot {
-    height: 24px;
-    margin-top: 5px;
+    height: var(--s24);
+    margin-top: var(--s4);
   }
-  [data-mode='climate'] #sidebar {
-    max-height: calc(100% - 68px);
+  #viewer[data-mode='climate'] #sidebar {
+    max-height: calc(100% - 160px);
   }
   [data-mode='climate'] #zoom {
     bottom: 104px;
@@ -670,21 +627,44 @@
 }
 
 #viewer:has(#climateStage.afterSunset:not([hidden])) #scale {
-  color: #e2ebf3;
-  text-shadow: 0 0 3px #122539;
+  color: var(--paper);
+  text-shadow: 0 0 3px rgb(from var(--ink) r g b / 12%);
 }
 #viewer:has(#climateStage.afterSunset:not([hidden])) #scale div {
-  border-color: #d4dce3;
+  border-color: rgb(from var(--ink) r g b / 22%);
 }
-@media (max-width: 410px) {
-  body header .actions .outline,
-  body header .actions button.icon {
-    width: 22px;
+
+@media (max-width: 760px), (max-height: 540px) {
+  #viewer[data-mode='climate'] #sidebar > #climatePanel {
+    max-width: calc(100vw - var(--s24));
+  }
+  #cwBody .cwWeather {
+    padding-top: var(--s8);
+  }
+  [data-mode='climate']:has(#cwBody:not([hidden])) :is(#zoom, #compass, .rainTag) {
+    visibility: hidden;
+  }
+  #climatePanel:not(:has(#cwBody[hidden])) {
+    width: min(368px, 100vw - var(--s24));
+  }
+  #cwLenses button {
+    min-width: 0;
+  }
+  .cwHeader {
+    padding-inline: var(--s12) var(--s8);
   }
 }
-@media (max-width: 350px) {
-  body header .actions .outline,
-  body header .actions button.icon {
-    width: 20px;
+@media (max-height: 540px) and (min-width: 800px) {
+  #climateStage #cwLenses {
+    inset: var(--edge) var(--s64) auto auto;
+    transform: none;
+  }
+  #viewer[data-mode='climate'] #sidebar {
+    max-height: calc(100% - 120px);
+  }
+}
+@media (max-height: 540px) and (max-width: 760px) {
+  #viewer[data-mode='climate'] #sidebar {
+    max-height: calc(100% - 216px);
   }
 }

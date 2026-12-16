@@ -26,7 +26,12 @@ const treeReach = Math.max(
   ...plates.map((p) => p.radius + Math.hypot(p.center[0] - treeX, p.center[1] - treeY)),
 )
 const { clamp, lerp } = T.MathUtils
-export function navigation(canvas: HTMLCanvasElement, redraw: () => void, layout: Layout) {
+export function navigation(
+  canvas: HTMLCanvasElement,
+  redraw: () => void,
+  layout: Layout,
+  signal?: AbortSignal,
+) {
   const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 720)
   const first = new T.PerspectiveCamera(65, 1, 0.08, 520)
   const controls = new OrbitControls(ortho, canvas)
@@ -495,8 +500,8 @@ export function navigation(canvas: HTMLCanvasElement, redraw: () => void, layout
     stick.set(0, 0)
     drag = null
   }
-  window.addEventListener('blur', clear)
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener('blur', clear, { signal })
+  function walkKey(e: KeyboardEvent) {
     if (
       mode !== 'walk' ||
       guided ||
@@ -525,8 +530,9 @@ export function navigation(canvas: HTMLCanvasElement, redraw: () => void, layout
       keys.add(e.code)
       redraw()
     }
-  })
-  window.addEventListener('keyup', (e) => keys.delete(e.code))
+  }
+  window.addEventListener('keydown', walkKey, { signal })
+  window.addEventListener('keyup', (e) => keys.delete(e.code), { signal })
   canvas.addEventListener('pointerdown', (e) => {
     if (!guided && mode === 'walk') {
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId }

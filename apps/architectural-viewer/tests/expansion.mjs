@@ -103,9 +103,11 @@ try {
   await click('.mp-actions a')
   await load('orbit')
   await click('a.identity')
+  await load('home')
+  await click('.home-places a[href="#expansion"]')
   await load('expansion')
   await p.goto(pathToFileURL(resolve('dist/index.html')).href)
-  await load('climate')
+  await load('home')
   assert.deepEqual(errors, [])
   console.log(
     'Verified all paths, portable viewer, mobile controls and original P03.11 entry points.',

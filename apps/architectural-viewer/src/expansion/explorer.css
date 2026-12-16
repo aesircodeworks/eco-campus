@@ -2,28 +2,20 @@ a.identity {
   text-decoration: none;
   color: inherit;
 }
-a.identity .model-name {
-  color: var(--green);
-  font-weight: 600;
-}
 a.identity:hover h1 {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 body.mp {
-  --header: 68px;
-  --edge: 22px;
-  --mp-stroke: #243f3420;
-  --mp-paper: #fffffcf7;
-  --mp-shadow: 0 2px 5px #172e2610, 0 10px 32px #2738320d;
-  color: #1d332d;
+  --edge: var(--s24);
+  color: var(--ink);
 }
 .mp header {
   height: var(--header);
-  padding: 0 24px;
+  padding: 0 var(--s24);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  gap: 10px;
+  gap: var(--s12);
 }
 .mp button,
 .mp a {
@@ -31,12 +23,12 @@ body.mp {
   font: inherit;
   text-decoration: none;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--t14);
   font-weight: 570;
 }
 .mp button:focus-visible,
 .mp a:focus-visible {
-  outline: 2px solid #26886d;
+  outline: 2px solid var(--green);
 }
 .mp svg:not(.mark):not(#mp-map) {
   width: 17px;
@@ -46,7 +38,7 @@ body.mp {
 }
 .mp button:hover,
 .mp a:hover {
-  background: #e9f0eb;
+  background: rgb(from var(--ink) r g b / 5%);
   color: var(--green);
 }
 .mp-identity,
@@ -64,20 +56,20 @@ body.mp {
   align-items: center;
 }
 .mp-identity {
-  gap: 11px;
+  gap: var(--s12);
 }
 .mp-identity b {
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
-  background: #e8f1eb;
+  background: rgb(from var(--ink) r g b / 5%);
   color: var(--green);
-  padding: 4px 7px;
-  border-radius: 5px;
+  padding: var(--s4) var(--s8);
+  border-radius: var(--s4);
 }
 .mp-actions {
   justify-content: flex-end;
-  gap: 5px;
+  gap: var(--s4);
 }
 .mp-actions button,
 #mp-navigation button,
@@ -85,33 +77,33 @@ body.mp {
 #mp-player button {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--s8);
 }
 .mp-actions a,
 #mp-content a {
-  border: 1px solid var(--mp-stroke);
-  border-radius: 10px;
-  gap: 10px;
-  padding: 9px 13px;
+  border: 1px solid rgb(from var(--ink) r g b / 14%);
+  border-radius: var(--s12);
+  gap: var(--s12);
+  padding: var(--s8) var(--s12);
   color: var(--green);
-  margin-left: 7px;
+  margin-left: var(--s8);
 }
 .mp-toggle {
-  gap: 3px;
-  padding: 4px;
-  background: #eef2ef;
-  border-radius: 12px;
+  gap: var(--s4);
+  padding: var(--s4);
+  background: rgb(from var(--ink) r g b / 5%);
+  border-radius: var(--s12);
 }
 .mp-toggle button {
   height: 33px;
-  padding: 0 18px;
-  border-radius: 9px;
+  padding: 0 var(--s20);
+  border-radius: var(--s8);
   flex: 1;
-  color: #62716a;
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .mp .mp-toggle button[aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 4px #12261920;
+  background: var(--paper);
+  box-shadow: 0 1px 4px rgb(from var(--ink) r g b / 13%);
   color: var(--green);
 }
 #mp-index,
@@ -130,10 +122,10 @@ body.mp {
 #mp-navigation > div,
 #mp-fit,
 #mp-north {
-  background: var(--mp-paper);
-  border: 1px solid var(--mp-stroke);
-  box-shadow: var(--mp-shadow);
-  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid rgb(from var(--ink) r g b / 14%);
+  box-shadow: var(--shadow);
+  border-radius: var(--s16);
 }
 #mp-index,
 #mp-open {
@@ -142,44 +134,44 @@ body.mp {
   z-index: 3;
 }
 #mp-open {
-  padding: 12px 16px;
+  padding: var(--s12) var(--s16);
 }
 #mp-index {
-  width: 252px;
+  width: 272px;
   max-height: calc(100% - 105px);
-  padding: 14px 12px 8px;
+  padding: var(--s16) var(--s12) var(--s8);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 .mp-index-head {
   justify-content: space-between;
-  padding-left: 6px;
-  margin-bottom: 11px;
+  padding-left: var(--s8);
+  margin-bottom: var(--s12);
 }
 .mp-index-head strong {
-  font-size: 18px;
+  font-size: var(--t20);
   letter-spacing: -0.55px;
 }
 .mp-index-head button {
-  width: 28px;
-  height: 28px;
-  color: #69746e;
+  width: var(--s40);
+  height: var(--s40);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #mp-tabs button {
-  padding: 0 8px;
+  padding: 0 var(--s8);
 }
 #mp-content {
   overflow: auto;
-  margin-top: 10px;
+  margin-top: var(--s12);
   scrollbar-width: thin;
-  scrollbar-color: #143c2f30 transparent;
+  scrollbar-color: rgb(from var(--ink) r g b / 19%) transparent;
 }
 #mp-content .mp-row {
   width: 100%;
-  border-radius: 9px;
-  gap: 12px;
-  padding: 12px 9px;
+  border-radius: var(--s8);
+  gap: var(--s12);
+  padding: var(--s12) var(--s8);
   text-align: left;
   justify-content: flex-start;
   white-space: normal;
@@ -189,74 +181,74 @@ body.mp {
 }
 .mp-row small {
   display: block;
-  color: var(--light);
+  color: rgb(from var(--ink) r g b / 75%);
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
-  margin-top: 4px;
+  margin-top: var(--s4);
 }
 .mp-row svg {
-  color: #537063;
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .mp #mp-content .mp-row svg:last-child {
   margin-left: auto;
-  color: #97a8a0;
+  color: rgb(from var(--ink) r g b / 75%);
   width: 14px;
   height: 14px;
 }
 #mp-all {
-  margin-bottom: 4px;
-  background: #eaf2eb;
+  margin-bottom: var(--s4);
+  background: rgb(from var(--ink) r g b / 5%);
   color: var(--green);
 }
 .mp-foot {
-  border-top: 1px solid var(--line);
-  gap: 9px;
-  margin: 8px 4px 0;
-  padding: 14px 5px 8px;
-  color: var(--light);
-  font-size: 12px;
+  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
+  gap: var(--s8);
+  margin: var(--s8) var(--s4) 0;
+  padding: var(--s16) var(--s4) var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t12);
 }
 #mp-content p {
-  margin: 9px 7px 14px;
-  font-size: 13px;
+  margin: var(--s8) var(--s8) var(--s16);
+  font-size: var(--t14);
   line-height: 1.55;
-  color: #53635d;
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #mp-content h2 {
-  font-size: 18px;
+  font-size: var(--t20);
   line-height: 1.25;
   letter-spacing: -0.5px;
-  margin: 9px 7px;
+  margin: var(--s8) var(--s8);
 }
 #mp-content a {
-  margin: 10px 4px;
+  margin: var(--s12) var(--s4);
   justify-content: center;
 }
 #mp-back {
-  font-size: 12px;
+  font-size: var(--t12);
   font-weight: 600;
-  padding: 6px 5px;
-  gap: 4px;
-  color: #507460;
-  border-radius: 8px;
+  padding: var(--s8) var(--s4);
+  gap: var(--s4);
+  color: var(--green);
+  border-radius: var(--s8);
 }
 .mp-stats,
 .mp-stripe {
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
-  margin: 9px 6px;
+  margin: var(--s8) var(--s8);
   color: var(--green);
   justify-content: space-between;
 }
 #mp-player {
-  padding: 12px 4px;
-  border-block: 1px solid var(--line);
-  margin: 12px 0;
+  padding: var(--s12) var(--s4);
+  border-block: 1px solid rgb(from var(--ink) r g b / 14%);
+  margin: var(--s12) 0;
 }
 #mp-player > div {
-  gap: 8px;
+  gap: var(--s8);
 }
 #mp-player button {
   width: 32px;
@@ -266,7 +258,7 @@ body.mp {
 #mp-play,
 #mp-follow[aria-pressed='true'] {
   background: var(--green);
-  color: white;
+  color: var(--paper);
 }
 #mp-seek {
   width: 100%;
@@ -276,26 +268,26 @@ body.mp {
 #mp-distance {
   display: block;
   text-align: center;
-  margin-top: 6px;
+  margin-top: var(--s8);
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
 }
 #mp-tools {
   left: 50%;
   bottom: var(--edge);
   transform: translateX(-50%);
-  padding: 6px;
-  gap: 4px;
+  padding: var(--s8);
+  gap: var(--s4);
 }
 #mp-tools button {
   height: 36px;
-  border-radius: 10px;
-  padding: 0 12px;
-  color: #6f7d76;
+  border-radius: var(--s12);
+  padding: 0 var(--s12);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #mp-tools [aria-pressed='true'] {
-  background: #e5eee7;
+  background: rgb(from var(--ink) r g b / 9%);
   color: var(--green);
 }
 #mp-navigation {
@@ -304,32 +296,33 @@ body.mp {
   align-items: center;
   right: var(--edge);
   bottom: var(--edge);
-  gap: 8px;
+  gap: var(--s8);
 }
 #mp-navigation button {
   width: 41px;
   height: 41px;
-  border-radius: 12px;
+  border-radius: var(--s12);
 }
 #mp-navigation > div {
-  border-radius: 12px;
+  border-radius: var(--s12);
 }
 #mp-navigation #mp-north {
+  overflow: hidden;
   width: 47px;
   height: 47px;
   border-radius: 50%;
-  margin-bottom: 4px;
+  margin-bottom: var(--s4);
 }
 .mp #mp-navigation #mp-north svg {
-  width: 49px;
-  height: 49px;
+  width: 100%;
+  height: 100%;
 }
 #mp-north circle {
   stroke: none;
   fill: none;
 }
 #mp-north text {
-  font: bold 10px DM;
+  font: bold var(--t11) DM;
   text-anchor: middle;
   fill: var(--green);
 }
@@ -340,18 +333,18 @@ body.mp {
 #mp-note {
   pointer-events: none;
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
   left: var(--edge);
-  color: #385246;
-  text-shadow: 0 1px white;
+  color: var(--ink);
+  text-shadow: 0 1px var(--paper);
 }
 #mp-scale {
   bottom: calc(var(--edge) + 23px);
   text-align: center;
   white-space: nowrap;
   border-bottom: 2px solid;
-  padding-bottom: 4px;
+  padding-bottom: var(--s4);
 }
 #mp-scale:before,
 #mp-scale:after {
@@ -370,7 +363,7 @@ body.mp {
 }
 #mp-note {
   bottom: var(--edge);
-  font-size: 10px;
+  font-size: var(--t11);
   text-transform: uppercase;
   letter-spacing: 0.45px;
 }
@@ -387,49 +380,50 @@ body.mp {
   stroke-linecap: round;
 }
 #mp-outline {
-  stroke: #1d6b51;
+  stroke: var(--green);
   stroke-width: 1.7;
   stroke-dasharray: 6 5;
 }
 #mp-halo {
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 7;
 }
 #mp-track {
-  stroke: #82a795;
+  stroke: var(--ink);
   stroke-width: 4;
 }
 #mp-progress {
-  stroke: #006645;
+  stroke: var(--green);
   stroke-width: 4;
 }
 #mp-marker {
-  stroke: white;
+  stroke: var(--paper);
   stroke-width: 2.5;
-  fill: #004f36;
+  fill: var(--green);
 }
 #mp-pins button {
   pointer-events: auto;
   position: absolute;
   transform: translate(-50%, calc(-100% - 15px));
-  padding: 5px 10px;
-  background: #fffffef5;
-  color: #234338;
-  border: 1px solid #26382d1c;
-  box-shadow: 0 2px 5px #17342520;
-  border-radius: 7px;
-  font-size: 12px;
+  padding: var(--s4) var(--s12);
+  background: var(--paper);
+  color: var(--green);
+  border: 1px solid rgb(from var(--ink) r g b / 11%);
+  box-shadow: 0 2px 5px rgb(from var(--ink) r g b / 13%);
+  border-radius: var(--s8);
+  font-size: var(--t12);
   font-weight: 630;
   line-height: 1.2;
 }
 #mp-pins button:after,
 #mp-pins button:before {
+  pointer-events: none;
   position: absolute;
   display: block;
   content: '';
   left: 50%;
   top: 100%;
-  background: #416a56;
+  background: var(--green);
   width: 1px;
   height: 13px;
 }
@@ -437,14 +431,14 @@ body.mp {
   top: calc(100% + 11px);
   width: 5px;
   height: 5px;
-  border: 1px solid white;
+  border: 1px solid var(--paper);
   transform: translateX(-45%);
   border-radius: 50%;
-  background: #23493b;
+  background: var(--green);
 }
 #mp-pins button:hover:not(:disabled) {
   background: var(--green);
-  color: white;
+  color: var(--paper);
 }
 #mp-pins button:disabled {
   opacity: 1;
@@ -459,7 +453,7 @@ body.mp {
   bottom: 12px;
   left: 12px;
   width: calc(100% - 24px);
-  padding: 8px 12px;
+  padding: var(--s8) var(--s12);
 }
 .mp-small #mp-index:has(#mp-player) :is(.mp-index-head, #mp-tabs, .mp-stripe, p) {
   display: none;
@@ -468,7 +462,7 @@ body.mp {
   margin: 0;
 }
 .mp-small #mp-player {
-  padding: 4px 0;
+  padding: var(--s4) 0;
   margin: 0;
   border: 0;
 }
@@ -479,8 +473,8 @@ body.mp {
   float: right;
 }
 .mp-small #mp-index:has(#mp-player) h2 {
-  font-size: 15px;
-  margin: 6px;
+  font-size: var(--t16);
+  margin: var(--s8);
 }
 .mp-small #mp-index:not([hidden]):has(#mp-player) ~ :is(#mp-tools, #mp-scale, #mp-note) {
   display: none;
@@ -490,17 +484,16 @@ body.mp {
 }
 @media (max-width: 900px), (max-height: 540px) {
   body.mp {
-    --edge: 12px;
-    --header: 58px;
+    --edge: var(--s12);
   }
   .mp header {
-    padding: 0 12px;
+    padding: 0 var(--s12);
   }
   .mp-identity {
-    gap: 6px;
+    gap: var(--s8);
   }
   .mp-identity h1 {
-    font-size: 17px;
+    font-size: var(--t16);
   }
   .mp-identity b,
   #mp-tools span,
@@ -508,14 +501,14 @@ body.mp {
     display: none;
   }
   #mp-tools button {
-    padding: 0 10px;
+    padding: 0 var(--s12);
   }
   .mp #mp-pins button {
-    font-size: 10px;
-    padding: 4px 6px;
+    font-size: var(--t11);
+    padding: var(--s4) var(--s8);
   }
   #mp-navigation {
-    gap: 4px;
+    gap: var(--s4);
   }
   #mp-navigation button {
     width: 35px;
@@ -523,7 +516,7 @@ body.mp {
   }
   #mp-scale {
     bottom: 23px;
-    font-size: 9px;
+    font-size: var(--t11);
   }
 }
 @media (max-width: 650px) {
@@ -532,22 +525,22 @@ body.mp {
     display: none;
   }
   #mp-views button {
-    padding: 0 8px;
+    padding: 0 var(--s8);
   }
   #mp-views span {
     display: none;
   }
   .mp-actions a {
-    padding: 8px;
-    gap: 3px;
-    font-size: 12px;
+    padding: var(--s8);
+    gap: var(--s4);
+    font-size: var(--t12);
     margin: 0;
   }
   .mp header {
-    gap: 4px;
+    gap: var(--s4);
   }
   #mp-open {
-    font-size: 12px;
+    font-size: var(--t12);
   }
   #mp-scale {
     max-width: 85px;
@@ -567,36 +560,47 @@ body.mp {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-height: 540px) {
+  #mp-pins {
+    isolation: isolate;
+  }
   .mp #mp-pins button[title] {
-    border-radius: 50%;
-    width: 21px;
-    height: 21px;
-    transform: translate(-50%, calc(-100% - 9px));
-    padding: 0;
-    font-size: 11px;
+    --lift: 0px;
+    border-radius: var(--s8);
+    min-width: var(--s40);
+    min-height: var(--s24);
+    transform: translate(-50%, calc(-100% - 9px - var(--lift)));
+    padding: var(--s4) var(--s8);
+    font-size: var(--t11);
     color: var(--green);
   }
+  .mp #mp-pins button[data-raised] {
+    --lift: var(--s48);
+    z-index: -1;
+  }
   #mp-pins button[title]:before {
-    height: 7px;
+    height: calc(7px + var(--lift));
   }
   #mp-pins button[title]:after {
-    top: calc(100% + 5px);
+    top: calc(100% + 5px + var(--lift));
   }
   #mp-tools [aria-pressed='true'] {
-    color: #184c3c;
+    color: var(--green);
   }
 }
 #mp-content .mp-stripe {
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
   line-height: 1.6;
 }
-@media (max-width: 1170px) {
-  a.identity .mark {
-    outline: 1px solid #184c3c24;
-    border-radius: 7px;
-    padding: 3px;
-  }
+
+.mp-small:is(.tx-show, .mp-expanded:not(:has(#mp-player))) #mp-pins {
+  display: none;
+}
+.mp-small #mp-index:not(:has(#mp-player)) {
+  max-height: calc(100% - var(--s24));
+}
+.mp-small.mp-expanded:not(:has(#mp-player)) :is(#mp-tools, #mp-navigation, #mp-scale) {
+  display: none;
 }

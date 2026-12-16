@@ -17,7 +17,7 @@ const browser = await chromium.launch({
   ],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
@@ -30,8 +30,8 @@ try {
       Promise.reject(new Error('Pointer lock disabled in test'))
   })
   const location = pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href
-  await page.goto(location + '#interior')
-  await page.waitForSelector('#loading', { state: 'hidden', timeout: 30000 })
+  await page.goto(location)
+  await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
   const snap = async (name) => {
     await page.waitForTimeout(300)
     await page.screenshot({ path: resolve(output, name + '.png') })
@@ -58,6 +58,72 @@ try {
   const active = async (code) =>
     assert.equal(await el('floor-' + code).getAttribute('aria-pressed'), 'true')
   const settled = async () => page.waitForFunction(() => !document.querySelector('.previous-floor'))
+  // Sample the actual camera output, so a spinning reset icon alone cannot pass.
+  const reset = await el('scene').evaluate(async (scene) => {
+    const thumbnail = document.createElement('canvas')
+    thumbnail.width = thumbnail.height = 64
+    const sample = () => {
+      thumbnail.getContext('2d').drawImage(scene, 0, 0, 64, 64)
+      return thumbnail.toDataURL()
+    }
+    const start = sample()
+    scene.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+    await new Promise(requestAnimationFrame)
+    const rotated = sample()
+    // A software WebGL draw can outlast the flight. Step just the reset frames.
+    const schedule = window.requestAnimationFrame
+    let frame
+    try {
+      window.requestAnimationFrame = (callback) => {
+        frame = callback
+        return 1
+      }
+      document.getElementById('homeReset').click()
+      const now = performance.now()
+      frame(now + 320)
+      const mid = sample()
+      frame(now + 700)
+      return start !== rotated && mid !== rotated && mid !== start && sample() === start
+    } finally {
+      window.requestAnimationFrame = schedule
+    }
+  })
+  assert(reset, 'Reset should draw intermediate poses and restore the original view')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await paint()
+
+  const origin = await page.evaluate(() => {
+    window.arrivals = []
+    document.addEventListener('animationstart', (event) => {
+      if (event.pseudoElement !== '::view-transition-new(root)') return
+      window.arrivals.push({
+        mode: document.getElementById('viewer').dataset.mode,
+        drawn:
+          document.getElementById('loading').hidden &&
+          document.getElementById('scene').dataset.ready === 'true',
+      })
+    })
+    return performance.timeOrigin
+  })
+  let arrivals = 0
+  async function travel(action, mode) {
+    await action()
+    await page.waitForSelector('#viewer[data-mode="' + mode + '"] #scene[data-ready=true]')
+    assert.equal(await page.evaluate(() => performance.timeOrigin), origin, 'Navigation reloaded')
+    await page.waitForFunction((n) => window.arrivals.length === n, ++arrivals)
+    assert.deepEqual(await page.evaluate(() => window.arrivals.at(-1)), { mode, drawn: true })
+    await page.waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some((a) => a.effect?.pseudoElement === '::view-transition-new(root)'),
+    )
+  }
+  await travel(() => page.click('.home-open'), 'campus')
+  await travel(() => page.goBack(), 'home')
+  await travel(() => page.goForward(), 'campus')
+  await travel(() => page.getByRole('link', { name: 'Eco Campus home' }).click(), 'home')
+  await travel(() => page.click('.home-index a[href="#interior"]'), 'orbit')
   await snap('P03.11-L00-lobby')
   const initial = await heading()
   await page.mouse.move(710, 610)
@@ -91,11 +157,11 @@ try {
     const scene = document.getElementById('scene')
     const rect = (el) => el.getBoundingClientRect().toJSON()
     return {
-      position: parseFloat(getComputedStyle(e).maskPosition.split(' ')[1]),
+      opacity: parseFloat(getComputedStyle(e).opacity),
       aligned: JSON.stringify(rect(e)) === JSON.stringify(rect(scene)),
     }
   })
-  assert(fading.position > 0 && fading.position < 100 && fading.aligned, JSON.stringify(fading))
+  assert(fading.opacity > 0 && fading.opacity < 1 && fading.aligned, JSON.stringify(fading))
   console.log('Transition in progress', fading)
   await page.screenshot({ path: resolve(output, 'floor-mid.png') })
   await active('L03')
@@ -175,6 +241,7 @@ try {
   await active('L03')
   await show('plan')
   await snap('P03.11-L03-plan')
+  await click('studies')
   await click('services')
   await snap('P03.11-networks')
   await click('sys-air')
@@ -285,7 +352,8 @@ try {
   const image = await readFile(await saved.path())
   assert.equal(image.toString('ascii', 1, 4), 'PNG')
   assert.equal(image.readUInt32BE(16), 1440)
-  assert.equal(image.readUInt32BE(20), 826)
+  const canvasHeight = await el('scene').evaluate((canvas) => canvas.clientHeight)
+  assert.equal(image.readUInt32BE(20), canvasHeight)
   assert(image.length > 100000)
   await click('help')
   assert(await el('guide').isVisible())
@@ -309,6 +377,7 @@ try {
   await page.waitForSelector('#loading', { state: 'hidden' })
   await paint()
   await snap('P03.11-mobile')
+  await click('studies')
   await click('services')
   await snap('P03.11-mobile-services')
   await click('closeServices')

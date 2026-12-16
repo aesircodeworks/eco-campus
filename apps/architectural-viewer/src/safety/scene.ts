@@ -37,9 +37,9 @@ export type View = {
   stranded: boolean
   cut: number
 }
-const green = '#00694e',
-  blue = '#17649d',
-  amber = '#ad4c10'
+const green = 'var(--green)',
+  blue = 'var(--blue)',
+  amber = 'var(--amber)'
 const arc = (a: number, b: number, n = 40) =>
   Array.from({ length: n + 1 }, (_, i) => polar(0, 0, stairRadius, a + ((b - a) * i) / n))
 
@@ -47,7 +47,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
   const { model, light, studioFloor, tower } = studyModel(canvas)
   const review = reviewSafety(model)
   let active: View | undefined
-  const rig = studyCamera(canvas, stage, hud, light, render)
+  const rig = studyCamera(canvas, stage, hud, { light, model }, render)
   function sketch(v: View, { w, h, project: screen }: Projection) {
     hud.hidden = !v.visible
     if (!v.visible) return
@@ -87,7 +87,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
         y +
         '" r="4.5" fill="' +
         color +
-        '" stroke="white" stroke-width="2"/><rect x="' +
+        '" stroke="var(--paper)" stroke-width="2"/><rect x="' +
         (cx - width / 2) +
         '" y="' +
         (cy - 12) +
@@ -95,11 +95,11 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
         width +
         '" height="24" rx="7" fill="' +
         color +
-        '" stroke="#ffffffcc"/><text x="' +
+        '" stroke="var(--paper)"/><text x="' +
         cx +
         '" y="' +
         (cy + 4) +
-        '" text-anchor="middle" fill="white">' +
+        '" text-anchor="middle" fill="var(--paper)">' +
         label +
         '</text></g>'
     }
@@ -109,7 +109,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
       land +=
         '<polyline points="' +
         path +
-        '" stroke="white" stroke-width="8"/><polyline points="' +
+        '" stroke="var(--paper)" stroke-width="8"/><polyline points="' +
         path +
         '" stroke="' +
         color +
@@ -140,7 +140,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
             (y + (dy * next) / length) +
             ') rotate(' +
             (Math.atan2(dy, dx) * 180) / Math.PI +
-            ')" stroke="white" stroke-width="2"/>'
+            ')" stroke="var(--paper)" stroke-width="2"/>'
         }
         next -= length
       }
@@ -199,7 +199,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
           land +=
             '<polyline points="' +
             pts +
-            '" stroke="white" stroke-width="6"/><polyline points="' +
+            '" stroke="var(--paper)" stroke-width="6"/><polyline points="' +
             pts +
             '" stroke="' +
             amber +
@@ -222,7 +222,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
       land +=
         '<polyline points="' +
         path +
-        '" stroke="white" stroke-width="8"/><polyline points="' +
+        '" stroke="var(--paper)" stroke-width="8"/><polyline points="' +
         path +
         '" stroke="' +
         green +
@@ -245,7 +245,7 @@ export function safetyScene(canvas: HTMLCanvasElement, stage: HTMLElement, hud: 
       if (!v.floor) {
         for (const gate of gates) {
           const selected = gate === v.gate
-          const color = selected ? (access ? blue : green) : '#53655e'
+          const color = selected ? (access ? blue : green) : 'var(--ink)'
           const segment = approach(gate)
           route(access ? segment : segment.slice().reverse(), color, true)
           if (!v.detail)

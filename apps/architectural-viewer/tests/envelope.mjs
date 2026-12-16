@@ -77,6 +77,7 @@ try {
     await page.keyboard.up('w')
   }
   await snap('entered')
+  await click('studies')
   await click('envelope')
   await wait()
   await click('entry-E08')

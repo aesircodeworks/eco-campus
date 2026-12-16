@@ -73,7 +73,7 @@ try {
       JSON.stringify(dims),
     )
   }
-  await page.goto(url)
+  await page.goto(url + '#climate')
   await page.waitForSelector('#scene[data-ready=true]', { timeout: 25000 })
   await mode('climate')
   await see('morning')
@@ -175,8 +175,13 @@ try {
   await mode('orbit')
   await page.keyboard.press('c')
   await mode('climate')
+  await click('studies')
+  await page.keyboard.press('Escape')
+  await mode('climate')
+  await click('studies')
   await click('lighting')
   await mode('envelope')
+  await click('studies')
   await click('climate')
   await mode('climate')
   for (const width of [
@@ -205,7 +210,15 @@ try {
   await see('phone')
   await click('cwFold')
   await see('controls')
+  for (const id of ['cw-building', 'cwPlay', 'cwSpeed', 'cw48', 'cwSeek']) {
+    const exposed = await el(id).evaluate((control) => {
+      const r = control.getBoundingClientRect()
+      return control.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+    })
+    assert(exposed, id + ' must stay usable below the open panel')
+  }
   await click('cwMoment2')
+  assert(await el('cwFold').evaluate((button) => button === document.activeElement))
   await see('phone-storm')
   await el('cwBody').waitFor({ state: 'hidden' })
   await click('cwClose')

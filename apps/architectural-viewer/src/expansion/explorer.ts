@@ -62,6 +62,16 @@ import {
 import { fieldWalk } from './fieldWalk'
 import { studyControls, areas, profile, studyAreas, type Area } from './terrainPanel'
 
+const shortNames: Record<ZoneId, string> = {
+  C: 'Campus',
+  V: 'Village',
+  A: 'VTOL',
+  B: 'Station',
+  F: 'Food',
+  S: 'Repair',
+  E: 'Energy',
+  W: 'Water',
+}
 const zones: Record<ZoneId, [string, IconNode, string]> = {
   C: [
     'Central campus',
@@ -178,7 +188,8 @@ export function explorer(
   canvas: HTMLCanvasElement,
   viewer: HTMLElement,
   loading: HTMLElement,
-  relief = false,
+  relief: boolean,
+  signal: AbortSignal,
 ) {
   const revision = relief ? 'MP-X02' : 'MP-X01'
   const journeys = relief ? terrainJourneys : originalJourneys
@@ -187,7 +198,7 @@ export function explorer(
   document.title = 'Eco Campus · ' + revision + ' Master plan'
   const head = document.querySelector('header')!
   const mark = head.querySelector('.mark')!.outerHTML
-  head.innerHTML = `<div class="mp-identity">${mark}<h1>Eco Campus</h1><b>${revision}</b></div>
+  head.innerHTML = `<a class="mp-identity" href="#home" title="Home" aria-label="Eco Campus home">${mark}<h1>Eco Campus</h1><b>${revision}</b></a>
     <div class="mp-toggle" id="mp-views">${control('orbit', 'Orbit view', Orbit, 'Orbit')}${control('plan', 'North-up plan', Map, 'Plan')}${relief ? control('walk', 'Ground view', Footprints, 'Walk') : ''}</div>
     <div class="mp-actions">${control('capture', 'Capture white model', Camera)}${control('fullscreen', 'Full screen', Maximize)}
     <a href="#interior" title="Open the original P03.11 viewer">Tree building ${glyph(ArrowUpRight)}</a></div>`
@@ -265,7 +276,7 @@ export function explorer(
     dirty = true
   }
   const views = siteViews(canvas, draw)
-  const walk = site ? fieldWalk(viewer, canvas, draw, () => ground(false)) : undefined
+  const walk = site ? fieldWalk(viewer, canvas, draw, () => ground(false), signal) : undefined
   const panel = site
     ? studyControls(viewer, site, sync, (key) => {
         ground(false)
@@ -359,6 +370,7 @@ export function explorer(
     open = on
     index.hidden = !on
     size(false)
+    byId(on ? 'close' : 'open').focus({ preventScroll: true })
   }
   function sync() {
     model.sync('campus', layers, 0)
@@ -663,10 +675,11 @@ export function explorer(
     } else
       for (const k of ids) {
         const { x, y } = dimensions(plan.zones[k].rect)
-        pin(canvas.clientWidth <= 520 ? k : zones[k][0], x, y, k === 'C' ? 45 : 10, () => choose(k))
+        pin(zones[k][0], x, y, k === 'C' ? 45 : 10, () => choose(k))
         const button = pins.lastElementChild!
         button.setAttribute('aria-label', zones[k][0])
         button.setAttribute('title', zones[k][0])
+        button.setAttribute('data-short', shortNames[k])
       }
   }
   function annotate(moved: boolean) {
@@ -702,10 +715,10 @@ export function explorer(
     if (!moved) return
     pins.hidden = !layers.labels
     const occupied: number[][] = []
+    const compact = canvas.clientWidth <= 520 || window.innerHeight <= 540
     for (const node of pins.querySelectorAll('button')) {
-      if (!zone && !trip && node.title) {
-        const label =
-          canvas.clientWidth <= 520 ? ids.find((k) => zones[k][0] === node.title)! : node.title
+      if (node.dataset.short) {
+        const label = compact ? node.dataset.short : node.title
         if (node.textContent !== label) node.textContent = label
       }
       const [x, y, z] = node.dataset.xyz!.split(',').map(Number)
@@ -713,14 +726,20 @@ export function explorer(
       const left = Math.round(point.x),
         top = Math.round(point.y)
       const w = node.offsetWidth / 2
+      // Try a longer leader before hiding two nearby place names on a small map.
+      const overlaps = (y: number) =>
+        occupied.some(([u, v, r]) => Math.abs(left - u) < w + r + 3 && Math.abs(y - v) < 26)
+      const raised = Boolean(compact && node.dataset.short && overlaps(top))
+      node.toggleAttribute('data-raised', raised)
+      const labelTop = raised ? top - 48 : top
       const hide =
         left - w < 3 ||
         left + w > canvas.clientWidth - 3 ||
-        top < 44 ||
+        labelTop < 44 ||
         top > canvas.clientHeight ||
-        occupied.some(([u, v, r]) => Math.abs(left - u) < w + r + 3 && Math.abs(top - v) < 26)
+        overlaps(labelTop)
       node.style.visibility = hide ? 'hidden' : 'visible'
-      if (!hide) occupied.push([left, top, w])
+      if (!hide) occupied.push([left, labelTop, w])
       node.style.left = left + 'px'
       node.style.top = top + 'px'
     }
@@ -826,10 +845,12 @@ export function explorer(
     if (document.fullscreenElement) void document.exitFullscreen()
     else void document.documentElement.requestFullscreen()
   })
-  document.addEventListener('fullscreenchange', () => {
+  function syncFullscreen() {
     byId('fullscreen').innerHTML = glyph(document.fullscreenElement ? Minimize : Maximize)
-  })
-  window.addEventListener('keydown', (e) => {
+  }
+  syncFullscreen()
+  document.addEventListener('fullscreenchange', syncFullscreen, { signal })
+  function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape' && walk?.active) {
       ground(false)
       return
@@ -848,13 +869,18 @@ export function explorer(
     if (e.key.toLowerCase() === 'r') byId('fit').click()
     if (e.key === '+' || e.key === '=') views.zoom(1.25)
     if (e.key === '-') views.zoom(0.8)
-  })
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault()
-    playing = false
-    loading.textContent = 'Restoring the site model…'
-    loading.hidden = false
-  })
+  }
+  window.addEventListener('keydown', onKey, { signal })
+  canvas.addEventListener(
+    'webglcontextlost',
+    (e) => {
+      e.preventDefault()
+      playing = false
+      loading.textContent = 'Restoring the site model…'
+      loading.hidden = false
+    },
+    { signal },
+  )
   canvas.addEventListener('webglcontextrestored', () => {
     sync()
     resize()
@@ -863,13 +889,15 @@ export function explorer(
     light.resize(canvas.clientWidth, canvas.clientHeight)
     size()
   }
-  new ResizeObserver(resize).observe(viewer)
+  const observer = new ResizeObserver(resize)
+  observer.observe(viewer)
   renderIndex()
   press('orbit', true)
   press('plan', false)
   sync()
   resize()
   fit(true, true)
+  let pending = 0
   let last = performance.now()
   function frame(time: number) {
     const dt = Math.min(Math.max(time - last, 0) / 1000, 1)
@@ -894,7 +922,16 @@ export function explorer(
       annotate(moved)
       overlayDirty = false
     }
-    requestAnimationFrame(frame)
+    pending = requestAnimationFrame(frame)
   }
-  requestAnimationFrame(frame)
+  // Draw before the browser captures the incoming view transition.
+  frame(last)
+  return () => {
+    cancelAnimationFrame(pending)
+    observer.disconnect()
+    views.orbit.dispose()
+    expansion.dispose()
+    model.dispose()
+    light.dispose()
+  }
 }

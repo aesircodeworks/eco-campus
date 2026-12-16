@@ -41,7 +41,7 @@ export function outdoorUI(
     el('deckToggle').setAttribute('aria-expanded', String(open))
     el('deckBody').hidden = !open
   }
-  el('deckToggle').onclick = () => expand(el('deckBody').hidden)
+  el('deckToggle').onclick = () => expand(!!el('deckBody').hidden)
   const options = (
     [
       ['planting', 'Vegetation', Sprout],

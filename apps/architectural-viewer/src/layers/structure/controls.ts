@@ -70,7 +70,7 @@ export function frameUI(
     if (open && actions.compact()) actions.hideFloors()
     actions.redraw()
   }
-  el('frameToggle').onclick = () => expand(el('frameBody').hidden)
+  el('frameToggle').onclick = () => expand(!!el('frameBody').hidden)
   el('backModel').onclick = actions.close
   const viewButtons = views.map(([mode, name, glyph]) => {
     const b = document.createElement('button')

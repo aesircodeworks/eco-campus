@@ -10,6 +10,7 @@ function viewer(width = 1440, height = 826, reduced = false) {
   const root = new EventTarget()
   const canvas = Object.assign(new EventTarget(), {
     style: {},
+    ownerDocument: root,
     getRootNode: () => root,
     clientWidth: width,
     clientHeight: height,

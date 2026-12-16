@@ -1,4 +1,3 @@
-/// <reference types="@webgpu/types" preserve="true" />
 import * as T from 'three'
 import { TAU, type XYZ } from '../core/site.js'
 

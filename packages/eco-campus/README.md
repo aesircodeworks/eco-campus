@@ -43,24 +43,24 @@ Build a review once per furnished layout. It reads EC-LOCAL metres without movin
 
 ## Installation
 
-Use an ES module project with Node 24 or a browser bundler such as Vite. The package shares the host's Three.js instance. Use Three.js r180 and the matching declarations for TypeScript.
+Use an ES module project with Node 24 or a browser bundler such as Vite. The package shares the host's Three.js instance. Use Three.js r187 and the matching declarations for TypeScript.
 
 For the local release candidate, adjust the archive path to match your checkout.
 
 ```sh
-npm install ./release/npm/aesircodeworks-eco-campus-0.7.0.tgz three@^0.180.0
+npm install ./release/npm/aesircodeworks-eco-campus-0.7.0.tgz three@^0.187.0
 ```
 
 After the public npm release, install version 0.7.0 by name.
 
 ```sh
-npm install @aesircodeworks/eco-campus@0.7.0 three@^0.180.0
+npm install @aesircodeworks/eco-campus@0.7.0 three@^0.187.0
 ```
 
 For TypeScript, also install the optional type peer.
 
 ```sh
-npm install --save-dev @types/three@^0.180.0
+npm install --save-dev @types/three@^0.187.0
 ```
 
 ## Add the campus

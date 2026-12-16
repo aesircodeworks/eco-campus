@@ -313,7 +313,7 @@ export function waterUI(
     refresh()
     focus()
   }
-  el('waterFold').onclick = () => fold(el('waterBody').hidden)
+  el('waterFold').onclick = () => fold(!!el('waterBody').hidden)
   el('waterClose').onclick = actions.close
   picker.onchange = () => visit(picker.value as WaterView)
   el('flowPlay').onclick = () => {

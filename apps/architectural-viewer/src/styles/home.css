@@ -1,0 +1,367 @@
+.home header:has(.actions) {
+  display: flex;
+}
+.home header nav,
+.home .revision {
+  display: none;
+}
+.home #viewer {
+  display: grid;
+  grid-template-columns: clamp(360px, 31vw, 480px) minmax(0, 1fr);
+  background: var(--paper);
+}
+.home-index {
+  display: flex;
+  overflow: auto;
+  padding: var(--s40);
+}
+.home-index > div {
+  margin: auto 0;
+  flex: 1;
+}
+.home-index h2 {
+  margin: 0 0 var(--s12);
+  font-size: var(--t28);
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+}
+.home-index p {
+  color: rgb(from var(--ink) r g b / 76%);
+  font-size: var(--t16);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.home-index a {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s16);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-index a svg:last-child {
+    transition: translate 160ms ease-out;
+  }
+  .home-index a:is(:hover, :focus-visible) svg:last-child {
+    translate: var(--s4) 0;
+  }
+  header {
+    view-transition-name: campus-header;
+  }
+  header h1 {
+    view-transition-name: campus-name;
+  }
+  header .mark {
+    view-transition-name: campus-mark;
+  }
+  .home-tools {
+    view-transition-name: home-tools;
+  }
+  .home-hint {
+    view-transition-name: home-hint;
+  }
+  /* Keep the wordmark in place while one set of controls replaces another. */
+  ::view-transition-group(campus-header) {
+    background: var(--paper);
+  }
+  ::view-transition-old(campus-mark):only-child {
+    animation-duration: 100ms;
+    animation-fill-mode: both;
+  }
+  ::view-transition-old(home-tools),
+  ::view-transition-old(home-hint),
+  ::view-transition-old(campus-header) {
+    animation-duration: 160ms;
+    animation-fill-mode: both;
+  }
+  ::view-transition-new(home-tools),
+  ::view-transition-new(home-hint) {
+    animation-duration: 240ms;
+    animation-delay: 240ms;
+    animation-fill-mode: both;
+  }
+  ::view-transition-new(campus-mark):only-child,
+  ::view-transition-new(campus-header) {
+    animation-duration: 320ms;
+    animation-delay: 160ms;
+    animation-fill-mode: both;
+  }
+  .home-index {
+    view-transition-name: home-index;
+  }
+  ::view-transition-old(home-index) {
+    animation: close-index 200ms ease-out both;
+  }
+  ::view-transition-new(home-index) {
+    animation: close-index 240ms ease-in 240ms reverse both;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  ::view-transition-old(root) {
+    animation-name: leave-home;
+  }
+  ::view-transition-new(root) {
+    animation-name: enter-view;
+  }
+  /* The incoming page determines direction, regardless of how we got there. */
+  :root:has(> body.home)::view-transition-old(root),
+  :root:has(> body.home)::view-transition-new(root) {
+    animation-direction: reverse;
+    /* Mirror the easing too, so the outgoing labels clear before the index appears. */
+    animation-timing-function: cubic-bezier(0.8, 0, 0.6, 1);
+  }
+  :root:has(> body.home)::view-transition-old(root) {
+    animation-name: enter-view;
+  }
+  :root:has(> body.home)::view-transition-new(root) {
+    animation-name: leave-home;
+  }
+}
+@keyframes close-index {
+  to {
+    opacity: 0;
+    translate: calc(-1 * var(--s40)) 0;
+  }
+}
+@keyframes close-mobile-index {
+  to {
+    opacity: 0;
+    translate: 0 var(--s40);
+  }
+}
+@keyframes leave-home {
+  to {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+@keyframes enter-view {
+  0%,
+  16% {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+.home-index svg,
+.home-model svg {
+  width: var(--s20);
+  height: var(--s20);
+  stroke-width: 1.75;
+  flex: none;
+}
+.home-open {
+  background: var(--green);
+  color: var(--paper);
+  font-weight: 620;
+  padding: 0 var(--s20);
+  min-height: var(--s48);
+  margin: var(--s24) 0 var(--s32);
+  border-radius: var(--s12);
+  justify-content: space-between;
+}
+.home-open:hover {
+  background: var(--ink);
+}
+.home-open:focus-visible {
+  outline-color: var(--paper);
+}
+.home-places {
+  display: grid;
+}
+.home-places a {
+  padding: var(--s24) 0;
+  color: var(--green);
+  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
+}
+.home-places a:hover strong {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: var(--s4);
+}
+.home-places svg:first-child {
+  width: var(--s24);
+  height: var(--s24);
+}
+.home-places svg:last-child {
+  margin-left: auto;
+  width: var(--s16);
+}
+.home-places strong {
+  display: block;
+  font-size: var(--t16);
+  letter-spacing: -0.02em;
+  font-weight: 680;
+  color: var(--ink);
+}
+.home-places small {
+  display: block;
+  font-size: var(--t14);
+  color: rgb(from var(--ink) r g b / 76%);
+  margin-top: var(--s4);
+}
+.home-model {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: rgb(from var(--ink) r g b / 6%);
+}
+.home-model #scene {
+  position: absolute;
+  inset: 0;
+}
+.home-tools,
+.home-hint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--s8);
+}
+.home-tools {
+  top: var(--edge);
+  right: var(--edge);
+}
+.home-tools button,
+.home-hint {
+  background: var(--paper);
+  border-radius: var(--s12);
+  box-shadow: var(--shadow);
+  height: var(--s40);
+  padding: 0 var(--s16);
+}
+.home-tools button {
+  font-weight: 600;
+  color: var(--green);
+}
+.home-tools #homeReset {
+  width: var(--s40);
+  padding: 0;
+}
+.home-tools button:hover {
+  color: var(--blue);
+}
+.home-tools button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--paper);
+}
+.home-hint {
+  bottom: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--t12);
+  pointer-events: none;
+}
+.home-hint svg {
+  width: var(--s16);
+}
+@media (max-width: 1120px) {
+  .home-index {
+    padding: var(--s24);
+  }
+  .home-places a {
+    padding-block: var(--s20);
+  }
+}
+@media (max-width: 760px), (max-width: 1024px) and (orientation: portrait) {
+  ::view-transition-old(home-index),
+  ::view-transition-new(home-index) {
+    animation-name: close-mobile-index;
+  }
+  .home #viewer {
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(192px, 1fr) auto;
+  }
+  .home-model {
+    grid-row: 1;
+  }
+  .home-index {
+    padding: var(--s24);
+    overflow: visible;
+    justify-content: center;
+  }
+  .home-index > div {
+    max-width: 560px;
+  }
+  .home-index h2 {
+    font-size: var(--t24);
+    margin-bottom: var(--s8);
+  }
+  .home-index p {
+    font-size: var(--t14);
+  }
+  .home-open {
+    margin: var(--s16) 0;
+  }
+  .home-places a {
+    padding: var(--s16) 0;
+  }
+  .home-places a:last-child {
+    padding-bottom: 0;
+  }
+  .home-places small {
+    font-size: var(--t12);
+    margin-top: var(--s2);
+  }
+  .home-hint {
+    display: none;
+  }
+  .home-tools button {
+    font-size: var(--t12);
+    padding: 0 var(--s12);
+  }
+}
+@media (max-width: 360px), (max-height: 660px) {
+  .home-index {
+    padding: var(--s16);
+  }
+  .home-places a {
+    padding-block: var(--s12);
+  }
+  .home-open {
+    margin-block: var(--s12);
+  }
+}
+
+@media (max-height: 540px) and (min-width: 640px) {
+  .home #viewer {
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: 1fr;
+  }
+  .home-model {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .home-index {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .home-hint,
+  .home-places small {
+    display: none;
+  }
+  .home-index h2 {
+    font-size: var(--t20);
+    margin-bottom: var(--s8);
+  }
+  .home-index p {
+    font-size: var(--t12);
+  }
+  .home-open {
+    min-height: var(--s40);
+    margin-block: var(--s12);
+  }
+  .home-places a {
+    padding-block: var(--s12);
+  }
+  .home-places svg:first-child {
+    width: var(--s20);
+    height: var(--s20);
+  }
+  .home-places strong {
+    font-size: var(--t14);
+  }
+}

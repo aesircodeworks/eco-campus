@@ -4,9 +4,15 @@ This private Vite application consumes the compiled `@aesircodeworks/eco-campus`
 
 From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` for the standalone viewer at `dist/index.html` within this app.
 
+## Home
+
+Open `dist/index.html` or the development URL for a live overview. Drag to orbit the model, toggle the dome or select **Explore central campus** to inspect places. **Tree building**, **Master plan** and **Terrain** open their respective viewers. **Studies** opens the study directory. The **Eco Campus** wordmark returns home from any viewer, including standalone HTML files.
+
+Direct links such as `#campus`, `#interior`, `#climate` and `#services` skip the overview. Switching pages reloads the model and resets the local view.
+
 ## Electrical · P03.13
 
-Open `dist/P03.13.html` after `npm run build`, follow **Electrical layer** in Climate or Tree building, or append `#electrical` to the development URL. Select **Safety** to compare the routes. The white model uses the P03.12 building option. Switching floors keeps the orbit and moves the target vertically. Use the eye to hide the diagram.
+Open `dist/P03.13.html` after `npm run build`, choose **Electrical** in **Studies**, or append `#electrical` to the development URL. Select **Safety** to compare the routes. The white model uses the P03.12 building option. Switching floors keeps the orbit and moves the target vertically. Use the eye to hide the diagram.
 
 - **Circuits** opens on the L02 interior lighting at 16:00. Select a circuit and a piece of equipment or click a marker. Read from the source bus through the floor board and protection reference to the selected load. The square is the board. Solid lines show active circuits. Dashes indicate idle or unavailable loads. Select **Isolate selected circuit** to remove one branch from the study, then **Restore** to reconnect it. Isolation persists across floors and tabs.
 - **Supply** plots the 144 ten-minute samples of the default P03.11 storm day. Drag solar time to compare load, photovoltaic generation, grid import, site storage and surplus. The dashed blue line connects the site plant to the selected board. **Power loss** disconnects all three ordinary sources. **Depleted** also removes emergency power.
@@ -23,7 +29,7 @@ The overlay is a connectivity diagram. Board positions, feeder paths, device IDs
 
 ## Safety · P03.12
 
-Open `dist/P03.12.html` after `npm run build`, follow **Safety layer** in Climate or Tree building, or append `#safety` to the development URL. Use **3D** or **Plan**, drag to orbit, right-drag to pan and scroll to zoom. With the model focused, use the arrow keys in 3D, +/− to zoom and Home to fit. The eye hides the projected overlay. Floor changes keep the orbit and respect reduced motion.
+Open `dist/P03.12.html` after `npm run build`, choose **Safety** in **Studies**, or append `#safety` to the development URL. Use **3D** or **Plan**, drag to orbit, right-drag to pan and scroll to zoom. With the model focused, use the arrow keys in 3D, +/− to zoom and Home to fit. The eye hides the projected overlay. Floor changes keep the orbit and respect reduced motion.
 
 - **Evacuation** starts at one of the 70 recorded viewpoints. Select a floor to change the origin. From L01 through RF, **East stair** follows the original descent to E01 south or E08 north. **West stair** crosses the new bridge and descends to P05. Select a row to isolate a flight. Under **Stair availability**, remove either descent or both. The viewer offers only the remaining choice and shows no descent if both are unavailable.
 - **Assisted** displays the 0.90 m approach to the turning pad beside a reserved bay. Compare the east gallery with the west lobby. Select the call point to inspect the transfer. No alarm or external call is sent.
@@ -77,7 +83,7 @@ Open `dist/MP-X02.html` offline or use `#terrain` in development. The central ca
 
 ## Expanded site · MP-X01
 
-Open `dist/MP-X01.html` offline or append `#expansion` to the development URL. **Tree building** opens the original P03.11 interior. Select the **Eco Campus** wordmark in the original viewer to return to the master plan. Switching workspaces reloads the page and resets local view state.
+Open `dist/MP-X01.html` offline or append `#expansion` to the development URL. **Tree building** opens the original P03.11 interior. Select **Eco Campus** to return home and choose **Master plan** to reopen the site.
 
 - In **Places**, choose a zone, select a building or tap its label to inspect the footprint. Drag to orbit, right-drag to pan and scroll or pinch to zoom. **Plan** looks down with north up. Press **R** to fit the selection and **Esc** to go back.
 - In **Journeys**, pick visitor arrival, the resident commute, freight or the hosted field visit. Play or scrub the path. The focus button follows its marker. The progress line is a plan projection. It can show through roofs. Lengths follow the issued centrelines and the P02 forum arc.

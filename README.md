@@ -19,7 +19,7 @@ npm run dev
 
 Append `#terrain` to the Vite URL for the MP-X02 terrain, rainforest and circulation study. Select **Site layers** to compare water levels or **Walk** to follow a route. Use `#expansion` for the original 30 ha layout. After `npm run build` the corresponding offline files are `MP-X02.html` and `MP-X01.html` under `apps/architectural-viewer/dist/`. The [MP-X01 milestone](docs/milestones/MP-X01/README.md) records the frozen source and plan checksums.
 
-The standard entry still opens P03.11. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
+The standard entry opens the campus overview. Choose **Explore central campus**, **Tree building**, **Master plan**, **Terrain** or **Studies**. Select the **Eco Campus** wordmark to return home. For specific building views, append `#climate`, `#energy`, `#water`, `#lighting`, `#stairs` or `#interior`. For live package changes use `npm run watch:package` in a second terminal. The viewer resolves the library's compiled exports.
 
 | Goal | Command |
 | --- | --- |
@@ -46,7 +46,7 @@ Run `npm run build` and open `apps/architectural-viewer/dist/P03.12.html`, or us
 
 With Node 24 and Chrome installed, run `npm ci` and `npm run build:offline` from the repository root. Open the files in `apps/architectural-viewer/dist/` in a WebGL 2 browser.
 
-- **Tree Building** — Open `index.html`. To start in a view named in a study guide, append its fragment to the file URL, for example `index.html#water`. Reload the page after changing the fragment.
+- **Campus overview** — Open `index.html` and choose **Tree building** to enter the interior. To start in a view named in a study guide, append its fragment to the file URL, for example `index.html#water`.
 - **Circulation** — Open `EC-P03.11-Circulation.html` to explore floor plans and routes.
 
 ## Verification

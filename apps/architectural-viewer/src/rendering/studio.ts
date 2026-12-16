@@ -1,4 +1,13 @@
 import * as T from 'three'
+import { createCampus } from '@aesircodeworks/eco-campus'
+
+export function campusScene(canvas: HTMLCanvasElement) {
+  const scene = new T.Scene()
+  const light = studio(scene, canvas)
+  const model = createCampus()
+  scene.add(model.root)
+  return { scene, light, model }
+}
 
 export function studio(scene: T.Scene, canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({
@@ -87,9 +96,9 @@ export function studio(scene: T.Scene, canvas: HTMLCanvasElement) {
        float v=distanceZ-eye(vUv-offset);
        occ+=pairOcclusion(u,v,px*radius);
      }
-     // A low sky gradient, with a warm band around twilight.
+     // The sky changes with solar time but stays uniform across the viewport.
      if(texture2D(depthMap,vUv).x>=.999999) {
-       base += vec3(.028,.039,.07)*sky.x*(1.-vUv.y) + vec3(.36,.134,.04)*sky.y*exp(-8.*abs(vUv.y-.44));
+       base += vec3(.028,.039,.07)*sky.x*.5 + vec3(.36,.134,.04)*sky.y*.25;
      }
      gl_FragColor=vec4(base*exp(-.079*occ),1.);
      #include <colorspace_fragment>
@@ -148,6 +157,12 @@ export function studio(scene: T.Scene, canvas: HTMLCanvasElement) {
     sun,
     resize,
     draw,
+    dispose() {
+      surface.dispose()
+      sun.shadow.dispose()
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
     relight: () => {
       renderer.shadowMap.needsUpdate = true
     },

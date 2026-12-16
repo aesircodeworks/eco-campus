@@ -55,7 +55,18 @@ try {
   }
 
   try {
-    await open('index.html', 'climate')
+    await open('index.html', 'home')
+    assert.equal(await page.locator('.home-index a').count(), 4)
+    assert.equal(await page.locator('#climatePanel').count(), 0)
+    await page.click('.home-open')
+    await page.waitForSelector('#viewer[data-mode="campus"] #scene[data-ready=true]')
+    await page.getByRole('link', { name: 'Eco Campus home' }).click()
+    await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
+    await page.click('#homeDome')
+    assert.equal(await page.getAttribute('#homeDome', 'aria-pressed'), 'true')
+    await page.click('#studies')
+    await page.click('#studyMenu a[href="#climate"]')
+    await page.waitForSelector('#viewer[data-mode="climate"] #scene[data-ready=true]')
     assert.equal(await page.textContent('#cwClock'), '09:00')
     await page.fill('#cwSeek', '72')
     assert.equal(await page.textContent('#cwClock'), '12:00')

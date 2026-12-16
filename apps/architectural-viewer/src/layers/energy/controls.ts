@@ -149,7 +149,10 @@ export function energyUI(
     }
   }
   function fold(on: boolean) {
-    el('ecBody').hidden = !on
+    const body = el('ecBody')
+    if (!on && body.contains(document.activeElement)) el('ecFold').focus({ preventScroll: true })
+    body.hidden = !on
+    body.scrollTop = 0
     el('ecFold').setAttribute('aria-expanded', String(on))
     el('sidebar').scrollTop = 0
   }

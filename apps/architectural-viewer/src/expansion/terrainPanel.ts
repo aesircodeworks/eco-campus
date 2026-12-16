@@ -60,9 +60,9 @@ export function profile(trip: JourneyKey) {
   const pts = samples.map((p) => p.join(',')).join(' ')
   return `<div class="tx-profile">Deck level <span>Max grade ${(max * 100).toFixed(1)}%</span>
     <svg viewBox="0 0 200 45" role="img" aria-label="Elevation profile in EC-LOCAL metres">
-    <polygon points="0,40 ${pts} 200,40" fill="#dae9df"/>
-    <polyline points="${pts}" fill="none" stroke="#236248" stroke-width="1.6"/>
-    <line id="tx-chain" x1="0" x2="0" y1="2" y2="42" stroke="#245941" stroke-width="1.1"/></svg>
+    <polygon points="0,40 ${pts} 200,40" fill="rgb(from var(--green) r g b / 14%)"/>
+    <polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="1.6"/>
+    <line id="tx-chain" x1="0" x2="0" y1="2" y2="42" stroke="var(--green)" stroke-width="1.1"/></svg>
     <output id="tx-level"></output></div>`
 }
 
@@ -104,9 +104,11 @@ export function studyControls(
   const panel = viewer.querySelector<HTMLElement>('#tx-panel')!
   const get = (s: string) => viewer.querySelector<HTMLButtonElement>('#tx-' + s)!
   function open(on: boolean) {
+    const restore = !on && panel.contains(document.activeElement)
     panel.hidden = !on
     get('open').setAttribute('aria-expanded', String(on))
     viewer.classList.toggle('tx-show', on)
+    if (on || restore) get(on ? 'close' : 'open').focus({ preventScroll: true })
   }
   get('open').onclick = () => open(true)
   get('close').onclick = () => open(false)

@@ -60,9 +60,9 @@ export function safetyViewer(canvas: HTMLCanvasElement, viewer: HTMLElement, loa
   const header = document.querySelector('header')!
   const logo = header.querySelector('.mark')!.outerHTML
   header.innerHTML =
-    '<div class="identity">' +
+    '<a class="identity" href="#home" title="Home" aria-label="Eco Campus home">' +
     logo +
-    '<h1>Eco Campus</h1><span class="revision">P03.12</span></div><div class="sp-links"><a href="#terrain">Site ' +
+    '<h1>Eco Campus</h1><span class="revision">P03.12</span></a><div class="sp-links"><a href="#terrain">Site ' +
     glyph(ArrowUpRight) +
     '</a><a href="#electrical">Electrical ' +
     glyph(ArrowUpRight) +
@@ -827,4 +827,5 @@ export function safetyViewer(canvas: HTMLCanvasElement, viewer: HTMLElement, loa
   }
   draw(true)
   loading.hidden = true
+  return scene.dispose
 }

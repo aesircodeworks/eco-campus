@@ -1,31 +1,12 @@
-.sp-entry {
-  display: flex;
-  justify-content: space-between;
-  color: #12523e;
-  font-size: 13px;
-  font-weight: 650;
-  text-decoration: none;
-  margin: 0 14px 6px;
-  padding: 8px 11px;
-  background: #eaf3ed;
-  border-radius: 8px;
-}
-.sp-entry span {
-  font: 11px Plex;
-}
 .sp-body {
-  --header: 66px;
-  --ink: #17372f;
-  --muted: #54675f;
-  --tint: #e7f1ea;
   color: var(--ink);
 }
 .sp-body header {
   height: var(--header);
-  padding: 0 24px;
+  padding: 0 var(--s24);
 }
 .sp-body .identity {
-  gap: 11px;
+  gap: var(--s12);
 }
 .sp-body .revision {
   display: inline;
@@ -44,12 +25,12 @@
   align-items: center;
 }
 .sp-links {
-  gap: 22px;
+  gap: var(--s24);
 }
 .sp-links a {
-  gap: 5px;
+  gap: var(--s4);
   text-decoration: none;
-  font-size: 13px;
+  font-size: var(--t14);
   color: var(--ink);
   font-weight: 580;
 }
@@ -59,13 +40,13 @@
 }
 .sp-body #viewer {
   display: grid;
-  grid-template-columns: 332px minmax(0, 1fr);
+  grid-template-columns: 352px minmax(0, 1fr);
   height: calc(100dvh - var(--header));
-  background: white;
+  background: var(--paper);
 }
 .sp-body #viewer :is(button, a, select):focus-visible,
 .sp-body a:focus-visible {
-  outline: 3px solid #437b9a;
+  outline: 3px solid var(--blue);
   outline-offset: -3px;
 }
 .sp-board {
@@ -73,16 +54,16 @@
   position: relative;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
-  border-right: 1px solid var(--line);
-  padding: 22px 19px 0;
-  background: #fff;
-  box-shadow: 4px 0 24px #26433508;
+  border-right: 1px solid rgb(from var(--ink) r g b / 14%);
+  padding: var(--s24) var(--s20) 0;
+  background: var(--paper);
+  box-shadow: 4px 0 24px rgb(from var(--ink) r g b / 3%);
   z-index: 2;
-  font-size: 13px;
+  font-size: var(--t14);
 }
 .sp-title {
-  gap: 8px;
-  margin: 0 2px 19px;
+  gap: var(--s8);
+  margin: 0 var(--s2) var(--s20);
 }
 .sp-title > svg {
   height: 24px;
@@ -90,23 +71,23 @@
   stroke-width: 1.7;
 }
 .sp-title h2 {
-  font-size: 24px;
+  font-size: var(--t24);
   letter-spacing: -0.9px;
   font-weight: 670;
   flex: 1;
 }
 .sp-title #spFlags {
-  background: #fff4e5;
-  color: #87430f;
-  gap: 6px;
+  background: rgb(from var(--amber) r g b / 5%);
+  color: var(--amber);
+  gap: var(--s8);
   font-weight: 620;
-  font-size: 12px;
-  padding: 7px 11px;
-  border-radius: 20px;
+  font-size: var(--t12);
+  padding: var(--s8) var(--s12);
+  border-radius: var(--s20);
 }
 .sp-title #spFlags[aria-pressed='true'] {
-  color: white;
-  background: #914716;
+  color: var(--paper);
+  background: var(--amber);
 }
 .sp-title #spFlags svg {
   height: 15px;
@@ -114,133 +95,133 @@
 }
 .sp-tabs,
 .sp-gates {
-  border-radius: 11px;
-  padding: 4px;
-  background: #f1f4f1;
-  gap: 2px;
+  border-radius: var(--s12);
+  padding: var(--s4);
+  background: rgb(from var(--ink) r g b / 5%);
+  gap: var(--s2);
 }
 .sp-board button,
 .sp-float button {
-  font-size: 12px;
+  font-size: var(--t12);
   min-height: 34px;
-  border-radius: 8px;
-  gap: 5px;
+  border-radius: var(--s8);
+  gap: var(--s4);
   font-weight: 580;
   white-space: nowrap;
 }
 .sp-tabs button,
 .sp-gates button {
   flex: 1;
-  padding: 0 7px;
-  color: var(--muted);
+  padding: 0 var(--s8);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .sp-tabs button svg {
   width: 15px;
 }
 .sp-board button:hover,
 .sp-float button:hover {
-  background: #e2eee6;
+  background: rgb(from var(--green) r g b / 9%);
 }
 .sp-tabs button[aria-pressed='true'],
 .sp-float button[aria-pressed='true']:not([data-do='layer']) {
-  background: #184e3d;
-  color: white;
+  background: var(--green);
+  color: var(--paper);
 }
 .sp-gates button[aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 4px #2137251f;
-  color: #134032;
+  background: var(--paper);
+  box-shadow: 0 1px 4px rgb(from var(--ink) r g b / 12%);
+  color: var(--green);
 }
 #spPanel {
   overflow-y: auto;
   overscroll-behavior: contain;
   min-height: 0;
   scrollbar-width: thin;
-  margin: 0 -18px;
-  padding: 19px 19px;
+  margin: 0 calc(-1 * var(--s20));
+  padding: var(--s20) var(--s20);
 }
 #spPanel > * + * {
-  margin-top: 14px;
+  margin-top: var(--s16);
 }
 #spPanel h3 {
-  font-size: 21px;
+  font-size: var(--t20);
   letter-spacing: -0.6px;
-  margin: 6px 0 13px;
+  margin: var(--s8) 0 var(--s12);
 }
 .sp-eyebrow,
 .sp-board label {
   display: block;
   font:
-    11px/1.4 Plex,
+    var(--t11)/1.4 Plex,
     monospace;
   text-transform: uppercase;
   letter-spacing: 1.1px;
-  color: var(--muted);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #spPanel :is(.sp-eyebrow, label) + * {
-  margin-top: 7px;
+  margin-top: var(--s8);
 }
 .sp-select {
-  gap: 7px;
+  gap: var(--s8);
 }
 .sp-select button {
   flex: 0 0 39px;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(from var(--ink) r g b / 14%);
   height: 39px;
 }
 .sp-board select {
   min-width: 0;
   width: 100%;
   height: 39px;
-  border: 1px solid #cfdad3;
-  background: white;
+  border: 1px solid rgb(from var(--ink) r g b / 22%);
+  background: var(--paper);
   color: var(--ink);
-  border-radius: 9px;
-  padding: 0 10px;
-  font: 560 14px DM;
+  border-radius: var(--s8);
+  padding: 0 var(--s12);
+  font: 560 var(--t14) DM;
   cursor: pointer;
 }
 .sp-metrics {
-  padding: 13px 1px;
-  border-block: 1px solid var(--line);
+  padding: var(--s12) var(--s2);
+  border-block: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 .sp-metrics > div {
   flex: 1;
 }
 .sp-metrics > div + div {
-  border-left: 1px solid var(--line);
-  padding-left: 17px;
+  border-left: 1px solid rgb(from var(--ink) r g b / 14%);
+  padding-left: var(--s16);
 }
 .sp-metrics small {
   display: block;
-  font: 12px DM;
-  color: var(--muted);
-  margin-bottom: 2px;
+  font: var(--t12) DM;
+  color: rgb(from var(--ink) r g b / 75%);
+  margin-bottom: var(--s2);
 }
 .sp-metrics strong {
-  font-size: 23px;
+  font-size: var(--t24);
   font-weight: 620;
   letter-spacing: -0.9px;
   line-height: 1.3;
 }
 .sp-list {
   display: grid;
-  gap: 3px;
+  gap: var(--s4);
 }
 .sp-list button {
   width: 100%;
   text-align: left;
   justify-content: space-between;
   height: 36px;
-  padding: 0 8px 0 10px;
-  background: #f7f9f7;
-  color: #344f45;
+  padding: 0 var(--s8) 0 var(--s12);
+  background: var(--paper);
+  color: var(--ink);
   min-width: 0;
 }
 .sp-list button[aria-pressed='true'] {
-  background: var(--tint);
-  box-shadow: inset 3px 0 #287457;
-  color: #0c4e39;
+  background: rgb(from var(--green) r g b / 9%);
+  box-shadow: inset 3px 0 var(--green);
+  color: var(--green);
 }
 .sp-list button span {
   overflow: hidden;
@@ -250,7 +231,7 @@
 .sp-list b,
 .sp-board dd {
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
 }
 .sp-list svg {
@@ -258,27 +239,27 @@
 }
 .sp-sub,
 .sp-note {
-  font: 13px/1.45 DM;
-  color: var(--muted);
+  font: var(--t14)/1.45 DM;
+  color: rgb(from var(--ink) r g b / 75%);
   user-select: text;
 }
 .sp-note {
-  padding: 12px 13px;
-  background: #fcf6eb;
-  border-radius: 11px;
-  color: #754416;
+  padding: var(--s12);
+  background: rgb(from var(--amber) r g b / 6%);
+  border-radius: var(--s12);
+  color: var(--amber);
   display: flex;
-  gap: 9px;
+  gap: var(--s8);
 }
 .sp-note svg {
   width: 16px;
   height: 16px;
   flex: none;
-  margin-top: 2px;
+  margin-top: var(--s2);
 }
 .sp-note strong {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: var(--s4);
   font-weight: 680;
 }
 .sp-board dl > div {
@@ -286,17 +267,17 @@
   align-items: center;
   justify-content: space-between;
   min-height: 33px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 .sp-footer {
   justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding: 8px 0;
-  font-size: 11px;
-  color: var(--muted);
+  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
+  padding: var(--s8) 0;
+  font-size: var(--t11);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 .sp-footer button {
-  padding: 0 6px;
+  padding: 0 var(--s8);
   color: var(--green);
 }
 .sp-footer button svg {
@@ -307,7 +288,7 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
-  background: #eaebe8;
+  background: rgb(from var(--ink) r g b / 9%);
 }
 #spStage #scene,
 #spHud {
@@ -319,7 +300,7 @@
 #spHud {
   pointer-events: none;
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
   letter-spacing: 0.25px;
   z-index: 1;
@@ -337,30 +318,30 @@
   left: 27px;
   pointer-events: none;
   z-index: 2;
-  text-shadow: 0 1px 4px white;
+  text-shadow: 0 1px 4px var(--paper);
 }
 .sp-caption strong {
   display: block;
   font-weight: 610;
-  font-size: 21px;
+  font-size: var(--t20);
   line-height: 1.35;
   letter-spacing: -0.7px;
 }
 .sp-float {
   position: absolute;
   z-index: 2;
-  gap: 2px;
-  padding: 4px;
-  background: #fffffff5;
-  border: 1px solid #23392c14;
+  gap: var(--s2);
+  padding: var(--s4);
+  background: var(--paper);
+  border: 1px solid rgb(from var(--ink) r g b / 8%);
   box-shadow:
-    0 3px 12px #203a2c0e,
-    0 1px 3px #203a2c0c;
-  border-radius: 13px;
+    0 3px 12px rgb(from var(--ink) r g b / 5%),
+    0 1px 3px rgb(from var(--ink) r g b / 5%);
+  border-radius: var(--s12);
 }
 .sp-float button {
-  padding: 0 10px;
-  font-size: 13px;
+  padding: 0 var(--s12);
+  font-size: var(--t14);
 }
 .sp-float button svg {
   width: 16px;
@@ -373,11 +354,11 @@
 #spCamera i {
   height: 21px;
   width: 1px;
-  background: var(--line);
-  margin: 0 3px;
+  background: rgb(from var(--ink) r g b / 14%);
+  margin: 0 var(--s4);
 }
 #spCamera button[data-do='layer'][aria-pressed='false'] {
-  background: #fcead5;
+  background: rgb(from var(--amber) r g b / 5%);
 }
 #spTools {
   right: 22px;
@@ -394,7 +375,7 @@
   transform: translateX(-50%);
 }
 #spFloors button {
-  font: 12px Plex;
+  font: var(--t12) Plex;
   width: 49px;
   height: 36px;
 }
@@ -402,8 +383,8 @@
   position: absolute;
   bottom: 37px;
   left: 23px;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--s8);
+  font-size: var(--t12);
   font-weight: 570;
   z-index: 1;
   pointer-events: none;
@@ -411,15 +392,15 @@
 #spLegend i {
   height: 4px;
   width: 14px;
-  border-radius: 4px;
-  background: #00694e;
+  border-radius: var(--s4);
+  background: var(--green);
 }
 #spLegend .blue {
-  background: #17649d;
+  background: var(--blue);
 }
 #spLegend .caution {
-  background: #ad4c10;
-  margin-left: 6px;
+  background: var(--amber);
+  margin-left: var(--s8);
 }
 @media (max-width: 1080px) {
   .sp-body #viewer {
@@ -428,7 +409,7 @@
   #spLegend {
     bottom: 82px;
     left: 15px;
-    font-size: 11px;
+    font-size: var(--t11);
   }
   .sp-caption {
     left: 16px;
@@ -447,54 +428,46 @@
   }
 }
 @media (max-height: 770px) {
-  .sp-body {
-    --header: 54px;
-  }
   .sp-board {
-    padding-top: 12px;
+    padding-top: var(--s12);
   }
   .sp-title {
-    margin-bottom: 10px;
+    margin-bottom: var(--s12);
   }
   #spPanel {
-    padding-top: 12px;
+    padding-top: var(--s12);
   }
   #spPanel > * + * {
-    margin-top: 10px;
+    margin-top: var(--s12);
   }
   .sp-footer {
-    padding: 3px 0;
+    padding: var(--s4) 0;
   }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 630px) {
-  .sp-body {
-    --header: 51px;
-  }
   .sp-body header {
-    padding: 0 13px;
+    padding: 0 var(--s12);
   }
   .sp-body .identity {
-    gap: 6px;
+    gap: var(--s8);
   }
   .sp-body .mark {
     width: 27px;
     height: 27px;
   }
   .sp-body h1 {
-    font-size: 17px;
+    font-size: var(--t16);
   }
-  .sp-body .revision {
-    font-size: 10px;
-    padding: 2px 4px;
-  }
+
   .sp-links {
-    gap: 12px;
+    gap: var(--s12);
   }
   .sp-links a {
-    font-size: 12px;
-    gap: 2px;
+    font-size: var(--t12);
+    gap: var(--s2);
   }
-  .sp-links a:first-child {
+  .sp-body:not(.el-body) .sp-links a:first-child,
+  .sp-body .identity .revision {
     display: none;
   }
   .sp-body #viewer {
@@ -506,51 +479,53 @@
   }
   .sp-board {
     grid-row: 2;
-    padding: 9px 15px 0;
-    grid-template-rows: auto auto auto;
+    padding: var(--s8) var(--s16) 0;
+    scroll-padding-top: var(--s48);
     overflow-y: auto;
     display: block;
     overscroll-behavior: contain;
   }
   .sp-title {
-    margin: 0 0 6px;
+    margin: 0 0 var(--s8);
   }
   .sp-title h2 {
-    font-size: 19px;
+    font-size: var(--t20);
   }
   .sp-title > svg {
     width: 20px;
   }
   .sp-tabs {
+    background: var(--paper);
+    box-shadow: 0 0 0 var(--s4) var(--paper);
     position: sticky;
     top: 0;
     z-index: 2;
   }
   #spPanel {
     margin: 0;
-    padding: 11px 1px 13px;
+    padding: var(--s12) var(--s2) var(--s12);
     overflow: visible;
   }
   #spPanel > * + * {
-    margin-top: 9px;
+    margin-top: var(--s8);
   }
   .sp-caption {
     left: 12px;
     top: 12px;
   }
   .sp-caption strong {
-    font-size: 15px;
+    font-size: var(--t16);
   }
   .sp-caption .sp-eyebrow {
-    font-size: 9px;
+    font-size: var(--t11);
   }
   #spCamera {
     top: 9px;
     right: 9px;
   }
   #spCamera button {
-    font-size: 11px;
-    padding: 0 7px;
+    font-size: var(--t11);
+    padding: 0 var(--s8);
   }
   #spCamera button:not([data-do='layer']) svg {
     display: none;
@@ -566,7 +541,7 @@
     width: 37px;
   }
   .sp-float {
-    padding: 3px;
+    padding: var(--s4);
   }
   .sp-float button,
   #spFloors button {
@@ -587,15 +562,15 @@
   .sp-board {
     display: block;
     overflow: auto;
-    padding: 10px;
+    padding: var(--s12);
   }
   #spPanel {
     overflow: visible;
     margin: 0;
-    padding: 10px 0;
+    padding: var(--s12) 0;
   }
   .sp-title h2 {
-    font-size: 18px;
+    font-size: var(--t20);
   }
   #spFloors button {
     width: 35px;
@@ -604,20 +579,20 @@
     display: none;
   }
   .sp-caption strong {
-    font-size: 14px;
+    font-size: var(--t14);
   }
 }
 
 .sp-title #spFlags.resolved {
-  background: #e3f1e8;
-  color: #185841;
+  background: rgb(from var(--green) r g b / 9%);
+  color: var(--green);
 }
 .sp-title #spFlags.resolved[aria-pressed='true'] {
-  background: #1c5c48;
-  color: white;
+  background: var(--green);
+  color: var(--paper);
 }
 .sp-gates button {
-  padding: 0 5px;
+  padding: 0 var(--s4);
 }
 
 .sp-gates button:disabled {
@@ -626,5 +601,5 @@
 }
 .sp-board #spClosure {
   height: 34px;
-  font-size: 13px;
+  font-size: var(--t14);
 }

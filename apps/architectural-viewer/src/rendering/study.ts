@@ -39,7 +39,7 @@ export function studyCamera(
   canvas: HTMLCanvasElement,
   stage: HTMLElement,
   hud: HTMLElement,
-  light: ReturnType<typeof studio>,
+  { light, model }: Pick<ReturnType<typeof studyModel>, 'light' | 'model'>,
   draw: (view: Projection) => void,
   width = 58,
   height = 61,
@@ -116,7 +116,8 @@ export function studyCamera(
     camera.updateProjectionMatrix()
     dirty = true
   }
-  new ResizeObserver(resize).observe(stage)
+  const observer = new ResizeObserver(resize)
+  observer.observe(stage)
   resize()
   controls.addEventListener('change', () => {
     dirty = true
@@ -135,9 +136,9 @@ export function studyCamera(
   }
   function frame() {
     render()
-    requestAnimationFrame(frame)
+    pending = requestAnimationFrame(frame)
   }
-  requestAnimationFrame(frame)
+  let pending = requestAnimationFrame(frame)
 
   function show(next: number, focus?: Point, zoom = 1, shift = 0) {
     const last = floor
@@ -154,6 +155,14 @@ export function studyCamera(
     render()
   }
   return {
+    dispose() {
+      cancelAnimationFrame(pending)
+      observer.disconnect()
+      transition.dispose()
+      controls.dispose()
+      model.dispose()
+      light.dispose()
+    },
     show,
     orient,
     center,

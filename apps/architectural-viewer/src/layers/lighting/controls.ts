@@ -78,14 +78,11 @@ export function lightingUI(
         <div id="solarReadout"><strong id="sunTime"></strong><div id="sunMetrics"></div><button id="playSun"></button></div>
         <label id="sunScrub">
           <svg viewBox="0 0 240 54" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="skyTint" x2="0" y2="1"><stop stop-color="#edac42" stop-opacity=".46"/><stop offset="1" stop-color="#edac42" stop-opacity=".035"/></linearGradient>
-            </defs>
-            <path id="areaUnder" fill="url(#skyTint)"/>
-            <path id="solarCurve" fill="none" stroke="#bd8029" stroke-width="1.4"/>
-            <path d="M9,43H231" stroke="#9ca99e" stroke-width="1"/>
-            <path id="sunLine" stroke="#b37825" stroke-dasharray="2 2"/>
-            <circle id="sunBall" r="5" fill="#e79d25" stroke="#fff" stroke-width="2"/>
+            <path id="areaUnder" fill="var(--amber)" fill-opacity=".12"/>
+            <path id="solarCurve" fill="none" stroke="var(--amber)" stroke-width="1.4"/>
+            <path d="M9,43H231" stroke="rgb(from var(--ink) r g b / 45%)" stroke-width="1"/>
+            <path id="sunLine" stroke="var(--amber)" stroke-dasharray="2 2"/>
+            <circle id="sunBall" r="5" fill="var(--amber)" stroke="var(--paper)" stroke-width="2"/>
           </svg>
           <input type="range" min="240" max="1260" step="1" id="solarTime" aria-label="Solar time in minutes" />
         </label>
@@ -191,7 +188,7 @@ export function lightingUI(
     el('sunLine').setAttribute('d', 'M' + cx + ' ' + cy + 'V43')
     el('sunBall').setAttribute('cx', String(cx))
     el('sunBall').setAttribute('cy', String(cy))
-    el('sunBall').setAttribute('fill', night ? '#344664' : '#e79d25')
+    el('sunBall').setAttribute('fill', night ? 'var(--ink)' : 'var(--amber)')
     input.value = String(Math.round(s.hour * 60))
     input.setAttribute('aria-valuetext', time + ' solar time')
     panel.classList.toggle('studio', s.studio)

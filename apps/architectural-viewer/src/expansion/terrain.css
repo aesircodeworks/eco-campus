@@ -1,15 +1,15 @@
 .mp #mp-views button[aria-pressed='true'] {
-  color: #163e31;
+  color: var(--green);
 }
 #tx-open,
 #tx-panel,
 #tx-motion,
 #tx-step,
 #mp-layers {
-  background: #fffffdf7;
-  box-shadow: var(--mp-shadow);
-  border: 1px solid var(--mp-stroke);
-  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  border: 1px solid rgb(from var(--ink) r g b / 14%);
+  border-radius: var(--s16);
 }
 #tx-open,
 #tx-panel {
@@ -20,7 +20,7 @@
 }
 #tx-open,
 #mp-layers {
-  padding: 12px 16px;
+  padding: var(--s12) var(--s16);
 }
 #tx-open[aria-expanded='true'] {
   display: none;
@@ -29,28 +29,28 @@
   width: 238px;
   max-height: calc(100% - 2 * var(--edge));
   overflow: auto;
-  padding: 14px;
+  padding: var(--s16);
 }
 #tx-panel p {
-  font-size: 12px;
-  color: var(--light);
+  font-size: var(--t12);
+  color: rgb(from var(--ink) r g b / 75%);
   line-height: 1.6;
-  margin: 0 5px 9px;
+  margin: 0 var(--s4) var(--s8);
 }
 #tx-panel .tx-layer,
 #tx-panel .tx-focus {
   width: 100%;
   justify-content: start;
-  padding: 10px 6px;
-  border-radius: 8px;
+  padding: var(--s12) var(--s8);
+  border-radius: var(--s8);
 }
 #tx-panel .tx-layer i {
   margin-left: auto;
   position: relative;
   width: 26px;
   height: 16px;
-  background: #c4cfc8;
-  border-radius: 16px;
+  background: rgb(from var(--green) r g b / 25%);
+  border-radius: var(--s16);
 }
 .tx-layer i:before {
   position: absolute;
@@ -59,7 +59,7 @@
   left: 3px;
   width: 10px;
   height: 10px;
-  background: white;
+  background: var(--paper);
   border-radius: 50%;
 }
 #tx-panel .tx-layer[aria-pressed='true'] i {
@@ -71,30 +71,30 @@
 #tx-key {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 6px;
-  gap: 5px;
-  font-size: 11px;
+  padding: var(--s8);
+  gap: var(--s4);
+  font-size: var(--t11);
 }
 #tx-key span:before {
   content: '';
   display: inline-block;
   width: 7px;
   height: 7px;
-  margin-right: 4px;
-  border-radius: 10px;
-  background: #246c57;
+  margin-right: var(--s4);
+  border-radius: var(--s12);
+  background: var(--green);
 }
 #tx-key span:nth-child(2):before {
-  background: #488487;
+  background: var(--green);
 }
 #tx-key span:nth-child(3):before {
-  background: #b77440;
+  background: var(--amber);
 }
 #tx-key span:nth-child(4):before {
-  background: #49778b;
+  background: var(--blue);
 }
 #tx-season {
-  margin-top: 8px;
+  margin-top: var(--s8);
 }
 #tx-season button {
   height: 26px;
@@ -102,31 +102,31 @@
 #tx-waterline {
   display: block;
   text-align: center;
-  padding: 9px 0 3px;
+  padding: var(--s8) 0 var(--s4);
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
   color: var(--green);
 }
 .tx-section {
-  border-top: 1px solid var(--line);
-  margin: 12px 5px 2px;
-  padding: 14px 0 2px;
-  color: #506b5c;
-  font-size: 11px;
+  border-top: 1px solid rgb(from var(--ink) r g b / 14%);
+  margin: var(--s12) var(--s4) var(--s2);
+  padding: var(--s16) 0 var(--s2);
+  color: rgb(from var(--ink) r g b / 75%);
+  font-size: var(--t11);
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 #mp-layers {
-  margin: 9px auto;
+  margin: var(--s8) auto;
 }
 #mp-profile,
 .tx-profile {
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
   color: var(--green);
-  margin: 12px 7px;
+  margin: var(--s12) var(--s8);
 }
 .tx-profile span {
   float: right;
@@ -135,7 +135,7 @@
   display: block;
   width: 100%;
   height: auto;
-  margin: 6px 0;
+  margin: var(--s8) 0;
 }
 .tx-walking
   :is(
@@ -161,34 +161,34 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--s8);
   flex-direction: column;
   max-width: 100%;
   z-index: 4;
 }
 #tx-motion,
 #tx-step {
-  padding: 6px;
+  padding: var(--s8);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--s12);
   white-space: nowrap;
-  font-size: 12px;
-  color: var(--light);
+  font-size: var(--t12);
+  color: rgb(from var(--ink) r g b / 75%);
 }
 #tx-motion button,
 #tx-step button {
-  padding: 10px 13px;
-  border-radius: 9px;
+  padding: var(--s12) var(--s12);
+  border-radius: var(--s8);
   color: var(--green);
 }
 #tx-motion #tx-free {
   background: var(--green);
-  color: white;
+  color: var(--paper);
 }
 #tx-elevation {
   font:
-    11px Plex,
+    var(--t11) Plex,
     monospace;
   color: var(--green);
 }
@@ -205,12 +205,14 @@
   font-weight: 500;
 }
 #tx-step {
-  gap: 4px;
+  gap: var(--s4);
 }
 #tx-step button:active {
-  background: #ccdfd0;
+  background: rgb(from var(--green) r g b / 15%);
 }
 @media (max-width: 800px), (max-height: 540px) {
+  .mp-expanded #tx-open,
+  .tx-show :is(#mp-open, #mp-tools, #mp-scale),
   .tx-show #mp-index {
     visibility: hidden;
   }
@@ -225,16 +227,16 @@
     bottom: 12px;
   }
   #tx-open {
-    font-size: 12px;
+    font-size: var(--t12);
   }
   .tx-walking #mp-index:has(#mp-player) {
     max-height: 120px;
   }
   .tx-walking #mp-index:has(#mp-player) #mp-player {
-    padding: 2px;
+    padding: var(--s2);
   }
   .tx-walking #mp-index:has(#mp-player) h2 {
-    margin: 4px;
+    margin: var(--s4);
   }
   #tx-panel {
     max-height: calc(100% - 24px);
@@ -246,19 +248,19 @@
     display: none;
   }
   .mp header:has(#mp-walk) #mp-views button {
-    padding: 0 10px;
+    padding: 0 var(--s12);
   }
 }
 @media (max-width: 385px) {
   .mp header:has(#mp-walk) .mp-actions a {
-    font-size: 11px;
-    padding: 6px;
+    font-size: var(--t11);
+    padding: var(--s8);
   }
   .mp header:has(#mp-walk) #mp-views button {
-    padding: 0 5px;
+    padding: 0 var(--s4);
   }
   .mp header:has(#mp-walk) .mp-identity h1 {
-    font-size: 15px;
+    font-size: var(--t16);
   }
 }
 @media (max-height: 420px) {

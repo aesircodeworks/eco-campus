@@ -84,4 +84,4 @@ The [P01 workflow](../../.github/workflows/p01.yml) runs on Linux for every push
 
 [Platform compatibility](../../.github/workflows/p01-platforms.yml) repeats these checks on macOS and Windows for branch pushes and pull requests that change the P01 generation tools, fonts, Python dependencies, verifier or regression tests. The independent MP-X01 overlay generator is excluded. You can also run the compatibility workflow manually from Actions.
 
-The [viewer workflow](../../.github/workflows/check.yml) runs Chromium, Firefox and WebKit on Linux for every push and pull request. Each browser opens the Home, Master plan and Terrain routes and exercises the climate clock, plan view, wetland controls and mobile walk. Failed views are available as screenshots for seven days.
+The [viewer workflow](../../.github/workflows/check.yml) runs Chromium on Linux for pull requests and pushes to `main`. Manual runs can also include Firefox, WebKit or both. Each browser opens the Home, Master plan and Terrain routes and exercises the climate clock, plan view, wetland controls and mobile walk. Failed views are available as screenshots for seven days.

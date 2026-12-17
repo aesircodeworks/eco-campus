@@ -1,90 +1,24 @@
 # @aesircodeworks/eco-campus
 
-Build the P03.11 architectural white model in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
-
-## P03.14 stormwater study in the workspace
-
-```ts
-import { stormRun, stormCSV, siteSun } from '@aesircodeworks/eco-campus/systems/stormwater'
-
-const local = stormRun({ event: 'april' })
-const stress = stormRun()
-const trial = stormRun({ transfer: true, receiverFill: 50 })
-console.log(local.totals.rain, stress.last.uncontained, trial.last.uncontained)
-const noon = siteSun('2024-04-11', 12)
-const csv = stormCSV(trial)
-```
-
-`stormRun` produces 288 ten-minute intervals. Choose `april`, `august`, `may`, `twin` or `stress`. The default reproduces P03.11 with two 100 mm storms, vented D01, a 40% full cistern, empty gallery and vault, ordinary power and W2 disconnected. `closed` switches to one 12° collector. `fill`, `reserve` (gallery and vault together) and `receiverFill` are percentages from 0 to 100. `transfer` enables the finite W2 trial. `fault` accepts `normal`, `outage`, `reuse`, `recovery` or `transfer` for the entire run.
-
-Each frame starts at elapsed hour `t`. Water volumes in m³ and cumulative balances are reported at the end of that interval. `water.excess` and `dirtyExcess` are incremental. `uncontained` is cumulative and `error` is the residual after losses, reuse, first flush, all stores and excess. `firstSpill` is absent when the system contains the run. The [viewer guide](https://github.com/aesircodeworks/eco-campus/tree/main/apps/architectural-viewer#stormwater--p0314) explains the assumptions. The W2 transfer is a sensitivity test. There is no authorized discharge or assumed infiltration.
-
-### Site and hourly weather
-
-MP-X01 uses 2.60° S, 60.55° W and 85 m nominal elevation for sky and clock. EC-LOCAL stays in metres, +X east, +Y true north and +Z up. `siteSun` uses the [NOAA fractional-year equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) with Manaus civil time (UTC−04), geometric altitude and clockwise azimuth from true north. `bearing` is relative to project north, currently aligned to true north. The fictional site has no survey tie.
-
-The three 48-hour excerpts come from INMET automatic station A101, Manaus (3.10333° S, 60.01639° W, 61.25 m). Credit goes to Iporã Possantti and Rafael Barbedo, [A mirror dataset designed for hydrometeorological time series analysis in Brazil](https://doi.org/10.5281/zenodo.14925215), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These observations represent regional conditions. Canopy wind, local sub-hourly peaks and long-term storm frequency remain unknown.
-
-To reproduce the selection from `inmet_autoh_db.parquet`, filter `station_id` to A101 and convert UTC `datetime` to UTC−04. Keep local timestamps in 2024. Round hourly precipitation `p` (mm), dry-bulb temperature `temp_db` (°C), relative humidity `rm` (%), wind speed `ws` (m/s) and direction from true north `wd` (°) to one decimal. Require all five fields to be finite and within 0–400, 0–55, 0–100, 0–90 and 0–360 respectively. These are selection filters only. No missing data were filled. This left 8,702 distinct hourly timestamps. Require all 48 hour ends from 01:00 on day one to 00:00 following day two. The screen yielded 262 complete pairs. Select the wettest complete pair within April, the first rain-free pair within August and the wettest available pair across the screened year.
-
-The viewer spreads each hourly total over six equal increments and holds the other end samples constant. The CSV includes the source sample timestamp, station, credit and link. Solar geometry uses each interval end. Temperature, wind and humidity provide context. Rain is the measured input to the hydraulic balance. The two synthetic comparisons keep the original P03.11 solar clock, without assigning observations to undated events.
-
-## P03.13 electrical study in the workspace
-
-```ts
-import { electricalDay, electricalCSV, schedule } from '@aesircodeworks/eco-campus/systems/electrical'
-
-const day = electricalDay()
-const powerLoss = electricalDay(undefined, {
-  mode: 'outage', elapsedHours: 2, isolated: 'RF-WEST',
-})
-const atNoon = powerLoss.frames[72]
-const csv = electricalCSV(powerLoss, 72)
-console.log(schedule.length, day.peak.kW, atNoon.essentialGapKW, csv.length)
-```
-
-The first argument accepts P03.11 climate settings. Each of the 144 frames supplies ten-minute mean loads in kW. The schedule derives lighting from individual fixtures and strips, uses per-floor cooling requests, adjusts fans for occupancy and vent position, and derives pump duty from water volumes. Plug loads and lift duty are allowances. The normal run dispatches PV and site storage against the new demand. It replaces the climate load estimate inside this study only.
-
-`boards`, `schedule` and `supply` describe schematic EC-LOCAL connections. `outage` samples a fixed elapsed time after loss of the normal bus at each clock setting. `depleted` disables both supplies. Outage cases return null for daily consumption and the site capacity review. One optional isolated branch is excluded from the start of the scenario. Check `essentialGapKW` even with remaining reserve. All ratings and diagram positions need engineering review.
-
-## P03.12 safety study in the workspace
-
-```ts
-import { createCampus } from '@aesircodeworks/eco-campus'
-import { reviewSafety } from '@aesircodeworks/eco-campus/safety'
-
-const campus = createCampus({}, { safetyStudy: true })
-const review = reviewSafety(campus)
-const { zone } = review.levels[2].zones[0]
-const exit = review.evacuation(zone, 'E01')
-const arrival = review.access(zone, 'E08')
-const west = review.westExit(zone)
-const assisted = review.levels[zone.floor].toBay(zone, 'west')
-console.log(exit.distance, arrival.connected, west?.distance, assisted?.distance)
-campus.dispose()
-```
-
-Enable `safetyStudy` for the revised layout and proposed west tower. The default campus retains its original six constraints for comparison. The option adds physical geometry and review traces. West bridges, stair and waiting areas are design studies outside the original free-walk and navigation meshes. A west trace combines a checked floor approach with explicit bridge and inclined stair centrelines to P05. The assisted trace stops at the turning pad beside the selected bay. The separate east and west approaches are checked with the waiting positions reserved.
-
-Build a review once per furnished layout. It reads EC-LOCAL metres without moving doors or the lift. On each floor the solver floods a 12 cells/m grid, reserves the atrium and stair, includes open leaf pockets and checks shortcuts against rotated footprints. The frozen horizontal audit uses the same solver with its original inputs at 40 cells/m. An interrupted evacuation returns a null distance. Routine lift access yields no course for RF. [Viewer notes and limitations](../../apps/architectural-viewer/README.md#safety--p0312) describe the geometric probes. The simulation engine remains external.
+Build the architectural white model—along with optional site extensions, engineering studies and the P11 destination assembly—in an existing Three.js scene. The host provides the renderer, lights, camera, controls and timing. The module does not open a window, install input handlers or start a render loop.
 
 ## Installation
 
 Use an ES module project with Node 24 or a browser bundler such as Vite. The package shares the host's Three.js instance. Use Three.js r187 and the matching declarations for TypeScript.
 
-For the local release candidate, adjust the archive path to match your checkout.
+The workspace manifest currently reports version `0.7.0`. Stage and verify a local tarball from the repository root with `npm run release:npm`, then install the resulting archive by path alongside Three.js 0.187 (adjust the path to match your checkout):
 
 ```sh
 npm install ./release/npm/aesircodeworks-eco-campus-0.7.0.tgz three@^0.187.0
 ```
 
-After the public npm release, install version 0.7.0 by name.
+Use the archive SHA-256 digest in `release/npm/SHA256SUMS` to identify a local build. Existing registry installations may predate the additive entry points added in the workspace (`/safety`, `/terrain`, `/expansion`, `/systems/electrical`, `/systems/stormwater`, `/coordination` and `/destination`). Once the corresponding release is published to npm, install by name:
 
 ```sh
 npm install @aesircodeworks/eco-campus@0.7.0 three@^0.187.0
 ```
 
-For TypeScript, also install the optional type peer.
+For TypeScript, also install the optional type peer:
 
 ```sh
 npm install --save-dev @types/three@^0.187.0
@@ -114,16 +48,157 @@ function unload() {
 }
 ```
 
-The initial campus shows the white model with the exterior dome hidden by default. Visibility options include `dome`, `people`, `trees`, `furniture` and `facade`. They control visibility, not geometry creation. Creation in Node omits canvas-based physical signs.
+The initial campus shows the white model with the exterior dome hidden by default. Visibility options (`LayerState`) are `dome`, `people`, `trees`, `furniture`, `facade` and `labels`. They control visibility, not geometry creation (physical room signs remain part of the browser model regardless of `labels`). Creation in Node omits canvas-based physical signs.
+
+## Units and coordinates
+
+One unit equals one metre. The tree axis is the origin. Model coordinates (`EC-LOCAL`) use east (+X), north (+Y) and up (+Z). The returned group already rotates them into Three.js Y-up space. Import `world(x, y, z)` and `local(vector)` from `@aesircodeworks/eco-campus/three` for the conversion from `(X, Y, Z)` to `(X, Z, −Y)` and back.
+
+## Interactions
+
+- `doors` maps `E01`, `E08`, six terrace door IDs (`D11`–`D13`, `D21`–`D23`) and sixteen support-room zone IDs (`zone-54`–`zone-69`) to controllers. Call `open()` or `close()`, advance time and read `state` or `fraction`.
+- `elevator.call('L00')` requests a stop. Once open, `elevator.go('L03')` boards and travels. Call `elevator.leave()` on arrival. Requests return a Boolean. `RF` is stairs-only. `floor` reports the last completed stop.
+- `layout.advance(feet, dx, dy, flags)` moves an EC-LOCAL point against the model's walkable surfaces and moving doors. Use `normalLayers` from `/spatial` as the starting flags. Set the flags to match the furniture and tree visibility supplied to the factory.
+- `update(seconds)` advances manual doors and lift travel. The architectural viewer uses `updateDoors` and a separate guided lift timeline. Use only one driving clock for each mechanism.
+- `dispose()` detaches the root and releases its original render resources. Host additions, lighting extensions and the renderer remain the host's responsibility.
+
+### Commands, events and controls
+
+`nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01', 'open')` and advance the host clock with `update(seconds)`. Rejected actions return `false`. The caller decides reach and line of sight. An entrance opened by command remains open across walking and viewer ticks until closed. A nearby visitor can still trigger automatic opening. Call the elevator at `lift:L00`, then `board` at the same stop or `dismiss` the empty car. Once inside, use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
+
+`events.on('door:opened', handler)` returns an unsubscribe function. Events contain `type` and `entityId`. Door completion and closure (`door:closed`) fire at the end of `updateDoors`, including calls made by `update`. Lift phase changes emit synchronously during commands and ticks, including direct elevator calls. The `lift:changed` entity identifies the last completed stop. The payload also contains `phase` and `target`. Listener exceptions are logged independently and disposal disables subscriptions. `configure({ storm: 60, lighting: 'auto' })` sets package study inputs (0–100 mm daily storm depth) and emits `controls:changed` only for changed values. The architectural viewer maintains independent climate and lighting panel state. Read a copy with `controls()`. The host renders lights and decides how to apply the study.
+
+## Spatial API
+
+Positions are in EC-LOCAL metres (x east, y north, z up), measured at the walker's feet. Headings are in radians counterclockwise from east. Convert to Three.js only at the rendering boundary. IDs are stable within model revision `P03.11`. The entity catalog includes destinations, buildings, floors, doors, stair approaches and elevator lobbies. A support room such as `zone-54` has a distinct door `door:zone-54` with legacy controller key `zone-54`.
+
+```ts
+const spawn = campus.spawns.get('south-entrance')!
+const [door] = campus.spatial.queryRadius(spawn.position, 3, 'door')
+campus.doors.get(door.doorKey!)!.open()
+campus.update(1)
+const feet = campus.spatial.move(
+  spawn.position,
+  3 * Math.cos(spawn.heading),
+  3 * Math.sin(spawn.heading),
+)
+const location = campus.spatial.locate(feet)
+```
+
+Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves `B01` membership without assigning a floor or room. `locate(feet).room` matches oriented partitions (including shifted walls); `locate(feet).zone` returns that room or falls back to the nearest overlapping destination circle. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or `null`, including moving obstructions. `ground(x, y)` gives walking grade, with steps in the `B06` forum and zero elsewhere. For basin beds use the `W01` and `W02` entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. Set a validated position directly for teleports.
+
+## Collision data
+
+`campus.physics.staticShapes()` exports EC-LOCAL support-room ceiling and lamp boxes in `ceilings`, plan obstacle boxes in `boxes` (full sizes, yaw radians), footprint discs (`footprints`), `trunks`, `slabs` with openings and stair sectors (`treads`). Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
+
+`physics.clear(feet, { radius: 0.3, height: 1.8 })` checks standing clearance near a walking surface. Pass `true` as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response. Import `Body`, `Box`, `Portal`, `CollisionData` and `pedestrian` from `@aesircodeworks/eco-campus/physics`.
+
+## Navigation for external agents
+
+Import `NavigationMesh`, `Polygon`, `Transition` and `BuildOptions` as types from `@aesircodeworks/eco-campus/navigation`. Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers `B01`, terraces and both approach spawns. `includeSite: true` extends `L00` across the site and forum. The optional `body` uses radius and height in metres.
+
+```ts
+const mesh = campus.navigation.build({ body: { radius: 0.217, height: 1.8 } })
+const feet = campus.spawns.get('south-entrance')!.position
+const origin = mesh.at(feet)
+const transitions = mesh.available({ stepFree: true, allowClosedDoors: true })
+const counts = campus.navigation.occupancy([feet])
+```
+
+- Each polygon is an axis-aligned rectangle in EC-LOCAL, bounded by `min` and `max`. Neighbor indices share an edge and a connected region. Polygons and IDs are local to the build. `at` returns the containing polygon. `nearest` searches nearby surfaces and may snap across a barrier. Check connectivity in the host.
+- `links` are bidirectional, with entry and exit anchors, polygon indices and a mechanism ID. Use `available()` to sample the current door gaps. Enabling closed doors assumes the host can open them. Lift links describe potential travel, not immediate boarding. Use the two lobby floor IDs with the elevator commands. The roof requires stairs.
+- `destinations` contains the 70 modeled approach points and their nearest mesh anchors, which may be absent. Occupancy counts are computed from host-supplied feet each call. No routes, reservations, agent AI or time loop run in the package.
+- The mesh samples static clearance. A coarse grid may miss narrow passages. With 0.50 m cells the pedestrian mesh links both `L02` terraces but omits the narrow approaches to `zone-64` and `zone-68`. Use the default for all 24 doors. The default cell size is 0.25 m. For radii of 0.36 m or more, the grid uses 0.10 m spacing around `B01` to keep the Materials and Archive approaches connected for the tested 0.38, 0.39 and 0.45 m profiles. With `includeSite: true` those wider bodies use 0.50 m spacing along each axis outside ±26 m (`outerCellSize`). An explicit `cellSize` of 0.10–0.50 m applies across the whole grid. Check exact movement against live geometry. Step-free filtering excludes stair and forum step links and does not certify accessibility.
+
+See the [independent navigation example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/navigation) for the entrance, lift and roof stair sequence.
+
+## Snapshots and environment time
+
+`getState()` returns a detached JSON value with schema and model revision. `restoreState(snapshot)` resumes manual doors, queued elevator trips, control inputs and the climate study without emitting past transitions. It excludes the host, viewer camera, transient proximity sensors, rendering layers and visitors. Keep motion on `update(seconds)`. Drive the P03.11 study separately with `advanceEnvironment(seconds)` in chunks up to seven days. The first interval starts at midnight. Each complete 600-second tick uses the current controls and returns updated water stores, battery and floor temperatures. Partial intervals carry across snapshots. The snapshot includes the host's lighting preference. Restoration is silent, so refresh panels and lighting from `controls()` after restoring. Saving in a synchronous event listener is supported. Calling `restoreState()` inside one throws to prevent an interrupted update from advancing the restored model. Defer restoration until the event returns, for example with `queueMicrotask`.
+
+## Rendering budgets
+
+The optional second argument to `createCampus` (`RenderOptions`) controls construction. `{ omit: ['groves', 'pavilions', 'people', 'dome'] }` skips the above-ground pavilions, groves, people and dome including its portals and ring. The sunken forum and water basins remain as terrain, including at long viewing distances. Metadata and collision rules remain available. Use `{ distantMassing: true }` to enable shared, instanced white proxies for distant above-ground pavilions.
+
+Every `sync()` restores the original visibility, including on camera updates. To keep culling active, call `rendering.focus(feet, { detailDistance: 35, farDistance: 100, floorRadius: 1 })` after **every** `sync()` and when the observer moves. Use EC-LOCAL coordinates. Pavilion distances start at their edges in metres. In `campus` and `walk` modes, `floorRadius` counts neighboring plates when the observer is within the nearest `B01` plate footprint. Exterior viewpoints keep all floors. Isolated and study views keep their selected levels.
+
+`rendering.focus()` and `rendering.reset()` return `true` when visibility changes. `sync()` also reports changes caused by resetting focus. If shadows update manually, refresh them when any of these calls returns `true`. Import `RenderOptions` and `FocusOptions` from the package root or `/three`.
+
+`rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass `false` for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.
+
+## Destination candidate in this workspace
+
+The additive `/coordination` and `/destination` entry points are available in the local P11 build (staged with `npm run release:npm`).
+
+```ts
+import { Scene } from 'three'
+import { createDestination, alignDoor } from '@aesircodeworks/eco-campus/destination'
+
+const scene = new Scene()
+const campus = createDestination()
+scene.add(campus.root) // already transformed to Three.js Y-up
+const { core, session } = campus
+const off = session.on(({ action, id }) => console.log(action, id))
+const pose = alignDoor('passenger', [0, 0, 0], 0)
+console.log(pose.origin, pose.heading)
+session.transfer('arrive', 'party', 'passenger', 'origin-site', 12)
+core.interact('E01', 'open')
+core.update(2) // example animation interval in seconds
+const walk = session.travel('A1', 'E01', { role: 'hosted', stepFree: true })
+const links = session.interior('E01', 'L03', true)
+if (walk && links) session.reserve('party', 'B02', 'hosted', 12)
+const saved = session.snapshot()
+session.weather(true)
+session.restore(saved)
+campus.focus([0, -94, 1], 50, false)
+session.release('party')
+session.transfer('depart', 'party', 'passenger', 'origin-site', 12)
+off()
+campus.dispose()
+```
+
+- `places` contains the occupancy brief. `stops` holds named locations. `surfaces` exposes polygon strips in EC-LOCAL metres. `route` is a static connectivity query. `session.travel` checks live exterior gates and rain closures. A missing or forbidden connection returns `null`. Returned points are copies. A route with no segments has length zero and `width: null`. Allow 0.12 m on either side of the stated probe. Strips represent nominal clear corridors. Furniture sweeps and agent avoidance remain separate checks.
+- `session.interior` returns `B01` transition IDs between an open entrance and a level, or between levels. Each floor uses all eligible stair and lift landings. Entrances use the exterior approach, independent of link order. Pass `true` for step-free links. `L03` is the highest lift stop. Use `core.navigation.build()` for detailed polygons and `core.physics` for collision checks. The host operates lifts, validates access, runs time and handles movement.
+- `session.control(device, on, role)` requires the `service` role (valid roles: `visitor`, `hosted`, `resident`, `service`; valid devices: `D01.vents`, `F1.irrigation`, `F2.irrigation`, `E2.backup`, `W1.treatment`). Equipment flags describe intent. Rain closes the crown vents and blocks both travel and reservations for `B05` and `B06`, including their entrances, the `B05` interior and the forum bowl. `P02` remains open for through travel. The session applies all closures before sending a `control` event for a newly closed vent, one `release` per cancelled booking, then `weather`. Dry weather restores route access. It does not reopen the vents or reinstate bookings. The host handles relocation. Wet snapshots with bookings in closed spaces (or with `D01.vents` open) are rejected before any state changes. `session.reserve` takes one place per actor or party. Release before moving or departing. Roles and actor strings are host assertions. The event stream carries changed IDs. Listeners can query routes and snapshots. Apply further session changes after the callback returns. Listen to `core.events` separately for door and lift transitions.
+- `session.snapshot()` wraps the existing `B01` snapshot with schema `EC-P11/1`. Keep the same campus options on restore. Weather and control flags, admissions and transfers round-trip as data. Host time, vehicles, people, save files and camera state stay external. Dispose a standalone `destinationSession(core)` separately from its caller-owned core.
+- `alignDoor(kind, offset, heading)` takes the aircraft-local XYZ door offset in metres and its outward bearing clockwise from north in degrees. It returns a registration transform (`{ origin, heading }`) for the stationary handoff. Passenger and cargo anchors are provisional. `session.transfer` records a round trip. Departure must match the arrival's actor, kind, count and site identifier. A new arrival can start a different trip. It does not move an aircraft or call a server.
+- `campus.focus(point, radius, roof)` selects building detail, with a simplified canopy at 60 m or less. `B01` keeps its detail when `radius` is above 60 m or the focus point lies within `Math.max(radius, 22)` m of `B01`'s center. Use the default radius of 70 m or higher for close review. `placeModel` creates a single EC-LOCAL group except for `B01`, which uses `createCampus`. `destinationSite` supplies a Three.js sibling layer for a core created with `{ omit: ['groves', 'people', 'pavilions', 'dome'] }` and paired with `syncDestination(core)` (which hides `B06`). For the integrated model prefer `createDestination()`.
+- `/destination` also exports campus balance and site-planning utilities: `balance`, `balanceCSV`, `domeRunoff`, `laneCheck`, `corridors` and `assumptionsP10`.
+
+Import `coordinate`, `occupancy`, `clashCSV` or `occupancyCSV` from `/coordination/geometry` to omit the weather series entirely. For full reports including the annual replay, import `coordinate`, `occupancy`, `annual`, `clashCSV`, `occupancyCSV` and `yearCSV` from `/coordination`. Use a core with `safetyStudy: true`. `coordinate(core, false)` retains the baseline routes. The default comparison uses revised members and envelopes without mutating the original scene.
+
+The annual replay parses its weather series on first use. `yearCSV` exports mean temperature and relative humidity for each period. The in-memory `temperature` and `humidity` totals are sums of hourly readings. The annual replay includes hourly INMET A101 data from [Iporã Possantti and Rafael Barbedo](https://doi.org/10.5281/zenodo.14925215) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The extract selects Manaus 2024, converts UTC hour ends to local time, rounds to tenths and flags gaps. The replay estimates missing hours from the nearest available day at the same hour. This data retains its own license.
+
+## Optional MP-X01 site
+
+The package exposes `@aesircodeworks/eco-campus/expansion` for use alongside the normal campus in its exterior view.
+
+```ts
+import { Scene } from 'three'
+import { createExpansion, journeys } from '@aesircodeworks/eco-campus/expansion'
+
+const scene = new Scene()
+const extension = createExpansion()
+scene.add(extension.root)
+extension.canopies.visible = false
+const [east, north] = journeys.visitor.at(100) // metres from the terminal
+const house = extension.footprints.get('H04')
+// On teardown
+extension.dispose()
+```
+
+The extension is a sibling of `campus.root`, with the same EC-LOCAL transform. It has its own buildings, paths, forest and covered walks. `expansionPlan` exposes the 30 ha concept register. `journeys` includes visitor, resident, freight and field routes, with distances in metres. The extension leaves the P01 world, navigation, collision, saved state and climate APIs unchanged. The new massing has no interiors or flight simulation.
 
 ## MP-X02 terrain study
 
-The source build exposes `@aesircodeworks/eco-campus/terrain`. Attach a single site extension beside the exterior campus. The MP-X02 extension already includes the expansion buildings.
+The package exposes `@aesircodeworks/eco-campus/terrain` to attach a single site extension beside the exterior campus. The MP-X02 extension already includes the expansion buildings.
 
 ```ts
+import { Scene } from 'three'
 import { createCampus } from '@aesircodeworks/eco-campus'
 import { createTerrainSite, terrainJourneys, deckLevel } from '@aesircodeworks/eco-campus/terrain'
 
+const scene = new Scene()
 const campus = createCampus({}, { openDomeSills: true, omit: ['people'] })
 const site = createTerrainSite()
 scene.add(campus.root, site.root)
@@ -137,7 +212,7 @@ site.dispose()
 campus.dispose()
 ```
 
-The optional `openDomeSills` setting interrupts the two base rings at the existing D01 portal jambs. The default campus keeps the continuous rings. The terrain viewer also omits static scale figures that would stand in the proposed cart lane.
+The optional `openDomeSills` setting interrupts the two base rings at the existing `D01` portal jambs. The default campus keeps the continuous rings. The terrain viewer also omits static scale figures that would stand in the proposed cart lane.
 
 Coordinates use EC-LOCAL metres, east, north and up. The root maps these to Three.js as `(x, z, -y)`. The 2 m grid has a cutout around P01. Within the cutout, use P01 geometry for ground queries. Elsewhere on the site, `heightAt` interpolates the rendered triangles. Both seasonal water elevations (−1.38 and −0.36 m) are illustrative and independent of the building water model.
 
@@ -145,117 +220,105 @@ Coordinates use EC-LOCAL metres, east, north and up. The root maps these to Thre
 
 This study has no surveyed elevations, flood prediction, access enforcement or vehicle dynamics. The original campus navigation, collision and saved state remain independent.
 
-## Optional MP-X01 site
-
-The current source build exposes a separate `@aesircodeworks/eco-campus/expansion` import. Use it alongside the normal campus in its exterior view. Existing releases and previously packed archives predate this entry point.
+## P03.12 safety study in the workspace
 
 ```ts
-import { createExpansion, journeys } from '@aesircodeworks/eco-campus/expansion'
+import { createCampus } from '@aesircodeworks/eco-campus'
+import { reviewSafety } from '@aesircodeworks/eco-campus/safety'
 
-const extension = createExpansion()
-scene.add(extension.root)
-extension.canopies.visible = false
-const [east, north] = journeys.visitor.at(100) // metres from the terminal
-const house = extension.footprints.get('H04')
-// On teardown
-extension.dispose()
+const campus = createCampus({}, { safetyStudy: true })
+const review = reviewSafety(campus)
+const { zone } = review.levels[2].zones[0]
+const exit = review.evacuation(zone, 'E01')
+const arrival = review.access(zone, 'E08')
+const west = review.westExit(zone)
+const assisted = review.levels[zone.floor].toBay(zone, 'west')
+console.log(exit.distance, arrival.connected, west?.distance, assisted?.distance)
+campus.dispose()
 ```
 
-The extension is a sibling of `campus.root`, with the same EC-LOCAL transform. It has its own buildings, paths, forest and covered walks. `expansionPlan` exposes the 30 ha concept register. `journeys` includes visitor, resident, freight and field routes, with distances in metres. The extension leaves the P01 world, navigation, collision, saved state and climate APIs unchanged. The new massing has no interiors or flight simulation.
+Enable `safetyStudy` for the revised layout and proposed west tower. The default campus retains its original six constraints for comparison. The option adds physical geometry and review traces. West bridges, stair and waiting areas are design studies outside the original free-walk and navigation meshes. A west trace combines a checked floor approach with explicit bridge and inclined stair centrelines to `P05`. The assisted trace stops at the turning pad beside the selected bay. The separate east and west approaches are checked with the waiting positions reserved.
 
-## Units and coordinates
+Build a review once per furnished layout. It reads EC-LOCAL metres without moving doors or the lift. On each floor the solver floods a 12 cells/m grid, reserves the atrium and stair, includes open leaf pockets and checks shortcuts against rotated footprints. The frozen horizontal audit uses the same solver with its original inputs at 40 cells/m. An interrupted evacuation returns a `null` distance. Routine lift access yields no course for `RF`. [Viewer notes and limitations](https://github.com/aesircodeworks/eco-campus/tree/main/apps/architectural-viewer#safety--p0312) describe the geometric probes. The simulation engine remains external.
 
-One unit equals one metre. The tree axis is the origin. Model coordinates use east, north and up. The returned group already rotates them into Three.js Y-up space. Import `world(x, y, z)` and `local(vector)` from `@aesircodeworks/eco-campus/three` for the conversion from (X, Y, Z) to (X, Z, −Y) and back.
+## P03.13 electrical study in the workspace
 
-## Interactions
+```ts
+import { electricalDay, electricalCSV, schedule } from '@aesircodeworks/eco-campus/systems/electrical'
 
-- `doors` maps E01, E08, six terrace door IDs and sixteen support-room zone IDs to controllers. Call `open()` or `close()`, advance time and read `state` or `fraction`.
-- `elevator.call('L00')` requests a stop. Once open, `elevator.go('L03')` boards and travels. Call `elevator.leave()` on arrival. Requests return a Boolean. RF is stairs-only. `floor` reports the last completed stop.
-- `layout.advance(feet, dx, dy, flags)` moves an EC-LOCAL point against the model's walkable surfaces and moving doors. Use `normalLayers` from `/spatial` as the starting flags. Set the flags to match the furniture and tree visibility supplied to the factory.
-- `update(seconds)` advances manual doors and lift travel. The architectural viewer uses `updateDoors` and a separate guided lift timeline. Use only one driving clock for each mechanism.
-- `dispose()` detaches the root and releases its original render resources. Host additions, lighting extensions and the renderer remain the host's responsibility.
+const day = electricalDay()
+const powerLoss = electricalDay(undefined, {
+  mode: 'outage',
+  elapsedHours: 2,
+  isolated: 'RF-WEST',
+})
+const atNoon = powerLoss.frames[72]
+const csv = electricalCSV(powerLoss, 72)
+console.log(schedule.length, day.peak.kW, atNoon.essentialGapKW, csv.length)
+```
+
+The first argument accepts P03.11 climate settings. Each of the 144 frames supplies ten-minute mean loads in kW. The schedule derives lighting from individual fixtures and strips, uses per-floor cooling requests, adjusts fans for occupancy and vent position, and derives pump duty from water volumes. Plug loads and lift duty are allowances. The normal run dispatches PV and site storage against the new demand. It replaces the climate load estimate inside this study only.
+
+`boards`, `schedule` and `supply` describe schematic EC-LOCAL connections. `outage` samples a fixed elapsed time after loss of the normal bus at each clock setting. `depleted` disables both supplies. Outage and depleted cases return `null` for daily consumption and the site capacity review. One optional isolated branch is excluded from the start of the scenario. Check `essentialGapKW` even with remaining reserve. All ratings and diagram positions need engineering review.
+
+## P03.14 stormwater study in the workspace
+
+```ts
+import { stormRun, stormCSV, siteSun } from '@aesircodeworks/eco-campus/systems/stormwater'
+
+const local = stormRun({ event: 'april' })
+const stress = stormRun()
+const trial = stormRun({ transfer: true, receiverFill: 50 })
+console.log(local.totals.rain, stress.last.uncontained, trial.last.uncontained)
+const noon = siteSun('2024-04-11', 12)
+const csv = stormCSV(trial)
+```
+
+`stormRun` produces 288 ten-minute intervals. Choose `april`, `august`, `may`, `twin` or `stress`. The default reproduces P03.11 with two 100 mm storms, vented `D01`, a 40% full cistern, empty gallery and vault, ordinary power and `W2` disconnected. `closed` switches to one 12° collector. `fill`, `reserve` (gallery and vault together) and `receiverFill` are percentages from 0 to 100. `transfer` enables the finite `W2` trial. `fault` accepts `normal`, `outage`, `reuse`, `recovery` or `transfer` for the entire run.
+
+Each frame starts at elapsed hour `t`. Water volumes in m³ and cumulative balances are reported at the end of that interval. `water.excess` and `dirtyExcess` are incremental. `uncontained` is cumulative and `error` is the residual after losses, reuse, first flush, all stores and excess. `firstSpill` is absent when the system contains the run. The [viewer guide](https://github.com/aesircodeworks/eco-campus/tree/main/apps/architectural-viewer#stormwater--p0314) explains the assumptions. The `W2` transfer is a sensitivity test. There is no authorized discharge or assumed infiltration.
+
+### Site and hourly weather
+
+MP-X01 uses 2.60° S, 60.55° W and 85 m nominal elevation for sky and clock. EC-LOCAL stays in metres, +X east, +Y true north and +Z up. `siteSun` uses the [NOAA fractional-year equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) with Manaus civil time (UTC−04), geometric altitude and clockwise azimuth from true north. `bearing` is relative to project north, currently aligned to true north. The fictional site has no survey tie.
+
+The three 48-hour excerpts come from INMET automatic station A101, Manaus (3.10333° S, 60.01639° W, 61.25 m). Credit goes to Iporã Possantti and Rafael Barbedo, [A mirror dataset designed for hydrometeorological time series analysis in Brazil](https://doi.org/10.5281/zenodo.14925215), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These observations represent regional conditions. Canopy wind, local sub-hourly peaks and long-term storm frequency remain unknown.
+
+To reproduce the selection from `inmet_autoh_db.parquet`, filter `station_id` to A101 and convert UTC `datetime` to UTC−04. Keep local timestamps in 2024. Round hourly precipitation `p` (mm), dry-bulb temperature `temp_db` (°C), relative humidity `rm` (%), wind speed `ws` (m/s) and direction from true north `wd` (°) to one decimal. Require all five fields to be finite and within 0–400, 0–55, 0–100, 0–90 and 0–360 respectively. These are selection filters only. No missing data were filled. This left 8,702 distinct hourly timestamps. Require all 48 hour ends from 01:00 on day one to 00:00 following day two. The screen yielded 262 complete pairs. Select the wettest complete pair within April, the first rain-free pair within August and the wettest available pair across the screened year.
+
+`stormRun` spreads each hourly rainfall total over six equal ten-minute increments and holds the other end samples constant. The CSV includes the source sample timestamp, station, credit and link. Solar geometry uses each interval end. Temperature, wind and humidity provide context. Rain is the measured input to the hydraulic balance. The two synthetic comparisons keep the original P03.11 solar clock, without assigning observations to undated events.
 
 ## Entry points
 
 | Import suffix | Contents |
 | --- | --- |
-| Main entry | `createCampus`, `modelRevision`, `entries`, `levelEntries`, `Campus` |
+| Main entry | `createCampus`, `modelRevision`, `entries`, `levelEntries`, `Campus`, `Entry`, `CampusState`, `RenderOptions`, `FocusOptions` |
 | `/core` | EC-LOCAL site data, floor plates, geometry helpers and layer types without a renderer |
-| `/three` | Campus factory, coordinate transforms, white materials and geometry helpers |
+| `/three` | Campus factory, coordinate transforms, white materials, geometry helpers and `sceneCost` |
 | `/architecture`, `/landscape` | Frame, façade, tree, outdoor spaces and drainage |
-| `/interactions`, `/spatial` | Door and lift components, collision map, destinations, floors and stairs |
+| `/interactions`, `/spatial` | Door and lift components, command/event types, collision map, destinations, floors and stairs |
+| `/physics` | Static and dynamic collision shapes, portals, landings, standing clearance (`clear`) and `Body`/`Box`/`Portal` types |
 | `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |
-| `/systems/stormwater` | P03.14 site sun, A101 weather, 48-hour drainage, W2 transfer trial and CSV |
-| `/systems/electrical` | P03.13 boards, circuit and equipment schedule, daily supply, emergency snapshots and CSV |
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |
+| `/safety` | P03.12 evacuation, lift access, assisted refuge bays, stair headroom and floor field probes |
+| `/systems/electrical` | P03.13 boards, circuit and equipment schedule, daily supply, emergency snapshots and CSV |
+| `/systems/stormwater` | P03.14 site sun, A101 weather, 48-hour drainage, W2 transfer trial and CSV |
+| `/expansion` | MP-X01 30 ha concept site massing, plan register and journeys |
+| `/terrain` | MP-X02 terrain relief, seasonal water, rainforest, boardwalk deck network and journeys |
+| `/coordination/geometry` | Frame, circulation and related CSV reports (`clashCSV`, `occupancyCSV`) without the annual weather series |
+| `/coordination` | P03.15–18 frame, circulation, annual climate replay and CSV studies (`yearCSV`) |
+| `/destination` | P04–P11 destination assembly, named stops, routes, access, controls, transfers and campus balance |
 
-The P03.11 studies retain their illustrative weather. P03.14 adds dated regional samples. They support design comparisons. The package version and model revision are independent.
+The P03.11 studies retain their illustrative weather. P03.14 adds dated 48-hour regional samples, and P03.17–18 adds the annual 2024 replay. They support design comparisons. The package version and model revision are independent.
 
 ## Examples
 
-The [minimal Three.js scene](https://github.com/aesircodeworks/eco-campus/tree/main/examples/basic-scene) supplies a camera, lighting and orbit controls. The [interaction example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/interactions) operates a door and the elevator. The [environmental example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/environmental-systems) runs two weather scenarios without a renderer.
+- [Minimal Three.js scene](https://github.com/aesircodeworks/eco-campus/tree/main/examples/basic-scene) — supplies a camera, lighting and orbit controls.
+- [Interaction example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/interactions) — operates a door and the elevator.
+- [Environmental example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/environmental-systems) — runs two weather scenarios without a renderer.
+- [Navigation example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/navigation) — traces the entrance, lift and roof stair sequence.
 
 ## License
 
-The library and bundled campus geometry are distributed under the MIT License. See the LICENSE file in this package. The [adapted A101 weather excerpts](#site-and-hourly-weather) retain their separate CC BY 4.0 attribution.
-
-## Spatial API
-
-Positions are in EC-LOCAL metres (x east, y north, z up), measured at the walker's feet. Headings are in radians counterclockwise from east. Convert to Three.js only at the rendering boundary. IDs are stable within model revision P03.11. The entity catalog includes destinations, buildings, floors, doors, stair approaches and elevator lobbies. A support room such as `zone-54` has a distinct door `door:zone-54` with legacy controller key `zone-54`.
-
-```ts
-const spawn = campus.spawns.get('south-entrance')!
-const [door] = campus.spatial.queryRadius(spawn.position, 3, 'door')
-campus.doors.get(door.doorKey!)!.open()
-campus.update(1)
-const feet = campus.spatial.move(spawn.position, 3*Math.cos(spawn.heading), 3*Math.sin(spawn.heading))
-const location = campus.spatial.locate(feet)
-```
-
-Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves B01 membership without assigning a floor or room. Room lookup follows oriented partitions including shifted walls, then the nearest overlapping destination circle. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or null, including moving obstructions. `ground(x,y)` gives walking grade, with steps in the B06 forum and zero elsewhere. For basin beds use the W01 and W02 entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. Set a validated position directly for teleports.
-
-## Collision data
-
-`campus.physics.staticShapes()` exports EC-LOCAL support-room ceiling and lamp boxes in `ceilings`, plan obstacle boxes (full sizes, yaw radians), footprint discs, trunks, slabs with openings and stair sectors. Slab centers are top surfaces. Stair and atrium cuts use the tree axis. Slab undersides provide ceiling bounds. Rebuild after changing layer visibility. `dynamicShapes()` samples the current sliding barriers and elevator platform. Call after `update`. These are simplified movement proxies, with nominal obstacle heights and paired barriers for multi-track doors.
-
-`physics.clear(feet, {radius:0.3,height:1.8})` checks standing clearance near a walking surface. Pass true as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response.
-
-## Interaction commands
-
-`nearby(feet, metres)` lists entities and available actions by anchor distance. `actions(id)` also works remotely. Call `interact('E01','open')` and advance the host clock with `update(seconds)`. Rejected actions return false. The caller decides reach and line of sight. An entrance opened by command remains open across walking and viewer ticks until closed. A nearby visitor can still trigger automatic opening. Call the elevator at `lift:L00`, then `board` at the same stop or `dismiss` the empty car. Once inside, use `go` on the destination such as `lift:L03` and `leave` there. Use the existing elevator phase and passenger view for timing.
-
-`events.on('door:opened', handler)` returns an unsubscribe function. Events contain type and entityId. Door completion and closure (`door:closed`) fire at the end of `updateDoors`, including calls made by `update`. Lift phase changes emit synchronously during commands and ticks, including direct elevator calls. The `lift:changed` entity identifies the last completed stop. The payload also contains `phase` and `target`. Listener exceptions are logged independently and disposal disables subscriptions. `configure({storm:60, lighting:'auto'})` sets package study inputs (0–100 mm daily storm depth) and emits `controls:changed` only for changed values. The architectural viewer maintains independent climate and lighting panel state. Read a copy with `controls()`. The host renders lights and decides how to apply the study.
-
-## Snapshots and environment time
-
-`getState()` returns a detached JSON value with schema and model revision. `restoreState(snapshot)` resumes manual doors, queued elevator trips, control inputs and the climate study without emitting past transitions. It excludes the host, viewer camera, transient proximity sensors, rendering layers and visitors. Keep motion on `update(seconds)`. Drive the P03.11 study separately with `advanceEnvironment(seconds)` in chunks up to seven days. The first interval starts at midnight. Each complete 600-second tick uses the current controls and returns updated water stores, battery and floor temperatures. Partial intervals carry across snapshots. The snapshot includes the host's lighting preference. Restoration is silent, so refresh panels and lighting from `controls()` after restoring. Saving in a synchronous event listener is supported. Calling `restoreState()` inside one throws to prevent an interrupted update from advancing the restored model. Defer restoration until the event returns, for example with `queueMicrotask`.
-
-## Rendering budgets
-
-The optional second argument to `createCampus` controls construction. `{omit:['groves','pavilions','people','dome']}` skips the above-ground pavilions, groves, people and dome including its portals and ring. The sunken forum and water basins remain as terrain, including at long viewing distances. Metadata and collision rules remain available. Use `{distantMassing:true}` to enable shared, instanced white proxies for distant above-ground pavilions.
-
-Every `sync()` restores the original visibility, including on camera updates. To keep culling active, call `rendering.focus(feet,{detailDistance:35,farDistance:100,floorRadius:1})` after **every** `sync()` and when the observer moves. Use EC-LOCAL coordinates. Pavilion distances start at their edges in metres. In campus and walk modes, `floorRadius` counts neighboring plates when the observer is within the nearest B01 plate footprint. Exterior viewpoints keep all floors. Isolated and study views keep their selected levels.
-
-`rendering.focus()` and `rendering.reset()` return true when visibility changes. `sync()` also reports changes caused by resetting focus. If shadows update manually, refresh them when any of these calls returns true. Import `RenderOptions` and `FocusOptions` from the package root or the `/three` entry.
-
-`rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass false for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.
-
-## Navigation for external agents
-
-Import `NavigationMesh`, `Polygon`, `Transition` and `BuildOptions` as types from `@aesircodeworks/eco-campus/navigation`. Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers B01, terraces and both approach spawns. `includeSite:true` extends L00 across the site and forum. The optional `body` uses radius and height in metres.
-
-```ts
-const mesh = campus.navigation.build({body:{radius:0.217,height:1.8}})
-const feet = campus.spawns.get('south-entrance')!.position
-const origin = mesh.at(feet)
-const transitions = mesh.available({stepFree:true, allowClosedDoors:true})
-const counts = campus.navigation.occupancy([feet])
-```
-
-- Each polygon is an axis-aligned rectangle in EC-LOCAL, bounded by min and max. Neighbor indices share an edge and a connected region. Polygons and IDs are local to the build. `at` returns the containing polygon. `nearest` searches nearby surfaces and may snap across a barrier. Check connectivity in the host.
-- `links` are bidirectional, with entry and exit anchors, polygon indices and a mechanism ID. Use `available()` to sample the current door gaps. Enabling closed doors assumes the host can open them. Lift links describe potential travel, not immediate boarding. Use the two lobby floor IDs with the elevator commands. The roof requires stairs.
-- `destinations` contains the 70 modeled approach points and their nearest mesh anchors, which may be absent. Occupancy counts are computed from host-supplied feet each call. No routes, reservations, agent AI or time loop run in the package.
-- The mesh samples static clearance. A coarse grid may miss narrow passages. With 0.50 m cells the pedestrian mesh links both L02 terraces but omits the narrow approaches to `zone-64` and `zone-68`. Use the default for all 24 doors. The default cell size is 0.25 m. For radii of 0.36 m or more, the grid uses 0.10 m spacing around B01 to keep the Materials and Archive approaches connected for the tested 0.38, 0.39 and 0.45 m profiles. With `includeSite:true` those wider bodies use 0.50 m spacing along each axis outside ±26 m (`outerCellSize`). An explicit `cellSize` of 0.10–0.50 m applies across the whole grid. Check exact movement against live geometry. Step-free filtering excludes stair and forum step links and does not certify accessibility.
-
-See the [independent navigation example](https://github.com/aesircodeworks/eco-campus/tree/main/examples/navigation) for the entrance, lift and roof stair sequence.
+The library and bundled campus geometry are distributed under the MIT License. See the `LICENSE` file in this package. Both the [adapted 48-hour A101 weather excerpts](#site-and-hourly-weather) and the [annual 2024 INMET A101 weather series](#destination-candidate-in-this-workspace) come from Iporã Possantti and Rafael Barbedo ([doi:10.5281/zenodo.14925215](https://doi.org/10.5281/zenodo.14925215)) and retain their separate [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) attribution.

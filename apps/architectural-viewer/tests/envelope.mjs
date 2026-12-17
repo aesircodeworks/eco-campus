@@ -1,12 +1,12 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 const output = resolve('test-results')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...chromeOptions,
   headless: true,
   args: [
     '--disable-gpu-compositing',
@@ -15,6 +15,7 @@ const browser = await chromium.launch({
   ],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(6000)
   const errors = []
@@ -28,9 +29,7 @@ try {
       errors.push(msg.text())
     }
   })
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('disabled'))
   })
@@ -42,14 +41,13 @@ try {
     console.log('Checked', name)
   }
   page.setDefaultTimeout(120000)
-  const url = pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href
   const wait = () => page.waitForTimeout(850)
   const status = async (state) =>
     page.waitForFunction((state) => document.getElementById('doorStatus').textContent === state, state)
   const checked = async (id, value = true) =>
     assert.equal(await el(id).getAttribute('aria-checked'), String(value))
   const ready = async () => page.waitForSelector('#loading', { state: 'hidden' })
-  await page.goto(url + '#envelope')
+  await page.goto(baseURL + '/envelope')
   await ready()
   await snap('exterior')
   await click('entryPin')
@@ -125,7 +123,9 @@ try {
   await click('roomAction')
   await snap('room-control')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.reload()
+  assert.equal(new URL(page.url()).pathname, '/walk')
+  await page.goto('about:blank')
+  await page.goto(baseURL + '/envelope')
   await ready()
   await snap('exterior-phone')
   await click('envelopeToggle')

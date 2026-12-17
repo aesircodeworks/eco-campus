@@ -2,17 +2,44 @@
 
 This private Vite application consumes the compiled `@aesircodeworks/eco-campus` workspace through its public imports. The application owns the canvas, lighting setup, camera, input, floor transitions, panels, study overlays, exports and playback controls.
 
-From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` for the standalone viewer at `dist/index.html` within this app.
+From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` followed by `npm run preview` to test the production app. See [hosting instructions](../../README.md#serve-the-viewer) for direct links and refreshes.
+
+## Routes
+
+The menu has 19 destinations. Each path works from the address bar and in shared links.
+
+| Group | Paths |
+| --- | --- |
+| Places | `/` (Home), `/campus`, `/interior`, `/expansion`, `/terrain` |
+| Building and site studies | `/climate`, `/energy`, `/water`, `/lighting`, `/landscape`, `/envelope`, `/tree`, `/structure`, `/services` |
+| Engineering studies | `/safety`, `/stormwater`, `/electrical` |
+| Reviews | `/coordination`, `/campus-review` |
+
+The tree building also supports `/walk`, `/plan`, `/exploded`, `/stairs` and `/elevator`. Review tabs have direct paths at `/occupancy`, `/annual`, `/building-review` and `/handoff`. For archived milestone guides, use the view name as a path. For example, the P11 handoff is at `/handoff`.
+
+## P03.15–P11 study views
+
+Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other buildings, change the roof and weather, or follow a journey. The arrow controls move through buildings or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.
+
+The CSV button exports the current study. See [the study guide](../../docs/P11.md) for the reproducible reports, assumptions and limitations.
 
 ## Home
 
-Open `dist/index.html` or the development URL for a live overview. Drag to orbit the model, toggle the dome or select **Explore central campus** to inspect places. **Tree building**, **Master plan** and **Terrain** open their respective viewers. **Studies** opens the study directory. The **Eco Campus** wordmark returns home from any viewer, including standalone HTML files.
+Open `/` for a live overview. Drag to orbit the model, toggle the dome or select **Explore central campus** to inspect places. **Tree building**, **Master plan** and **Terrain** open their respective views. **Menu** lists all five places and fourteen studies. Choose **Floors** to change levels and **Rooms** to locate spaces on a phone. **Exit Walk** restores your previous camera and floor. The **Eco Campus** wordmark returns home from any destination.
 
-Direct links such as `#campus`, `#interior`, `#climate` and `#services` skip the overview. Switching pages reloads the model and resets the local view.
+## Viewer architecture
+
+All 19 destinations use the React root in `src/main.tsx`. React Router selects a scene by path and loads the corresponding module on demand. Browser Back and Forward restore the corresponding view and floor. Camera gestures and timeline changes stay local.
+
+- React owns the header, sheets, controls, study panels, and SVG overlays. `src/components/ui` contains the shared shadcn/ui primitives. Tailwind scans all TSX files. The stylesheets in `src/styles` and the study folders handle the canvas, projected labels and study-specific layouts.
+- `src/components/Controls.tsx` connects React to the active scene. Each scene gets a fresh store. A control subscribes only to its own state, so updating a timeline leaves the rest of the sidebar alone. `src/components/Study.tsx` shares the study header, board, camera tools and marker actions.
+- Three.js renders the model and handles cameras, picking, geometry and lighting. Building views share one scene to preserve the camera and floor. Leaving the building or switching to a different study scene releases the previous scene, listeners and animation loop.
+
+Run `npm run test:navigation -w apps/architectural-viewer` from the repository root after building. The browser tests start a temporary Vite preview server. Set `CHROMIUM_PATH` for a local browser executable or `VIEWER_URL` to target an existing server.
 
 ## Stormwater · P03.14
 
-Open **Studies → Stormwater**, append `#stormwater` to the dev URL or open `dist/P03.14.html` after `npm run build`. The white model starts at peak rain on 12 April. Use the timeline to move between ten-minute intervals. The clock shows the interval end. **First spill** selects the first affected interval and the Overflow panel gives its start. The CSV always covers all 48 hours.
+Choose **Menu → Stormwater** or visit `/stormwater`. The white model starts at peak rain on 12 April. Use the timeline to move between ten-minute intervals. The clock shows the interval end. **First spill** selects the first affected interval and the Overflow panel gives its start. The CSV always covers all 48 hours.
 
 - **Weather** shows the fictional MP-X01 site at 2.60° S, 60.55° W, 85 m nominal, Manaus time (UTC−04). +Y is true north. The compass follows the orbit. Gold marks the daytime sun, blue the wind origin. Dated runs drive the sun direction, with ambient light retained for inspection at night. The cutaways use studio lighting. See [station, date selection and solar calculations](../../packages/eco-campus/README.md#site-and-hourly-weather).
 - **Drainage** cuts through the cistern, planted gallery, lined vault and separate first-flush chamber. Set the initial cistern and downstream occupancy, or isolate pumps. Select the vault label to follow the overflow route.
@@ -44,7 +71,7 @@ The trial moves water from the vault only in dry intervals after local recovery.
 
 ## Electrical · P03.13
 
-Open `dist/P03.13.html` after `npm run build`, choose **Electrical** in **Studies**, or append `#electrical` to the development URL. Select **Safety** to compare the routes. The white model uses the P03.12 building option. Switching floors keeps the orbit and moves the target vertically. Use the eye to hide the diagram.
+Choose **Menu → Electrical** or visit `/electrical`. Select **Menu → Safety** to compare the routes. The white model uses the P03.12 building option. Switching floors keeps the orbit and moves the target vertically. Use the eye to hide the diagram.
 
 - **Circuits** opens on the L02 interior lighting at 16:00. Select a circuit and a piece of equipment or click a marker. Read from the source bus through the floor board and protection reference to the selected load. The square is the board. Solid lines show active circuits. Dashes indicate idle or unavailable loads. Select **Isolate selected circuit** to remove one branch from the study, then **Restore** to reconnect it. Isolation persists across floors and tabs.
 - **Supply** plots the 144 ten-minute samples of the default P03.11 storm day. Drag solar time to compare load, photovoltaic generation, grid import, site storage and surplus. The dashed blue line connects the site plant to the selected board. **Power loss** disconnects all three ordinary sources. **Depleted** also removes emergency power.
@@ -61,7 +88,7 @@ The overlay is a connectivity diagram. Board positions, feeder paths, device IDs
 
 ## Safety · P03.12
 
-Open `dist/P03.12.html` after `npm run build`, choose **Safety** in **Studies**, or append `#safety` to the development URL. Use **3D** or **Plan**, drag to orbit, right-drag to pan and scroll to zoom. With the model focused, use the arrow keys in 3D, +/− to zoom and Home to fit. The eye hides the projected overlay. Floor changes keep the orbit and respect reduced motion.
+Choose **Menu → Safety** or visit `/safety`. Use **3D** or **Plan**, drag to orbit, right-drag to pan and scroll to zoom. With the model focused, use the arrow keys in 3D, +/− to zoom and Home to fit. The eye hides the projected overlay. Floor changes keep the orbit and respect reduced motion.
 
 - **Evacuation** starts at one of the 70 recorded viewpoints. Select a floor to change the origin. From L01 through RF, **East stair** follows the original descent to E01 south or E08 north. **West stair** crosses the new bridge and descends to P05. Select a row to isolate a flight. Under **Stair availability**, remove either descent or both. The viewer offers only the remaining choice and shows no descent if both are unavailable.
 - **Assisted** displays the 0.90 m approach to the turning pad beside a reserved bay. Compare the east gallery with the west lobby. Select the call point to inspect the transfer. No alarm or external call is sent.
@@ -106,16 +133,16 @@ Run `npm test`, then `npm run build:viewer`. With the matching Playwright browse
 
 ## Terrain, rainforest and circulation · MP-X02
 
-Open `dist/MP-X02.html` offline or use `#terrain` in development. The central campus and 33 expansion footprints use the original EC-LOCAL plan. The outer terrain, planting and water levels are design studies.
+Visit `/terrain`. The central campus and 33 expansion footprints use the original EC-LOCAL plan. The outer terrain, planting and water levels are design studies.
 
 - **Site layers** controls 2 m contours, upper canopy, palms and understory, seasonal water and circulation. Choose **Forest wetland** to compare low and high water against the same banks. **North approach** highlights the two proposed lanes.
-- In **Journeys**, select a route. The chart shows deck height along the route and the steepest grade. Distances follow the plan. **Walk** defaults to visitor arrival, with a 1.64 m eye height. Play or scrub to move, then drag to look around.
-- **Explore freely** uses WASD or the directional buttons on the connected decks. An access label describes the intended use of a path. The viewer does not enforce staff permissions or simulate traffic. **Back to route** returns to the last guided position. Press Escape or choose Orbit to leave Walk.
-- After building, run `npm run test:terrain -w apps/architectural-viewer` from the repository root. The browser check opens the standalone file, exercises desktop and mobile controls and checks the original viewer entries.
+- In **Journeys**, select a route. The chart shows deck height along the route and the steepest grade. Distances follow the plan. **Walk route** defaults to visitor arrival, with a 1.64 m eye height. Play or scrub to move, then drag to look around.
+- **Free walk** uses WASD or the directional buttons on the connected decks. An access label describes the intended use of a path. The viewer does not enforce staff permissions or simulate traffic. **Back to route** returns to the last guided position. Press Escape or choose Orbit to leave Walk.
+- After building, run `npm run test:terrain -w apps/architectural-viewer` from the repository root. The browser check opens `/terrain`, exercises desktop and mobile controls and checks links to other views.
 
 ## Expanded site · MP-X01
 
-Open `dist/MP-X01.html` offline or append `#expansion` to the development URL. **Tree building** opens the original P03.11 interior. Select **Eco Campus** to return home and choose **Master plan** to reopen the site.
+Visit `/expansion`. Choose **Menu → Tree building** to open the P03.11 interior. On mobile, **Places & journeys** opens the site index. Select **Eco Campus** to return home and choose **Master plan** to reopen the site.
 
 - In **Places**, choose a zone, select a building or tap its label to inspect the footprint. Drag to orbit, right-drag to pan and scroll or pinch to zoom. **Plan** looks down with north up. Press **R** to fit the selection and **Esc** to go back.
 - In **Journeys**, pick visitor arrival, the resident commute, freight or the hosted field visit. Play or scrub the path. The focus button follows its marker. The progress line is a plan projection. It can show through roofs. Lengths follow the issued centrelines and the P02 forum arc.
@@ -125,8 +152,8 @@ Use `npm run test:expansion -w apps/architectural-viewer` from the root after bu
 
 ## Tree building
 
-Open the [P03.11 building guide](../../docs/milestones/P03.11/Building.md) or [climate guide](../../docs/milestones/P03.11/README.md) for the controls. The release includes a second offline HTML file for circulation.
+Open the [P03.11 building guide](../../docs/milestones/P03.11/Building.md) or [climate guide](../../docs/milestones/P03.11/README.md) for the controls. Visit `/plan` for floor plans or `/stairs` and `/elevator` for vertical circulation.
 
-For all tests use the [workspace verification sequence](../../README.md#verification). Run a single suite with `npm run test:vertical -w apps/architectural-viewer`, substituting the desired script. The circulation suite needs the generated plans.
+For all tests use the [workspace verification sequence](../../README.md#verification). Run a single suite with `npm run test:vertical -w apps/architectural-viewer`, substituting the desired script.
 
 To record a walkthrough, generate the route data and start the development server on port 5183. From this app's folder, run `node scripts/record.mjs circulation 1920` with Chrome and FFmpeg installed. Use `FILM_ORIGIN` to override the development server origin.

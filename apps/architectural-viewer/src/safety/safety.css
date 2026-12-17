@@ -1,42 +1,13 @@
 .sp-body {
   color: var(--ink);
 }
-.sp-body header {
-  height: var(--header);
-  padding: 0 var(--s24);
-}
-.sp-body .identity {
-  gap: var(--s12);
-}
-.sp-body .revision {
-  display: inline;
-}
-.sp-links,
-.sp-links a,
-.sp-title,
 .sp-select,
-.sp-footer,
 .sp-float,
-.sp-tabs,
 .sp-gates,
 .sp-metrics,
 #spLegend {
   display: flex;
   align-items: center;
-}
-.sp-links {
-  gap: var(--s24);
-}
-.sp-links a {
-  gap: var(--s4);
-  text-decoration: none;
-  font-size: var(--t14);
-  color: var(--ink);
-  font-weight: 580;
-}
-.sp-links svg {
-  width: 15px;
-  height: 15px;
 }
 .sp-body #viewer {
   display: grid;
@@ -62,7 +33,6 @@
   font-size: var(--t14);
 }
 .sp-title {
-  gap: var(--s8);
   margin: 0 var(--s2) var(--s20);
 }
 .sp-title > svg {
@@ -270,7 +240,6 @@
   border-bottom: 1px solid rgb(from var(--ink) r g b / 14%);
 }
 .sp-footer {
-  justify-content: space-between;
   border-top: 1px solid rgb(from var(--ink) r g b / 14%);
   padding: var(--s8) 0;
   font-size: var(--t11);
@@ -284,10 +253,6 @@
   width: 15px;
 }
 #spStage {
-  min-width: 0;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
   background: rgb(from var(--ink) r g b / 9%);
 }
 #spStage #scene,
@@ -366,7 +331,6 @@
   flex-direction: column;
 }
 #spTools button {
-  width: 35px;
   padding: 0;
 }
 #spFloors {
@@ -445,31 +409,6 @@
   }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 630px) {
-  .sp-body header {
-    padding: 0 var(--s12);
-  }
-  .sp-body .identity {
-    gap: var(--s8);
-  }
-  .sp-body .mark {
-    width: 27px;
-    height: 27px;
-  }
-  .sp-body h1 {
-    font-size: var(--t16);
-  }
-
-  .sp-links {
-    gap: var(--s12);
-  }
-  .sp-links a {
-    font-size: var(--t12);
-    gap: var(--s2);
-  }
-  .sp-body:not(.el-body) .sp-links a:first-child,
-  .sp-body .identity .revision {
-    display: none;
-  }
   .sp-body #viewer {
     grid-template-columns: 100%;
     grid-template-rows: 53% 47%;
@@ -547,9 +486,6 @@
   #spFloors button {
     min-height: 30px;
     height: 30px;
-  }
-  #spTools button {
-    width: 30px;
   }
   #spLegend {
     display: none;

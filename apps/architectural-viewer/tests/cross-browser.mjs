@@ -1,4 +1,5 @@
-// Run from the repository root after npm run build. No server or system browser required.
+// Run from the repository root after npm run build. The test starts a temporary HTTP server.
+import { checkRequests, serveViewer } from './preview.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium, firefox, webkit } from 'playwright-core'
@@ -11,11 +12,13 @@ if (!Object.hasOwn(engines, engine)) throw Error('Choose chromium, firefox or we
 const browser = await engines[engine].launch({
   headless: process.platform !== 'linux' || engine === 'chromium',
   ...(engine === 'chromium' && {
+    executablePath: process.env.CHROMIUM_PATH,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   }),
   ...(engine === 'firefox' && { firefoxUserPrefs: { 'webgl.force-enabled': true } }),
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({
     viewport: { width: 1024, height: 720 },
     reducedMotion: 'reduce',
@@ -29,12 +32,11 @@ try {
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
-  page.on('request', (request) => {
-    if (/^https?:/.test(request.url())) errors.push('Unexpected network request ' + request.url())
-  })
+  checkRequests(page, baseURL, errors)
 
-  async function open(file, mode) {
-    await page.goto(new URL('../dist/' + file, import.meta.url).href)
+  async function open(mode) {
+    const path = mode === 'home' ? '/' : '/' + mode
+    await page.goto(baseURL + path)
     await page.waitForSelector('#viewer[data-mode="' + mode + '"] #scene[data-ready=true]')
     await page.waitForSelector('#loading', { state: 'hidden' })
     // Check the WebGL canvas itself. A working toolbar can sit over a blank frame.
@@ -49,13 +51,13 @@ try {
       const pixels = ctx.getImageData(0, 0, 64, 64)
       return new Set(new Uint32Array(pixels.data.buffer)).size > 16
     })
-    assert.ok(painted, file + ' did not render a WebGL 2 scene')
+    assert.ok(painted, path + ' did not render a WebGL 2 scene')
     assert.deepEqual(errors, [])
-    console.log(engine, file, 'rendered')
+    console.log(engine, path, 'rendered')
   }
 
   try {
-    await open('index.html', 'home')
+    await open('home')
     assert.equal(await page.locator('.home-index a').count(), 4)
     assert.equal(await page.locator('#climatePanel').count(), 0)
     await page.click('.home-open')
@@ -65,18 +67,18 @@ try {
     await page.click('#homeDome')
     assert.equal(await page.getAttribute('#homeDome', 'aria-pressed'), 'true')
     await page.click('#studies')
-    await page.click('#studyMenu a[href="#climate"]')
+    await page.click('#studyMenu a[href="/climate"]')
     await page.waitForSelector('#viewer[data-mode="climate"] #scene[data-ready=true]')
     assert.equal(await page.textContent('#cwClock'), '09:00')
     await page.fill('#cwSeek', '72')
     assert.equal(await page.textContent('#cwClock'), '12:00')
 
-    await open('MP-X01.html', 'expansion')
+    await open('expansion')
     assert.equal(await page.locator('[data-zone]').count(), 8)
     await page.click('#mp-plan')
     assert.equal(await page.getAttribute('#mp-plan', 'aria-pressed'), 'true')
 
-    await open('MP-X02.html', 'terrain')
+    await open('terrain')
     await page.click('#tx-open')
     await page.click('#tx-low')
     assert.match(await page.textContent('#tx-waterline'), /-1\.38/)
@@ -90,7 +92,7 @@ try {
     assert.deepEqual(errors, [])
     console.log(engine, 'climate, plan, wetland and mobile walk passed')
     await page.setViewportSize({ width: 1280, height: 800 })
-    await open('P03.12.html', 'safety')
+    await open('safety')
     const act = async (key) => page.locator('[data-do="' + key + '"]').click()
     const panel = () => page.textContent('#spPanel')
     assert.match(await page.textContent('#spFlags'), /6 resolved/)
@@ -167,7 +169,7 @@ try {
     console.log(engine, 'safety routes, access flags, lift, stair and mobile controls passed')
 
     await page.setViewportSize({ width: 1280, height: 800 })
-    await open('P03.13.html', 'electrical')
+    await open('electrical')
     assert.match(await page.textContent('#spCode'), /L02.*16:00/)
     await page.selectOption('#elCircuit', 'L02-COOLING')
     await act('trip')
@@ -216,7 +218,7 @@ try {
       'electrical supply, isolation, reserve, terminals and mobile controls passed',
     )
     await page.setViewportSize({ width: 1024, height: 720 })
-    await open('P03.14.html', 'stormwater')
+    await open('stormwater')
     assert.match(await page.textContent('#swSummary'), /91\.6 mm/)
     assert.match(await page.textContent('#swNotes'), /2\.60° S · 60\.55° W/)
     await act('closed')
@@ -260,13 +262,94 @@ try {
     await page.getByRole('link', { name: 'Eco Campus home' }).click()
     await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
     await page.click('#studies')
-    await page.click('#studyMenu a[href="#stormwater"]')
+    await page.click('#studyMenu a[href="/stormwater"]')
     await page.waitForSelector('#viewer[data-mode="stormwater"] #scene[data-ready=true]')
     assert.equal(await page.inputValue('#swEvent'), 'april')
     await page.goBack()
     await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
     assert.deepEqual(errors, [])
     console.log(engine, 'stormwater, pump loss, transfer, playback, mobile and navigation passed')
+    const choose = (key) => page.locator('[data-cmd="' + key + '"]').click()
+    const detail = () => page.textContent('#spPanel')
+    await open('coordination')
+    await page.locator('#spHud [data-cmd="study=east"][role="button"]').press('Enter')
+    assert.equal(await page.inputValue('#study'), 'east')
+    await choose('tab:routes')
+    assert.match(await detail(), /Frame contacts0Service pairs0/)
+    await choose('variant=baseline')
+    assert.match(await detail(), /Frame contacts14Service pairs55/)
+    await page.selectOption('#focus', '2')
+    await choose('scope=detail')
+    assert.equal(await page.inputValue('#focus'), '2')
+    await choose('variant=refined')
+    assert.equal(await page.inputValue('#focus'), '2')
+    await choose('tab:use')
+    await choose('plan')
+    await choose('tab:year')
+    assert.match(await detail(), /132\.8 MWh/)
+    assert.match(await page.getAttribute('[data-cmd="month=0"]', 'aria-label'), /^January/)
+    await choose('tab:review')
+    assert.match(await page.textContent('#coRef'), /P03\.18/)
+    const [review] = await Promise.all([page.waitForEvent('download'), choose('csv')])
+    assert.equal(review.suggestedFilename(), 'EC-P03.18-Review.csv')
+    await open('handoff')
+    assert.match(await detail(), /189\.34 m/)
+    await choose('save')
+    await choose('gate=closed')
+    assert.match(await detail(), /Blocked/)
+    await choose('restore')
+    assert.match(await detail(), /189\.34 m/)
+    await choose('tab:places')
+    await page.selectOption('#building', 'B06')
+    await choose('weather=wet')
+    for (const id of ['B06', 'B05']) {
+      await page.selectOption('#building', id)
+      assert.match(await detail(), /Closed during rain/)
+      assert.match(await detail(), /AccessClosed/)
+      await page.locator('#spHud text').filter({ hasText: 'Entry closed' }).first().waitFor()
+    }
+    await choose('tab:handoff')
+    for (const id of ['B05', 'B06']) {
+      await page.selectOption('#to', id)
+      assert.match(await detail(), /Blocked/)
+    }
+    await page.selectOption('#to', 'E01')
+    assert.match(await detail(), /189\.34 m/)
+    await choose('tab:journey')
+    await page.selectOption('#itinerary', 'stage')
+    assert.match(await detail(), /Blocked/)
+    await choose('weather=dry')
+    assert.match(await detail(), /forum-ramp/)
+    await choose('direction=back')
+    await choose('next')
+    await choose('tab:handoff')
+    assert.match(await page.textContent('.co-nav strong'), /^0 m /)
+    await page.selectOption('#to', 'B06')
+    assert.match(await detail(), /134\.79 m/)
+    await choose('tab:resources')
+    assert.match(await detail(), /80\.3 MWh/)
+    await page.setViewportSize({ width: 390, height: 844 })
+    const layer = page.locator('#spCamera [data-cmd="layer"]')
+    for (const on of ['false', 'true']) {
+      await layer.click()
+      assert.equal(await layer.getAttribute('aria-pressed'), on)
+      assert.ok(await layer.locator('svg').isVisible())
+    }
+    await choose('system=water')
+    await choose('tab:places')
+    assert.ok(
+      await page.evaluate(() =>
+        ['#viewer', '.sp-board', '#spPanel', '#spStage'].every((id) => {
+          const el = document.querySelector(id)
+          return el.scrollWidth <= el.clientWidth + 1
+        }),
+      ),
+    )
+    assert.deepEqual(errors, [])
+    console.log(
+      engine,
+      'coordination, annual replay, destination, rain closure, snapshot and mobile passed',
+    )
   } catch (error) {
     console.error(engine, page.url(), errors)
     await mkdir('test-results', { recursive: true })

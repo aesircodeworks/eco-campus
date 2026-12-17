@@ -10,15 +10,8 @@ body.mp {
   --edge: var(--s24);
   color: var(--ink);
 }
-.mp header {
-  height: var(--header);
-  padding: 0 var(--s24);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: var(--s12);
-}
-.mp button,
-.mp a {
+.mp :where(#viewer) button,
+.mp :where(#viewer) a {
   color: inherit;
   font: inherit;
   text-decoration: none;
@@ -26,24 +19,21 @@ body.mp {
   font-size: var(--t14);
   font-weight: 570;
 }
-.mp button:focus-visible,
-.mp a:focus-visible {
+.mp :where(#viewer) button:focus-visible,
+.mp :where(#viewer) a:focus-visible {
   outline: 2px solid var(--green);
 }
-.mp svg:not(.mark):not(#mp-map) {
+.mp :where(#viewer) svg:not(.mark):not(#mp-map) {
   width: 17px;
   height: 17px;
   stroke-width: 1.8;
   flex: none;
 }
-.mp button:hover,
-.mp a:hover {
+.mp :where(#viewer) button:hover,
+.mp :where(#viewer) a:hover {
   background: rgb(from var(--ink) r g b / 5%);
   color: var(--green);
 }
-.mp-identity,
-.mp-actions,
-.mp-actions a,
 .mp-toggle,
 .mp-index-head,
 #mp-tools,
@@ -55,23 +45,6 @@ body.mp {
   display: flex;
   align-items: center;
 }
-.mp-identity {
-  gap: var(--s12);
-}
-.mp-identity b {
-  font:
-    var(--t11) Plex,
-    monospace;
-  background: rgb(from var(--ink) r g b / 5%);
-  color: var(--green);
-  padding: var(--s4) var(--s8);
-  border-radius: var(--s4);
-}
-.mp-actions {
-  justify-content: flex-end;
-  gap: var(--s4);
-}
-.mp-actions button,
 #mp-navigation button,
 .mp-index-head button,
 #mp-player button {
@@ -79,7 +52,6 @@ body.mp {
   height: 36px;
   border-radius: var(--s8);
 }
-.mp-actions a,
 #mp-content a {
   border: 1px solid rgb(from var(--ink) r g b / 14%);
   border-radius: var(--s12);
@@ -486,16 +458,6 @@ body.mp {
   body.mp {
     --edge: var(--s12);
   }
-  .mp header {
-    padding: 0 var(--s12);
-  }
-  .mp-identity {
-    gap: var(--s8);
-  }
-  .mp-identity h1 {
-    font-size: var(--t16);
-  }
-  .mp-identity b,
   #mp-tools span,
   #mp-note {
     display: none;
@@ -520,25 +482,6 @@ body.mp {
   }
 }
 @media (max-width: 650px) {
-  .mp-actions button,
-  .mp-identity .mark {
-    display: none;
-  }
-  #mp-views button {
-    padding: 0 var(--s8);
-  }
-  #mp-views span {
-    display: none;
-  }
-  .mp-actions a {
-    padding: var(--s8);
-    gap: var(--s4);
-    font-size: var(--t12);
-    margin: 0;
-  }
-  .mp header {
-    gap: var(--s4);
-  }
   #mp-open {
     font-size: var(--t12);
   }
@@ -603,4 +546,24 @@ body.mp {
 }
 .mp-small.mp-expanded:not(:has(#mp-player)) :is(#mp-tools, #mp-navigation, #mp-scale) {
   display: none;
+}
+
+@media (max-width: 380px) {
+  #mp-open,
+  #tx-open {
+    padding: 12px 9px;
+    gap: 4px;
+  }
+}
+
+#mp-pins .mp-long {
+  display: none;
+}
+@media (min-width: 521px) and (min-height: 541px) {
+  #mp-pins .mp-long {
+    display: inline;
+  }
+  #mp-pins .mp-short {
+    display: none;
+  }
 }

@@ -1,18 +1,19 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 // Playwright launches an ephemeral profile. No system pointer capture.
 const dir = resolve(process.env.TEST_RESULTS || 'test-results')
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({
-  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  ...chromeOptions,
   headless: true,
   args: ['--disable-gpu-compositing', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const p = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',
@@ -22,9 +23,7 @@ try {
   p.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
-  p.on('request', (req) => {
-    if (/^https?:/.test(req.url())) errors.push(req.url())
-  })
+  checkRequests(p, baseURL, errors)
   await p.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(Error('No pointer lock in tests'))
   })
@@ -43,8 +42,7 @@ try {
   const click = async (selector) => p.locator(selector).click()
   const press = async (id, val) =>
     assert.equal(await p.locator('#mp-' + id).getAttribute('aria-pressed'), String(val))
-  const html = pathToFileURL(resolve(process.argv[2] || 'dist/MP-X01.html')).href
-  await p.goto(html)
+  await p.goto(baseURL + '/expansion')
   await load('expansion')
   assert.equal(await p.locator('[data-zone]').count(), 8)
   await shot('site')
@@ -100,18 +98,17 @@ try {
   await shot('mobile-journey')
   await click('#mp-back')
   await click('#mp-close')
-  await click('.mp-actions a')
+  await click('#studies')
+  await click('#studyMenu a[href="/interior"]')
   await load('orbit')
   await click('a.identity')
   await load('home')
-  await click('.home-places a[href="#expansion"]')
+  await click('.home-places a[href="/expansion"]')
   await load('expansion')
-  await p.goto(pathToFileURL(resolve('dist/index.html')).href)
+  await p.goto(baseURL)
   await load('home')
   assert.deepEqual(errors, [])
-  console.log(
-    'Verified all paths, portable viewer, mobile controls and original P03.11 entry points.',
-  )
+  console.log('Verified all paths, mobile controls and links to the tree building and Home.')
 } finally {
   await browser.close()
 }

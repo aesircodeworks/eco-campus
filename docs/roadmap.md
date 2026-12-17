@@ -1,10 +1,10 @@
-# Proposed roadmap
+# Eco Campus roadmap
 
-The sequence below is a planning proposal. Milestone numbers after P03.11 are unconfirmed. Site data and the dome decision can advance alongside the building work.
+P03.11–14, MP-X01 and MP-X02 are frozen reference points. The [frozen P11 milestone](milestones/P11/README.md) covers P03.15–18 through P11.7 with engineering questions and the B07 brief still open. P11 ends at the package boundary. Aesir Continuum supplies the external engine.
 
-| Milestone | Proposed scope |
+| Milestone | Scope |
 | --- | --- |
-| **P03.12** | Safety layer, accessibility and evacuation |
+| P03.12 | Safety layer, accessibility and evacuation |
 | P03.13 | Electrical distribution, equipment, controls and Electrical layer |
 | P03.14 | Extreme weather, overflow and climate resilience |
 | P03.15 | Structural refinement and 3D coordination of structure and services |
@@ -17,5 +17,9 @@ The sequence below is a planning proposal. Milestone numbers after P03.11 are un
 | P07 | B04 Connect Lounge and B05 Design Table |
 | P08 | B06 Circular Forum |
 | P09 | B07 Secondary Dome |
-| P10 | Campus landscape, basins and infrastructure |
-| P11 | Integrated campus simulation |
+| P10.1–3 | Landscape and basins, service lanes, arrival and transfers |
+| P10.4–6 | Forest village, field station and food production |
+| P10.7–9 | Utilities, seasonal performance and campus coordination |
+| P11.1–3 | Spatial registry, navigation and restorable controls |
+| P11.4–5 | Access, capacity and aircraft transfer interface |
+| P11.6–7 | Performance, isolated consumer and release candidate |

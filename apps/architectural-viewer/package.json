@@ -11,8 +11,6 @@
     "test:terrain": "node tests/terrain.mjs",
     "test:expansion": "node tests/expansion.mjs",
     "test:browser": "node tests/browser.mjs",
-    "plans": "node scripts/plans.mjs",
-    "test:circulation": "node tests/circulation.mjs",
     "test:frame": "node tests/frame.mjs",
     "test:vertical": "node tests/vertical.mjs",
     "test:envelope": "node tests/envelope.mjs",
@@ -22,23 +20,34 @@
     "test:lighting": "node tests/lighting.mjs",
     "test:landscape": "node tests/landscape.mjs",
     "test:lighting-controls": "node tests/lighting-controls.mjs",
-    "test:climate": "node tests/climate.mjs"
+    "test:climate": "node tests/climate.mjs",
+    "test:navigation": "node tests/navigation.mjs"
   },
   "dependencies": {
     "@aesircodeworks/eco-campus": "0.7.0",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
-    "lucide": "^1.91.0",
+    "@radix-ui/react-dialog": "^1.3.4",
+    "@radix-ui/react-slot": "^1.5.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8",
+    "tailwind-merge": "^3.7.3",
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/three": "^0.187.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
-    "esbuild": "^0.28.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "playwright-core": "^1.66.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "7.0",
-    "vite": "^8.4.2",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite": "^8.4.2"
   }
 }

@@ -1,14 +1,14 @@
 // Uses an ephemeral Playwright profile. No pointer lock is necessary for looking around.
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 const output = resolve(process.env.TEST_RESULTS || 'test-results')
 await mkdir(output, { recursive: true })
 const errors = []
 const browser = await chromium.launch({
-  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  ...chromeOptions,
   headless: true,
   args: [
     '--disable-gpu-compositing',
@@ -17,20 +17,18 @@ const browser = await chromium.launch({
   ],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
-  page.on('request', (req) => {
-    if (/^https?:/.test(req.url())) errors.push('Unexpected external request ' + req.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () =>
       Promise.reject(new Error('Pointer lock disabled in test'))
   })
-  const location = pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href
-  await page.goto(location)
+  await page.goto(baseURL + '/')
   await page.waitForSelector('#viewer[data-mode="home"] #scene[data-ready=true]')
   const snap = async (name) => {
     await page.waitForTimeout(300)
@@ -123,7 +121,7 @@ try {
   await travel(() => page.goBack(), 'home')
   await travel(() => page.goForward(), 'campus')
   await travel(() => page.getByRole('link', { name: 'Eco Campus home' }).click(), 'home')
-  await travel(() => page.click('.home-index a[href="#interior"]'), 'orbit')
+  await travel(() => page.click('.home-index a[href="/interior"]'), 'orbit')
   await snap('P03.11-L00-lobby')
   const initial = await heading()
   await page.mouse.move(710, 610)
@@ -406,7 +404,7 @@ try {
   await snap('P03.11-mobile-walk')
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · 5 levels, 70 spaces, 5 modes, orbit, zoom, reset, selection, dimensions, focus, layers, walk controls, camera preset, offline PNG, help, mobile pad',
+    'PASS · 5 levels, 70 spaces, 5 modes, orbit, zoom, reset, selection, dimensions, focus, layers, walk controls, camera preset, PNG, help, mobile pad',
   )
 } finally {
   await browser.close()

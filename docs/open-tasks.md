@@ -2,9 +2,11 @@
 
 **14 December 2026** · Baseline **P03.11** · **67 open tasks** at issue
 
-[Tree building](#tree-building) · [Structure](#structure) · [Services](#services) · [Water](#water) · [Climate and energy](#climate-and-energy) · [Planting](#planting) · [Campus](#campus) · [Site](#site) · [Proposed roadmap](roadmap.md)
+[Tree building](#tree-building) · [Structure](#structure) · [Services](#services) · [Water](#water) · [Climate and energy](#climate-and-energy) · [Planting](#planting) · [Campus](#campus) · [Site](#site) · [Roadmap](roadmap.md)
 
 ## Where to start
+
+**[P11 milestone](milestones/P11/README.md) · 16 December 2026.** The P03.15–P11 concept register tracks the latest checks and remaining work. The issue count above is historical. Prioritize the B07 use decision, access flags, receivers and emergency overflow, energy shortfall and aircraft interface. Retain the original IDs for specialist review.
 
 **[Frozen design study · P03.14](milestones/P03.14/README.md) · 16 December 2026.** The [Stormwater layer](../apps/architectural-viewer/README.md#stormwater--p0314) uses MP-X01 north and Manaus A101 records. Vented D01 is the working comparison. The closed case collects only one sector. First flush is isolated and the W2 trial is off by default. The emergency route remains open under WTR-01.
 
@@ -24,7 +26,7 @@ When closing an item, tick its box and add the milestone or a link to the decisi
 
 ## Tree building
 
-**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [Build the circulation viewer](../README.md#open-the-offline-viewers) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
+**B01 · 8 tasks** · [Building notes](milestones/P03.11/Building.md) · [View floor plans and circulation](../apps/architectural-viewer/README.md#tree-building) · [Vertical circulation](milestones/P03.11/EC-P03.11-Vertical.csv)
 
 ### High priority
 
@@ -147,7 +149,7 @@ P03.14 reproduces 67.62 m³. Dry-interval transfer to an empty trial store at W2
 
 ## Campus
 
-**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Run the campus white model](../README.md#run-locally) with `#campus`
+**9 unranked tasks** · [Site schedule](master-plan/EC-P01-Schedule.csv) · [Run the campus white model](../README.md#run-locally) at `/campus`
 
 These are the remaining campus elements to develop beyond the exterior study. Existing site identifiers are retained.
 

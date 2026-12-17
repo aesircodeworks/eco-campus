@@ -1,16 +1,17 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 const output = resolve('test-results')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...chromeOptions,
   headless: true,
   args: ['--disable-gpu-compositing', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(6000)
   const errors = []
@@ -24,9 +25,7 @@ try {
       errors.push(msg.text())
     }
   })
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('disabled'))
   })
@@ -38,12 +37,11 @@ try {
     console.log('Checked', name)
   }
   page.setDefaultTimeout(60000)
-  const url = pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href
   const wait = () => page.waitForTimeout(850)
   const checked = async (id, value = true) =>
     assert.equal(await el(id).getAttribute('aria-checked'), String(value))
   const ready = async () => page.waitForSelector('#loading', { state: 'hidden' })
-  await page.goto(url + '#lighting')
+  await page.goto(baseURL + '/lighting')
   await ready()
   const pressed = async (id, on = true) =>
     assert.equal(await el(id).getAttribute('aria-pressed'), String(on), id)
@@ -75,7 +73,7 @@ try {
     console.log(name, diff)
     assert(diff > min, name + ' should change rendered pixels')
   }
-  await pressed('lighting')
+  assert.equal(await page.getAttribute('header', 'data-page'), 'lighting')
   await wait()
   await snap('sunrise')
   assert.deepEqual(errors, [])
@@ -145,7 +143,7 @@ try {
   await snap('lighting-menu')
   await click('light-studio')
   await click('lightClose')
-  await pressed('lighting', false)
+  assert.notEqual(await page.getAttribute('header', 'data-page'), 'lighting')
   assert.deepEqual(errors, [])
   console.log(
     'PASS · presets, time, shadows, seasonal arcs, artificial lighting, exposure, nine views and phone',

@@ -1,12 +1,12 @@
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 const output = resolve('test-results')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...chromeOptions,
   headless: true,
   args: [
     '--disable-gpu-compositing',
@@ -15,6 +15,7 @@ const browser = await chromium.launch({
   ],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(6000)
   const errors = []
@@ -28,9 +29,7 @@ try {
       errors.push(msg.text())
     }
   })
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('disabled'))
   })
@@ -46,9 +45,8 @@ try {
   const level = async (id) => assert.equal(await el('floor-' + id).getAttribute('aria-pressed'), 'true')
   const pos = async () => el('position').textContent()
   const route = async (re) => assert.match(await el('routeStatus').textContent(), re)
-  const url = pathToFileURL(resolve(process.argv[2] || 'dist/index.html')).href
   const ready = async () => page.waitForSelector('#loading', { state: 'hidden' })
-  await page.goto(url + '#stairs')
+  await page.goto(baseURL + '/stairs')
   await ready()
   await phase('landing')
   await snap('stair')
@@ -211,7 +209,9 @@ try {
   await level('L01')
   assert.equal(await el('journey').isVisible(), false)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.reload()
+  assert.equal(new URL(page.url()).pathname, '/plan')
+  await page.goto('about:blank')
+  await page.goto(baseURL + '/stairs')
   await ready()
   await snap('stair-phone')
   await click('elevator')

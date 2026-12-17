@@ -1,16 +1,16 @@
-// Exercise the offline controls with software WebGL and a temporary profile.
+// Exercise the controls with software WebGL and a temporary profile.
 // Avoid browser screenshots here. Only small canvas samples are read back.
+import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...chromeOptions,
   headless: true,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing'],
 })
 try {
+  const baseURL = await serveViewer(browser)
   const page = await browser.newPage({
     viewport: { width: 1024, height: 740 },
     deviceScaleFactor: 1,
@@ -22,9 +22,7 @@ try {
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
   })
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url())
-  })
+  checkRequests(page, baseURL, errors)
   await page.addInitScript(() => {
     Element.prototype.requestPointerLock = () => Promise.reject(new Error('disabled in test'))
   })
@@ -42,9 +40,9 @@ try {
       ctx.drawImage(canvas, 0, 0, 40, 30)
       return Array.from(ctx.getImageData(0, 0, 40, 30).data)
     })
-  await page.goto(pathToFileURL(resolve('dist/index.html')).href + '#lighting')
+  await page.goto(baseURL + '/lighting')
   await page.locator('#scene[data-ready="true"]').waitFor()
-  await is('lighting', 'expanded', true)
+  assert(await byId('lightPanel').isVisible())
   const day = await sample()
   assert(day.some((v, i) => !(i % 4) && v > 50))
   console.log('Checked day')
@@ -69,7 +67,7 @@ try {
   await click('playSun')
   const held = await byId('sunTime').innerText()
   await page.keyboard.press('Escape')
-  await is('lighting', 'expanded', false)
+  assert(await byId('lightPanel').isHidden())
   await page.keyboard.press('l')
   assert.equal(await byId('sunTime').innerText(), held)
   await click('light-studio')
@@ -86,10 +84,10 @@ try {
   await is('showExposure', 'checked', true)
   assert(await byId('sunLegend').isVisible())
   await click('lightClose')
-  await is('lighting', 'expanded', false)
+  assert(await byId('lightPanel').isHidden())
   assert(await byId('deckToggle').isVisible())
   assert.deepEqual(errors, [])
-  console.log('PASS · offline controls, daylight, circuits, playback, studio and mobile')
+  console.log('PASS · controls, daylight, circuits, playback, studio and mobile')
 } finally {
   await browser.close()
 }

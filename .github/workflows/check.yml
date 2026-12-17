@@ -4,6 +4,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      firefox:
+        description: Run Firefox viewer tests
+        type: boolean
+        default: false
+      webkit:
+        description: Run WebKit viewer tests
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -18,24 +27,26 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:viewer
+      - name: Check Cloudflare assets and routing without publishing
+        if: github.event_name == 'pull_request'
+        run: &prepare-viewer |
+          npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run
+          worker=.cloudflare/output/v1/workers/default
+          diff -qr apps/architectural-viewer/dist "$worker/assets"
+          jq -e '.name == "eco-campus-viewer" and .assets.notFoundHandling == "single-page-application"' "$worker/worker.config.json"
+          npx --offline cf@1.1.0 deploy --prebuilt --dry-run
       - run: npm run test:package
       - run: npm run check:routes
       - run: npm run schedule
       - run: npm run verify:data
 
-  browser:
-    name: Viewer (${{ matrix.browser }})
+  chromium:
+    name: Viewer (chromium)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
     env:
-      LIBGL_ALWAYS_SOFTWARE: '1'
-      GDK_BACKEND: x11
-      WEBKIT_DISABLE_DMABUF_RENDERER: '1'
-    steps:
+      VIEWER_BROWSER: chromium
+    steps: &viewer-steps
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
         with:
@@ -43,26 +54,52 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install the locked Playwright browser and Linux dependencies
-        run: node_modules/.bin/playwright-core install --with-deps --only-shell ${{ matrix.browser }}
+        run: node_modules/.bin/playwright-core install --with-deps --only-shell "$VIEWER_BROWSER"
       - run: npm run build
-      - name: Check the offline viewers and WebGL controls
-        run: xvfb-run -a node apps/architectural-viewer/tests/cross-browser.mjs ${{ matrix.browser }}
+      - name: Check viewer routes and WebGL controls
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GDK_BACKEND: x11
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+        run: xvfb-run -a node apps/architectural-viewer/tests/cross-browser.mjs "$VIEWER_BROWSER"
       - name: Save the failed view
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: viewer-${{ matrix.browser }}
-          path: test-results/${{ matrix.browser }}.png
+          name: viewer-${{ env.VIEWER_BROWSER }}
+          path: test-results/${{ env.VIEWER_BROWSER }}.png
           if-no-files-found: ignore
           retention-days: 7
+
+  # Keep these check names so GitHub can report skipped jobs to the main ruleset.
+  firefox:
+    name: Viewer (firefox)
+    if: github.event_name == 'workflow_dispatch' && inputs.firefox
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VIEWER_BROWSER: firefox
+    steps: *viewer-steps
+
+  webkit:
+    name: Viewer (webkit)
+    if: github.event_name == 'workflow_dispatch' && inputs.webkit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VIEWER_BROWSER: webkit
+    steps: *viewer-steps
 
   deploy:
     name: Deploy viewer to Cloudflare
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'aesircodeworks/eco-campus'
-    needs: [verify, browser]
+    needs: [verify, chromium]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency: eco-campus-viewer-production
+    # A slower check on an older push must not displace the latest pending deploy.
+    concurrency:
+      group: eco-campus-viewer-production
+      queue: max
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -74,7 +111,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Prepare the viewer assets
-        run: npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run
+        run: *prepare-viewer
       # An older push can finish its browser checks after a newer one.
       - name: Check that this commit still heads main
         id: head

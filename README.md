@@ -58,6 +58,22 @@ Run `npm run build` and `npm run preview` to check the production app locally. T
 
 Configure the host to serve existing files as usual and return `/index.html` with status 200 for application routes. Preserve the requested path so React Router can load the right view on a direct visit or refresh. Verify by opening `/interior` in a new tab and reloading it. Vite's development and preview servers already handle this fallback.
 
+### Deploy the viewer to Cloudflare
+
+The [live viewer](https://eco-campus-viewer.aesircode.workers.dev/) uses Workers Static Assets. The [Worker configuration](cloudflare.config.ts) enables single-page application routing. A direct visit or refresh at `/interior` or `/handoff` loads the React app at that path.
+
+[Check Eco Campus](.github/workflows/check.yml) validates the staged assets and routing on pull requests without publishing. On pushes to `main`, deployment waits for verification and Chromium. Firefox and WebKit remain optional manual checks. The job builds a fresh viewer and publishes only the files from `apps/architectural-viewer/dist/`. A final check skips the upload if a newer commit heads `main`.
+
+Before merging, configure the GitHub Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` for the Aesir Codeworks account. Restrict the token to that account with **Workers Scripts → Edit**. Only the publish step receives these secrets. To retry a failed deploy, rerun the failed job for the latest push to `main`.
+
+To validate the production build locally without credentials or an upload, run these commands from the repository root.
+
+```sh
+npm run build
+npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run
+npx --offline cf@1.1.0 deploy --prebuilt --dry-run
+```
+
 ## Verification
 
 The Python drawing tools have separate [setup and verification instructions](docs/master-plan/README.md#rebuild-and-verify). They are optional for the npm package and viewer.

@@ -309,7 +309,7 @@ export function walks(parent: T.Group, shade: T.Group, batch: ReturnType<typeof 
 
 export function ground(root: T.Group) {
   const [x, y, e, n] = plan.frame.extent_xy
-  function contour([a, b, c, d]: number[]) {
+  function contour([a, b, c, d]: readonly number[]) {
     return [
       [a, b],
       [c, b],

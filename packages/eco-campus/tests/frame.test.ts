@@ -187,3 +187,35 @@ test('The two displayed bay traces run through aligned perimeter posts to their 
     assert.equal(posts[0].name.split('· ')[1], pads[0].name.split('· ')[1])
   }
 })
+
+test('Trace bearings follow their supporting slabs through partial and full separation', () => {
+  for (const trace of frame.traces) {
+    state.trace = trace
+    display('assembly')
+    for (const amount of [0.5, 1, 0]) {
+      model.sync('exploded', normalLayers, amount)
+      model.root.updateMatrixWorld(true)
+      const tops: number[] = []
+      frame.study.traverseVisible((node) => {
+        if (node.name === 'Slab bearing highlights')
+          tops.push(new T.Box3().setFromObject(node).max.y)
+      })
+      assert.equal(tops.length, trace.level)
+      tops.sort((a, b) => a - b).forEach((top, i) => near(top, frame.decks[i].position.z))
+    }
+  }
+  state.trace = null
+})
+
+test('Landscape study isolates the same level as the studio floor', () => {
+  display('landscape', 3)
+  assert.deepEqual(
+    frame.decks.map((deck) => deck.visible),
+    [false, false, false, true, false],
+  )
+  const studio = model.root.getObjectByName('Studio floor')!
+  assert.ok(studio.position.z < frame.decks[3].position.z)
+  display('assembly')
+  assert.ok(frame.decks.every((deck) => deck.visible))
+  assert.ok(studio.position.z < frame.decks[0].position.z)
+})

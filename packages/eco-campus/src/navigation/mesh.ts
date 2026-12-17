@@ -1,5 +1,6 @@
-import { plates, grade, west, south, east, north } from '../core/site.js'
-import { stair } from '../spatial/collision/layout.js'
+import { plates, grade, west, south, east, north, site } from '../core/site.js'
+import { clearance } from '../core/clearance.js'
+import { lift, liftStops, stair } from '../spatial/collision/layout.js'
 import { point, type Position } from '../spatial/world.js'
 import { type Body, type CollisionData } from '../physics/index.js'
 
@@ -51,6 +52,102 @@ function cell(edges: number[], value: number) {
   return low
 }
 
+// A corner of a rotated obstacle or a circular rim can cross a cell without
+// covering any of its five samples. Scan only cells in each obstacle's bounds.
+function blockedCells(
+  xs: number[],
+  ys: number[],
+  floor: number,
+  body: Body,
+  shapes: ReturnType<CollisionData['staticShapes']>,
+  portals: CollisionData['portals'],
+) {
+  const width = xs.length - 1
+  const mask = new Uint8Array(width * (ys.length - 1))
+  const level = plates[floor]
+  const radius = body.radius
+  const extra = radius - clearance.radius
+  function mark(
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    overlaps: (u: number, v: number, hx: number, hy: number) => boolean,
+  ) {
+    const first = cell(xs, Math.max(xs[0], x - rx))
+    const bottom = cell(ys, Math.max(ys[0], y - ry))
+    if (first < 0 || bottom < 0) return
+    for (let j = bottom; j < ys.length - 1 && ys[j] < y + ry; j++) {
+      const hy = (ys[j + 1] - ys[j]) / 2
+      for (let i = first; i < width && xs[i] < x + rx; i++) {
+        const hx = (xs[i + 1] - xs[i]) / 2
+        if (overlaps(xs[i] + hx - x, ys[j] + hy - y, hx, hy)) mask[j * width + i] = 1
+      }
+    }
+  }
+  function box(x: number, y: number, dx: number, dy: number, yaw: number) {
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw)
+    const absCos = Math.abs(c),
+      absSin = Math.abs(s)
+    // The scan bounds cover the two grid axes. Test both obstacle axes too.
+    mark(
+      x,
+      y,
+      dx * absCos + dy * absSin,
+      dx * absSin + dy * absCos,
+      (u, v, hx, hy) =>
+        Math.abs(u * c + v * s) < dx + hx * absCos + hy * absSin &&
+        Math.abs(v * c - u * s) < dy + hx * absSin + hy * absCos,
+    )
+  }
+  function disc(x: number, y: number, r: number) {
+    mark(
+      x,
+      y,
+      r,
+      r,
+      (u, v, hx, hy) =>
+        Math.max(0, Math.abs(u) - hx) ** 2 + Math.max(0, Math.abs(v) - hy) ** 2 < r * r,
+    )
+  }
+  for (const { center, size, yaw } of shapes.boxes) {
+    if (Math.abs(center.z - size.z / 2 - level.z) < 1e-6)
+      box(center.x, center.y, size.x / 2 + radius, size.y / 2 + radius, yaw)
+  }
+  for (const { center, size, yaw } of shapes.ceilings) {
+    if (level.z < center.z + size.z / 2 && level.z + body.height > center.z - size.z / 2)
+      box(center.x, center.y, size.x / 2 + radius, size.y / 2 + radius, yaw)
+  }
+  for (const p of portals)
+    if (p.floor === level.id) box(p.center.x, p.center.y, p.width / 2 + radius, radius + 0.1, p.yaw)
+  if (liftStops[floor])
+    box(
+      lift.x,
+      lift.y,
+      lift.w / 2 + clearance.shaft + extra,
+      lift.d / 2 + clearance.shaft + extra,
+      0,
+    )
+  disc(0, 0, site.tree.open_radius + clearance.atrium + extra)
+  // Stair travel uses links. Find the point of the cell inside the stair sector
+  // nearest the origin, including where a radial edge meets the outer arc.
+  const reach = stair.outer + clearance.stair + Math.max(0, extra)
+  const lowerSlope = Math.tan(-stair.start)
+  const upperSlope = Math.tan(stair.end)
+  mark(0, 0, reach, reach, (u, v, hx, hy) => {
+    const y = Math.max(0, Math.abs(v) - hy)
+    const x = Math.max(u - hx, y / (v < 0 ? lowerSlope : upperSlope))
+    return x <= u + hx && x * x + y * y < reach * reach
+  })
+  for (const b of shapes.footprints) disc(b.x, b.y, b.radius + clearance.footprint + extra)
+  for (const t of shapes.trunks) disc(t.x, t.y, clearance.trunk + extra)
+  for (const slab of shapes.slabs)
+    if (slab.center.z > level.z && level.z + body.height > slab.center.z - slab.depth)
+      disc(slab.center.x, slab.center.y, slab.radius + radius)
+  return mask
+}
+
 // Cells with shared edges only. Merge equal runs on consecutive rows into convex
 // rectangles. Door strips and stair flights are replaced by explicit links.
 export function raster(
@@ -62,6 +159,7 @@ export function raster(
 ) {
   const polygons: Polygon[] = [],
     steps: Transition[] = []
+  const shapes = physics.staticShapes()
   const grids = plates.map((p, floor) => {
     const fullSite = includeSite && floor === 0
     const xs = fullSite ? axis(west, east, size, outerSize) : axis(-26, 26, size, size)
@@ -69,28 +167,11 @@ export function raster(
     const width = xs.length - 1,
       height = ys.length - 1
     const ids = new Int32Array(width * height).fill(-1)
-    const portals = physics.portals.filter((d) => d.floor === p.id)
+    const blocked = blockedCells(xs, ys, floor, body, shapes, physics.portals)
     const ground = (x: number, y: number) => (floor ? p.z : grade(x, y))
     function walkable(x: number, y: number, z: number) {
       if (floor && Math.hypot(x - p.center[0], y - p.center[1]) > p.radius) return false
-      const angle = Math.atan2(y, x)
-      if (angle >= stair.start && angle <= stair.end && Math.hypot(x, y) < stair.outer + 0.2)
-        return false
-      const at = point(x, y, z)
-      if (!physics.clear(at, body, true)) return false
-      for (const door of portals) {
-        const u = x - door.center.x,
-          v = y - door.center.y
-        if (Math.abs(u) > door.width + 1 || Math.abs(v) > door.width + 1) continue
-        const c = Math.cos(door.yaw),
-          s = Math.sin(door.yaw)
-        if (
-          Math.abs(u * c + v * s) < door.width / 2 + body.radius &&
-          Math.abs(v * c - u * s) < body.radius + 0.1
-        )
-          return false
-      }
-      return true
+      return physics.clear(point(x, y, z), body, true)
     }
     const sampleRow = (y: number) => xs.map((x) => walkable(x, y, ground(x, y)))
     let lower = sampleRow(ys[0])
@@ -130,6 +211,7 @@ export function raster(
         const next = ground(midX, midY)
         const ok =
           col < width &&
+          !blocked[row * width + col] &&
           lower[col] &&
           lower[col + 1] &&
           upper[col] &&

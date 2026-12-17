@@ -12,7 +12,7 @@ export type Projection = {
   plan: boolean
   heading: number
   camera: T.OrthographicCamera
-  project: (p: XYZ) => Point
+  project: (p: Readonly<XYZ>) => Point
   placeLabel: ReturnType<typeof labelLayout>
 }
 
@@ -149,7 +149,7 @@ export function studyCamera(
   function render() {
     if (floor === undefined || !dirty || !w || !h) return
     dirty = false
-    const project = ([x, y, z]: XYZ): Point => {
+    const project = ([x, y, z]: Readonly<XYZ>): Point => {
       const q = position([x, y], z).project(camera)
       return [((1 + q.x) * w) / 2, ((1 - q.y) * h) / 2]
     }

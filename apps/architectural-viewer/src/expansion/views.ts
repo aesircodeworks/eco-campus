@@ -45,7 +45,7 @@ export function siteViews(canvas: HTMLCanvasElement, draw: () => void) {
     camera.updateProjectionMatrix()
     draw()
   }
-  function focus(rect: number[], immediate = false, reset = false) {
+  function focus(rect: readonly number[], immediate = false, reset = false) {
     const d = dimensions(rect)
     const dest = new T.Vector3(d.x, 0, -d.y)
     const start = orbit.target.clone(),

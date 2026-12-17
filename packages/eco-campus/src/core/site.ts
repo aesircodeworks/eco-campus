@@ -1,4 +1,5 @@
 import data from '../../assets/geometry/EC-P01-Geometry.json' with { type: 'json' }
+import { clearance } from './clearance.js'
 
 export const site = data
 export type Allocation = Omit<typeof site.allocations.B01, 'entries'>
@@ -88,11 +89,13 @@ export function canStand(x: number, y: number, trees: boolean, extra = 0) {
     return false
   if (
     buildings.some(
-      (b) => !['B01', 'B06', 'B05'].includes(b.id) && gap(x, y, b.x, b.y) < b.radius + 0.32 + extra,
+      (b) =>
+        !['B01', 'B06', 'B05'].includes(b.id) &&
+        gap(x, y, b.x, b.y) < b.radius + clearance.footprint + extra,
     )
   )
     return false
-  return !trees || !treePositions.some((t) => gap(x, y, t.x, t.y) < 0.45 + extra)
+  return !trees || !treePositions.some((t) => gap(x, y, t.x, t.y) < clearance.trunk + extra)
 }
 export const startWalk = (): Point => [0, site.thresholds.E06.xyz[1] - 9]
 export const viewIds = ['orbit', 'plan', 'walk', 'exploded', 'campus'] as const

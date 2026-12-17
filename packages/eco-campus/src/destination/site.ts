@@ -12,7 +12,7 @@ import { kit } from '../expansion/architecture.js'
 import { surfaces } from './network.js'
 export { sceneCost }
 
-function validFocus(at: XYZ, radius: number) {
+function validFocus(at: Readonly<XYZ>, radius: number) {
   return (
     Array.isArray(at) &&
     at.length === 3 &&
@@ -84,7 +84,7 @@ export function destinationSite() {
   const loaded = new Map<string, { key: string; model: ReturnType<typeof placeModel> }>()
   let disposed = false
   function focus(
-    at: XYZ = [0, 0, 0],
+    at: Readonly<XYZ> = [0, 0, 0],
     radius = 70,
     { roof = true, wet = false, vent = !wet }: ModelOptions = {},
   ) {
@@ -207,7 +207,7 @@ export function createDestination() {
     session,
     core,
     cost: () => sceneCost(root),
-    focus(point: XYZ, distance = 70, covered = true) {
+    focus(point: Readonly<XYZ>, distance = 70, covered = true) {
       if (disposed || !validFocus(point, distance)) throw RangeError('Invalid destination focus')
       at = [...point]
       radius = distance

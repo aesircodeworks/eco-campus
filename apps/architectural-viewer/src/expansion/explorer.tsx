@@ -155,15 +155,15 @@ function control(id: string, title: string, node: LucideIcon, label = '') {
 }
 const byId = (id: string) => document.getElementById('mp-' + id)!
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 })
-const measurement = ([x, y, a, b]: number[]) => fmt(a - x) + ' × ' + fmt(b - y) + ' m'
-const shape = (r: number[]) => [
+const measurement = ([x, y, a, b]: readonly number[]) => fmt(a - x) + ' × ' + fmt(b - y) + ' m'
+const shape = (r: readonly number[]) => [
   [r[0], r[1]],
   [r[2], r[1]],
   [r[2], r[3]],
   [r[0], r[3]],
 ]
 const bounds = plan.frame.extent_xy
-const extent = (pts: number[][]) => {
+const extent = (pts: readonly (readonly number[])[]) => {
   const x = pts.map((p) => p[0]),
     y = pts.map((p) => p[1])
   return [Math.min(...x) - 14, Math.min(...y) - 14, Math.max(...x) + 14, Math.max(...y) + 14]
@@ -767,7 +767,7 @@ export function explorer(
   }
   function annotate(moved: boolean) {
     if (walk?.active) return
-    const project = ([x, y]: number[]) => {
+    const project = ([x, y]: readonly number[]) => {
       const p = views.project(
         x,
         y,
@@ -777,7 +777,7 @@ export function explorer(
     }
     map.style.display = trip || zone ? 'block' : 'none'
     if (trip || zone) {
-      const line = (id: string, coords: number[][]) =>
+      const line = (id: string, coords: readonly (readonly number[])[]) =>
         byId(id).setAttribute('points', coords.map(project).join(' '))
       if (moved) line('outline', zone ? shape(rect()) : [])
       const current = travel()

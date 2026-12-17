@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createCampus } from '@aesircodeworks/eco-campus'
+import { plates } from '@aesircodeworks/eco-campus/core'
 import type { NavigationMesh, Transition } from '@aesircodeworks/eco-campus/navigation'
 
 // Test reachability only. Hosts decide routes, movement and who occupies a link.
@@ -19,6 +20,28 @@ test('P03.11 doors, stairs, stops and all 70 destination anchors are linked', ()
   const c = createCampus()
   try {
     const m = c.navigation.build()
+    // A rotated obstacle clips the top edge while all four corners and the centre pass.
+    for (const [x, y] of [
+      [-6.25, -16.5],
+      [-6, -16.5],
+      [-6.25, -16.25],
+      [-6, -16.25],
+      [-6.125, -16.375],
+    ])
+      assert.ok(c.physics.clear({ x, y, z: 0 }, m.body, true))
+    const clipped = { x: -6.175, y: -16.255, z: 0 }
+    assert.equal(c.physics.clear(clipped, m.body, true), false)
+    assert.equal(m.at(clipped), undefined)
+    assert.ok(
+      m.polygons.every(
+        (p) =>
+          p.floor !== 'L00' ||
+          clipped.x < p.min.x ||
+          clipped.x >= p.max.x ||
+          clipped.y < p.min.y ||
+          clipped.y >= p.max.y,
+      ),
+    )
     const entrance = m.at(c.spawns.get('south-entrance')!.position)!
     const lobby = m.at(c.entities.get('lift:L00')!.position)!
     const roof = m.at(c.entities.get('stairs:RF:down')!.position)!
@@ -53,6 +76,19 @@ test('P03.11 doors, stairs, stops and all 70 destination anchors are linked', ()
     c.dispose()
   }
 })
+test('Cells clipped by either end of the stair arc stay outside floor polygons', (t) => {
+  const c = createCampus()
+  t.after(() => c.dispose())
+  const mesh = c.navigation.build({ cellSize: 0.2 })
+  for (const { z } of plates) {
+    for (const y of [-5.401, 5.401]) {
+      const clipped = { x: 9.085, y, z }
+      assert.equal(c.physics.clear(clipped, mesh.body, true), false)
+      assert.equal(mesh.at(clipped), undefined)
+    }
+  }
+})
+
 test('Wide agents use a finer default raster around the lift and terrace approaches', () => {
   const c = createCampus()
   try {
@@ -82,6 +118,9 @@ test('Site extension includes the forum and marks steps separately', () => {
   const c = createCampus()
   try {
     const m = c.navigation.build({ includeSite: true, cellSize: 0.5 })
+    const clipped = { x: -8.99, y: -10.2, z: 0 }
+    assert.equal(c.physics.clear(clipped, m.body, true), false)
+    assert.equal(m.at(clipped), undefined)
     for (const id of ['D21', 'D23']) {
       const link = m.links.find((l) => l.kind === 'door' && l.id === id)
       assert.ok(link, id)

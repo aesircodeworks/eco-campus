@@ -1,4 +1,5 @@
 import { MathUtils } from 'three'
+import { assertStep } from '../../core/validation.js'
 import type { XYZ } from '../../core/site.js'
 
 // EC-LOCAL directions. The illustrative clock is apparent solar time.
@@ -84,6 +85,7 @@ export function solarClock(s: Lighting) {
     playing = true
   }
   function tick(seconds: number) {
+    assertStep(seconds)
     if (!playing && !trip) return false
     if (trip) {
       trip.progress += seconds / 1.4

@@ -79,6 +79,16 @@ test('Spatial queries guard invalid inputs, bound walking and distinguish treads
   const c = createCampus()
   try {
     const p = { x: 15, y: 0, z: 0 }
+    for (const axis of ['x', 'y', 'z']) {
+      for (const value of [NaN, Infinity, -Infinity]) {
+        const at = { ...p, [axis]: value }
+        assert.equal(c.spatial.surface(at), null)
+        assert.throws(() => c.spatial.move(at, 1, 0), RangeError)
+        assert.throws(() => c.spatial.move(at, 0, 0), RangeError)
+      }
+    }
+    assert.throws(() => c.spatial.move(p, 0, NaN), RangeError)
+    assert.deepEqual(p, { x: 15, y: 0, z: 0 })
     for (const d of [1e7, Infinity, NaN]) assert.throws(() => c.spatial.move(p, d, 0), RangeError)
     for (const v of [Infinity, NaN])
       assert.throws(() => c.spatial.queryRadius({ ...p, y: v }, 5), RangeError)

@@ -62,6 +62,8 @@ for (const [i, angles, radius] of [
   }
 }
 export function profile(b: Bed, t: number) {
+  if (!Number.isFinite(t) || t < 0 || t > 1)
+    throw new RangeError('Expected bed position from 0 to 1')
   const a = b.start + (b.end - b.start) * t
   if (b.island) {
     const center = b.island + 0.28 * Math.sin(Math.PI * t)

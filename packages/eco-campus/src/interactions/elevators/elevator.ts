@@ -1,4 +1,5 @@
 import { lift, liftStops } from '../../spatial/collision/layout.js'
+import { assertStep } from '../../core/validation.js'
 
 export const lobbyX = -9.59
 const waitingX = lobbyX + 0.38
@@ -160,6 +161,7 @@ export class Elevator {
     if (this.phase === 'inside' && this.queued !== null) this.go(this.queued)
   }
   tick(dt: number) {
+    assertStep(dt)
     this.departIfQueued()
     if (!this.moving) return false
     this.time += dt

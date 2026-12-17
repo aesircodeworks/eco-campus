@@ -1,21 +1,24 @@
-import { InstancedMesh, Line, Mesh, Points, Texture, type Group } from 'three'
+import { InstancedMesh, Line, Mesh, Points, Texture, type Group, type Material } from 'three'
 
 type Resource = { dispose(): void }
 const references = new WeakMap<Resource, number>()
 
 // The white palette and primitive geometries are reused by concurrent campuses.
 // Capture only resources created with this model, never children attached later by a host.
-export function retainResources(root: Group) {
+export function retainResources(root: Group, alternateMaterials: readonly Material[] = []) {
   const owned = new Set<Resource>()
+  function retainMaterial(material: Material) {
+    if (owned.has(material)) return
+    owned.add(material)
+    for (const value of Object.values(material)) if (value instanceof Texture) owned.add(value)
+  }
+  for (const material of alternateMaterials) retainMaterial(material)
   root.traverse((node) => {
     if (!(node instanceof Mesh || node instanceof Line || node instanceof Points)) return
     if (node instanceof InstancedMesh) owned.add(node)
     owned.add(node.geometry)
-    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
-      if (owned.has(material)) continue
-      owned.add(material)
-      for (const value of Object.values(material)) if (value instanceof Texture) owned.add(value)
-    }
+    if (Array.isArray(node.material)) node.material.forEach(retainMaterial)
+    else retainMaterial(node.material)
   })
   for (const item of owned) references.set(item, (references.get(item) ?? 0) + 1)
   return () => {

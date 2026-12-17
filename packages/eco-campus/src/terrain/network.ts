@@ -5,9 +5,12 @@ import {
   type ZoneId,
 } from '../expansion/plan.js'
 import type { XYZ } from '../core/site.js'
+import { freezeData, type Frozen } from '../core/register.js'
+import { assertXY } from '../core/validation.js'
+import { projectOnSpan } from './projection.js'
 
 // Heights refer to the top of the deck, in EC-LOCAL metres. The P01 paving remains at zero.
-export const levels: Record<ZoneId, number> = {
+export const levels: Readonly<Record<ZoneId, number>> = Object.freeze({
   C: 0,
   A: 1.52,
   B: 0.82,
@@ -16,11 +19,11 @@ export const levels: Record<ZoneId, number> = {
   E: 0.4,
   F: 0.4,
   W: 1.52,
-}
-export const lanes = {
+})
+export const lanes = freezeData({
   resident: { x: -1.5, width: 1.8 },
   freight: { x: 1, width: 2.8 },
-} as const
+} as const)
 const paths = plan.paths
 const residential = paths.R1.xy.slice(0, -1).concat([[lanes.resident.x, 82]])
 const supply = paths.S4.xy.slice(0, -2).concat([
@@ -29,27 +32,39 @@ const supply = paths.S4.xy.slice(0, -2).concat([
 ])
 const approach = (lane: keyof typeof lanes) => [82, 70, 60, 22].map((y) => [lanes[lane].x, y])
 
-export const terrainJourneys = {
+export const terrainJourneys = freezeData({
   visitor: original.visitor,
   field: original.field,
   resident: journey({ points: residential }, { points: approach('resident') }),
   freight: journey({ points: paths.S3.xy }, { points: supply }, { points: approach('freight') }),
-}
+})
 export type JourneyKey = keyof typeof terrainJourneys
 const unit = (x: number) => Math.max(0, Math.min(x, 1))
-export function deckLevel(key: string, y: number, x = 0) {
+// The freight approach and the receiving ramp cross the same northings at different heights.
+export function deckLevel(
+  key: Exclude<JourneyKey, 'freight'> | keyof typeof plan.paths,
+  y: number,
+  x?: number,
+): number
+export function deckLevel(key: string, y: number, x: number): number
+export function deckLevel(key: string, y: number, x?: number) {
+  if (!Number.isFinite(y) || (x !== undefined && !Number.isFinite(x)))
+    throw new RangeError('Invalid deck coordinates')
+  if (key === 'freight') {
+    if (x === undefined) throw new RangeError('Freight deck height requires x')
+    key = x <= lanes.freight.x + 0.001 ? 'S4' : 'S3'
+  }
   if (key === 'visitor' || key === 'T1') return levels.A * unit((-90 - y) / 76)
   if (key === 'field' || key === 'T2' || key === 'B3') return levels.B
   if (key === 'resident' || key === 'R1') return levels.V * unit((y - 82) / 71)
-  if (key === 'S4' || (key === 'freight' && x <= 1.001)) return levels.S * unit((y - 82) / 13)
-  if (key === 'S3' || key === 'freight')
-    return levels.S + (levels.A - levels.S) * unit((95 - y) / 103)
+  if (key === 'S4') return levels.S * unit((y - 82) / 13)
+  if (key === 'S3') return levels.S + (levels.A - levels.S) * unit((95 - y) / 103)
   if (key === 'A3' || key === 'W4' || key === 'S7' || key === 'S8') return levels.A
   if (/^(D|L|R)/.test(key)) return levels.V
   return levels.S
 }
 
-type Corridor = { id: string; xy: number[][]; width: number; access: string }
+type Corridor = { id: string; xy: readonly (readonly number[])[]; width: number; access: string }
 const corridors: Corridor[] = Object.entries(paths)
   .filter(([id]) => id !== 'J1')
   .map(([id, p]) => ({
@@ -74,7 +89,7 @@ corridors.push({
   access: 'Public',
 })
 
-export type Span = {
+type MutableSpan = {
   id: string
   a: XYZ
   b: XYZ
@@ -86,12 +101,13 @@ export type Span = {
   vertices: [XYZ, XYZ, XYZ, XYZ]
   neighbors: number[]
 }
+export type Span = Frozen<MutableSpan>
 
 function makeNetwork() {
   // Split lanes at every spur. Junctions such as the gauge and the house paths
   // fall inside a long segment and would otherwise have no graph connection.
   const nodes = corridors.flatMap((c) => c.xy)
-  const spans: Span[] = []
+  const spans: MutableSpan[] = []
   const links = new Map<string, number[]>()
   for (const { id, xy, width, access } of corridors)
     for (let i = 1; i < xy.length; i++) {
@@ -123,7 +139,7 @@ function makeNetwork() {
         const a = point(chain[k - 1]),
           b = point(chain[k])
         const index = spans.length
-        const span: Span = {
+        const span: MutableSpan = {
           id,
           a,
           b,
@@ -149,13 +165,17 @@ function makeNetwork() {
     }
   return spans
 }
-export const walkNetwork = makeNetwork()
+export const walkNetwork: readonly Span[] = freezeData(makeNetwork())
 export function nearest(span: Span, x: number, y: number) {
-  const { a, b, length } = span
-  const t = unit(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (length * length))
-  const px = a[0] + (b[0] - a[0]) * t,
-    py = a[1] + (b[1] - a[1]) * t
-  return { x: px, y: py, z: a[2] + (b[2] - a[2]) * t, distance: Math.hypot(x - px, y - py) }
+  assertXY(x, y)
+  if (
+    !Number.isFinite(span.length) ||
+    span.length <= 0 ||
+    !span.a.every(Number.isFinite) ||
+    !span.b.every(Number.isFinite)
+  )
+    throw new RangeError('Invalid deck span')
+  return projectOnSpan(span, x, y)
 }
 
 // Constrain a step to its connected deck and a margin from the rails. Substeps prevent

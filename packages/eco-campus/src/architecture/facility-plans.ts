@@ -1,16 +1,23 @@
-import { intersection } from 'polyclip-ts'
+import { difference, intersection } from 'polyclip-ts'
 import { requireSpaceIdentity } from '../core/spaces.js'
 import { bowl, forum, polar, stepSize, TAU } from '../core/site.js'
 import { dimensions, expansionPlan } from '../expansion/plan.js'
 import { receiver } from '../systems/stormwater/index.js'
 import { forumAisleHalfWidth } from './footprints.js'
 import { prepare, rectangle, type Outline } from './outlines.js'
+import { subspaceFootprints } from './subspace-footprints.js'
 
 // Local metres, with the positive Y axis pointing north. A single Space
 // may contain several separate floor panels, e.g. the dry storage racks.
 function finish(code: string, outline: Outline, tint: number) {
   const space = requireSpaceIdentity(code)
-  return { code, space, paving: outline, tint, contains: prepare(outline) }
+  const parts = subspaceFootprints(space.facilityIdentifier).filter(
+    (p) => p.part.spaceIdentifier === space.identifier,
+  )
+  const paving = parts.length
+    ? difference(outline, ...parts.map((p) => rectangle(p.x, p.y, p.width, p.depth)))
+    : outline
+  return { code, space, paving, tint, contains: prepare(outline) }
 }
 const porcelain = 0xf9f8f3,
   stone = 0xd6d9d1,

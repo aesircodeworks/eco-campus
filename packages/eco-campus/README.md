@@ -211,6 +211,7 @@ console.log(resolveSpaceIdentity('atrium')?.spans.length) // 5
 - `spaceIdentities` and `subspaceIdentities` are keyed by UUID. The rank-specific resolvers accept a UUID, a full code or an exact drawing key. An optional second argument checks the direct parent. Use `requireSpaceIdentity` and `requireSubspaceIdentity` for throwing lookups.
 - `spans` lists Level UUIDs beginning at the base Level. The atrium, stairwell and service shafts span five Levels. The lift shaft ends at L03. `spacesForLevel` lists direct children once. A physical Level underfoot can differ from the base Level in a Space address. A void has no floor.
 - `campus.spatial.locate` returns the most specific available address. Modelled planting footprints take priority over the approximate radii of outdoor drawing labels. Use `resolveEntity` to select a drawing label directly.
+- The 14 work and storage Subspaces in the Rain Laboratory, care and laundry, harvest, receiving, workshop, energy storage, water treatment and resource recovery Facilities have flush floor inlays. The [drawing dimensions](src/architecture/subspace-footprints.ts) are metres east and north of each Facility centre. The inlay perimeter belongs to the Subspace. Immediately outside, lookup returns its parent Space. Each tagged Three.js group in `placeModel` carries the same six-rank address as `locate` at the Level datum. Shared aisles and existing stops keep their original addresses.
 
 ## Destination candidate in this workspace
 

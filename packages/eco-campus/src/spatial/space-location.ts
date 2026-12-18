@@ -11,6 +11,7 @@ import {
   homeTerraceEdge,
 } from '../architecture/footprints.js'
 import { finishAt, onConcourse, solar, solarBanks } from '../architecture/facility-plans.js'
+import { withinSpace } from '../architecture/subspace-footprints.js'
 import { shaftTop } from '../architecture/structure/members.js'
 import { bowl, forum, grade, plates, site, TAU } from '../core/site.js'
 import { bedAt, commonSpace } from '../architecture/buildings/B01/plan.js'
@@ -184,7 +185,7 @@ export function spaceOnPlan(
     return space(homes[key][index])
   }
   const finish = finishAt(key, x, y)
-  if (finish) return finish
+  if (finish) return withinSpace(finish, x, y)
   switch (key) {
     case 'B02': {
       const bay = [-5, 0, 5].findIndex((px) => Math.abs(px - x) <= 1.84)
@@ -225,7 +226,7 @@ export function spaceOnPlan(
       if (y >= 3 && Math.abs(x - 24) <= 1.5) return space('ECO-SPC-000097')
       return
     case 'B1':
-      return space('ECO-SPC-000098')
+      return withinSpace(space('ECO-SPC-000098'), x, y)
     case 'B2':
       return space('ECO-SPC-000099')
     case 'F1':
@@ -236,11 +237,11 @@ export function spaceOnPlan(
       return space(key === 'F1' ? 'ECO-SPC-000191' : 'ECO-SPC-000192')
     }
     case 'F3':
-      return space('ECO-SPC-000193')
+      return withinSpace(space('ECO-SPC-000193'), x, y)
     case 'S1':
-      return space('ECO-SPC-000195')
+      return withinSpace(space('ECO-SPC-000195'), x, y)
     case 'S2':
-      return space('ECO-SPC-000197')
+      return withinSpace(space('ECO-SPC-000197'), x, y)
     case 'E1': {
       const bank = solarBanks.find((b) => b.contains(x, y))
       if (bank) return part(bank.code)
@@ -248,10 +249,10 @@ export function spaceOnPlan(
       return space('ECO-SPC-000198')
     }
     case 'E2':
-      return space('ECO-SPC-000199')
+      return withinSpace(space('ECO-SPC-000199'), x, y)
     case 'W1':
-      return space('ECO-SPC-000200')
+      return withinSpace(space('ECO-SPC-000200'), x, y)
     case 'W3':
-      return space('ECO-SPC-000202')
+      return withinSpace(space('ECO-SPC-000202'), x, y)
   }
 }

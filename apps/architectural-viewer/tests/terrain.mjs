@@ -1,3 +1,4 @@
+import { requireZoneIdentity } from '@aesircodeworks/eco-campus'
 import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
@@ -88,7 +89,7 @@ try {
     await click('#mp-back')
   }
   await click('#mp-places')
-  await click('[data-zone=V]')
+  await click('[data-zone="' + requireZoneIdentity('V').identifier + '"]')
   await shot('village')
   await p.setViewportSize({ width: 390, height: 844 })
   await click('#mp-open')

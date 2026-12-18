@@ -3,7 +3,7 @@ import { Picker } from './Picker'
 import { Button } from './ui/button'
 import { SheetClose } from './ui/sheet'
 
-type Room = { id: string; title: string }
+type Room = { spaceIdentifier: string; referenceCode: string; spaceName: string }
 type Props = { level: string; rooms: Room[]; select: (id: string) => void }
 
 export function RoomFinder({ level, rooms, select }: Props) {
@@ -20,13 +20,15 @@ export function RoomFinder({ level, rooms, select }: Props) {
       }
     >
       {rooms.map((room) => (
-        <SheetClose asChild key={room.id}>
+        <SheetClose asChild key={room.spaceIdentifier}>
           <Button
             className="w-full justify-between text-left"
             variant="ghost"
-            onClick={() => select(room.id)}
+            data-space-identifier={room.spaceIdentifier}
+            title={room.referenceCode}
+            onClick={() => select(room.spaceIdentifier)}
           >
-            {room.title}
+            {room.spaceName}
             <ChevronRight />
           </Button>
         </SheetClose>

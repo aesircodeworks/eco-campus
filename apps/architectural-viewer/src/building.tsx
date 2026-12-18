@@ -41,7 +41,14 @@ import {
   Move3d,
   type LucideIcon,
 } from 'lucide-react'
-import { entries, levelEntries, type Entry } from '@aesircodeworks/eco-campus'
+import {
+  entries,
+  levelEntries,
+  resolveFacilityIdentity,
+  resolveSpaceIdentity,
+  resolveLevelIdentity,
+  type Entry,
+} from '@aesircodeworks/eco-campus'
 import { world } from '@aesircodeworks/eco-campus/three'
 import {
   site,
@@ -175,7 +182,9 @@ function mountBuilding(
     draw,
     relight: light.relight,
   })
-  function choose(index: number) {
+  function choose(key: number | string) {
+    const index =
+      typeof key === 'number' ? key : levelEntries.findIndex((e) => e.level.identifier === key)
     if (index < 0 || index >= floors.length) return
     if (route.locked) return
     if (nav.mode === 'walk' && (!liftStops[index] || !liftStops[nav.level])) {
@@ -220,15 +229,20 @@ function mountBuilding(
     plates
       .map((p, i) => (
         <Control
-          key={p.id}
+          key={levelEntries[i].level.identifier}
           id={'floor-' + p.id}
+          data-level-identifier={levelEntries[i].level.identifier}
+          title={levelEntries[i].level.name + ' · ' + levelEntries[i].level.referenceCode}
           onClick={() => {
-            choose(i)
+            choose(levelEntries[i].level.identifier)
             if (ui.get('storeyBody').hidden) get('storeyToggle').focus({ preventScroll: true })
           }}
         >
           <span>{p.id}</span>
-          <strong>{floors[i].name}</strong>
+          <strong>
+            {floors[i].name}
+            <small>{levelEntries[i].level.referenceCode}</small>
+          </strong>
           <small>
             {p.z ? '+' : ''}
             {p.z} m
@@ -263,7 +277,8 @@ function mountBuilding(
 
   ui.change('spaces', findRoom)
   function findRoom(id: string) {
-    const zone = model.layout.zones.find((z) => z.id === id)
+    const key = resolveSpaceIdentity(id)?.legacyKey ?? id
+    const zone = model.layout.zones.find((z) => z.id === key)
     if (!zone) return
     route.close()
     directory.blur()
@@ -304,8 +319,8 @@ function mountBuilding(
           Find a space ({zones.length})
         </option>
         {zones.map((z) => (
-          <option key={z.id} value={z.id}>
-            {z.title}
+          <option key={z.spaceIdentifier} value={z.spaceIdentifier} title={z.referenceCode}>
+            {z.spaceName}
           </option>
         ))}
       </>,
@@ -328,6 +343,7 @@ function mountBuilding(
   }
   const spaces: Entry[] = model.layout.zones.map((z) => ({
     ...z,
+    title: z.spaceName,
     top: z.z + 1,
     r: z.radius,
     area: 0,
@@ -460,6 +476,12 @@ function mountBuilding(
     })
   }
   function select(id: string | null) {
+    if (id)
+      id =
+        resolveSpaceIdentity(id)?.legacyKey ??
+        resolveLevelIdentity(id, 'B01')?.legacyKey ??
+        resolveFacilityIdentity(id)?.legacyKey ??
+        id
     if (framing.active) {
       frameView.inspect(id)
       return
@@ -478,13 +500,27 @@ function mountBuilding(
     const item = selected
     const plate = plates.find((p) => p.id === item.id)
     const zone = model.layout.zones.find((z) => z.id === item.id)
+    const selectedLevel = zone
+      ? levelEntries[zone.floor].level
+      : resolveLevelIdentity(item.id, 'B01')
     const heading = (
       <>
         <div className="code">
-          {zone
-            ? 'B01 / ' + plates[zone.floor].id + ' · ' + (zone.z ? '+' : '') + zone.z + ' m'
-            : (plate ? 'B01 · ' : '') + item.id + '  /  EC-LOCAL'}
+          {selectedLevel
+            ? selectedLevel.referenceCode +
+              ' · ' +
+              selectedLevel.legacyKey +
+              ' · ' +
+              (selectedLevel.elevationM > 0 ? '+' : '') +
+              selectedLevel.elevationM +
+              ' m'
+            : (resolveFacilityIdentity(item.id)?.referenceCode ?? item.id) + '  /  EC-LOCAL'}
         </div>
+        {zone && (
+          <div className="code" data-space-identifier={zone.spaceIdentifier}>
+            {zone.referenceCode}
+          </div>
+        )}
         <h2>{item.title}</h2>
         <Control
           className="icon close"

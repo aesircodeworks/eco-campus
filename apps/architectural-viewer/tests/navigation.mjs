@@ -1,3 +1,4 @@
+import { levelsForFacility } from '@aesircodeworks/eco-campus'
 // Run after npm run build.
 import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
@@ -195,6 +196,11 @@ try {
   await check('interior')
   await snap('interior')
   await tap('#storeyToggle')
+  for (const level of levelsForFacility('B01')) {
+    const control = page.locator('#floor-' + level.legacyKey)
+    assert.equal(await control.getAttribute('data-level-identifier'), level.identifier)
+    assert.ok((await control.textContent()).includes(level.referenceCode))
+  }
   await tap('#floor-L02')
   await page.locator('#floor-L02[aria-pressed=true]').waitFor({ state: 'attached' })
   await tap('#mode-walk')

@@ -10,7 +10,7 @@ import {
   forumStage,
   homeTerraceEdge,
 } from '../architecture/footprints.js'
-import { onConcourse } from '../architecture/facility-plans.js'
+import { finishAt, onConcourse, solar, solarBanks } from '../architecture/facility-plans.js'
 import { shaftTop } from '../architecture/structure/members.js'
 import { bowl, forum, grade, plates, site, TAU } from '../core/site.js'
 import { bedAt, commonSpace } from '../architecture/buildings/B01/plan.js'
@@ -127,6 +127,11 @@ const homes: Record<string, readonly string[]> = {
   H16: ['ECO-SPC-000181', 'ECO-SPC-000182', 'ECO-SPC-000183', 'ECO-SPC-000184', 'ECO-SPC-000185'],
   H17: ['ECO-SPC-000186', 'ECO-SPC-000187', 'ECO-SPC-000188', 'ECO-SPC-000189', 'ECO-SPC-000190'],
 }
+const cropBeds = {
+  F1: ['ECO-SUB-000067', 'ECO-SUB-000068', 'ECO-SUB-000069', 'ECO-SUB-000070'],
+  F2: ['ECO-SUB-000072', 'ECO-SUB-000073', 'ECO-SUB-000074', 'ECO-SUB-000075'],
+}
+
 // The gap in the sill has straight jambs. Include the whole threshold up to
 // the tangent at the gate, including the cart lane just outside the arc.
 export function onDomeThreshold(east: number, north: number) {
@@ -178,6 +183,8 @@ export function spaceOnPlan(
     const index = y < homeTerraceEdge ? 4 : Math.abs(x) < 1.38 ? (y >= 1.8 ? 3 : 0) : x < 0 ? 1 : 2
     return space(homes[key][index])
   }
+  const finish = finishAt(key, x, y)
+  if (finish) return finish
   switch (key) {
     case 'B02': {
       const bay = [-5, 0, 5].findIndex((px) => Math.abs(px - x) <= 1.84)
@@ -207,5 +214,44 @@ export function spaceOnPlan(
     }
     case 'B07':
       return dome(x, y)
+    case 'A1':
+      if (x >= 19) return space('ECO-SPC-000095')
+      if (Math.abs(Math.abs(x) - 5) <= 2.65 && Math.abs(y - 3) <= 0.8) return part('ECO-SUB-000061')
+      if (x >= -25.25 && x <= -14.95 && Math.abs(y - 7) <= 1.05) return part('ECO-SUB-000063')
+      if (x >= -22 && x <= -8 && Math.abs(y) <= 3.5) return part('ECO-SUB-000062')
+      return space('ECO-SPC-000094')
+    case 'A2':
+      if (y >= 3 && Math.abs(x) <= 1.5) return space('ECO-SPC-000096')
+      if (y >= 3 && Math.abs(x - 24) <= 1.5) return space('ECO-SPC-000097')
+      return
+    case 'B1':
+      return space('ECO-SPC-000098')
+    case 'B2':
+      return space('ECO-SPC-000099')
+    case 'F1':
+    case 'F2': {
+      const i = [-10, -4, 4, 10].findIndex((px) => Math.abs(x - px) <= 2.25)
+      if (i >= 0 && Math.abs(y) <= 24.5) return part(cropBeds[key][i])
+      if (Math.abs(x) <= 1.75) return part(key === 'F1' ? 'ECO-SUB-000071' : 'ECO-SUB-000076')
+      return space(key === 'F1' ? 'ECO-SPC-000191' : 'ECO-SPC-000192')
+    }
+    case 'F3':
+      return space('ECO-SPC-000193')
+    case 'S1':
+      return space('ECO-SPC-000195')
+    case 'S2':
+      return space('ECO-SPC-000197')
+    case 'E1': {
+      const bank = solarBanks.find((b) => b.contains(x, y))
+      if (bank) return part(bank.code)
+      if (Math.abs(x) < solar.x - solar.width / 2 - 1e-9) return part('ECO-SUB-000083')
+      return space('ECO-SPC-000198')
+    }
+    case 'E2':
+      return space('ECO-SPC-000199')
+    case 'W1':
+      return space('ECO-SPC-000200')
+    case 'W3':
+      return space('ECO-SPC-000202')
   }
 }

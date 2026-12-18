@@ -146,6 +146,13 @@ test('Registered stops preserve access rules and address the two independent apr
     for (const key of [r.identifier, r.referenceCode]) {
       assert.equal(resolveStop(key), r.stopKey ? stops.get(r.stopKey) : undefined)
     }
+    if (!r.stopKey) continue
+    const stop = stops.get(r.stopKey)!
+    const [x, y, z] = stop.at
+    const at = c.spatial.locate({ x, y, z })
+    assert.equal(at.spaceIdentifier, stop.spaceIdentifier, r.stopKey)
+    assert.equal(at.subspaceIdentifier, stop.subspaceIdentifier, r.stopKey)
+    assert.equal(at.levelIdentifier, r.levelIdentifier)
   }
   const [people, cargo] = spacesForLevel(levelsForFacility('A2')[0].identifier)
   assert.deepEqual([people.name, cargo.name], ['Passenger Transfer', 'Cargo Transfer'])
@@ -157,6 +164,7 @@ test('Registered stops preserve access rules and address the two independent apr
     route('A1', people.identifier, { role: 'hosted', blocked: [people.referenceCode] }),
     null,
   )
+  assert.equal(c.spatial.locate({ x: 12, y: -192, z: 1.52 }).spaceIdentifier, undefined)
   session.weather(true)
   assert.equal(session.travel('A1', requireSpaceIdentity('ECO-SPC-000089').identifier), null)
 })

@@ -2,7 +2,7 @@ import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { createCampus, requireSpaceIdentity, requireSubspaceIdentity } from '../src/index.js'
-import { requireFacility } from '../src/destination/index.js'
+import { placeModel, requireFacility } from '../src/destination/index.js'
 import { bedOutline, beds } from '../src/landscape/gardens/beds.js'
 import { shafts } from '../src/systems/plumbing/shafts.js'
 import { inZone } from '../src/spatial/world.js'
@@ -10,6 +10,10 @@ import { inZone } from '../src/spatial/world.js'
 const campus = createCampus({ people: false }, { safetyStudy: true })
 after(() => campus.dispose())
 const locate = (x: number, y: number, z: number) => campus.spatial.locate({ x, y, z })
+const at = (key: string, x: number, y: number, z?: number) => {
+  const [east, north, base] = requireFacility(key).center
+  return locate(east + x, north + y, z ?? base)
+}
 const space = (n: number) =>
   requireSpaceIdentity('ECO-SPC-' + String(n).padStart(6, '0')).identifier
 
@@ -48,6 +52,15 @@ test('Each open Space and the shared circulation have a unique physical finish',
     })
   }
   for (const level of campus.levels) inspect(level, true)
+  for (const key of ['B04', 'B06', 'V1', 'V2', 'F3', 'S1', 'W2']) {
+    const model = placeModel(key, { roof: false })
+    try {
+      inspect(model.root, false)
+    } finally {
+      model.dispose()
+    }
+  }
+  assert.equal(checked.size, 54)
   for (const z of campus.layout.zones.filter((z) => !z.size))
     assert.ok(checked.has(z.spaceIdentifier))
 })
@@ -163,5 +176,89 @@ test('Root protection ends at the inner gravel edge and the service shafts end a
         }
     }
     assert.notEqual(locate(s.x, s.y, top + 0.005).spaceIdentifier, head.userData.spaceIdentifier)
+  }
+})
+
+test('Service apron, forum, residence thresholds, rack gaps, cart route and retention reserve', () => {
+  for (const [key, x, y, n] of [
+    ['B04', 0, -9.18, 85],
+    ['B04', 0, -9.19, 84],
+    ['B04', 3.71, -7.4, 84],
+    ['V1', -6.01, 0, 102],
+    ['V1', -5.99, 0, 101],
+    ['V1', 5.89, 0, 101],
+    ['V1', 5.91, 0, 100],
+    ['V2', -1.01, 0, 104],
+    ['V2', -0.99, 0, 103],
+    ['V2', 0.99, 0, 103],
+    ['V2', 1.01, 0, 105],
+    ['V2', 14, 0, 105],
+    ['F3', 3, 1.19, 193],
+    ['F3', 3, 1.21, 194],
+    ['F3', 5, -2, 194],
+    ['S1', 2.55, 5.5, 196],
+    ['S1', 4.05, 5.5, 195],
+    ['S1', 22, -5.5, 195],
+    ['W2', 6, 5, 201],
+  ] as const)
+    assert.equal(at(key, x, y).spaceIdentifier, space(n), key)
+  for (const [x, y] of [
+    [6.01, 0],
+    [0, 5.01],
+    [12, 0],
+  ]) {
+    const hit = at('W2', x, y)
+    assert.ok(hit.levelIdentifier)
+    assert.equal(hit.spaceIdentifier, undefined)
+  }
+  assert.equal(at('B06', 11.5, 0, 0).spaceIdentifier, space(87))
+  assert.equal(at('B06', -11.5, 0, 0).spaceIdentifier, space(87))
+  assert.equal(at('B06', 10, 0, 0).spaceIdentifier, undefined)
+  assert.equal(at('B06', 2.6, 0, -1.32).spaceIdentifier, space(89))
+})
+
+test('Both photovoltaic banks follow projected panel extents and exclude inter-row gaps', () => {
+  const model = placeModel('E1', { roof: false })
+  try {
+    model.root.updateMatrixWorld(true)
+    let rows = 0
+    for (const bank of model.root.children.filter((o) => o.userData.subspaceIdentifier)) {
+      let last: number | undefined
+      bank.traverse((o) => {
+        if (!(o instanceof T.InstancedMesh)) return
+        for (let i = 0; i < o.count; i++) {
+          const matrix = new T.Matrix4()
+          o.getMatrixAt(i, matrix)
+          const b = new T.Box3()
+            .setFromBufferAttribute(o.geometry.attributes.position as T.BufferAttribute)
+            .applyMatrix4(matrix.premultiply(o.matrixWorld))
+          const { x, y } = b.getCenter(new T.Vector3()),
+            size = b.getSize(new T.Vector3())
+          for (const sign of [-1, 1])
+            for (const d of [-0.005, 0.005]) {
+              for (const [u, v] of [
+                [x + sign * (size.x / 2 + d), y],
+                [x, y + sign * (size.y / 2 + d)],
+              ]) {
+                assert.equal(
+                  locate(u, v, model.root.position.z).subspaceIdentifier ===
+                    bank.userData.subspaceIdentifier,
+                  d < 0,
+                )
+              }
+            }
+          if (last !== undefined) {
+            const gap = locate(x, (last + b.min.y) / 2, model.root.position.z)
+            assert.equal(gap.spaceIdentifier, space(198))
+            assert.equal(gap.subspaceIdentifier, undefined)
+          }
+          last = b.max.y
+          rows++
+        }
+      })
+    }
+    assert.equal(rows, 22)
+  } finally {
+    model.dispose()
   }
 })

@@ -1,15 +1,20 @@
+import {
+  cold,
+  entranceHalfWidth,
+  kitchenEdge,
+  rack,
+  rackCount,
+} from '../architecture/facility-plans.js'
 import { homeTerraceEdge } from '../architecture/footprints.js'
-import type { KitTools } from './model.js'
+import type { KitTools, Fittings } from './model.js'
 import type { XYZ } from '../core/site.js'
 import type { Facility } from './places.js'
 import { receiver } from '../systems/stormwater/index.js'
-type Tools = KitTools & {
-  round: (x: number, y: number, z: number, d: number, h: number, color?: number) => void
-  pane: (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => number
-  seat: (x: number, y: number, a: number) => void
-  plant: (x: number, y: number, k?: number) => void
-  table: (x: number, y: number, width: number, depth: number) => void
-}
+type Tools = KitTools &
+  Fittings & {
+    pane: (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => number
+    plant: (x: number, y: number, k?: number) => void
+  }
 const chalk = 0xfdfcf8,
   linen = 0xe3e5de,
   ash = 0xcfc5b5,
@@ -146,7 +151,7 @@ export function outbuilding(
           for (let i = 0; i < 4; i++) seat(-4.2 + i * 2.13, y + t * 1.2, t === 1 ? Math.PI : 0)
       }
     for (const s of [-1, 1]) {
-      box(ash, 6.5, s * 4, 0.55, 1.2, 5, 1.1)
+      box(ash, kitchenEdge + 0.6, s * 4, 0.55, 1.2, 5, 1.1)
       seat(-7.3, s * 2, Math.PI * 1.5)
     }
   } else if (farm) {
@@ -158,13 +163,6 @@ export function outbuilding(
         if (detail) for (let j = -15; j <= 15; j++) round(x + dx, j * 1.56, 1.16, 1.2, 0.26, sage)
       }
     }
-  } else if (id === 'E1') {
-    for (let j = 0; j < 11; j++)
-      for (const s of [-1, 1]) {
-        const y = j === 0 ? -24 : -14.7 + (j - 1) * 4.4
-        box(metal, s * 8.2, y, 1.18, 14, 3.6, 0.15, 0, -0.16)
-        for (const t of [-1, 1]) box(chalk, s * 8.2 + t * 5, y, 0.58, 0.19, 0.24, 1.16)
-      }
   } else if (id === 'W2') {
     const { width, depth } = receiver
     for (const s of [-1, 1]) {
@@ -172,30 +170,90 @@ export function outbuilding(
       box(chalk, (s * width) / 2, 0, 0.44, 0.26, depth, 0.88)
     }
     box(0xa0babf, 0, 0, wet ? 0.65 : 0.17, width - 0.26, depth - 0.26, 0.16)
-  } else if (id === 'W1') {
-    for (const s of [-1, 1])
-      for (let j = 0; j < 3; j++) {
-        const x = [-10, -4, 7][j]
-        round(x, s * 6, 1.5, 5, 3)
-        round(x, s * 6, 3.01, 4.6, 0.08, metal)
+  } else if (id === 'V2' || id === 'S1' || id === 'S2' || id === 'F3') {
+    if (id === 'V2') {
+      // Straight sightline from the north door, with a cross aisle to
+      // the laundry and the screened care bays.
+      for (const t of [-1, 1]) {
+        for (const s of [-1, 1])
+          box(chalk, s * (entranceHalfWidth + 0.06), (t * (b + 1.2)) / 2, 1.35, 0.12, b - 1.2, 2.7)
+        for (let j = 1; j < rackCount(a); j++)
+          box(linen, -(rack.first + (j - 0.5) * rack.pitch), t * 3.35, 1.02, 0.08, 2.8, 2.04)
       }
-  } else if (!home) {
-    const n = Math.max(1, Math.floor((a - 1) / 3))
+    }
+    if (id === 'F3') {
+      // Two insulated cells open onto the cart aisle. The sliding
+      // panels are shown parked behind the jambs in the white model.
+      const { west, east, wall, aisle, back } = cold
+      const x = (west + east) / 2,
+        w = east - west,
+        h = 2.85,
+        opening = 1.6
+      for (const t of [-1, 1]) {
+        const y = (t * (back + aisle)) / 2,
+          front = t * (aisle + wall / 2)
+        for (const side of [west + wall / 2, east - wall / 2])
+          box(chalk, side, y, h / 2, wall, back - aisle, h)
+        box(chalk, x, t * (back - wall / 2), h / 2, w - 2 * wall, wall, h)
+        for (const sign of [-1, 1])
+          box(
+            chalk,
+            x + (sign * (w + opening - 2 * wall)) / 4,
+            front,
+            h / 2,
+            (w - opening) / 2 - wall,
+            wall,
+            h,
+          )
+        box(chalk, x, front, h - 0.225, opening, wall, 0.45)
+        box(metal, x - opening, front + t * wall, 1.2, opening, wall, 2.4)
+        if (roof) box(linen, x, y, h + wall / 2, w, back - aisle, wall)
+      }
+    }
+    const n = rackCount(a)
     for (const s of [-1, 1])
       for (const t of [-1, 1])
         for (let j = 0; j < n; j++) {
-          const x = s * (2.55 + 3 * j),
+          const x = s * (rack.first + rack.pitch * j),
             y = t * b * 0.55
-          if (id === 'V2' && s === -1) {
-            box(ash, x, y, 0.32, 1.33, 2.36, 0.64)
-            box(chalk, x, y, 0.73, 1.3, 2.3, 0.18)
-          } else if (id === 'S2' || (id === 'F3' && s === -1)) table(x, y, 2.35, 1.34)
-          else {
-            const h = id === 'E2' || id === 'F3' ? 2.36 : 1.75
-            box(id === 'S1' ? ash : chalk, x, y, h / 2, 2.23, Math.min(3, b * 0.48), h)
+          if (id === 'V2') {
+            if (s < 0) {
+              box(ash, x, y, 0.32, 1.33, 2.36, 0.64)
+              box(chalk, x, y, 0.73, 1.3, 2.3, 0.18)
+            } else if (j < 3) {
+              // The washers face the central aisle. Linen occupies the east end.
+              box(chalk, x, y, 0.67, 2.23, 2.3, 1.34)
+              if (detail) {
+                box(metal, x, y - t * 1.16, 1.12, 2.04, 0.02, 0.16)
+                for (const dx of [-0.52, 0.52])
+                  box(ash, x + dx, y - t * 1.17, 0.59, 0.88, 0.04, 0.83)
+              }
+            }
+          } else if (id === 'S2') {
+            // Keep the south spares rack accessible behind the benches.
+            table(x, t < 0 ? -4.3 : y, 2.35, 1.34)
+          } else if (id === 'S1' || s > 0) {
+            const h = id === 'F3' ? 2.36 : 1.75
+            box(
+              id === 'S1' ? ash : chalk,
+              x,
+              y,
+              h / 2,
+              rack.width,
+              Math.min(rack.depth - 0.05, b * 0.48),
+              h,
+            )
             if (detail)
               for (let k = 1; k < 4; k++)
-                box(metal, x, y, (h * k) / 4, 2.31, Math.min(3, b * 0.48) + 0.05, 0.05)
+                box(
+                  metal,
+                  x,
+                  y,
+                  (h * k) / 4,
+                  rack.shelf,
+                  Math.min(rack.depth, b * 0.48 + 0.05),
+                  0.05,
+                )
           }
         }
   }

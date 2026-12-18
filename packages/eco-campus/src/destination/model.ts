@@ -1,4 +1,12 @@
-import { eastApron, performance, westLanding } from '../architecture/facility-plans.js'
+import {
+  counter,
+  eastApron,
+  finishes,
+  performance,
+  solar,
+  solarBanks,
+  westLanding,
+} from '../architecture/facility-plans.js'
 import { floorFinish } from '../architecture/outlines.js'
 import { forumAisleHalfWidth, forumStage } from '../architecture/footprints.js'
 import { tagFacility, tagSubspace } from '../three/facility.js'
@@ -20,6 +28,25 @@ const white = 0xfffefa,
   moss = 0xabc3ac,
   wood = 0xd5ccbb,
   dark = 0x66817a
+function fittings({ add, box }: KitTools) {
+  function round(x: number, y: number, z: number, d: number, h: number, color = white) {
+    add('round', color, x, y, z, d, d, h)
+  }
+  function seat(x: number, y: number, a: number) {
+    box(wood, x, y, 0.47, 0.64, 0.6, 0.12, a)
+    box(steel, x, y, 0.22, 0.14, 0.14, 0.44)
+    box(stone, x, y, 0.04, 0.46, 0.46, 0.08)
+    box(white, x + 0.26 * Math.sin(a), y - 0.26 * Math.cos(a), 0.73, 0.61, 0.09, 0.49, a)
+  }
+  function table(x: number, y: number, width: number, depth: number) {
+    box(white, x, y, 0.76, width, depth, 0.09)
+    for (const sign of [-1, 1])
+      box(steel, x + sign * width * 0.35, y, 0.36, 0.09, depth * 0.75, 0.72)
+  }
+  return { box, round, seat, table }
+}
+export type Fittings = ReturnType<typeof fittings>
+
 export type ModelOptions = { roof?: boolean; wet?: boolean; detail?: boolean; vent?: boolean }
 export function placeModel(
   key: string,
@@ -42,9 +69,7 @@ export function placeModel(
   root.position.set(...p.center)
   const batch = kit()
   const { add, box, finish } = batch(root)
-  function round(x: number, y: number, z: number, d: number, h: number, color = white) {
-    add('round', color, x, y, z, d, d, h)
-  }
+  const { round, seat, table } = fittings({ add, box })
   const panes: number[] = []
   const pane = (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => panes.push(...a, ...b, ...c, ...a, ...c, ...d)
   function beam(a: XYZ, b: XYZ, w = 0.12, d = w, color = white) {
@@ -63,17 +88,6 @@ export function placeModel(
       0,
       -Math.atan2(dz, Math.hypot(dx, dy)),
     )
-  }
-  function seat(x: number, y: number, a: number) {
-    box(wood, x, y, 0.47, 0.64, 0.6, 0.12, a)
-    box(steel, x, y, 0.22, 0.14, 0.14, 0.44)
-    box(stone, x, y, 0.04, 0.46, 0.46, 0.08)
-    box(white, x + 0.26 * Math.sin(a), y - 0.26 * Math.cos(a), 0.73, 0.61, 0.09, 0.49, a)
-  }
-  function table(x: number, y: number, width: number, depth: number) {
-    box(white, x, y, 0.76, width, depth, 0.09)
-    for (const sign of [-1, 1])
-      box(steel, x + sign * width * 0.35, y, 0.36, 0.09, depth * 0.75, 0.72)
   }
   function plant(x: number, y: number, k = 1) {
     round(x, y, 0.21, 0.85, 0.42, stone)
@@ -96,9 +110,23 @@ export function placeModel(
     }
   }
   const tools = { add, box, round, pane, beam, seat, table, plant }
+  for (const f of finishes[id] ?? []) floorFinish(root, f.code, f.paving, f.tint)
   const dome = id === 'D01'
   if (p.zone !== 'C') {
     outbuilding(p, tools, roof, detail, wet)
+    if (id === 'E1')
+      for (const bank of solarBanks) {
+        const panels = new T.Group()
+        panels.name = bank.code
+        tagSubspace(panels, bank.code)
+        root.add(panels)
+        const row = batch(panels)
+        for (const y of solar.rows) {
+          row.box(steel, bank.x, y, 1.18, solar.width, solar.depth, solar.thickness, 0, solar.tilt)
+          for (const t of [-1, 1]) box(white, bank.x + t * 5, y, 0.58, 0.19, 0.24, 1.16)
+        }
+        row.finish()
+      }
   } else if (id === 'B06') {
     // Local zero is the recessed stage. Leave the eastern half open for the ramp.
     floorFinish(root, 'ECO-SPC-000089', performance, stone, 0.26)
@@ -262,8 +290,8 @@ export function placeModel(
     }
     if (detail && !dome) {
       if (id === 'B04') {
-        box(wood, 0, -7.4, 0.5, 7.1, 0.98, 1)
-        box(white, 0, -7.4, 1.06, 7.4, 1.17, 0.12)
+        box(wood, 0, counter.y, 0.5, 7.1, 0.98, 1)
+        box(white, 0, counter.y, 1.06, counter.width, counter.depth, 0.12)
       }
       for (const sign of [-1, 1]) {
         if (id === 'B02') {

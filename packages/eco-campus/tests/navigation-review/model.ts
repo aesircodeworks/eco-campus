@@ -79,7 +79,13 @@ test('Cross-check both resolvers against one live Tree Building mesh', async (t)
         assert.equal(inside[d.id].kind, 'space')
         assert.deepEqual(inside[d.id].aliases, [d.id, d.spaceIdentifier, d.referenceCode])
         assert.equal(point(d.id).reference.subjectIdentifier, d.spaceIdentifier)
-        assert.deepEqual(rows[d.id].at, xyz(d.target))
+        // Recomputed plan coordinates can differ by a few floating-point bits across
+        // runtimes. Elevation, spatial identity and the frozen register stay exact.
+        const [x, y, z] = rows[d.id].at
+        const offset = Math.hypot(d.target.x - x, d.target.y - y)
+        assert(offset <= 1e-12, `${d.id} target moved by ${offset} m in plan`)
+        assert.equal(d.target.z, z, d.id)
+        assert.equal(core.spatial.locate(d.target).spaceIdentifier, d.spaceIdentifier, d.id)
         assert(d.access, d.id)
         const a = d.access.position
         approach(endpoint(d.id), a)

@@ -8,8 +8,9 @@ import {
   levelsForFacility,
   requireLevelIdentity,
   resolveLevelIdentity,
+  resolveSpatialIdentity,
   levelAtElevation,
-} from '../src/core/levels.js'
+} from '../src/index.js'
 import { Elevator } from '../src/interactions/elevators/elevator.js'
 
 test('All 46 issued Level identities have the correct Facility, design elevation and address', () => {
@@ -37,6 +38,7 @@ test('All 46 issued Level identities have the correct Facility, design elevation
       assert.equal(levelAtElevation(f.identifier, level.elevationM), level)
       for (const key of [level.identifier, level.referenceCode]) {
         assert.equal(requireLevelIdentity(key, f.identifier), level)
+        assert.equal(resolveSpatialIdentity(key)?.identifier, level.identifier)
       }
       seen.add(level.identifier)
     }

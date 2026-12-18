@@ -2,13 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import allocation from '../assets/identity/site-zones.json' with { type: 'json' }
+import schema from '../assets/identity/spatial-identity.schema.json' with { type: 'json' }
 import {
   siteIdentity,
   zoneIdentities,
+  spatialIdentities,
+  resolveSpatialIdentity,
   resolveSiteIdentity,
   resolveZoneIdentity,
   requireZoneIdentity,
-} from '../src/core/site-zones.js'
+  resolveFacilityIdentity,
+} from '../src/index.js'
 import {
   findZonesByName,
   siteZones,
@@ -54,7 +58,47 @@ test('Site and Zone allocations are fixed and never depend on the current drawin
   }
 })
 
-test('Zone lookup rejects keys from other ranks', () => {
+test('388 portable identities have exactly the schema fields and a valid address at every prefix', () => {
+  const all = Object.values(spatialIdentities)
+  assert.equal(all.length, 388)
+  assert.equal(new Set(all.map((r) => r.identifier)).size, 388)
+  assert.equal(new Set(all.map((r) => r.referenceCode)).size, 388)
+  assert.ok(Object.isFrozen(spatialIdentities))
+  for (const r of all) {
+    assert.ok(Object.isFrozen(r) && Object.isFrozen(r.spatialAddress))
+    assert.equal(resolveSpatialIdentity(r.identifier), r)
+    assert.equal(resolveSpatialIdentity(r.referenceCode), r)
+    assert.deepEqual(Object.keys(r).sort(), [...schema.required].sort())
+    assert.match(r.identifier, new RegExp(schema.$defs.identifier.pattern))
+    assert.match(r.referenceCode, new RegExp(schema.$defs.referenceCode.pattern))
+    assert.match(r.name, new RegExp(schema.$defs.name.pattern))
+    assert.doesNotMatch(r.name, new RegExp(schema.$defs.name.not.pattern))
+    const rank = schema.oneOf.find((s) =>
+      new RegExp(s.properties.referenceCode.pattern).test(r.referenceCode),
+    )
+    assert.ok(rank)
+    assert.equal(r.spatialAddress.length, rank.properties.spatialAddress.minItems)
+    assert.equal(new Set(r.spatialAddress).size, r.spatialAddress.length)
+    assert.equal(r.spatialAddress.at(-1), r.identifier)
+    r.spatialAddress.forEach((id, i) =>
+      assert.deepEqual(spatialIdentities[id].spatialAddress, r.spatialAddress.slice(0, i + 1)),
+    )
+  }
+})
+
+test('Site, Zone, Facility and room keys cannot substitute for one another', () => {
+  for (const key of [
+    'C',
+    'ECO',
+    'zone-54',
+    'B01',
+    'B1',
+    'Central Campus',
+    'EC-LOCAL',
+    '__proto__',
+  ]) {
+    assert.equal(resolveSpatialIdentity(key), undefined)
+  }
   for (const key of [
     'c',
     'C ',
@@ -68,6 +112,7 @@ test('Zone lookup rejects keys from other ranks', () => {
     assert.equal(resolveZoneIdentity(key), undefined)
     assert.throws(() => requireZoneIdentity(key), RangeError)
   }
+  assert.equal(resolveFacilityIdentity('B'), undefined)
   assert.equal(resolveSiteIdentity('ECO-ZON-000001'), undefined)
   assert.equal(zoneAt(-299, 249), undefined)
   assert.equal(siteAt(-299, 249), siteIdentity)

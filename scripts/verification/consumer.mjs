@@ -33,6 +33,7 @@ function checkFiles(tarball) {
     'dist/assets/identity/site-zones.json',
     'dist/assets/identity/levels.json',
     'dist/assets/identity/spaces.json',
+    'dist/assets/identity/subspaces.json',
     'dist/assets/identity/spatial-identity.schema.json',
   ]
   for (const path of readdirSync('packages/eco-campus/src', { recursive: true })) {

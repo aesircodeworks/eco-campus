@@ -128,6 +128,15 @@ Every successful `sync()` restores the original visibility, including on camera 
 
 `rendering.stats()` counts visible meshes, instances, triangles, materials and unique geometry/instance buffer bytes. Pass `false` for the full scene. The workspace `npm run benchmark` reports 120 CPU update samples per profile after warmup, excluding renderer and GPU work.
 
+## Spatial identities
+
+Eco Campus uses `ECO-SIT-000001`. The eight Zones use `ECO-ZON-000001` through `ECO-ZON-000008` in the issued order C, A, B, V, F, S, E, W. The Site and Zone register is stored in `assets/identity/site-zones.json`. Keep its UUIDv7 values and reference codes when updating drawings or labels.
+
+The root, `/core`, `/spatial` and `/destination` exports include `spatialIdentities`, keyed by UUID. Each of the 388 records contains exactly the four fields in the frozen spatial identity schema. `resolveSpatialIdentity` accepts a UUID or full reference code. The address includes the subject and every parent, starting with the Site.
+
+- `resolveSiteIdentity` also accepts `ECO`. Use `zoneIdentities` or `resolveZoneIdentity` for Zone records. Exact legacy keys are scoped to the rank, so Zone `B`, Rain Laboratory `B1` and Tree Building `B01` remain distinct.
+- `/expansion` and `/destination` expose `siteZones`, `resolveZone`, `findZonesByName`, `siteAt` and `zoneAt`. They use the original MP-X01 rectangles in EC-LOCAL metres. Points outside a registered Zone can still be on the Site. The original drawings remain available through `expansionPlan.zones` and the deprecated `destinationZones`.
+
 ## Destination candidate in this workspace
 
 The additive `/coordination` and `/destination` entry points are available in the local P11 build (staged with `npm run release:npm`).

@@ -1,0 +1,722 @@
+[
+  {
+    "name": "Tree Root Protection",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000001",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7adc4de579f6",
+    "identifier": "01a28791-29c1-769a-9bab-3a80fdc57649"
+  },
+  {
+    "name": "Plant Cultivation 13",
+    "legacyKey": "Planter B13",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000002",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a814844e21f"
+  },
+  {
+    "name": "Plant Cultivation 14",
+    "legacyKey": "Planter B14",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000003",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a82ec02bd4a"
+  },
+  {
+    "name": "Plant Cultivation 15",
+    "legacyKey": "Planter B15",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000004",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a8310ec844d"
+  },
+  {
+    "name": "Plant Cultivation 16",
+    "legacyKey": "Planter B16",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000005",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a8496c4316a"
+  },
+  {
+    "name": "Plant Cultivation 17",
+    "legacyKey": "Planter B17",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000006",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a85f8d3094a"
+  },
+  {
+    "name": "Plant Cultivation 18",
+    "legacyKey": "Planter B18",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000007",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a8691b91b8d"
+  },
+  {
+    "name": "Plant Cultivation 19",
+    "legacyKey": "Planter B19",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000008",
+    "spaceIdentifier": "01a28791-29c0-7698-9f13-7aeae610447f",
+    "identifier": "01a28791-29c1-769a-9bab-3a87c5b4609a"
+  },
+  {
+    "name": "Plant Cultivation 22",
+    "legacyKey": "Planter B22",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000009",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e0cda6ee39",
+    "identifier": "01a28791-29c1-769a-9bab-3a88b5dac186"
+  },
+  {
+    "name": "Plant Cultivation 23",
+    "legacyKey": "Planter B23",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000010",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e0cda6ee39",
+    "identifier": "01a28791-29c1-769a-9bab-3a89c865f59c"
+  },
+  {
+    "name": "Plant Cultivation 24",
+    "legacyKey": "Planter B24",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000011",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e0cda6ee39",
+    "identifier": "01a28791-29c1-769a-9bab-3a8a1994e8ad"
+  },
+  {
+    "name": "Plant Cultivation 25",
+    "legacyKey": "Planter B25",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000012",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e0cda6ee39",
+    "identifier": "01a28791-29c1-769a-9bab-3a8bebf98326"
+  },
+  {
+    "name": "Plant Cultivation 26",
+    "legacyKey": "Planter B26",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000013",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e1907eae8e",
+    "identifier": "01a28791-29c1-769a-9bab-3a8cb88b3818"
+  },
+  {
+    "name": "Plant Cultivation 36",
+    "legacyKey": "Planter B36",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000014",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e1907eae8e",
+    "identifier": "01a28791-29c1-769a-9bab-3a8da42e9035"
+  },
+  {
+    "name": "Plant Cultivation 27",
+    "legacyKey": "Planter B27",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000015",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e27ada09d5",
+    "identifier": "01a28791-29c1-769a-9bab-3a8eb534a421"
+  },
+  {
+    "name": "Plant Cultivation 28",
+    "legacyKey": "Planter B28",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000016",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e27ada09d5",
+    "identifier": "01a28791-29c1-769a-9bab-3a8f7e4fc7a7"
+  },
+  {
+    "name": "Plant Cultivation 37",
+    "legacyKey": "Planter B37",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000017",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e27ada09d5",
+    "identifier": "01a28791-29c1-769a-9bab-3a90912a630e"
+  },
+  {
+    "name": "Plant Cultivation 38",
+    "legacyKey": "Planter B38",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000018",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e27ada09d5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9174b9605a"
+  },
+  {
+    "name": "Plant Cultivation 29",
+    "legacyKey": "Planter B29",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000019",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e305f62150",
+    "identifier": "01a28791-29c1-769a-9bab-3a92b656944c"
+  },
+  {
+    "name": "Plant Cultivation 20",
+    "legacyKey": "Planter B20",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000020",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e4d08860e6",
+    "identifier": "01a28791-29c1-769a-9bab-3a93111e96fa"
+  },
+  {
+    "name": "Plant Cultivation 21",
+    "legacyKey": "Planter B21",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000021",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e4d08860e6",
+    "identifier": "01a28791-29c1-769a-9bab-3a9422f33c22"
+  },
+  {
+    "name": "Plant Cultivation 30",
+    "legacyKey": "Planter B30",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000022",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e4d08860e6",
+    "identifier": "01a28791-29c1-769a-9bab-3a954b32c800"
+  },
+  {
+    "name": "Plant Cultivation 31",
+    "legacyKey": "Planter B31",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000023",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-39e4d08860e6",
+    "identifier": "01a28791-29c1-769a-9bab-3a9682cec84e"
+  },
+  {
+    "name": "Plant Cultivation 01",
+    "legacyKey": "Planter B01",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000024",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a970cf97a72"
+  },
+  {
+    "name": "Plant Cultivation 02",
+    "legacyKey": "Planter B02",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000025",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a98d4299158"
+  },
+  {
+    "name": "Plant Cultivation 03",
+    "legacyKey": "Planter B03",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000026",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a99529e5ea1"
+  },
+  {
+    "name": "Plant Cultivation 04",
+    "legacyKey": "Planter B04",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000027",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9acd43669b"
+  },
+  {
+    "name": "Plant Cultivation 05",
+    "legacyKey": "Planter B05",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000028",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9b48a27543"
+  },
+  {
+    "name": "Plant Cultivation 06",
+    "legacyKey": "Planter B06",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000029",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9c7c7ebbeb"
+  },
+  {
+    "name": "Plant Cultivation 07",
+    "legacyKey": "Planter B07",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000030",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9dd0dff8db"
+  },
+  {
+    "name": "Plant Cultivation 08",
+    "legacyKey": "Planter B08",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000031",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9e10f92453"
+  },
+  {
+    "name": "Plant Cultivation 09",
+    "legacyKey": "Planter B09",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000032",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3a9f73e94685"
+  },
+  {
+    "name": "Plant Cultivation 10",
+    "legacyKey": "Planter B10",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000033",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa01d3fbbae"
+  },
+  {
+    "name": "Plant Cultivation 11",
+    "legacyKey": "Planter B11",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000034",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa1e8152f7f"
+  },
+  {
+    "name": "Plant Cultivation 12",
+    "legacyKey": "Planter B12",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000035",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa2827efa17"
+  },
+  {
+    "name": "Plant Cultivation 32",
+    "legacyKey": "Planter B32",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000036",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa3c4bf35d0"
+  },
+  {
+    "name": "Plant Cultivation 33",
+    "legacyKey": "Planter B33",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000037",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa463e8199b"
+  },
+  {
+    "name": "Plant Cultivation 34",
+    "legacyKey": "Planter B34",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000038",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa5a6ab1f9c"
+  },
+  {
+    "name": "Plant Cultivation 35",
+    "legacyKey": "Planter B35",
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000039",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a056adaa3b5",
+    "identifier": "01a28791-29c1-769a-9bab-3aa611b7409e"
+  },
+  {
+    "name": "Paired Focus Work · South 1",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000040",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a064739cd93",
+    "identifier": "01a28791-29c1-769a-9bab-3aa756a36055"
+  },
+  {
+    "name": "Paired Focus Work · South 2",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000041",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a064739cd93",
+    "identifier": "01a28791-29c1-769a-9bab-3aa83b762ef7"
+  },
+  {
+    "name": "Paired Focus Work · South 3",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000042",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a064739cd93",
+    "identifier": "01a28791-29c1-769a-9bab-3aa90d7036d4"
+  },
+  {
+    "name": "Paired Focus Work · North 1",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000043",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a064739cd93",
+    "identifier": "01a28791-29c1-769a-9bab-3aaad51c5113"
+  },
+  {
+    "name": "Paired Focus Work · North 2",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000044",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a064739cd93",
+    "identifier": "01a28791-29c1-769a-9bab-3aabb10cb226"
+  },
+  {
+    "name": "Paired Focus Work · North 3",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000045",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a064739cd93",
+    "identifier": "01a28791-29c1-769a-9bab-3aac7d0df63a"
+  },
+  {
+    "name": "Tiered Seating · North",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000046",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0db9517043",
+    "identifier": "01a28791-29c1-769a-9bab-3aad08e0e786"
+  },
+  {
+    "name": "Tiered Seating · South",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000047",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0db9517043",
+    "identifier": "01a28791-29c1-769a-9bab-3aaed1885d18"
+  },
+  {
+    "name": "Stage Presentation",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000048",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0ecce3461e",
+    "identifier": "01a28791-29c1-769a-9bab-3aaf54798717"
+  },
+  {
+    "name": "Immersive Presentation",
+    "legacyKey": null,
+    "stopKey": "B07.inside",
+    "referenceCode": "ECO-SUB-000049",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0f04d30177",
+    "identifier": "01a28791-29c1-769a-9bab-3ab0c6fd5910"
+  },
+  {
+    "name": "Audience Seating · East",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000050",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0f04d30177",
+    "identifier": "01a28791-29c1-769a-9bab-3ab15a15a68b"
+  },
+  {
+    "name": "Audience Seating · West",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000051",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0f04d30177",
+    "identifier": "01a28791-29c1-769a-9bab-3ab2a8c6994b"
+  },
+  {
+    "name": "Perimeter Circulation",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000052",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a0f04d30177",
+    "identifier": "01a28791-29c1-769a-9bab-3ab3e1b2cacd"
+  },
+  {
+    "name": "Botanical Display 1",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000053",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3ab42bce97ec"
+  },
+  {
+    "name": "Botanical Display 2",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000054",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3ab5d8028522"
+  },
+  {
+    "name": "Botanical Display 3",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000055",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3ab6192697a1"
+  },
+  {
+    "name": "Botanical Display 4",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000056",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3ab7dc1afeea"
+  },
+  {
+    "name": "Botanical Display 5",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000057",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3ab8c9284593"
+  },
+  {
+    "name": "Botanical Display 6",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000058",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3ab9390bb5e9"
+  },
+  {
+    "name": "Botanical Display 7",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000059",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3aba5daaf749"
+  },
+  {
+    "name": "Botanical Display 8",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000060",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a101e5a346b",
+    "identifier": "01a28791-29c1-769a-9bab-3abb86aebf08"
+  },
+  {
+    "name": "Reception",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000061",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a13da53ddae",
+    "identifier": "01a28791-29c1-769a-9bab-3abcfd9cb1da"
+  },
+  {
+    "name": "Passenger Waiting",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000062",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a13da53ddae",
+    "identifier": "01a28791-29c1-769a-9bab-3abd018dd175"
+  },
+  {
+    "name": "Baggage Storage",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000063",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a13da53ddae",
+    "identifier": "01a28791-29c1-769a-9bab-3abe07feb179"
+  },
+  {
+    "name": "Demonstration",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000064",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a17155c7e13",
+    "identifier": "01a28791-29c1-769a-9bab-3abf34cf766c"
+  },
+  {
+    "name": "Sample Analysis",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000065",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a17155c7e13",
+    "identifier": "01a28791-29c1-769a-9bab-3ac035264754"
+  },
+  {
+    "name": "Linen Storage",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000066",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a1edcb9cbee",
+    "identifier": "01a28791-29c1-769a-9bab-3ac144f2b425"
+  },
+  {
+    "name": "Crop Cultivation 1",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000067",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7413f9768e",
+    "identifier": "01a28791-29c1-769a-9bab-3ac2f322d5f2"
+  },
+  {
+    "name": "Crop Cultivation 2",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000068",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7413f9768e",
+    "identifier": "01a28791-29c1-769a-9bab-3ac31a673a19"
+  },
+  {
+    "name": "Crop Cultivation 3",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000069",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7413f9768e",
+    "identifier": "01a28791-29c1-769a-9bab-3ac4dfc11dc4"
+  },
+  {
+    "name": "Crop Cultivation 4",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000070",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7413f9768e",
+    "identifier": "01a28791-29c1-769a-9bab-3ac5d5e9c215"
+  },
+  {
+    "name": "Harvest Circulation",
+    "legacyKey": null,
+    "stopKey": "F1.inside",
+    "referenceCode": "ECO-SUB-000071",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7413f9768e",
+    "identifier": "01a28791-29c1-769a-9bab-3ac65d81485c"
+  },
+  {
+    "name": "Crop Cultivation 1",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000072",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7532c5ce5a",
+    "identifier": "01a28791-29c1-769a-9bab-3ac79d391fbe"
+  },
+  {
+    "name": "Crop Cultivation 2",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000073",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7532c5ce5a",
+    "identifier": "01a28791-29c1-769a-9bab-3ac8648daf0f"
+  },
+  {
+    "name": "Crop Cultivation 3",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000074",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7532c5ce5a",
+    "identifier": "01a28791-29c1-769a-9bab-3ac92f93329d"
+  },
+  {
+    "name": "Crop Cultivation 4",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000075",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7532c5ce5a",
+    "identifier": "01a28791-29c1-769a-9bab-3aca9ba976f1"
+  },
+  {
+    "name": "Harvest Circulation",
+    "legacyKey": null,
+    "stopKey": "F2.inside",
+    "referenceCode": "ECO-SUB-000076",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7532c5ce5a",
+    "identifier": "01a28791-29c1-769a-9bab-3acb6d3ce4d7"
+  },
+  {
+    "name": "Produce Washing",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000077",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a761784e03d",
+    "identifier": "01a28791-29c1-769a-9bab-3acc79035a35"
+  },
+  {
+    "name": "Produce Sorting",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000078",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a761784e03d",
+    "identifier": "01a28791-29c1-769a-9bab-3acd5301de38"
+  },
+  {
+    "name": "Load Sorting",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000079",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a78fc0ffaf2",
+    "identifier": "01a28791-29c1-769a-9bab-3acef2c1324d"
+  },
+  {
+    "name": "Spare Parts Storage",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000080",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7ada5ef3d6",
+    "identifier": "01a28791-29c1-769a-9bab-3acf0eeaafbe"
+  },
+  {
+    "name": "Power Generation · West",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000081",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7b2e574cff",
+    "identifier": "01a28791-29c1-769a-9bab-3ad03836e53e"
+  },
+  {
+    "name": "Power Generation · East",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000082",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7b2e574cff",
+    "identifier": "01a28791-29c1-769a-9bab-3ad14685185a"
+  },
+  {
+    "name": "Maintenance Access",
+    "legacyKey": null,
+    "stopKey": "E1.inside",
+    "referenceCode": "ECO-SUB-000083",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7b2e574cff",
+    "identifier": "01a28791-29c1-769a-9bab-3ad2071934e8"
+  },
+  {
+    "name": "Battery Storage",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000084",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7c481e2048",
+    "identifier": "01a28791-29c1-769a-9bab-3ad3e901dbed"
+  },
+  {
+    "name": "Standby Switching",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000085",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7c481e2048",
+    "identifier": "01a28791-29c1-769a-9bab-3ad449bb092a"
+  },
+  {
+    "name": "Water Treatment",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000086",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7d4a3ae49f",
+    "identifier": "01a28791-29c1-769a-9bab-3ad5f792b748"
+  },
+  {
+    "name": "Water Reuse",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000087",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7d4a3ae49f",
+    "identifier": "01a28791-29c1-769a-9bab-3ad676ec9523"
+  },
+  {
+    "name": "Organics Sorting",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000088",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7f64060199",
+    "identifier": "01a28791-29c1-769a-9bab-3ad7236f0b6d"
+  },
+  {
+    "name": "Returns Sorting",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000089",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7f64060199",
+    "identifier": "01a28791-29c1-769a-9bab-3ad803617ded"
+  },
+  {
+    "name": "Outbound Waste Sorting",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SUB-000090",
+    "spaceIdentifier": "01a28791-29c1-769a-9bab-3a7f64060199",
+    "identifier": "01a28791-29c1-769a-9bab-3ad93044cbd5"
+  }
+]

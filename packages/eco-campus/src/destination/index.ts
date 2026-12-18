@@ -6,6 +6,7 @@ export {
   zoneAt,
   type SiteZone,
 } from '../expansion/plan.js'
+export * from '../core/identities.js'
 export * from './places.js'
 export * from './network.js'
 export * from './model.js'

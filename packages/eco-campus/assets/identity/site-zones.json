@@ -1,0 +1,58 @@
+{
+  "site": {
+    "code": "ECO",
+    "name": "Eco Campus",
+    "referenceCode": "ECO-SIT-000001",
+    "identifier": "01a28770-aad6-75a3-9a70-3dc9453398da"
+  },
+  "zones": [
+    {
+      "legacyKey": "C",
+      "name": "Central Campus",
+      "referenceCode": "ECO-ZON-000001",
+      "identifier": "01a28770-aad6-75a3-9a70-3dcaaf659cac"
+    },
+    {
+      "legacyKey": "A",
+      "name": "Air Arrival",
+      "referenceCode": "ECO-ZON-000002",
+      "identifier": "01a28770-aad6-75a3-9a70-3dcb511aa572"
+    },
+    {
+      "legacyKey": "B",
+      "name": "Rain Field Station",
+      "referenceCode": "ECO-ZON-000003",
+      "identifier": "01a28770-aad6-75a3-9a70-3dcc88f0953f"
+    },
+    {
+      "legacyKey": "V",
+      "name": "Forest Village",
+      "referenceCode": "ECO-ZON-000004",
+      "identifier": "01a28770-aad6-75a3-9a70-3dcd5d293e13"
+    },
+    {
+      "legacyKey": "F",
+      "name": "Food Production",
+      "referenceCode": "ECO-ZON-000005",
+      "identifier": "01a28770-aad6-75a3-9a70-3dce1778f30f"
+    },
+    {
+      "legacyKey": "S",
+      "name": "Receiving and Repair",
+      "referenceCode": "ECO-ZON-000006",
+      "identifier": "01a28770-aad6-75a3-9a70-3dcf0661f93e"
+    },
+    {
+      "legacyKey": "E",
+      "name": "Energy Production",
+      "referenceCode": "ECO-ZON-000007",
+      "identifier": "01a28770-aad6-75a3-9a70-3dd0fc73c869"
+    },
+    {
+      "legacyKey": "W",
+      "name": "Water and Recovery",
+      "referenceCode": "ECO-ZON-000008",
+      "identifier": "01a28770-aad6-75a3-9a70-3dd187ca1bcb"
+    }
+  ]
+}

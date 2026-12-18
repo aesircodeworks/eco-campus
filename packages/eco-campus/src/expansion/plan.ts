@@ -1,3 +1,10 @@
+import {
+  siteIdentity,
+  zoneIdentities,
+  requireZoneIdentity,
+  resolveZoneIdentity,
+  type ZoneIdentity,
+} from '../core/site-zones.js'
 import data from '../../assets/geometry/EC-MP-X01.json' with { type: 'json' }
 import { site } from '../core/site.js'
 import { freezeData } from '../core/register.js'
@@ -7,6 +14,58 @@ export const expansionPlan = freezeData(data)
 export type ZoneId = keyof typeof expansionPlan.zones
 export type FootprintId = keyof typeof expansionPlan.footprints
 export type LocationId = ZoneId | FootprintId
+
+export type SiteZone = ZoneIdentity &
+  Readonly<{
+    legacyName: string
+    rect: readonly number[]
+    area_m2: number
+  }>
+
+const byIdentifier: Record<string, SiteZone> = Object.create(null)
+for (const [key, drawing] of Object.entries(data.zones)) {
+  const zone = requireZoneIdentity(key)
+  if (zone.legacyKey !== key) throw Error('Unexpected Zone drawing key ' + key)
+  byIdentifier[zone.identifier] = Object.freeze({
+    ...zone,
+    legacyName: drawing.name,
+    rect: Object.freeze([...drawing.rect]),
+    area_m2: drawing.area_m2,
+  })
+}
+if (Object.keys(byIdentifier).length !== Object.keys(zoneIdentities).length)
+  throw Error('Missing Zone drawing')
+
+export const siteZones: Readonly<Record<string, SiteZone>> = Object.freeze(byIdentifier)
+const allZones = Object.values(siteZones)
+
+export function resolveZone(key: string): SiteZone | undefined {
+  const zone = resolveZoneIdentity(key)
+  return zone && siteZones[zone.identifier]
+}
+
+export function findZonesByName(name: string) {
+  return allZones.filter((z) => z.name === name || z.legacyName === name)
+}
+
+function contains([west, south, east, north]: readonly number[], x: number, y: number) {
+  return x >= west && x <= east && y >= south && y <= north
+}
+
+const footprintKeys = Object.keys(data.footprints) as FootprintId[]
+/** Horizontal drawing hit only. A Level additionally needs a matching elevation. */
+export function footprintAt(x: number, y: number) {
+  return footprintKeys.find((key) => contains(data.footprints[key].rect, x, y))
+}
+
+/** EC-LOCAL plan bounds. Forest outside the registered Zone rectangles has Site identity only. */
+export function siteAt(x: number, y: number) {
+  return contains(data.frame.extent_xy, x, y) ? siteIdentity : undefined
+}
+
+export function zoneAt(x: number, y: number) {
+  return allZones.find((zone) => contains(zone.rect, x, y))
+}
 
 export function dimensions(rect: readonly number[]) {
   const [west, south, east, north] = rect

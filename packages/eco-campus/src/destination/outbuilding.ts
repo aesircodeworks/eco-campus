@@ -1,6 +1,6 @@
 import type { KitTools } from './model.js'
 import type { XYZ } from '../core/site.js'
-import type { Place } from './places.js'
+import type { Facility } from './places.js'
 import { receiver } from '../systems/stormwater/index.js'
 type Tools = KitTools & {
   round: (x: number, y: number, z: number, d: number, h: number, color?: number) => void
@@ -15,7 +15,7 @@ const chalk = 0xfdfcf8,
   metal = 0x95a8a4,
   sage = 0xa0bca5
 export function outbuilding(
-  p: Place,
+  p: Facility,
   { box, round, pane, seat, plant, table }: Tools,
   roof: boolean,
   detail: boolean,
@@ -24,7 +24,7 @@ export function outbuilding(
   const [w, d] = p.size,
     a = w / 2,
     b = d / 2,
-    id = p.id,
+    id = p.legacyKey,
     home = id.startsWith('H'),
     farm = id === 'F1' || id === 'F2'
   const open = ['A2', 'B2', 'E1', 'W2'].includes(id)

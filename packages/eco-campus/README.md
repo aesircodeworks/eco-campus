@@ -134,8 +134,72 @@ Eco Campus uses `ECO-SIT-000001`. The eight Zones use `ECO-ZON-000001` through `
 
 The root, `/core`, `/spatial` and `/destination` exports include `spatialIdentities`, keyed by UUID. Each of the 388 records contains exactly the four fields in the frozen spatial identity schema. `resolveSpatialIdentity` accepts a UUID or full reference code. The address includes the subject and every parent, starting with the Site.
 
+```ts
+import { siteIdentity, requireZoneIdentity, resolveSpatialIdentity } from '@aesircodeworks/eco-campus'
+import { facilitiesInZone, resolveZone, zoneAt } from '@aesircodeworks/eco-campus/destination'
+
+const village = requireZoneIdentity('ECO-ZON-000004')
+const homes = facilitiesInZone(village.identifier)
+const home = resolveSpatialIdentity('ECO-FAC-000018')!
+console.log(home.spatialAddress) // Site UUID, Forest Village UUID, H04 UUID
+console.log(siteIdentity.identifier, homes.length) // Site UUID and 19 Facilities
+console.log(zoneAt(-120, -132)?.name, resolveZone('B')?.name) // Rain Field Station
+```
+
 - `resolveSiteIdentity` also accepts `ECO`. Use `zoneIdentities` or `resolveZoneIdentity` for Zone records. Exact legacy keys are scoped to the rank, so Zone `B`, Rain Laboratory `B1` and Tree Building `B01` remain distinct.
 - `/expansion` and `/destination` expose `siteZones`, `resolveZone`, `findZonesByName`, `siteAt` and `zoneAt`. They use the original MP-X01 rectangles in EC-LOCAL metres. Points outside a registered Zone can still be on the Site. The original drawings remain available through `expansionPlan.zones` and the deprecated `destinationZones`.
+
+## Facility identities
+
+The package and viewer share the 41 Facility identities approved on 18 December 2026. Persist the UUIDv7 `identifier` and display the `referenceCode` and `name`. Each code is permanent within its Site and rank. The name can change and several Facilities can share it. The approved allocation is fixed independently of file order. Only Marco can approve changes.
+
+```ts
+import { facilityIdentities, resolveFacilityIdentity } from '@aesircodeworks/eco-campus'
+import { facilities, requireFacility } from '@aesircodeworks/eco-campus/destination'
+
+const dome = requireFacility('ECO-FAC-000007')
+const id = dome.identifier
+console.log(facilityIdentities[id].name, facilities[id].capacity) // Immersive Dome, 14
+console.log(resolveFacilityIdentity('B07')?.identifier === id) // true
+```
+
+- `facilityIdentities` and `facilities` use UUID keys. The latter adds dimensions, position, entry, access and occupancy. `resolveFacilityIdentity` and `resolveFacility` accept the exact UUID, reference code or legacy Facility key and return `undefined` for unknown input. The corresponding `require` functions throw a RangeError. `findFacilitiesByName` searches approved and original names and returns every match.
+- Keep drawing, object and stop keys in their original registries. The deprecated `places` export supports existing keys. `B1` means Rain Laboratory and `B01` means Tree Building. The `A2` passenger stop and the `cargo` stop share the Aircraft Transfer Apron UUID and retain distinct coordinates.
+- `zoneIdentifier` is the Facility’s immediate parent UUID. `zoneKey` and `zone` retain the drawing key for compatibility. `spatialAddress` contains the Site UUID, Zone UUID and Facility UUID. Each Facility lists its immediate children in `levelIdentifiers`.
+
+## Level identities
+
+[The Level register](assets/identity/levels.json) assigns `ECO-LVL-000001` through `ECO-LVL-000046` in Facility reference order. Keep these codes and UUIDv7 values when geometry, names or programmes change. The Tree Building has five Levels, the Circular Forum has two and the other 39 Facilities each have a Ground Level. The four UUIDs in each Level address identify the Site, Zone, Facility and Level in order.
+
+```ts
+import { levelsForFacility, resolveLevelIdentity } from '@aesircodeworks/eco-campus'
+
+const [ground, recessed] = levelsForFacility('ECO-FAC-000006')
+console.log(ground.referenceCode, recessed.elevationM) // ECO-LVL-000010, -1.5
+console.log(resolveLevelIdentity('L03', 'B01')?.referenceCode) // ECO-LVL-000004
+```
+
+- Use `levelIdentities` by UUID or `resolveLevelIdentity` by UUID or full code. The optional Facility argument restricts the lookup. The original drawing keys `L00` through `L03` and `RF` refer only to the Tree Building. Programme names remain display labels.
+- `elevationM` is a design elevation in EC-LOCAL metres. Ground Levels can have different elevations. `levelAtElevation` matches a registered datum within a Facility. Intermediate stair and ramp positions have no separate Level.
+- `destinationLevels` now lists all 46 Levels. Use `levelsForFacility('B01')` for the original five. Use `identifier` for persistence. The compatibility field `id` preserves the five drawing keys.
+
+## Space and Subspace identities
+
+The package shares [202 Spaces](assets/identity/spaces.json) and [90 Subspaces](assets/identity/subspaces.json) with the viewer. Persist the UUIDv7. Reference codes run from `ECO-SPC-000001` to `ECO-SPC-000202` and from `ECO-SUB-000001` to `ECO-SUB-000090`. Each Space belongs to one Level. Each Subspace belongs to one Space. An undivided Space returns an empty list.
+
+```ts
+import {
+  levelsForFacility, spacesForLevel, subspacesForSpace,
+  resolveSpaceIdentity, resolveSubspaceIdentity,
+} from '@aesircodeworks/eco-campus'
+
+const beds = subspacesForSpace('ECO-SPC-000091') // Botanical Garden
+console.log(beds.length, resolveSubspaceIdentity(beds[0].identifier)?.spatialAddress.length) // 8, 6
+console.log(resolveSpaceIdentity('atrium')?.spans.length) // 5
+```
+
+- `spaceIdentities` and `subspaceIdentities` are keyed by UUID. The rank-specific resolvers accept a UUID, a full code or an exact drawing key. An optional second argument checks the direct parent. Use `requireSpaceIdentity` and `requireSubspaceIdentity` for throwing lookups.
+- `spans` lists Level UUIDs beginning at the base Level. The atrium, stairwell and service shafts span five Levels. The lift shaft ends at L03. `spacesForLevel` lists direct children once. A physical Level underfoot can differ from the base Level in a Space address. A void has no floor.
 
 ## Destination candidate in this workspace
 
@@ -168,7 +232,7 @@ off()
 campus.dispose()
 ```
 
-- `places` contains the occupancy brief. `stops` holds named locations. `surfaces` exposes polygon strips in EC-LOCAL metres. `route` is a static connectivity query. `session.travel` checks live exterior gates and rain closures. A missing or forbidden connection returns `null`. The shared registers are read-only. To transform coordinates, copy a stop with `[...stop.at]` or edit the independent points returned by `route()`. A route with no segments has length zero and `width: null`. Allow 0.12 m on either side of the stated probe. Strips represent nominal clear corridors. Furniture sweeps and agent avoidance remain separate checks.
+- `facilities` contains the occupancy briefs. `stops` holds named locations. `surfaces` exposes polygon strips in EC-LOCAL metres. `route` is a static connectivity query. `session.travel` checks live exterior gates and rain closures. A missing or forbidden connection returns `null`. The shared registers are read-only. To transform coordinates, copy a stop with `[...stop.at]` or edit the independent points returned by `route()`. A route with no segments has length zero and `width: null`. Allow 0.12 m on either side of the stated probe. Strips represent nominal clear corridors. Furniture sweeps and agent avoidance remain separate checks.
 - `session.interior` returns `B01` transition IDs between an open entrance and a level, or between levels. Each floor uses all eligible stair and lift landings. Entrances use the exterior approach, independent of link order. Pass `true` for step-free links. `L03` is the highest lift stop. Use `core.navigation.build()` for detailed polygons and `core.physics` for collision checks. The host operates lifts, validates access, runs time and handles movement.
 - `session.control(device, on, role)` requires the `service` role (valid roles: `visitor`, `hosted`, `resident`, `service`; valid devices: `D01.vents`, `F1.irrigation`, `F2.irrigation`, `E2.backup`, `W1.treatment`). Equipment flags describe intent. Rain closes the crown vents and blocks both travel and reservations for `B05` and `B06`, including their entrances, the `B05` interior and the forum bowl. `P02` remains open for through travel. The session applies all closures before sending a `control` event for a newly closed vent, one `release` per cancelled booking, then `weather`. Dry weather restores route access. It does not reopen the vents or reinstate bookings. The host handles relocation. Wet snapshots with bookings in closed spaces (or with `D01.vents` open) are rejected before any state changes. `session.reserve` takes one place per actor or party. Release before moving or departing. Roles and actor strings are host assertions. The event stream carries changed IDs. Listeners can query routes and snapshots. Apply further session changes after the callback returns. Listen to `core.events` separately for door and lift transitions.
 - `session.snapshot()` wraps the existing `B01` snapshot with schema `EC-P11/1`. Keep the same campus options on restore. Weather and control flags, admissions and transfers round-trip as data. Host time, vehicles, people, save files and camera state stay external. Dispose a standalone `destinationSession(core)` separately from its caller-owned core.

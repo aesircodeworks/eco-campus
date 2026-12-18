@@ -1,3 +1,5 @@
+import { tagSite } from '../three/facility.js'
+import { resolveFacilityIdentity } from '../core/facilities.js'
 import * as T from 'three'
 import { seeded } from '../core/site.js'
 import { group } from '../three/primitives.js'
@@ -104,6 +106,7 @@ function forest(batch: ReturnType<ReturnType<typeof kit>>) {
 export function createExpansion() {
   const root = new T.Group()
   root.name = 'MP-X01'
+  tagSite(root)
   root.rotation.x = -Math.PI / 2
   const batch = kit()
   ground(root)
@@ -129,6 +132,10 @@ export function createExpansion() {
     trees,
     treeCount,
     footprints,
+    resolveFootprint(key: string) {
+      const facility = resolveFacilityIdentity(key)
+      return facility && footprints.get(facility.legacyKey as FootprintId)
+    },
     dispose: retainResources(root),
   }
 }

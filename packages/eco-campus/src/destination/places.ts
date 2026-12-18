@@ -1,3 +1,13 @@
+import { spacesForLevel, subspacesForSpace } from '../core/spaces.js'
+import { levelsForFacility, levelAtElevation, levelIdentities } from '../core/levels.js'
+import { liftStops } from '../spatial/collision/layout.js'
+import { requireZoneIdentity } from '../core/site-zones.js'
+import {
+  facilityIdentities,
+  requireFacilityIdentity,
+  resolveFacilityIdentity,
+  type FacilityIdentity,
+} from '../core/facilities.js'
 import { site, plates, polar, type XYZ } from '../core/site.js'
 import { freezeData, type Frozen } from '../core/register.js'
 import { dimensions, expansionPlan as plan, type ZoneId } from '../expansion/plan.js'
@@ -16,9 +26,10 @@ export function allowed(role: Role, access: Access) {
           : role === 'resident'))
   )
 }
-export type Place = Frozen<{
+type Registration = {
   id: string
   name: string
+  /** Legacy drawing key. Use zoneIdentifier for parent relationships. */
   zone: ZoneId
   center: XYZ
   entry: XYZ
@@ -27,8 +38,14 @@ export type Place = Frozen<{
   capacity: number
   phase: string
   brief: string
-}>
-const register: Place[] = []
+}
+export type Facility = FacilityIdentity &
+  Frozen<
+    Omit<Registration, 'id' | 'name'> & { legacyName: string; levelIdentifiers: readonly string[] }
+  >
+/** @deprecated Use facilities by UUID or resolveFacility. The original id is a drawing key. */
+export type Place = Facility & { readonly id: string }
+const register: Registration[] = []
 const briefs: Record<string, [string, Access, number, string]> = {
   B01: [
     'P03.18',
@@ -58,7 +75,7 @@ const briefs: Record<string, [string, Access, number, string]> = {
     'P07',
     'Public',
     12,
-    'Shared drafting tables under two adjustable shades. Retract in storms, close exposed seats and move meetings to B04. Edge slots need a receiver.',
+    'Shared drafting tables under two adjustable shades. Retract in storms, close exposed seats and move meetings to the Connect Lounge. Edge slots need a receiver.',
   ],
   B06: [
     'P08',
@@ -82,7 +99,7 @@ const briefs: Record<string, [string, Access, number, string]> = {
     'P10.3',
     'Hosted',
     12,
-    'Transfer datum only. Verify the aircraft geometry, door sill and clearance in the external project.',
+    'Open-air apron with separate passenger and cargo transfer positions. Verify the aircraft geometry, door sill and clearance in the external project.',
   ],
   B1: [
     'P10.5',
@@ -210,19 +227,82 @@ for (const [id, q] of Object.entries(plan.footprints)) {
     brief,
   })
 }
-export const places: Readonly<Record<string, Place>> = freezeData(
-  Object.fromEntries(register.map((p) => [p.id, p])),
-)
+// Join the frozen identities to their original drawings without rewriting either geometry source.
+const byIdentifier: Record<string, Facility> = Object.create(null)
+const byLegacyKey: Record<string, Place> = Object.create(null)
+for (const { id, name: legacyName, ...geometry } of register) {
+  const identity = requireFacilityIdentity(id)
+  if (
+    identity.legacyKey !== id ||
+    identity.zoneKey !== geometry.zone ||
+    byIdentifier[identity.identifier]
+  )
+    throw Error('Invalid Facility registration ' + id)
+  const levelIdentifiers = Object.freeze(
+    levelsForFacility(identity.identifier).map((l) => l.identifier),
+  )
+  if (
+    !levelAtElevation(identity.identifier, geometry.entry[2]) ||
+    !levelAtElevation(identity.identifier, geometry.center[2])
+  )
+    throw Error('Unregistered Facility elevation ' + id)
+  const facility = freezeData({ ...identity, ...geometry, legacyName, levelIdentifiers })
+  byIdentifier[identity.identifier] = facility
+  byLegacyKey[id] = Object.freeze({ ...facility, id })
+}
+if (register.length !== Object.keys(facilityIdentities).length)
+  throw Error('Incomplete Facility register')
+
+export const facilities: Readonly<Record<string, Facility>> = Object.freeze(byIdentifier)
+/** @deprecated Original P12 keys only. Use facilities or resolveFacility for new code. */
+export const places: Readonly<Record<string, Place>> = Object.freeze(byLegacyKey)
+
+export function resolveFacility(key: string): Facility | undefined {
+  const identity = resolveFacilityIdentity(key)
+  return identity && facilities[identity.identifier]
+}
+
+export function requireFacility(key: string): Facility {
+  return facilities[requireFacilityIdentity(key).identifier]
+}
+
+/** Old and current names are searchable, never unique. In particular all 17 homes share a name. */
+export function findFacilitiesByName(name: string): Facility[] {
+  return Object.values(facilities).filter((p) => p.name === name || p.legacyName === name)
+}
+
+export function facilitiesInZone(key: string): Facility[] {
+  const zone = requireZoneIdentity(key)
+  return Object.values(facilities).filter((f) => f.zoneIdentifier === zone.identifier)
+}
+
 export const destinationFrame = plan.frame
+/** @deprecated Original MP-X01 drawings. Use siteZones by UUID or resolveZone. */
 export const destinationZones = plan.zones
-export const destinationLevels = freezeData(
-  plates.map((p) => ({
-    id: p.id,
-    z: p.z,
-    center: [...p.center],
-    lift: p.z <= 15,
-  })),
+/** All 46 Levels. Use identifier for identity. The original five drawing IDs remain readable. */
+export const destinationLevels = Object.freeze(
+  Object.values(levelIdentities).map((level) => {
+    const plate = plates.find((p) => p.id === level.legacyKey)
+    const [x, y] = facilities[level.facilityIdentifier].center
+    return Object.freeze({
+      ...level,
+      spaceIdentifiers: Object.freeze(spacesForLevel(level.identifier).map((s) => s.identifier)),
+      id: level.legacyKey ?? level.identifier,
+      z: level.elevationM,
+      center: Object.freeze(plate ? [...plate.center] : [x, y]),
+      lift: liftStops.some((stop) => stop.id === level.legacyKey),
+    })
+  }),
 )
+/** Aligned columns for the viewer and verification Facility exports. */
+export function descendantColumns(levels: readonly string[]) {
+  const spaces = levels.flatMap((level) => spacesForLevel(level))
+  const parts = spaces.flatMap((space) => subspacesForSpace(space.identifier))
+  return [spaces, parts].flatMap((records) => [
+    JSON.stringify(records.map((r) => r.identifier)),
+    JSON.stringify(records.map((r) => r.referenceCode)),
+  ])
+}
 export const displayPoint = ([x, y, z]: Readonly<XYZ>): XYZ => [x, z, -y]
 export const localPoint = ([x, y, z]: Readonly<XYZ>): XYZ => [x, -z, y]
 export const forumRamp = freezeData<XYZ[]>([

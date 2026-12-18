@@ -2,28 +2,113 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import allocation from '../assets/identity/facilities.json' with { type: 'json' }
-import { facilityIdentities, resolveFacilityIdentity } from '../src/core/facilities.js'
+import { createCampus, facilityIdentities, resolveFacilityIdentity } from '../src/index.js'
+import { createExpansion } from '../src/expansion/index.js'
+import {
+  facilities,
+  places,
+  requireFacility,
+  resolveFacility,
+  findFacilitiesByName,
+  placeModel,
+} from '../src/destination/index.js'
 
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
-test('Frozen allocation matches the approved 41 rows and their drawing keys', () => {
+const all = Object.values(facilities)
+
+test('Frozen allocation matches the approved 41 rows', () => {
   // SHA-256 of the approved facilities array and of the earlier [key, sourceName] pairs.
   // Sort before hashing so neither a display order nor a drawing order can reassign an identity.
   const sorted = [...allocation].sort((a, b) => a.referenceCode.localeCompare(b.referenceCode))
   assert.equal(digest(sorted), '1c579fb59d631b33c930f304b930deedc790d5ae1704a1abd265afb4d61bd472')
   assert.equal(sorted.length, 41)
+  assert.equal(all.length, 41)
   assert.equal(Object.keys(facilityIdentities).length, 41)
+  assert.equal(new Set(all.map((f) => f.zone)).size, 8)
+  assert.ok(Object.isFrozen(facilities) && Object.isFrozen(facilityIdentities))
   for (const { identifier, referenceCode, name, legacyKey, zoneKey } of sorted) {
     assert.match(
       identifier,
       /^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
     )
     assert.match(referenceCode, /^ECO-FAC-\d{6}$/)
-    const f = facilityIdentities[identifier]
+    const f = facilities[identifier]
+    assert.ok(Object.isFrozen(f) && Object.isFrozen(facilityIdentities[identifier]))
     assert.equal(f.name, name)
+    assert.equal(f.zone, zoneKey)
     assert.equal(f.legacyKey, legacyKey)
-    assert.equal(f.zoneKey, zoneKey)
+    assert.equal(places[legacyKey].identifier, identifier)
+    assert.ok(findFacilitiesByName(f.legacyName).includes(f))
     for (const key of [identifier, referenceCode, legacyKey]) {
       assert.equal(resolveFacilityIdentity(key), facilityIdentities[identifier])
+      assert.equal(resolveFacility(key), f)
     }
   }
+})
+
+test('Keys are scoped and exact, and names can belong to many Facilities', () => {
+  assert.equal(requireFacility('B1').name, 'Rain Laboratory')
+  assert.equal(requireFacility('B01').name, 'Tree Building')
+  assert.notEqual(requireFacility('B2'), requireFacility('B02'))
+  assert.equal(requireFacility('W1').name, 'Water Treatment Plant')
+  assert.equal(findFacilitiesByName('Paired home').length, 17)
+  assert.deepEqual(findFacilitiesByName('Focus Zone'), [requireFacility('B02')])
+  for (const key of [
+    'W01',
+    'B001',
+    'b01',
+    ' B01',
+    'E01',
+    'cargo',
+    'Tree Building',
+    '__proto__',
+    'constructor',
+    'ECO-FAC-1',
+    'ECO-FAC-000042',
+  ]) {
+    assert.equal(resolveFacility(key), undefined)
+    assert.throws(() => requireFacility(key), RangeError)
+  }
+  const apron = requireFacility('A2')
+  assert.equal(apron.name, 'Aircraft Transfer Apron')
+})
+
+test('All Facility models and spatial lookups link to the same identifier', (t) => {
+  const core = createCampus()
+  const expansion = createExpansion()
+  t.after(() => {
+    core.dispose()
+    expansion.dispose()
+  })
+  for (const f of all) {
+    if (f.zone === 'C') {
+      const entity = core.spatial.resolveEntity(f.identifier)
+      assert.equal(entity, core.entities.get(f.legacyKey))
+      assert.equal(entity?.facilityIdentifier, f.identifier)
+      assert.equal(entity?.name, f.name)
+      assert.equal(entity?.referenceCode, f.referenceCode)
+    } else {
+      const lot = expansion.resolveFootprint(f.referenceCode)
+      assert.equal(lot, expansion.resolveFootprint(f.identifier))
+      assert.equal(lot?.userData.facilityIdentifier, f.identifier)
+    }
+    if (f.legacyKey === 'B01') {
+      assert.throws(() => placeModel(f.identifier), RangeError)
+      assert.ok(core.levels.every((level) => level.userData.facilityIdentifier === f.identifier))
+      continue
+    }
+    const m = placeModel(f.identifier)
+    try {
+      assert.equal(m.root.userData.facilityIdentifier, f.identifier)
+      assert.equal(m.root.userData.referenceCode, f.referenceCode)
+      assert.deepEqual(m.root.position.toArray(), f.center)
+    } finally {
+      m.dispose()
+    }
+  }
+  assert.equal(core.entities.get('W01')?.facilityIdentifier, undefined)
+  assert.equal(
+    core.spatial.resolveEntity('E01')?.facilityIdentifier,
+    requireFacility('B01').identifier,
+  )
 })

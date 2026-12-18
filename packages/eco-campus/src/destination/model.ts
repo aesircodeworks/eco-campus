@@ -1,3 +1,4 @@
+import { tagFacility } from '../three/facility.js'
 import * as T from 'three'
 import { kit } from '../expansion/architecture.js'
 import { polar, TAU, type XYZ } from '../core/site.js'
@@ -6,7 +7,7 @@ import { sceneCost } from '../three/rendering.js'
 import { modules, design } from '../systems/energy/energy.js'
 import { sector } from '../systems/irrigation/water.js'
 
-import { places, forumRamp } from './places.js'
+import { resolveFacility, forumRamp } from './places.js'
 import { outbuilding } from './outbuilding.js'
 
 const white = 0xfffefa,
@@ -17,16 +18,18 @@ const white = 0xfffefa,
   dark = 0x66817a
 export type ModelOptions = { roof?: boolean; wet?: boolean; detail?: boolean; vent?: boolean }
 export function placeModel(
-  id: string,
+  key: string,
   { roof = true, wet = false, detail = true, vent = !wet }: ModelOptions = {},
 ) {
-  if (!Object.hasOwn(places, id) || id === 'B01')
+  const p = resolveFacility(key)
+  if (!p || p.legacyKey === 'B01')
     throw RangeError('Use the campus root for B01 or choose a registered place')
-  const p = places[id],
-    r = p.size[0] / 2,
+  const id = p.legacyKey
+  const r = p.size[0] / 2,
     h = p.size[2],
     root = new T.Group()
   root.name = id
+  tagFacility(root, p.identifier)
   root.position.set(...p.center)
   const { add, box, finish } = kit()(root)
   function round(x: number, y: number, z: number, d: number, h: number, color = white) {

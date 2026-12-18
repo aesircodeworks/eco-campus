@@ -1,3 +1,4 @@
+import { requireFacilityIdentity } from '@aesircodeworks/eco-campus'
 import './styles/ui.css'
 import './styles/home.css'
 import './styles/climate.css'
@@ -53,6 +54,10 @@ async function loadScene({ params }: LoaderFunctionArgs) {
     const { Site, explorer } = await import('./expansion/explorer')
     return { kind: 'site', Surface: Site, start: explorer } as const
   }
+  if (view === 'dome') {
+    const { DomeStudy, domeViewer } = await import('./dome/viewer')
+    return { kind: 'dome', Surface: DomeStudy, start: domeViewer } as const
+  }
   if (view === 'safety') {
     const { SafetyStudy, safetyViewer } = await import('./safety/viewer')
     return { kind: 'safety', Surface: SafetyStudy, start: safetyViewer } as const
@@ -85,6 +90,13 @@ function sceneInfo(page: string) {
         title: nameOf(page),
         description:
           'Expanded site. Drag to orbit, right drag to pan, scroll to zoom. Select a place or use the site index.',
+      }
+    case 'dome':
+      return {
+        classes: ['sp-body', 'dome-body'],
+        title: requireFacilityIdentity('B07').referenceCode + ' · ' + nameOf(page),
+        description:
+          'Drag or use the arrow keys to look around. Plus and minus zoom. Home fits the view.',
       }
     case 'safety':
       return {

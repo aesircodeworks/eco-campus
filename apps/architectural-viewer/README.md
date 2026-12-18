@@ -6,11 +6,11 @@ From the repository root, run `npm ci` and `npm run dev`. Use a second terminal 
 
 ## Routes
 
-The menu has 19 destinations. Each path works from the address bar and in shared links.
+The menu has 20 destinations. Each path works from the address bar and in shared links.
 
 | Group | Paths |
 | --- | --- |
-| Places | `/` (Home), `/campus`, `/interior`, `/expansion`, `/terrain` |
+| Places | `/` (Home), `/campus`, `/interior`, `/dome`, `/expansion`, `/terrain` |
 | Building and site studies | `/climate`, `/energy`, `/water`, `/lighting`, `/landscape`, `/envelope`, `/tree`, `/structure`, `/services` |
 | Engineering studies | `/safety`, `/stormwater`, `/electrical` |
 | Reviews | `/coordination`, `/campus-review` |
@@ -37,6 +37,16 @@ Expand a Level in **Campus review → Facilities** to inspect its Spaces and nes
 
 The Tree Building room selector uses the 70 original drawing targets. Selection passes a Space UUID to the viewer, and the inspector shows its reference code. The inventory also includes circulation, planted beds and shafts that have no selectable room marker.
 
+## P12 · Immersive Dome
+
+Open `/dome` or select **Facilities → ECO-FAC-000007 · Immersive Dome → Explore the immersive dome** in Campus review. The plan puts E07 at the bottom. The shared package retains the P01 site coordinates.
+
+- The garden shows eight planted beds around the auditorium. Switch between 12 seats and an open floor. Both layouts keep the 4.5 m presentation floor and the approach from E07 clear.
+- **3D** offers a cutaway and full shell. **Plan** hides the canopy.
+- In **Campus review → Routes**, choose **Hosted dome visit** for the journey from the Arrival Pavilion to the center of the Immersive Dome.
+
+The concept allows for 12 guests and two hosts. Seating changeover hardware, sightlines, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
+
 ## P03.15–P11 study views
 
 Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other Facilities, change the roof and weather, or follow a journey. The arrow controls move through Facilities or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.
@@ -49,7 +59,7 @@ Open `/` for a live overview. Drag to orbit the model, toggle the dome or select
 
 ## Viewer architecture
 
-All 19 destinations use the React root in `src/main.tsx`. React Router selects a scene by path and loads the corresponding module on demand. Browser Back and Forward restore the corresponding view and floor. Camera gestures and timeline changes stay local.
+All 20 destinations use the React root in `src/main.tsx`. React Router selects a scene by path and loads the corresponding module on demand. Browser Back and Forward restore the corresponding view and floor. Camera gestures and timeline changes stay local.
 
 - React owns the header, sheets, controls, study panels, and SVG overlays. `src/components/ui` contains the shared shadcn/ui primitives. Tailwind scans all TSX files. The stylesheets in `src/styles` and the study folders handle the canvas, projected labels and study-specific layouts.
 - `src/components/Controls.tsx` connects React to the active scene. Each scene gets a fresh store. A control subscribes only to its own state, so updating a timeline leaves the rest of the sidebar alone. `src/components/Study.tsx` shares the study header, board, camera tools and marker actions.

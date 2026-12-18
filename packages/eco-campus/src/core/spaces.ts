@@ -1,4 +1,5 @@
 import spaces from '../../assets/identity/spaces.json' with { type: 'json' }
+import subdivisions from '../../assets/identity/subspaces.json' with { type: 'json' }
 import { levelIdentities, requireLevelIdentity, resolveLevelIdentity } from './levels.js'
 import { identityFields, type SpatialIdentity } from './site-zones.js'
 
@@ -12,6 +13,7 @@ type Location = SpatialIdentity &
     stopKey: string | null
   }>
 export type SpaceIdentity = Location & Readonly<{ spans: readonly string[] }>
+export type SubspaceIdentity = Location & Readonly<{ spaceIdentifier: string }>
 
 // Drawing aliases belong only to their rank. Neither names nor graph stops are identity keys.
 function index<T extends Location>() {
@@ -43,6 +45,7 @@ function index<T extends Location>() {
 }
 
 const rooms = index<SpaceIdentity>()
+const parts = index<SubspaceIdentity>()
 for (const row of spaces) {
   const { levelIdentifier, spans, legacyKey, stopKey } = row
   const level = levelIdentities[levelIdentifier]
@@ -76,6 +79,26 @@ export const spaceIdentities = rooms.finish()
 for (const level of Object.values(levelIdentities)) {
   if (!rooms.children(level.identifier).length) throw Error('No Space for ' + level.referenceCode)
 }
+for (const row of subdivisions) {
+  const { spaceIdentifier, legacyKey, stopKey } = row
+  const parent = spaceIdentities[spaceIdentifier]
+  if (!parent) throw Error('Unknown Space for ' + row.referenceCode)
+  const { siteIdentifier, zoneIdentifier, facilityIdentifier, levelIdentifier } = parent
+  parts.insert(
+    Object.freeze({
+      ...identityFields(row, parent),
+      siteIdentifier,
+      zoneIdentifier,
+      facilityIdentifier,
+      levelIdentifier,
+      spaceIdentifier,
+      legacyKey,
+      stopKey,
+    }),
+    spaceIdentifier,
+  )
+}
+export const subspaceIdentities = parts.finish()
 
 export function resolveSpaceIdentity(key: string, level?: string) {
   const record = rooms.resolve(key)
@@ -88,8 +111,22 @@ export function requireSpaceIdentity(key: string, level?: string) {
   if (!record) throw RangeError('Unknown Space ' + key)
   return record
 }
+export function resolveSubspaceIdentity(key: string, space?: string) {
+  const record = parts.resolve(key)
+  if (space !== undefined && resolveSpaceIdentity(space)?.identifier !== record?.spaceIdentifier)
+    return undefined
+  return record
+}
+export function requireSubspaceIdentity(key: string, space?: string) {
+  const record = resolveSubspaceIdentity(key, space)
+  if (!record) throw RangeError('Unknown Subspace ' + key)
+  return record
+}
 
 /** Only direct children. A spanning Space appears under its base Level once. */
 export function spacesForLevel(key: string) {
   return rooms.children(requireLevelIdentity(key).identifier)
+}
+export function subspacesForSpace(key: string) {
+  return parts.children(requireSpaceIdentity(key).identifier)
 }

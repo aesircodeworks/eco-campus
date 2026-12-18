@@ -31,6 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from './ui/button'
+import { Logo } from './Logo'
 import { SheetClose } from './ui/sheet'
 import { ViewerGuide } from './ViewerGuide'
 import { Picker } from './Picker'
@@ -113,19 +114,7 @@ function Brand({ view }: { view: string }) {
       aria-label="Eco Campus home"
       aria-current={view === 'home' ? 'page' : undefined}
     >
-      <svg
-        className="mark"
-        viewBox="0 0 42 42"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M2 32a19 19 0 0 1 38 0H2Z M6 36h30 M21 13a26 26 0 0 0-10 19m10-19a26 26 0 0 1 10 19" />
-        <path d="M21 32v-7m0 4c-5-1-6-5-6-7 4 0 6 3 6 7Zm0-3c0-5 3-7 6-7 0 3-1 6-6 7Z" />
-      </svg>
+      <Logo />
       <div>
         <h1>Eco Campus</h1>
         {view !== 'home' && (

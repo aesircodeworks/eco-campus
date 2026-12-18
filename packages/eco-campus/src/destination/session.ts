@@ -1,3 +1,5 @@
+import { resolveSpaceIdentity } from '../core/spaces.js'
+import { resolveLevelIdentity } from '../core/levels.js'
 import type { Campus, CampusState } from '../index.js'
 import { route, type RouteOptions } from './network.js'
 import { requireFacilityIdentity, resolveFacilityIdentity } from '../core/facilities.js'
@@ -331,8 +333,13 @@ export function destinationSession(core: Campus) {
         edges.get(a)!.push({ next: b, id: l.id })
       }
     }
-    const start = targets.get(from),
-      end = targets.get(to)
+    for (const d of mesh.destinations) {
+      if (d.access) target(d.spaceIdentifier, graph[d.access.polygon].region)
+    }
+    const endpoint = (key: string) =>
+      resolveSpaceIdentity(key)?.identifier ?? resolveLevelIdentity(key, 'B01')?.legacyKey ?? key
+    const start = targets.get(endpoint(from)),
+      end = targets.get(endpoint(to))
     if (start === undefined || end === undefined) return null
     const seen = new Map<Node, string[]>()
     for (const region of start) seen.set(region, [])

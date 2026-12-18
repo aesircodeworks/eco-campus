@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import allocation from '../assets/identity/levels.json' with { type: 'json' }
 import {
+  createCampus,
+  levelEntries,
   levelIdentities,
   levelsForFacility,
   requireLevelIdentity,
@@ -13,6 +15,8 @@ import {
 import {
   destinationLevels,
   facilities,
+  destinationSession,
+  requireFacility,
   resolveStop,
   route,
   stops,
@@ -120,6 +124,68 @@ test('Level endpoints preserve the original stops, including the two elevations 
   assert.equal(resolveStop(requireLevelIdentity('RF').identifier), undefined)
   assert.equal(resolveStop('cargo')?.levelIdentifier, resolveStop('A2')?.levelIdentifier)
   assert.notEqual(resolveStop('cargo'), resolveStop('A2'))
+})
+
+test('Spatial, rendering, collision and interior navigation APIs share the issued keys', (t) => {
+  const core = createCampus({ people: false }, { safetyStudy: true })
+  const session = destinationSession(core)
+  t.after(() => {
+    session.dispose()
+    core.dispose()
+  })
+  for (const f of Object.values(facilities)) {
+    const [x, y, z] = f.entry
+    const at = core.spatial.locate({ x, y, z })
+    assert.equal(at.facilityIdentifier, f.identifier, f.name)
+    assert.equal(at.levelIdentifier, f.levelIdentifiers[0], f.name)
+    if (f.zoneKey !== 'C') {
+      const [x, y, z] = f.center
+      assert.equal(core.spatial.locate({ x, y, z }).levelIdentifier, f.levelIdentifiers[0])
+      assert.equal(core.spatial.locate({ x, y, z: z + 1 }).levelIdentifier, undefined)
+    }
+  }
+  assert.equal(core.spatial.locate({ x: 0, y: 0, z: 0 }).levelIdentifier, undefined)
+  const floors = levelsForFacility('B01')
+  floors.forEach((l, i) => {
+    assert.equal(core.levels[i].userData.levelIdentifier, l.identifier)
+    assert.equal(core.levels[i].userData.referenceCode, l.referenceCode)
+    assert.deepEqual(core.levels[i].userData.spatialAddress, l.spatialAddress)
+    assert.equal(core.spatial.resolveEntity(l.identifier), core.entities.get(l.legacyKey!))
+    assert.equal(core.spatial.resolveEntity(l.referenceCode)?.levelIdentifier, l.identifier)
+    assert.equal(levelEntries[i].level, l)
+    assert.equal(
+      core.spatial.locate({ x: 9.41, y: 0, z: l.elevationM }).levelIdentifier,
+      l.identifier,
+    )
+  })
+  assert.equal(core.spatial.locate({ x: 9.41, y: 0, z: 7.5 }).levelIdentifier, undefined)
+  assert.equal(
+    core.spatial.locate({ x: 0, y: -44, z: -1.5 }).levelIdentifier,
+    levelsForFacility('B06')[1].identifier,
+  )
+  const stat = core.physics.staticShapes()
+  for (const record of [
+    ...core.physics.portals,
+    ...core.physics.landings,
+    ...stat.slabs,
+    ...stat.treads,
+    ...core.navigation.build().destinations,
+  ]) {
+    assert.equal(record.levelIdentifier, requireLevelIdentity(record.floor).identifier)
+  }
+  core.interact('E01', 'open')
+  core.update(2)
+  assert.deepEqual(session.interior('E01', floors[3].identifier, true), ['E01', 'lift:L00:L03'])
+  assert.equal(session.interior('E01', floors[4].referenceCode, true), null)
+  assert.ok(session.interior('E01', floors[4].identifier)?.some((id) => id.startsWith('stairs:')))
+  assert.equal(session.interior('E01', levelsForFacility('B06')[0].identifier), null)
+  session.weather(true)
+  for (const level of levelsForFacility('B06'))
+    assert.equal(session.travel('A1', level.referenceCode), null)
+  assert.deepEqual(
+    core.root.getObjectByName('B06')?.userData.levelIdentifiers,
+    requireFacility('B06').levelIdentifiers,
+  )
 })
 
 test('The lift accepts Tree Building Level UUIDs and codes and still stops at L03', () => {

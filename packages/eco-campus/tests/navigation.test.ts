@@ -16,6 +16,43 @@ function connected(mesh: NavigationMesh, root: number, links: Transition[]) {
     }
   return seen
 }
+function checkDestinations(
+  c: ReturnType<typeof createCampus>,
+  mesh: NavigationMesh,
+  requireAccess = true,
+) {
+  assert.equal(mesh.destinations.length, 70)
+  assert.equal(new Set(mesh.destinations.map((d) => d.spaceIdentifier)).size, 70)
+  for (const d of mesh.destinations) {
+    const zone = c.layout.zones.find((z) => z.id === d.id)!
+    assert.deepEqual(d.target, { x: zone.eye[0], y: zone.eye[1], z: zone.z })
+    if (requireAccess) assert.ok(d.access, d.referenceCode)
+    for (const point of d.access ? [d.target, d.access.position] : [d.target]) {
+      const hit = c.spatial.locate(point)
+      assert.equal(hit.spaceIdentifier, d.spaceIdentifier, d.referenceCode)
+      assert.equal(hit.levelIdentifier, d.levelIdentifier, d.referenceCode)
+      assert.equal(hit.subspaceIdentifier, undefined, d.referenceCode)
+      assert.equal(hit.zone, d.id, d.referenceCode)
+      assert.ok(c.physics.clear(point, mesh.body, true), d.referenceCode)
+    }
+    if (d.access) assert.equal(mesh.at(d.access.position)?.id, d.access.polygon)
+  }
+}
+test('The 70 walking targets and mesh approaches resolve to their own Spaces in the safety layout', () => {
+  const c = createCampus({ people: false }, { safetyStudy: true })
+  try {
+    const mesh = c.navigation.build()
+    checkDestinations(c, mesh)
+    for (const gate of ['south-entrance', 'north-entrance']) {
+      const start = mesh.at(c.spawns.get(gate)!.position)!
+      const all = connected(mesh, start.region, mesh.available({ allowClosedDoors: true }))
+      for (const d of mesh.destinations)
+        assert.ok(all.has(mesh.polygons[d.access!.polygon].region), d.referenceCode)
+    }
+  } finally {
+    c.dispose()
+  }
+})
 test('P03.11 doors, stairs, stops and all 70 destination anchors are linked', () => {
   const c = createCampus()
   try {
@@ -60,7 +97,7 @@ test('P03.11 doors, stairs, stops and all 70 destination anchors are linked', ()
     c.update(2)
     assert.ok(!m.available().some((l) => l.id === 'E01'))
     const all = connected(m, entrance.region, m.available({ allowClosedDoors: true }))
-    assert.equal(m.destinations.length, 70)
+    checkDestinations(c, m)
     for (const d of m.destinations)
       assert.ok(d.access && all.has(m.polygons[d.access.polygon].region), d.id)
     for (const p of m.polygons)
@@ -96,6 +133,7 @@ test('Wide agents use a finer default raster around the lift and terrace approac
       const body = { radius, height: 1.8 }
       const includeSite = radius === 0.39
       const mesh = c.navigation.build({ body, includeSite })
+      checkDestinations(c, mesh)
       assert.equal(mesh.cellSize, 0.1)
       assert.equal(mesh.outerCellSize, includeSite ? 0.5 : 0.1)
       const start = mesh.at(c.spawns.get('south-entrance')!.position)!
@@ -118,6 +156,7 @@ test('Site extension includes the forum and marks steps separately', () => {
   const c = createCampus()
   try {
     const m = c.navigation.build({ includeSite: true, cellSize: 0.5 })
+    checkDestinations(c, m, false)
     const clipped = { x: -8.99, y: -10.2, z: 0 }
     assert.equal(c.physics.clear(clipped, m.body, true), false)
     assert.equal(m.at(clipped), undefined)

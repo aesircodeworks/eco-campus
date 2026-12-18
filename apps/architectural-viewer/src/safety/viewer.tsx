@@ -296,7 +296,7 @@ export function safetyViewer(ui: Controls, canvas: HTMLCanvasElement, viewer: HT
           {heading('Access review')}
           <h3>{issues.length ? 'Clearance flags' : 'Six changes verified'}</h3>
           {sub(
-            'Select a location to inspect its turn or approach. All 70 original viewpoints remain in place.',
+            'Select a location to inspect its turn or approach. All 70 approaches are inside their Spaces.',
           )}
           <div className="sp-list">
             {findings.map((a, i) => (

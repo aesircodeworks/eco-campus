@@ -7,6 +7,7 @@ import {
   createCampus,
   levelIdentities,
   levelsForFacility,
+  requireLevelIdentity,
   spaceIdentities,
   subspaceIdentities,
   spacesForLevel,
@@ -132,6 +133,39 @@ test('The atrium, stairwell and shafts have one base address regardless of eleva
   )
   assert.equal(c.spatial.locate({ x: -12, y: 0, z: 10 }).spaceIdentifier, shaft.identifier)
   assert.notEqual(c.spatial.locate({ x: -12, y: 0, z: 20 }).spaceIdentifier, shaft.identifier)
+})
+
+test('All 70 original drawing keys bind the same model, destination, portal and Space', (t) => {
+  const c = createCampus({ people: false }, { safetyStudy: true })
+  const session = destinationSession(c)
+  t.after(() => {
+    session.dispose()
+    c.dispose()
+  })
+  const mesh = c.navigation.build()
+  assert.equal(c.layout.zones.length, 70)
+  for (const z of c.layout.zones) {
+    const s = requireSpaceIdentity(z.id)
+    assert.equal(s.name, z.spaceName)
+    assert.equal(z.title, z.id === 'zone-7' ? 'Waiting area' : s.name)
+    assert.equal(s.identifier, z.spaceIdentifier)
+    assert.equal(requireLevelIdentity(s.levelIdentifier).elevationM, z.z)
+    assert.equal(c.spatial.resolveEntity(s.identifier), c.entities.get(z.id))
+    assert.equal(c.spatial.resolveEntity(s.referenceCode)?.spaceIdentifier, s.identifier)
+    assert.deepEqual(c.root.getObjectByName(z.id)?.userData.spatialAddress, s.spatialAddress)
+    assert.equal(mesh.destinations.find((d) => d.id === z.id)?.spaceIdentifier, s.identifier)
+    if (z.doorway)
+      assert.equal(
+        c.physics.portals.find((p) => p.id === 'door:' + z.id)?.spaceIdentifier,
+        s.identifier,
+      )
+  }
+  c.interact('E01', 'open')
+  c.update(2)
+  const reception = requireSpaceIdentity('zone-0')
+  for (const key of [reception.identifier, reception.referenceCode, 'zone-0'])
+    assert.deepEqual(session.interior('E01', key), ['E01'])
+  assert.equal(session.interior('E01', 'ECO-SPC-000096'), null)
 })
 
 test('Registered stops preserve access rules and address the two independent apron transfers', (t) => {

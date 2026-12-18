@@ -1,3 +1,4 @@
+import { requireLevelIdentity } from '../core/levels.js'
 import { plates, polar } from '../core/site.js'
 import { opening } from '../interactions/elevators/car.js'
 import { pedestrian, validateBody, type CollisionData } from '../physics/index.js'
@@ -120,7 +121,7 @@ export function navigation(
             physics.clear(gates.get(link.id)!.center, body)),
       )
     }
-    function nearest(p: Position, range = 1) {
+    function nearestPoint(p: Position, range: number, accept?: (q: Position) => boolean) {
       if (!Number.isFinite(range) || range < 0) throw new RangeError('Invalid snap distance')
       let found: { polygon: number; position: Position } | undefined
       for (const poly of polygons) {
@@ -131,16 +132,35 @@ export function navigation(
           poly.min.z,
         )
         const d = distance(pt, p)
-        if (d <= range) {
+        if (d <= range && (!accept || accept(pt))) {
           found = { polygon: poly.id, position: pt }
           range = d
         }
       }
       return found
     }
+    function nearest(p: Position, range = 1) {
+      return nearestPoint(p, range)
+    }
     const destinations = layout.zones.map((z) => {
       const target = point(z.eye[0], z.eye[1], z.z)
-      return { id: z.id, floor: plates[z.floor].id, target, access: nearest(target) }
+      return {
+        id: z.id,
+        spaceIdentifier: z.spaceIdentifier,
+        referenceCode: z.referenceCode,
+        floor: plates[z.floor].id,
+        levelIdentifier: requireLevelIdentity(plates[z.floor].id, 'B01').identifier,
+        target,
+        // A coarse grid can omit part of a room. Never substitute a
+        // gallery or neighbouring room for a missing destination anchor.
+        access: nearestPoint(
+          target,
+          1,
+          (p) =>
+            world.spatial.locate(p).spaceIdentifier === z.spaceIdentifier &&
+            physics.clear(p, body, true),
+        ),
+      }
     })
     return {
       polygons,

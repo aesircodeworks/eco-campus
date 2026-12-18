@@ -142,6 +142,9 @@
     "dist/src/**/*.js",
     "dist/src/**/*.d.ts",
     "dist/assets/geometry/EC-P01-Geometry.json",
-    "dist/assets/geometry/EC-MP-X01.json"
+    "dist/assets/geometry/EC-MP-X01.json",
+    "dist/assets/identity/facilities.json",
+    "dist/assets/identity/site-zones.json",
+    "dist/assets/identity/spatial-identity.schema.json"
   ]
 }

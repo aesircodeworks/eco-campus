@@ -1,3 +1,11 @@
+export {
+  siteZones,
+  resolveZone,
+  findZonesByName,
+  siteAt,
+  zoneAt,
+  type SiteZone,
+} from '../expansion/plan.js'
 export * from './places.js'
 export * from './network.js'
 export * from './model.js'

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18",
+  "title": "Eco Campus spatial identity · 2026-12-18",
+  "description": "Approved identity fields. Validates record shape. Check uniqueness, historical permanence, exact legacy mappings, purpose, Site, final identifier, parentage and derivation against the authoritative registry. Existing metadata snapshots are not allocations.",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "description": "Permanent UUIDv7. Generate once and never reuse, independently of names and parentage.",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "referenceCode": {
+      "type": "string",
+      "description": "Immutable technical reference. Six digits sequentially assigned per Site and rank. ECO is the registered Site code for Eco Campus.",
+      "pattern": "^[A-Z]{3}-(SIT|ZON|FAC|LVL|SPC|SUB)-[0-9]{6}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$",
+      "not": {
+        "pattern": "\\b[Ss][Ee][Cc][Tt][Ii][Oo][Nn]\\b"
+      },
+      "description": "Human-readable name. A Subspace is named for its intended purpose."
+    },
+    "spatialAddress": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "Ordered UUIDv7 identifiers from Site to this entity, inclusive. Verify each direct parent and the final identifier against the registry."
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "identifier": {
+      "$ref": "#/$defs/identifier"
+    },
+    "referenceCode": {
+      "$ref": "#/$defs/referenceCode"
+    },
+    "name": {
+      "$ref": "#/$defs/name"
+    },
+    "spatialAddress": {
+      "$ref": "#/$defs/spatialAddress"
+    }
+  },
+  "required": [
+    "identifier",
+    "referenceCode",
+    "name",
+    "spatialAddress"
+  ],
+  "oneOf": [
+    {
+      "title": "Site",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}-SIT-[0-9]{6}$"
+        },
+        "spatialAddress": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    {
+      "title": "Zone",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}-ZON-[0-9]{6}$"
+        },
+        "spatialAddress": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    {
+      "title": "Facility",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}-FAC-[0-9]{6}$"
+        },
+        "spatialAddress": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    {
+      "title": "Level",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}-LVL-[0-9]{6}$"
+        },
+        "spatialAddress": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    {
+      "title": "Space",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}-SPC-[0-9]{6}$"
+        },
+        "spatialAddress": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    {
+      "title": "Subspace",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}-SUB-[0-9]{6}$"
+        },
+        "spatialAddress": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "name": {
+          "type": "string",
+          "not": {
+            "pattern": "\\b(?:[Aa][Rr][Ee][Aa]|[Cc][Oo][Rr][Nn][Ee][Rr])$"
+          }
+        }
+      }
+    }
+  ]
+}

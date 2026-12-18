@@ -1,0 +1,330 @@
+[
+  {
+    "legacyKey": "B01",
+    "zoneKey": "C",
+    "name": "Tree Building",
+    "referenceCode": "ECO-FAC-000001",
+    "identifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "B02",
+    "zoneKey": "C",
+    "name": "Focus Pavilion",
+    "referenceCode": "ECO-FAC-000002",
+    "identifier": "01a2873e-bc9c-764c-80b2-107134788208",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "B03",
+    "zoneKey": "C",
+    "name": "Innovation Hub",
+    "referenceCode": "ECO-FAC-000003",
+    "identifier": "01a2873e-bc9c-764c-80b2-1072128395fa",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "B04",
+    "zoneKey": "C",
+    "name": "Connect Lounge",
+    "referenceCode": "ECO-FAC-000004",
+    "identifier": "01a2873e-bc9c-764c-80b2-1073b3a2e10a",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "B05",
+    "zoneKey": "C",
+    "name": "Design Pavilion",
+    "referenceCode": "ECO-FAC-000005",
+    "identifier": "01a2873e-bc9c-764c-80b2-1074612ddde7",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "B06",
+    "zoneKey": "C",
+    "name": "Circular Forum",
+    "referenceCode": "ECO-FAC-000006",
+    "identifier": "01a2873e-bc9c-764c-80b2-10759e68ae2d",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "B07",
+    "zoneKey": "C",
+    "name": "Immersive Dome",
+    "referenceCode": "ECO-FAC-000007",
+    "identifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "D01",
+    "zoneKey": "C",
+    "name": "Main Dome",
+    "referenceCode": "ECO-FAC-000008",
+    "identifier": "01a2873e-bc9c-764c-80b2-1077d37a5a6c",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "A1",
+    "zoneKey": "A",
+    "name": "Arrival Pavilion",
+    "referenceCode": "ECO-FAC-000009",
+    "identifier": "01a2873e-bc9c-764c-80b2-1078219f95d9",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "A2",
+    "zoneKey": "A",
+    "name": "Aircraft Transfer Apron",
+    "referenceCode": "ECO-FAC-000010",
+    "identifier": "01a2873e-bc9c-764c-80b2-10796876abe4",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "B1",
+    "zoneKey": "B",
+    "name": "Rain Laboratory",
+    "referenceCode": "ECO-FAC-000011",
+    "identifier": "01a2873e-bc9c-764c-80b2-107a268fa0da",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "B2",
+    "zoneKey": "B",
+    "name": "Weather Observation Station",
+    "referenceCode": "ECO-FAC-000012",
+    "identifier": "01a2873e-bc9c-764c-80b2-107beadd4a6e",
+    "referenceOrigin": "preserved"
+  },
+  {
+    "legacyKey": "V1",
+    "zoneKey": "V",
+    "name": "Kitchen, shared meals and lounge",
+    "referenceCode": "ECO-FAC-000013",
+    "identifier": "01a2873e-bc9c-764c-80b2-107cff5730b4",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "V2",
+    "zoneKey": "V",
+    "name": "Care and laundry",
+    "referenceCode": "ECO-FAC-000014",
+    "identifier": "01a2873e-bc9c-764c-80b2-107d6d143a1d",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H01",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000015",
+    "identifier": "01a2873e-bc9c-764c-80b2-107e2d6ae009",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H02",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000016",
+    "identifier": "01a2873e-bc9c-764c-80b2-107f5c91436a",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H03",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000017",
+    "identifier": "01a2873e-bc9c-764c-80b2-1080b0ecc17a",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H04",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000018",
+    "identifier": "01a2873e-bc9c-764c-80b2-1081b17f6897",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H05",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000019",
+    "identifier": "01a2873e-bc9c-764c-80b2-108249238cd2",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H06",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000020",
+    "identifier": "01a2873e-bc9c-764c-80b2-1083268c85c7",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H07",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000021",
+    "identifier": "01a2873e-bc9c-764c-80b2-10840b8c7d4e",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H08",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000022",
+    "identifier": "01a2873e-bc9c-764c-80b2-10855550d0b8",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H09",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000023",
+    "identifier": "01a2873e-bc9c-764c-80b2-1086455a6e47",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H10",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000024",
+    "identifier": "01a2873e-bc9c-764c-80b2-1087a184fb66",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H11",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000025",
+    "identifier": "01a2873e-bc9c-764c-80b2-1088a44d21df",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H12",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000026",
+    "identifier": "01a2873e-bc9c-764c-80b2-108920031f17",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H13",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000027",
+    "identifier": "01a2873e-bc9c-764c-80b2-108af35b826c",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H14",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000028",
+    "identifier": "01a2873e-bc9c-764c-80b2-108ba0688d22",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H15",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000029",
+    "identifier": "01a2873e-bc9c-764c-80b2-108c7754215e",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H16",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000030",
+    "identifier": "01a2873e-bc9c-764c-80b2-108dc0e3c986",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "H17",
+    "zoneKey": "V",
+    "name": "Paired home",
+    "referenceCode": "ECO-FAC-000031",
+    "identifier": "01a2873e-bc9c-764c-80b2-108e5cef3324",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "F1",
+    "zoneKey": "F",
+    "name": "Growing house west",
+    "referenceCode": "ECO-FAC-000032",
+    "identifier": "01a2873e-bc9c-764c-80b2-108f1dece612",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "F2",
+    "zoneKey": "F",
+    "name": "Growing house east",
+    "referenceCode": "ECO-FAC-000033",
+    "identifier": "01a2873e-bc9c-764c-80b2-1090d7e6d5d1",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "F3",
+    "zoneKey": "F",
+    "name": "Harvest and wash",
+    "referenceCode": "ECO-FAC-000034",
+    "identifier": "01a2873e-bc9c-764c-80b2-1091e3a1cb73",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "S1",
+    "zoneKey": "S",
+    "name": "Receiving and stores",
+    "referenceCode": "ECO-FAC-000035",
+    "identifier": "01a2873e-bc9c-764c-80b2-1092a393af63",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "S2",
+    "zoneKey": "S",
+    "name": "Workshop",
+    "referenceCode": "ECO-FAC-000036",
+    "identifier": "01a2873e-bc9c-764c-80b2-109312ae49e7",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "E1",
+    "zoneKey": "E",
+    "name": "Solar Farm",
+    "referenceCode": "ECO-FAC-000037",
+    "identifier": "01a2873e-bc9c-764c-80b2-10943623a2f3",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "E2",
+    "zoneKey": "E",
+    "name": "Energy Storage Building",
+    "referenceCode": "ECO-FAC-000038",
+    "identifier": "01a2873e-bc9c-764c-80b2-10957a4d53f5",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "W1",
+    "zoneKey": "W",
+    "name": "Water Treatment Plant",
+    "referenceCode": "ECO-FAC-000039",
+    "identifier": "01a2873e-bc9c-764c-80b2-1096e23ed836",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "W2",
+    "zoneKey": "W",
+    "name": "Stormwater Retention Basin",
+    "referenceCode": "ECO-FAC-000040",
+    "identifier": "01a2873e-bc9c-764c-80b2-109764680ca9",
+    "referenceOrigin": "new"
+  },
+  {
+    "legacyKey": "W3",
+    "zoneKey": "W",
+    "name": "Resource Recovery Centre",
+    "referenceCode": "ECO-FAC-000041",
+    "identifier": "01a2873e-bc9c-764c-80b2-10988eaa5716",
+    "referenceOrigin": "new"
+  }
+]

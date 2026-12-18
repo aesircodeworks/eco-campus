@@ -1,3 +1,4 @@
+import { requireLevelIdentity } from '../core/levels.js'
 import { plates, buildings, treePositions, type LayerState } from '../core/site.js'
 import { clearance } from '../core/clearance.js'
 import { slabDepth } from '../architecture/structure/members.js'
@@ -38,6 +39,8 @@ export type Box = {
 export type Portal = {
   id: string
   floor: string
+  levelIdentifier: string
+  spaceIdentifier?: string
   center: Position
   yaw: number
   width: number
@@ -66,6 +69,7 @@ export function collisionData(
   const portals: Portal[] = entrances.map((d) => ({
     id: d.id,
     floor: plates[d.floor].id,
+    levelIdentifier: requireLevelIdentity(plates[d.floor].id, 'B01').identifier,
     center: point(d.x, d.y, plates[d.floor].z),
     yaw: d.angle,
     width: d.clear,
@@ -77,7 +81,9 @@ export function collisionData(
     const [x, y] = z.doorway
     portals.push({
       id: 'door:' + z.id,
+      spaceIdentifier: z.spaceIdentifier,
       floor: plates[z.floor].id,
+      levelIdentifier: requireLevelIdentity(plates[z.floor].id, 'B01').identifier,
       center: point(x + 0.12 * Math.cos(z.angle), y + 0.12 * Math.sin(z.angle), z.z),
       yaw: z.angle - Math.PI / 2,
       width: supportOpening,
@@ -95,6 +101,7 @@ export function collisionData(
     id: 'lift:' + p.id,
     center: point(lift.x + lift.w / 2 - 0.134, lift.y, p.z),
     floor: p.id,
+    levelIdentifier: requireLevelIdentity(p.id, 'B01').identifier,
     yaw: Math.PI / 2,
     width: opening,
     tracks: 2,
@@ -121,6 +128,7 @@ export function collisionData(
     )
     const slabs = plates.map((p, i) => ({
       floor: p.id,
+      levelIdentifier: requireLevelIdentity(p.id, 'B01').identifier,
       center: point(p.center[0], p.center[1], p.z),
       radius: p.radius,
       depth: slabDepth(i),
@@ -131,6 +139,7 @@ export function collisionData(
     const treads = plates.slice(0, -1).flatMap((p) =>
       Array.from({ length: steps }, (_, j) => ({
         floor: p.id,
+        levelIdentifier: requireLevelIdentity(p.id, 'B01').identifier,
         inner: stair.inner,
         outer: stair.outer,
         start: stepAngle(j),

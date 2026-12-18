@@ -1,5 +1,13 @@
 import { openingBay } from '../../interactions/doors/entrances.js'
-import { edge, facadeRadius, lift, liftStops, stair } from '../../spatial/collision/layout.js'
+import {
+  edge,
+  facadeRadius,
+  lastLift,
+  lift,
+  liftStops,
+  rise,
+  stair,
+} from '../../spatial/collision/layout.js'
 import { plates, polar, site, TAU, type Point } from '../../core/site.js'
 
 // P03.2 post locations. The support index refers to the floor below the slab.
@@ -8,6 +16,8 @@ export const atriumPosts = Array.from({ length: 20 }, (_, j) => (TAU * j) / 20).
 )
 export const atriumRadius = 8.44
 export const slabDepth = (i: number) => (i ? 0.43 : 0.24)
+export const shaftHeight = (i: number) => (i === lastLift ? rise - slabDepth(i + 1) : rise)
+export const shaftTop = liftStops[lastLift].z + shaftHeight(lastLift)
 export function supports(i: number) {
   const posts = atriumPosts.map((a, j) => ({
     code: 'A' + String(j + 1).padStart(2, '0'),

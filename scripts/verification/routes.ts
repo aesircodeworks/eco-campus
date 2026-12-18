@@ -39,10 +39,13 @@ function study(i: number) {
   const field = floorField(layout, i, pitch)
   for (const dia of diameters) {
     const { segment, flood } = field.profile(dia)
-    // Extra physical check beyond the unchanged gallery viewpoint, 335 mm past the glass.
+    // Check the full crossing from the gallery to 335 mm past the glass.
     if (i === 3 && dia === 1.2) {
       const meeting = zones.find((z) => z.floor === 3 && z.name === 'Meeting room 1')!
-      assert(segment(meeting.eye, [12.2, 0]), 'Doorway clearance')
+      assert(
+        segment([11.35, 0], meeting.eye) && segment(meeting.eye, [12.2, 0]),
+        'Doorway clearance',
+      )
       for (const landing of [low, high])
         assert.equal(flood(landing)([12.2, 0]).why, '', 'L03 landing to inside entry')
     }

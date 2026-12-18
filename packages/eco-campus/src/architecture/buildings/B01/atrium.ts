@@ -1,3 +1,4 @@
+import { tagSpace, tagSubspace } from '../../../three/facility.js'
 import * as T from 'three'
 import { Surface, radial, v } from '../../../landscape/vegetation/botany.js'
 import {
@@ -10,12 +11,25 @@ import {
   ring,
   stone,
 } from '../../../three/primitives.js'
-import { seeded, site, TAU } from '../../../core/site.js'
+import { prepare } from '../../outlines.js'
+import { seeded, site, polar, TAU } from '../../../core/site.js'
 
 const edge = site.tree.open_radius
 // A meandering band of light gravel separates the outer planting from
 // the exposed roots. Sample the same landform for stones and leaf bases.
 const gravel = (a: number) => 5.56 + 0.88 * Math.sin(3 * a) + 0.43 * Math.cos(5 * a + 0.47)
+const steps = 160
+const gravelHalfWidth = 0.46
+const rootLimit = (a: number) => gravel(a) - gravelHalfWidth
+export const inRootBed = prepare([
+  [
+    Array.from({ length: steps }, (_, j) => {
+      const a = (TAU * j) / steps
+      return polar(0, 0, rootLimit(a), a)
+    }),
+  ],
+])
+
 function elevation(a: number, r: number) {
   const folds = 0.08 * Math.sin(7 * a + 1.27 * r) + 0.118 * Math.sin(4 * a - r * 0.47)
   const banks = Math.min(1, Math.abs(gravel(a) - r) * 1.46)
@@ -28,25 +42,42 @@ function elevation(a: number, r: number) {
 
 export function atrium(parent: T.Group) {
   const island = group(parent, 'atrium')
+  tagSpace(island, 'atrium')
   disc(island, stone, 0, 0, 0, edge - 0.04, 0.33, 144)
   ring(island, clay, 0, 0, 0.092, edge, 0.14, 0.17)
   const planting = group(island, 'greenery')
-  const ground = new Surface()
   const bed = new T.Color(0xd3d0c6),
     sand = new T.Color(0xf6f5ee)
-  const steps = 160
-  const center = ground.vertex(v(0, 0, 0.42), bed)
-  for (let i = 1; i <= 48; i++) {
-    const r = ((edge - 0.1) * i) / 48
-    const first = 1 + (i - 1) * steps
-    for (let j = 0; j < steps; j++) {
-      const a = (TAU * j) / steps
-      ground.vertex(radial(a, r, elevation(a, r)), Math.abs(r - gravel(a)) < 0.46 ? sand : bed)
-      if (i === 1) ground.triangle(center, first + j, first + ((j + 1) % steps))
+  // The inner gravel edge is a shared line of vertices on both surfaces.
+  function strip(
+    name: string,
+    count: number,
+    from: (a: number) => number,
+    to: (a: number) => number,
+    tint: T.Color,
+    center = false,
+  ) {
+    const ground = new Surface()
+    if (center) ground.vertex(v(0, 0, 0.42), tint)
+    for (let i = center ? 1 : 0; i <= count; i++) {
+      const first = center ? 1 + (i - 1) * steps : i * steps
+      for (let j = 0; j < steps; j++) {
+        const a = (TAU * j) / steps
+        const r = from(a) + ((to(a) - from(a)) * i) / count
+        ground.vertex(radial(a, r, elevation(a, r)), tint)
+        if (center && i === 1) ground.triangle(0, first + j, first + ((j + 1) % steps))
+      }
+      if (first >= steps) ground.stitch(first, first - steps, steps)
     }
-    if (i > 1) ground.stitch(first, first - steps, steps)
+    return ground.add(island, name)
   }
-  ground.add(island, 'Garden bed')
+  const outer = (a: number) => gravel(a) + gravelHalfWidth
+  tagSubspace(
+    strip('Tree Root Protection', 30, () => 0, rootLimit, bed, true),
+    'ECO-SUB-000001',
+  )
+  strip('Gravel band', 6, rootLimit, outer, sand)
+  strip('Garden bed', 12, outer, () => edge - 0.1, bed)
   const stones = new Batch(group(island, 'Gravel and outcrops'))
   const pebble = matte(0xc4c7c0)
   const random = seeded(20102)

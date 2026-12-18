@@ -1,5 +1,7 @@
+import { addressAt, verticalSpace } from './space-location.js'
 import { resolveSpaceIdentity } from '../core/spaces.js'
 import { requireLevelIdentity, resolveLevelIdentity } from '../core/levels.js'
+import { siteAt, zoneAt } from '../expansion/plan.js'
 import { requireZoneIdentity } from '../core/site-zones.js'
 import { resolveFacilityIdentity } from '../core/facilities.js'
 import { buildings, gap, grade, plates, polar, site, type LayerState } from '../core/site.js'
@@ -58,8 +60,8 @@ export function inZone(zone: Zone, x: number, y: number) {
   const c = Math.cos(zone.angle),
     s = Math.sin(zone.angle)
   return (
-    Math.abs(dx * s - dy * c) <= zone.size[0] / 2 &&
-    Math.abs(dx * c + dy * s - (zone.depthOffset ?? 0)) <= zone.size[1] / 2
+    Math.abs(dx * s - dy * c) <= zone.size[0] / 2 + 1e-9 &&
+    Math.abs(dx * c + dy * s - (zone.depthOffset ?? 0)) <= zone.size[1] / 2 + 1e-9
   )
 }
 
@@ -182,6 +184,9 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
         (a, b) => distance(at, a.position) - distance(at, b.position) || a.id.localeCompare(b.id),
       )
   }
+  const byLevel = plates.map((_, i) =>
+    layout.zones.filter((z) => z.floor === i).sort((a, b) => Number(!!b.size) - Number(!!a.size)),
+  )
   function locate({ x, y, z }: Position) {
     // Floor matching must not swallow the first or penultimate tread.
     const i = plates.findIndex((p) => Math.abs(p.z - z) < rise / (2 * steps))
@@ -205,12 +210,31 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
               z >= b.base_z - 0.01 &&
               z <= b.top_z + 0.01,
           )?.id
-    const zones = onPlate
-      ? layout.zones.filter((zone) => zone.floor === i && inZone(zone, x, y))
-      : []
-    const room = zones.find((zone) => zone.size)
-    const zone = room ?? zones.sort((a, b) => gap(x, y, a.x, a.y) - gap(x, y, b.x, b.y))[0]
-    return { building, floor: onPlate ? plates[i].id : undefined, room: room?.id, zone: zone?.id }
+    const vertical = verticalSpace(x, y, z)
+    const zone = onPlate && !vertical ? byLevel[i].find((z) => inZone(z, x, y)) : undefined
+    const room = zone?.size ? zone : undefined
+    const planningZone = zoneAt(x, y)
+    const key = building ?? (vertical ? 'B01' : undefined)
+    const facility = key ? resolveFacilityIdentity(key) : undefined
+    const level = onPlate ? requireLevelIdentity(plates[i].id, 'B01') : undefined
+    const match = vertical ?? (onPlate ? zone && resolveSpaceIdentity(zone.id) : undefined)
+    return {
+      ...addressAt(match),
+      spatialAddress:
+        match?.spatialAddress ??
+        level?.spatialAddress ??
+        facility?.spatialAddress ??
+        planningZone?.spatialAddress ??
+        siteAt(x, y)?.spatialAddress,
+      building,
+      siteIdentifier: siteAt(x, y)?.identifier,
+      zoneIdentifier: facility?.zoneIdentifier ?? planningZone?.identifier,
+      facilityIdentifier: facility?.identifier,
+      levelIdentifier: level?.identifier,
+      floor: onPlate ? plates[i].id : undefined,
+      room: room?.id,
+      zone: zone?.id,
+    }
   }
   function surface(at: Position) {
     const z = layout.surface(at.x, at.y, at.z, layers)

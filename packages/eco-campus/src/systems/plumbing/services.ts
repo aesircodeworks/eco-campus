@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { type Point, type XYZ, polar, plates } from '../../core/site.js'
 import type { Layout, Zone } from '../../spatial/collision/layout.js'
-import { shafts } from './shafts.js'
+import { tagSpace } from '../../three/facility.js'
+import { shaftHead, shafts } from './shafts.js'
 import { Batch, group, stone, porcelain, steel } from '../../three/primitives.js'
 
 // Offsets and line radii are for drawing legibility, not pipe or duct sizes.
@@ -103,12 +104,13 @@ export function serviceRuns({ zones }: Layout) {
       add('supply', s.id, 'Supply trunk', [at('supply', 3.79), ...arc(12.67, angle, end, 3.79)])
       add('return', 'Return trunk', s.id, [...arc(11.28, end, angle, 4.06), at('return', 4.06)])
       for (const z of rooms) {
-        const a = Math.atan2(z.y, z.x)
+        const [x, y] = z.serviceAnchor ?? [z.x, z.y]
+        const a = Math.atan2(y, x)
         if (
           z.support === 'Restroom' ||
           Math.sign(a) !== sign ||
           Math.abs(a) > 2.67 ||
-          Math.hypot(z.x, z.y) > 18.5
+          Math.hypot(x, y) > 18.5
         )
           continue
         function tap(r: number, h: number): XYZ {
@@ -167,7 +169,7 @@ export function serviceRuns({ zones }: Layout) {
           ])
           continue
         }
-        const dest = Math.min(Math.hypot(z.x, z.y), 14.15)
+        const dest = Math.min(Math.hypot(x, y), 14.15)
         const inlet = polar(0, 0, dest + 0.14, a + 0.032),
           outlet = polar(0, 0, dest - 0.43, a - 0.045)
         add('supply', 'Supply trunk', z.title, [
@@ -269,11 +271,13 @@ export function buildServices(levels: T.Group[], layout: Layout) {
   })
   const systemsAt = levels.map((level, i) => {
     const casing = group(level, 'Service enclosures')
-    const frame = new Batch(casing)
     const cell = group(level, 'Shaft outlines')
     const exposed = new Batch(cell)
     for (const s of shafts) {
-      const h = i === 4 ? 1.48 : 4.57
+      const enclosure = group(casing, s.name + ' Service Shaft')
+      tagSpace(enclosure, s.spaceCode)
+      const frame = new Batch(enclosure)
+      const h = i === 4 ? shaftHead.height : 4.57
       for (const sign of [-1, 1]) {
         frame.box(porcelain, ...s.at(sign * 0.65, 0), h / 2, 0.06, s.depth, h, s.turn)
         frame.box(stone, ...s.at(0, sign * 0.18), h / 2, s.cutW, 0.06, h, s.turn)
@@ -283,7 +287,16 @@ export function buildServices(levels: T.Group[], layout: Layout) {
       }
       frame.box(steel, ...s.at(-0.198, 0), h / 2, 0.03, 0.3, h, s.turn)
       if (i === 4) {
-        frame.box(porcelain, s.x, s.y, h + 0.04, 1.39, 0.45, 0.08, s.turn)
+        frame.box(
+          porcelain,
+          s.x,
+          s.y,
+          h + shaftHead.thickness / 2,
+          shaftHead.width,
+          shaftHead.depth,
+          shaftHead.thickness,
+          s.turn,
+        )
         for (const t of [-0.32, 0.32])
           frame.box(porcelain, ...s.at(t, -0.225), 0.79, 0.596, 0.034, 1.2, s.turn)
       } else {
@@ -302,8 +315,8 @@ export function buildServices(levels: T.Group[], layout: Layout) {
             s.turn,
           )
       }
+      frame.finish()
     }
-    frame.finish()
     exposed.finish()
     const networks = keys.map((key) => {
       const info = systems[key],

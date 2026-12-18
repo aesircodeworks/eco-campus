@@ -395,7 +395,7 @@ test('Revised gallery fronts, end walls and returns match the L03 schedule', () 
     assert.equal(walls.length, 5)
     for (const wall of walls.slice(0, 2)) {
       close(wall.v, front)
-      close(Math.abs(wall.u) - wall.dx, z.title === 'Meeting room 1' ? 0.68 : 0.62)
+      close(Math.abs(wall.u) - wall.dx, z.title.startsWith('Meeting') ? 0.8 : 0.68)
     }
     for (const wall of walls.slice(2, 4)) {
       close(wall.v - wall.dx, front)
@@ -462,13 +462,16 @@ test('Walk through every support doorway and back with furniture enabled', () =>
   }
 })
 
-test('Meeting room 1 keeps its gallery viewpoint and admits the walker through a widened opening', () => {
+test('Meeting room 1 admits the walker from the gallery past its interior approach', () => {
   const z = third.find((z) => z.title === 'Meeting room 1')!
-  assert.deepEqual(z.eye, [11.35, 0])
+  close(z.eye[0], 12.035)
+  close(z.eye[1], 0)
   close(z.size![0], 5.5)
   close(z.size![1], 2.89)
-  const at = { x: z.eye[0], y: z.eye[1], z: z.z }
-  model.layout.advance(at, 0.85, 0, layers)
+  const at = { x: 11.35, y: 0, z: z.z }
+  model.layout.advance(at, z.eye[0] - at.x, 0, layers)
+  close(at.x, z.eye[0])
+  model.layout.advance(at, 12.2 - at.x, 0, layers)
   close(at.x, 12.2)
   close(at.y, 0)
   const chairs = contents(z).filter((o) => o.kind === 'furniture' && Math.abs(o.dy - 0.28) < 1e-6)

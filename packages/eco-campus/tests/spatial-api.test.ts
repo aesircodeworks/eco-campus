@@ -1,3 +1,5 @@
+import { requireSpaceIdentity, siteIdentity, requireZoneIdentity } from '../src/core/identities.js'
+import { requireFacilityIdentity } from '../src/core/facilities.js'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createCampus } from '@aesircodeworks/eco-campus'
@@ -38,8 +40,16 @@ test('Intermediate stair and lift positions stay inside B01 without a floor or r
     for (const z of [2.5, 7.5, 12.5, 17.5]) {
       const p = { x: 9.41, y: 0, z }
       assert.deepEqual(c.spatial.surface(p), p)
+      const shaft = requireSpaceIdentity('ECO-SPC-000014')
       assert.deepEqual(c.spatial.locate(p), {
+        spaceIdentifier: shaft.identifier,
+        subspaceIdentifier: undefined,
+        spatialAddress: shaft.spatialAddress,
         building: 'B01',
+        siteIdentifier: siteIdentity.identifier,
+        zoneIdentifier: requireZoneIdentity('C').identifier,
+        facilityIdentifier: requireFacilityIdentity('B01').identifier,
+        levelIdentifier: undefined,
         floor: undefined,
         room: undefined,
         zone: undefined,

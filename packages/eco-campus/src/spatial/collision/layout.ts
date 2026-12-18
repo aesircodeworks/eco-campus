@@ -56,6 +56,10 @@ export const facadeRadius = (i: number, a: number) => Math.min(edge(i, a), edge(
 export const wallPoint = (i: number, a: number) => polar(0, 0, facadeRadius(i, a), a)
 export interface Zone {
   id: string
+  spaceIdentifier: string
+  /** The original title remains the frozen drawing and route label. */
+  spaceName: string
+  referenceCode: string
   floor: number
   title: string
   detail: string
@@ -66,6 +70,8 @@ export interface Zone {
   eye: Point
   radius: number
   support?: 'Restroom' | 'Storage' | 'Service'
+  /** Preserve coordinated air terminals when a room's centre moves. */
+  serviceAnchor?: Point
   depthOffset?: number
   size?: Point
   doorway?: Point

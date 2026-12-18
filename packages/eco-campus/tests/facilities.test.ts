@@ -10,6 +10,9 @@ import {
   requireFacility,
   resolveFacility,
   findFacilitiesByName,
+  route,
+  stops,
+  resolveStop,
   placeModel,
 } from '../src/destination/index.js'
 
@@ -42,7 +45,14 @@ test('Frozen allocation matches the approved 41 rows', () => {
     for (const key of [identifier, referenceCode, legacyKey]) {
       assert.equal(resolveFacilityIdentity(key), facilityIdentities[identifier])
       assert.equal(resolveFacility(key), f)
+      assert.equal(resolveStop(key), stops.get(legacyKey))
+      assert.equal(resolveStop(key)?.facilityIdentifier, identifier)
     }
+    assert.equal(
+      route(identifier, referenceCode, { role: f.access === 'Service' ? 'service' : 'resident' })
+        ?.length,
+      0,
+    )
   }
 })
 
@@ -71,6 +81,10 @@ test('Keys are scoped and exact, and names can belong to many Facilities', () =>
   }
   const apron = requireFacility('A2')
   assert.equal(apron.name, 'Aircraft Transfer Apron')
+  assert.equal(stops.size, 97)
+  assert.equal(resolveStop('cargo')?.facilityIdentifier, apron.identifier)
+  assert.deepEqual(resolveStop('cargo')?.at, [24, -192, 1.52])
+  assert.deepEqual(resolveStop(apron.identifier)?.at, [0, -192, 1.52])
 })
 
 test('All Facility models and spatial lookups link to the same identifier', (t) => {

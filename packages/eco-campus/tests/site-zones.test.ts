@@ -16,12 +16,14 @@ import {
   resolveFacilityIdentity,
 } from '../src/index.js'
 import {
+  facilities,
   facilitiesInZone,
   findZonesByName,
   siteZones,
   resolveZone,
   siteAt,
   zoneAt,
+  stops,
 } from '../src/destination/index.js'
 import { createExpansion, expansionPlan } from '../src/expansion/index.js'
 import { createTerrainSite } from '../src/terrain/index.js'
@@ -134,6 +136,12 @@ test('Site, Zone, Facility and room keys cannot substitute for one another', () 
   assert.equal(zoneAt(-299, 249), undefined)
   assert.equal(siteAt(-299, 249), siteIdentity)
   assert.equal(siteAt(-301, 249), undefined)
+  for (const stop of stops.values()) {
+    assert.equal(stop.siteIdentifier, siteIdentity.identifier)
+    if (stop.facilityIdentifier)
+      assert.equal(stop.zoneIdentifier, facilities[stop.facilityIdentifier].zoneIdentifier)
+  }
+  assert.equal(stops.get('cargo')?.zoneIdentifier, requireZoneIdentity('A').identifier)
 })
 
 test('The same Site and Zone identifiers follow both master plans and the central model', (t) => {

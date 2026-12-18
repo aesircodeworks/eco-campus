@@ -10,7 +10,13 @@ import {
   resolveSpatialIdentity,
   levelAtElevation,
 } from '../src/index.js'
-import { destinationLevels, facilities } from '../src/destination/index.js'
+import {
+  destinationLevels,
+  facilities,
+  resolveStop,
+  route,
+  stops,
+} from '../src/destination/index.js'
 import { Elevator } from '../src/interactions/elevators/elevator.js'
 
 test('All 46 issued Level identities have the correct Facility, design elevation and address', () => {
@@ -90,7 +96,33 @@ test('All 46 issued Level identities have the correct Facility, design elevation
   }
 })
 
-test('The lift accepts Tree Building Level UUIDs and codes and still ends at L03', () => {
+test('Level endpoints preserve the original stops, including the two elevations of the forum', () => {
+  assert.equal(stops.size, 97)
+  for (const f of Object.values(facilities)) {
+    const [ground] = levelsForFacility(f.identifier)
+    assert.equal(resolveStop(ground.identifier), resolveStop(f.legacyKey))
+    assert.equal(resolveStop(ground.referenceCode)?.levelIdentifier, ground.identifier)
+  }
+  for (const stop of stops.values()) {
+    if (!stop.facilityIdentifier) continue
+    assert.equal(
+      stop.levelIdentifier,
+      levelAtElevation(stop.facilityIdentifier, stop.at[2])?.identifier,
+    )
+  }
+  const [ground, stage] = levelsForFacility('B06')
+  assert.equal(resolveStop(stage.identifier), stops.get('bowl'))
+  assert.ok(
+    route(ground.identifier, stage.referenceCode, { stepFree: true })?.paths.includes('forum-ramp'),
+  )
+  assert.equal(route('A1', 'bowl', { blocked: [stage.identifier] }), null)
+  assert.equal(levelAtElevation('B06', -0.75), undefined)
+  assert.equal(resolveStop(requireLevelIdentity('RF').identifier), undefined)
+  assert.equal(resolveStop('cargo')?.levelIdentifier, resolveStop('A2')?.levelIdentifier)
+  assert.notEqual(resolveStop('cargo'), resolveStop('A2'))
+})
+
+test('The lift accepts Tree Building Level UUIDs and codes and still stops at L03', () => {
   const lift = new Elevator()
   const [ground, , , top, roof] = levelsForFacility('B01')
   assert.equal(lift.call(roof.identifier), false)

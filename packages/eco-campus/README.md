@@ -155,12 +155,13 @@ The package and viewer share the 41 Facility identities approved on 18 December 
 
 ```ts
 import { facilityIdentities, resolveFacilityIdentity } from '@aesircodeworks/eco-campus'
-import { facilities, requireFacility } from '@aesircodeworks/eco-campus/destination'
+import { facilities, requireFacility, resolveStop } from '@aesircodeworks/eco-campus/destination'
 
 const dome = requireFacility('ECO-FAC-000007')
 const id = dome.identifier
 console.log(facilityIdentities[id].name, facilities[id].capacity) // Immersive Dome, 14
 console.log(resolveFacilityIdentity('B07')?.identifier === id) // true
+console.log(resolveStop(id)?.at) // EC-LOCAL entrance
 ```
 
 - `facilityIdentities` and `facilities` use UUID keys. The latter adds dimensions, position, entry, access and occupancy. `resolveFacilityIdentity` and `resolveFacility` accept the exact UUID, reference code or legacy Facility key and return `undefined` for unknown input. The corresponding `require` functions throw a RangeError. `findFacilitiesByName` searches approved and original names and returns every match.
@@ -173,15 +174,18 @@ console.log(resolveFacilityIdentity('B07')?.identifier === id) // true
 
 ```ts
 import { levelsForFacility, resolveLevelIdentity } from '@aesircodeworks/eco-campus'
+import { resolveStop } from '@aesircodeworks/eco-campus/destination'
 
 const [ground, recessed] = levelsForFacility('ECO-FAC-000006')
 console.log(ground.referenceCode, recessed.elevationM) // ECO-LVL-000010, -1.5
+console.log(resolveStop(recessed.identifier)?.id) // bowl
 console.log(resolveLevelIdentity('L03', 'B01')?.referenceCode) // ECO-LVL-000004
 ```
 
 - Use `levelIdentities` by UUID or `resolveLevelIdentity` by UUID or full code. The optional Facility argument restricts the lookup. The original drawing keys `L00` through `L03` and `RF` refer only to the Tree Building. Programme names remain display labels.
 - `elevationM` is a design elevation in EC-LOCAL metres. Ground Levels can have different elevations. `levelAtElevation` matches a registered datum within a Facility. Intermediate stair and ramp positions have no separate Level.
 - `destinationLevels` now lists all 46 Levels. Use `levelsForFacility('B01')` for the original five. Use `identifier` for persistence. The compatibility field `id` preserves the five drawing keys.
+- Outdoor routing uses existing stops. Ground Level addresses select the corresponding Facility entrance. The Circular Forum’s Recessed Level selects the bowl. Use `session.interior` for upper Tree Building Levels. The lift accepts Level UUIDs and codes through L03. Roof access remains stairs-only.
 
 ## Space and Subspace identities
 
@@ -192,7 +196,11 @@ import {
   levelsForFacility, spacesForLevel, subspacesForSpace,
   resolveSpaceIdentity, resolveSubspaceIdentity,
 } from '@aesircodeworks/eco-campus'
+import { resolveStop } from '@aesircodeworks/eco-campus/destination'
 
+const [apron] = levelsForFacility('A2')
+const [passenger, cargo] = spacesForLevel(apron.identifier)
+console.log(resolveStop(passenger.identifier)?.id, resolveStop(cargo.identifier)?.id) // A2, cargo
 const beds = subspacesForSpace('ECO-SPC-000091') // Botanical Garden
 console.log(beds.length, resolveSubspaceIdentity(beds[0].identifier)?.spatialAddress.length) // 8, 6
 console.log(resolveSpaceIdentity('atrium')?.spans.length) // 5

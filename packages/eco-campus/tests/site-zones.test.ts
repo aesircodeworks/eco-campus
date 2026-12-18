@@ -151,6 +151,11 @@ test('The same Site and Zone identifiers follow both master plans and the centra
   assert.equal(core.root.userData.siteIdentifier, siteIdentity.identifier)
   assert.equal(core.root.getObjectByName('Campus')?.userData.zoneIdentifier, central.identifier)
   assert.equal(core.entities.get('zone-54')?.zoneIdentifier, central.identifier)
+  assert.equal(
+    core.spatial.locate({ x: -120, y: -132, z: 0 }).zoneIdentifier,
+    requireZoneIdentity('B').identifier,
+  )
+  assert.equal(core.spatial.locate({ x: 301, y: 0, z: 0 }).siteIdentifier, undefined)
   for (const build of [createExpansion, createTerrainSite]) {
     const model = build()
     try {

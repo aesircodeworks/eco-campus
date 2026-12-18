@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:connection:1",
+  "description": "A path segment or a complete Transition. Segment keys are scoped to the graph build.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "key", "kind", "path", "a", "b", "width", "stepFree", "policy"],
+      "properties": {
+        "context": {
+          "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "kind": {
+          "const": "path"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "a": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        },
+        "b": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stepFree": {
+          "type": "boolean"
+        },
+        "policy": {
+          "$ref": "urn:aesircodeworks:eco-campus:access-policy:1"
+        }
+      }
+    },
+    {
+      "$ref": "urn:aesircodeworks:eco-campus:transition:1"
+    }
+  ]
+}

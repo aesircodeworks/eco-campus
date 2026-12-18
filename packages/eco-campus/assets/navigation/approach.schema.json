@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:approach:1",
+  "description": "Ephemeral mesh selection for a point or a Transition Side. Recompute when profile, mesh or state changes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "endpoint", "profile", "cellSize", "position"],
+  "properties": {
+    "context": {
+      "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+    },
+    "endpoint": {
+      "oneOf": [
+        {
+          "$ref": "urn:aesircodeworks:eco-campus:endpoint:1#/$defs/point"
+        },
+        {
+          "$ref": "urn:aesircodeworks:eco-campus:endpoint:1#/$defs/side"
+        }
+      ]
+    },
+    "profile": {
+      "$ref": "urn:aesircodeworks:eco-campus:movement-profile:1"
+    },
+    "cellSize": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "position": {
+      "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+    }
+  }
+}

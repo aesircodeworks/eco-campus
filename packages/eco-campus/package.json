@@ -56,6 +56,10 @@
       "types": "./dist/src/expansion/index.d.ts",
       "import": "./dist/src/expansion/index.js"
     },
+    "./navigation/schemas": {
+      "types": "./dist/src/navigation/schemas.d.ts",
+      "import": "./dist/src/navigation/schemas.js"
+    },
     "./navigation": {
       "types": "./dist/src/navigation/index.d.ts",
       "import": "./dist/src/navigation/index.js"
@@ -129,6 +133,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
+    "ajv": "8.20.0",
     "three": "^0.187.0",
     "tsx": "^4.23.16",
     "typescript": "7.0"
@@ -148,7 +153,8 @@
     "dist/assets/identity/levels.json",
     "dist/assets/identity/spaces.json",
     "dist/assets/identity/subspaces.json",
-    "dist/assets/identity/spatial-identity.schema.json"
+    "dist/assets/identity/spatial-identity.schema.json",
+    "dist/assets/navigation/*.schema.json"
   ],
   "dependencies": {
     "polyclip-ts": "^0.16.8"

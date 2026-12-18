@@ -1,0 +1,14 @@
+{
+  "lift:L00": {"subject":"ECO-LVL-000001","role":"waypoint","code":"lift"},
+  "stairs:L00:up": {"subject":"ECO-LVL-000001","role":"waypoint","code":"stairs-up"},
+  "lift:L01": {"subject":"ECO-LVL-000002","role":"waypoint","code":"lift"},
+  "stairs:L01:up": {"subject":"ECO-LVL-000002","role":"waypoint","code":"stairs-up"},
+  "stairs:L01:down": {"subject":"ECO-LVL-000002","role":"waypoint","code":"stairs-down"},
+  "lift:L02": {"subject":"ECO-LVL-000003","role":"waypoint","code":"lift"},
+  "stairs:L02:up": {"subject":"ECO-LVL-000003","role":"waypoint","code":"stairs-up"},
+  "stairs:L02:down": {"subject":"ECO-LVL-000003","role":"waypoint","code":"stairs-down"},
+  "lift:L03": {"subject":"ECO-LVL-000004","role":"waypoint","code":"lift"},
+  "stairs:L03:up": {"subject":"ECO-LVL-000004","role":"waypoint","code":"stairs-up"},
+  "stairs:L03:down": {"subject":"ECO-LVL-000004","role":"waypoint","code":"stairs-down"},
+  "stairs:RF:down": {"subject":"ECO-LVL-000005","role":"waypoint"}
+}

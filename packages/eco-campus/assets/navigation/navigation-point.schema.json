@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:navigation-point:1",
+  "description": "The Subject is explicit. The Containing Entity is verified separately against the authored Target.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "reference", "target", "containingIdentifier", "policy"],
+  "properties": {
+    "context": {
+      "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+    },
+    "reference": {
+      "$ref": "urn:aesircodeworks:eco-campus:navigation-reference:1#/$defs/reference"
+    },
+    "target": {
+      "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+    },
+    "containingIdentifier": {
+      "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+    },
+    "policy": {
+      "$ref": "urn:aesircodeworks:eco-campus:access-policy:1"
+    }
+  }
+}

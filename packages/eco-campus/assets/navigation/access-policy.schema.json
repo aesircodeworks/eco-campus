@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:access-policy:1",
+  "description": "The allowed roles are an unordered set. Private access also requires an individual grant. The review suite checks the actor and resource.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessClass", "allowedRoles", "requiresIndividualGrant"],
+      "properties": {
+        "accessClass": {
+          "const": "Public"
+        },
+        "allowedRoles": {
+          "type": "array",
+          "items": {
+            "enum": ["visitor", "hosted", "resident", "service"]
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "requiresIndividualGrant": {
+          "const": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessClass", "allowedRoles", "requiresIndividualGrant"],
+      "properties": {
+        "accessClass": {
+          "const": "Hosted"
+        },
+        "allowedRoles": {
+          "type": "array",
+          "items": {
+            "enum": ["hosted", "resident", "service"]
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "requiresIndividualGrant": {
+          "const": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessClass", "allowedRoles", "requiresIndividualGrant"],
+      "properties": {
+        "accessClass": {
+          "const": "Resident"
+        },
+        "allowedRoles": {
+          "type": "array",
+          "items": {
+            "enum": ["resident"]
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "requiresIndividualGrant": {
+          "const": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessClass", "allowedRoles", "requiresIndividualGrant"],
+      "properties": {
+        "accessClass": {
+          "const": "Private"
+        },
+        "allowedRoles": {
+          "type": "array",
+          "items": {
+            "enum": ["resident"]
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "requiresIndividualGrant": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessClass", "allowedRoles", "requiresIndividualGrant"],
+      "properties": {
+        "accessClass": {
+          "const": "Service"
+        },
+        "allowedRoles": {
+          "type": "array",
+          "items": {
+            "enum": ["service"]
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "requiresIndividualGrant": {
+          "const": false
+        }
+      }
+    }
+  ]
+}

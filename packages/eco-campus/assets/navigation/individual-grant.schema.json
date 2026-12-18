@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:individual-grant:1",
+  "description": "A host authorization for one actor and one specific resource in one context. Presence alone does not imply authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "actorId", "resource"],
+  "properties": {
+    "context": {
+      "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+    },
+    "actorId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "resource": {
+      "oneOf": [
+        {
+          "$ref": "urn:aesircodeworks:eco-campus:endpoint:1#/$defs/point"
+        },
+        {
+          "$ref": "urn:aesircodeworks:eco-campus:endpoint:1#/$defs/side"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "key"],
+          "properties": {
+            "kind": {
+              "const": "connection"
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

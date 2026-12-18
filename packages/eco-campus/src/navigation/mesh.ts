@@ -1,3 +1,4 @@
+import type { NavigationTransition } from './register.js'
 import { plates, grade, west, south, east, north, site } from '../core/site.js'
 import { clearance } from '../core/clearance.js'
 import { lift, liftStops, stair } from '../spatial/collision/layout.js'
@@ -13,6 +14,7 @@ export type Polygon = {
   region: number
 }
 export type Transition = {
+  transition?: NavigationTransition
   kind: 'door' | 'stairs' | 'elevator' | 'step'
   id: string
   from: number

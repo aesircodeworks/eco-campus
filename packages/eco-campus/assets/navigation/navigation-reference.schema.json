@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:navigation-reference:1",
+  "description": "Stable point identity. Normalize the UUID to lowercase on input. The registry checks the subject, role and optional code together.",
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subjectIdentifier", "role"],
+      "properties": {
+        "subjectIdentifier": {
+          "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+        },
+        "role": {
+          "enum": ["entry", "gate", "activity", "transfer", "waypoint"]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "namespace", "type", "value"],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "namespace": {
+      "const": "@aesircodeworks/eco-campus"
+    },
+    "type": {
+      "const": "navigationReference"
+    },
+    "value": {
+      "$ref": "#/$defs/reference"
+    }
+  }
+}

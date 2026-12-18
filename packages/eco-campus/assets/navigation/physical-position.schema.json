@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:physical-position:1",
+  "description": "Metres east, north and up from the campus datum.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["frame", "unit", "x", "y", "z"],
+  "properties": {
+    "frame": {
+      "const": "EC-LOCAL"
+    },
+    "unit": {
+      "const": "m"
+    },
+    "x": {
+      "type": "number"
+    },
+    "y": {
+      "type": "number"
+    },
+    "z": {
+      "type": "number"
+    }
+  }
+}

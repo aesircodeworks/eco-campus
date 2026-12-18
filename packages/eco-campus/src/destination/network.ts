@@ -1,13 +1,20 @@
+import { accessPolicy } from '../navigation/policy.js'
+import { spaceIdentities, subspaceIdentities } from '../core/spaces.js'
+import { levelAtElevation } from '../core/levels.js'
 import {
-  spaceIdentities,
-  subspaceIdentities,
-  resolveSpaceIdentity,
-  resolveSubspaceIdentity,
-} from '../core/spaces.js'
-import { levelAtElevation, resolveLevelIdentity } from '../core/levels.js'
+  exteriorContext,
+  exteriorRecords,
+  interiorGraph,
+  navigationSourceKey,
+  physicalPosition,
+  resolveNavigationPoint,
+  type NavigationInput,
+  type NavigationReference,
+  type NavigationRole,
+} from '../navigation/register.js'
 import { siteIdentity } from '../core/site-zones.js'
 import { zoneAt } from '../expansion/plan.js'
-import { requireFacilityIdentity, resolveFacilityIdentity } from '../core/facilities.js'
+import { requireFacilityIdentity } from '../core/facilities.js'
 import { domePlan } from '../architecture/buildings/B07/index.js'
 import { site, type XYZ } from '../core/site.js'
 import { freezeData, type Frozen } from '../core/register.js'
@@ -42,10 +49,10 @@ export type Stop = Frozen<{
   levelIdentifier?: string
   spaceIdentifier?: string
   subspaceIdentifier?: string
-  kind: 'entry' | 'gate' | 'activity' | 'transfer'
+  kind: NavigationRole
+  reference: NavigationReference
 }>
 const nodes = new Map<string, Stop>()
-const levelEntries = new Map<string, string>()
 const strips: Surface[] = []
 const adjacency = new Map<string, number[]>()
 const key = (p: Readonly<XYZ>) => p.map((v) => Math.round(v * 1000)).join('/')
@@ -53,7 +60,6 @@ function mark(
   id: string,
   at: Readonly<XYZ>,
   access: Access = 'Public',
-  kind: Stop['kind'] = 'activity',
   facilityIdentifier?: string,
 ) {
   if (nodes.has(id)) throw Error('Duplicate stop ' + id)
@@ -62,12 +68,21 @@ function mark(
     : zoneAt(at[0], at[1])?.identifier
   const level = facilityIdentifier ? levelAtElevation(facilityIdentifier, at[2]) : undefined
   if (facilityIdentifier && !level) throw Error('No Level for stop ' + id)
-  if (level && (kind === 'entry' || id === 'bowl')) levelEntries.set(level.identifier, id)
+  const point = resolveNavigationPoint(exteriorContext, id)
+  if (
+    !point ||
+    point.policy.accessClass !== access ||
+    point.target.x !== at[0] ||
+    point.target.y !== at[1] ||
+    point.target.z !== at[2]
+  )
+    throw Error('Navigation point mismatch ' + id)
   nodes.set(id, {
     id,
     at,
     access,
-    kind,
+    kind: point.reference.role,
+    reference: point.reference,
     siteIdentifier: siteIdentity.identifier,
     zoneIdentifier,
     facilityIdentifier,
@@ -112,22 +127,22 @@ function path(
   }
 }
 for (const item of Object.values(facilities))
-  mark(item.legacyKey, item.entry, item.access, 'entry', item.identifier)
+  mark(item.legacyKey, item.entry, item.access, item.identifier)
 for (const [id, t] of Object.entries(site.thresholds)) {
   const p = requireFacility(t.allocation)
-  mark(id, [...t.xyz] as XYZ, p.access, 'gate', p.identifier)
+  mark(id, [...t.xyz] as XYZ, p.access, p.identifier)
 }
-mark('G01', [0, -80, 0], 'Public', 'gate', requireFacilityIdentity('D01').identifier)
-mark('G02', [0, 60, 0], 'Resident', 'gate', requireFacilityIdentity('D01').identifier)
-mark('G02.cart', [1, 60, 0], 'Service', 'gate', requireFacilityIdentity('D01').identifier)
+mark('G01', [0, -80, 0], 'Public', requireFacilityIdentity('D01').identifier)
+mark('G02', [0, 60, 0], 'Resident', requireFacilityIdentity('D01').identifier)
+mark('G02.cart', [1, 60, 0], 'Service', requireFacilityIdentity('D01').identifier)
 mark('spur', [-23, -131, 0.82])
-mark('dispatch', [28, -178, 1.52], 'Service', 'transfer')
-mark('cargo', aircraft.cargo.door, 'Service', 'transfer', requireFacilityIdentity('A2').identifier)
+mark('dispatch', [28, -178, 1.52], 'Service')
+mark('cargo', aircraft.cargo.door, 'Service', requireFacilityIdentity('A2').identifier)
 mark('receiving', [167, 95, 0.4], 'Service')
 mark('home-lane', [-1.5, 22, 0], 'Resident')
 mark('cart-lane', [1, 22, 0], 'Service')
-mark('bowl', [0, -44, -1.5], 'Public', 'activity', requireFacilityIdentity('B06').identifier)
-mark('west-exit', [-12, -44, 0], 'Public', 'activity', requireFacilityIdentity('B06').identifier)
+mark('bowl', [0, -44, -1.5], 'Public', requireFacilityIdentity('B06').identifier)
+mark('west-exit', [-12, -44, 0], 'Public', requireFacilityIdentity('B06').identifier)
 for (const n of walkNetwork)
   if (n.id !== 'visitor') path(n.id, [n.a, n.b], n.width, n.access as Access)
 for (const [id, p] of Object.entries(site.paths)) {
@@ -211,14 +226,14 @@ path('filter', [requireFacility('W1').entry, [161, -8, 1.52], [161, -20, 1.52]],
 for (const p of Object.values(facilities)) {
   if (['B01', 'B06', 'D01', 'A2', 'W2'].includes(p.legacyKey)) continue
   const id = p.legacyKey + '.inside'
-  mark(id, p.center, p.access, 'activity', p.identifier)
+  mark(id, p.center, p.access, p.identifier)
   const [x, , z] = p.center
   if (p.legacyKey === 'B07') path(id, [p.entry, p.center], domePlan.aisle, p.access)
   else if (p.legacyKey === 'F1' || p.legacyKey === 'F2')
     path(id, [p.entry, [p.entry[0], 136.35, z], [x, 136.35, z], p.center], 1.8, p.access)
   else path(id, [p.entry, [x, p.entry[1], z], p.center], 1.8, p.access)
 }
-mark('B03.sample', [45, 0.2, 0], 'Service', 'activity', requireFacilityIdentity('B03').identifier)
+mark('B03.sample', [45, 0.2, 0], 'Service', requireFacilityIdentity('B03').identifier)
 path('sample', [requireFacility('B03').center, [45, 0.2, 0]], 1.6, 'Service')
 // A Space may be independently addressable without a walkable graph endpoint.
 // Keep both references when a Space and its Subspace share a stop.
@@ -238,22 +253,10 @@ for (const part of Object.values(subspaceIdentities)) {
 }
 for (const stop of nodes.values()) freezeData(stop)
 
-// Translate spatial references only when the graph has an explicit endpoint.
-function graphKey(key: string) {
-  if (typeof key !== 'string' || nodes.has(key)) return key
-  // Only existing graph endpoints can stand for a Level. Upper storeys use interior routing.
-  const interior = resolveSpaceIdentity(key) ?? resolveSubspaceIdentity(key)
-  if (interior) return interior.stopKey ?? key
-  const level = resolveLevelIdentity(key)
-  if (level) return levelEntries.get(level.identifier) ?? key
-  const split = key.indexOf('.')
-  const base = split < 0 ? key : key.slice(0, split)
-  const facility = resolveFacilityIdentity(base)
-  return facility ? facility.legacyKey + key.slice(base.length) : key
-}
-
-export function resolveStop(key: string) {
-  return nodes.get(graphKey(key))
+// The geometry source key survives only as an adapter for the existing path API.
+export function resolveStop(key: NavigationInput) {
+  const source = navigationSourceKey(exteriorContext, key)
+  return source === undefined ? undefined : nodes.get(source)
 }
 
 // Freezing a Map still permits set/delete/clear. Never hand out the backing map,
@@ -275,11 +278,11 @@ export type RouteOptions = {
   role?: Role
   diameter?: number
   stepFree?: boolean
-  blocked?: readonly string[]
+  blocked?: readonly NavigationInput[]
 }
 export function route(
-  from: string,
-  to: string,
+  from: NavigationInput,
+  to: NavigationInput,
   { role = 'visitor', diameter = 0.64, stepFree = false, blocked = [] }: RouteOptions = {},
 ) {
   const a = resolveStop(from),
@@ -292,7 +295,14 @@ export function route(
     !(diameter > 0 && Number.isFinite(diameter))
   )
     return null
-  const forbidden = new Set(blocked.map(graphKey))
+  const forbidden = new Set<string>()
+  for (const input of blocked) {
+    const source = navigationSourceKey(exteriorContext, input)
+    if (source) forbidden.add(source)
+    else if (typeof input === 'string')
+      forbidden.add(input) // path name
+    else return null
+  }
   const walls = new Set(
     [...forbidden].flatMap((id) => (nodes.has(id) ? [key(nodes.get(id)!.at)] : [])),
   )
@@ -342,12 +352,44 @@ export function route(
   points.push([...a.at])
   indices.reverse()
   return {
-    from,
-    to,
+    from: typeof from === 'string' ? from : a.id,
+    to: typeof to === 'string' ? to : b.id,
     points: points.reverse(),
     indices,
     length: dist.get(end)!,
     width: indices.length ? Math.min(...indices.map((i) => strips[i].width)) : null,
     paths: [...new Set(indices.map((i) => strips[i].id))],
   }
+}
+
+function buildRegister() {
+  const connections = surfaces.map((s, i) => ({
+    context: exteriorContext,
+    key: String(i),
+    kind: 'path' as const,
+    path: s.id,
+    a: physicalPosition(s.a),
+    b: physicalPosition(s.b),
+    width: s.width,
+    stepFree: !s.stairs,
+    policy: accessPolicy(s.access),
+  }))
+  const exterior = {
+    context: exteriorContext,
+    points: exteriorRecords.points,
+    connections,
+    defaults: exteriorRecords.defaults,
+    compatibility: exteriorRecords.compatibility,
+  }
+  return freezeData({
+    version: 1,
+    namespace: '@aesircodeworks/eco-campus',
+    type: 'navigationRegister',
+    value: { graphs: [exterior, interiorGraph] },
+  } as const)
+}
+let document: ReturnType<typeof buildRegister> | undefined
+/** The two live graphs in the approved v1 document format. */
+export function getNavigationRegister() {
+  return (document ??= buildRegister())
 }

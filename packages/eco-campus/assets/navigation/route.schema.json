@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:route:1",
+  "description": "A successful traversal lists Connection keys in travel order. A zero-length route uses an empty list.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request", "connections"],
+  "properties": {
+    "request": {
+      "$ref": "urn:aesircodeworks:eco-campus:route-request:1"
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^\\S+$"
+      }
+    }
+  }
+}

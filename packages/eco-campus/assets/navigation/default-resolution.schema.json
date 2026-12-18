@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:default-resolution:1",
+  "description": "At most one rule per Entity and context. A missing rule has no fallback.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "entityIdentifier", "endpoint"],
+  "properties": {
+    "context": {
+      "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+    },
+    "entityIdentifier": {
+      "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+    },
+    "endpoint": {
+      "$ref": "urn:aesircodeworks:eco-campus:endpoint:1"
+    }
+  }
+}

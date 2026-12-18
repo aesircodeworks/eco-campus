@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:endpoint:1",
+  "description": "Resolve in the surrounding context. A Level selects all eligible arrival regions at query time.",
+  "$defs": {
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reference"],
+      "properties": {
+        "kind": {
+          "const": "point"
+        },
+        "reference": {
+          "$ref": "urn:aesircodeworks:eco-campus:navigation-reference:1#/$defs/reference"
+        }
+      }
+    },
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "transitionKey", "side"],
+      "properties": {
+        "kind": {
+          "const": "side"
+        },
+        "transitionKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "side": {
+          "enum": ["outer", "inner", "lower", "upper"]
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/point"
+    },
+    {
+      "$ref": "#/$defs/side"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "levelIdentifier"],
+      "properties": {
+        "kind": {
+          "const": "level"
+        },
+        "levelIdentifier": {
+          "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+        }
+      }
+    }
+  ]
+}

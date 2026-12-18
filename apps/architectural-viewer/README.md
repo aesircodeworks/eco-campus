@@ -41,11 +41,12 @@ The Tree Building room selector uses the 70 original drawing targets. Selection 
 
 Open `/dome` or select **Facilities → ECO-FAC-000007 · Immersive Dome → Explore the immersive dome** in Campus review. The plan puts E07 at the bottom. The shared package retains the P01 site coordinates.
 
-- The garden shows eight planted beds around the auditorium. Switch between 12 seats and an open floor. Both layouts keep the 4.5 m presentation floor and the approach from E07 clear.
-- **3D** offers a cutaway and full shell. **Plan** hides the canopy.
+- **Garden** shows eight planted beds around the auditorium. Switch between 12 seats and an open floor. Both layouts keep the 4.5 m presentation floor and the approach from E07 clear.
+- **Presentation** starts *Flying rivers*. From 3D it opens the entrance view. In Plan or Inside it preserves the current viewpoint. Play, pause or replay the illustrated water cycle. Reduced motion starts paused.
+- **3D** offers a cutaway and full shell. **Plan** hides the canopy. **Inside** offers the entrance, an audience seat or the garden path. Drag to look around. With the canvas focused use the arrow keys, +, − and Home.
 - In **Campus review → Routes**, choose **Hosted dome visit** for the journey from the Arrival Pavilion to the center of the Immersive Dome.
 
-The concept allows for 12 guests and two hosts. Seating changeover hardware, sightlines, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
+The projected sky and floor are procedural illustrations. The concept allows for 12 guests and two hosts. Seating changeover hardware, sightlines, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
 
 ## P03.15–P11 study views
 

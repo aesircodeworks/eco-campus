@@ -31,6 +31,34 @@
   color: rgb(from var(--ink) r g b / 80%);
   margin: 0;
 }
+.dome-body .dome-play {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dome-body .dome-play button {
+  flex: 1;
+  background: var(--green);
+  color: var(--paper);
+}
+.dome-body .dome-play button:hover {
+  background: #25674f;
+}
+.dome-body .dome-play button + button {
+  color: var(--green);
+  background: rgb(from var(--green) r g b / 8%);
+}
+.dome-body .dome-play svg {
+  width: 16px;
+}
+.dome-body .dome-rail {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dome-body .dome-rail button {
+  min-height: 36px;
+}
 .dome-body #scene {
   touch-action: none;
   cursor: grab;
@@ -39,6 +67,14 @@
   cursor: grabbing;
 }
 @media (max-width: 800px) {
+  .dome-body .dome-rail {
+    bottom: 9px;
+  }
+  .dome-body .dome-rail button {
+    min-height: 44px;
+    padding: 0 9px;
+    font-size: var(--t12);
+  }
   .dome-body #spCamera button {
     padding: 0 7px;
   }
@@ -47,6 +83,10 @@
   }
 }
 @media (max-width: 400px) {
+  .dome-body .dome-rail {
+    left: 10px;
+    transform: none;
+  }
   .dome-body .sp-caption strong {
     font-size: var(--t12);
   }

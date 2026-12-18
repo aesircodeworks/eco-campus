@@ -213,6 +213,7 @@ console.log(resolveSpaceIdentity('atrium')?.spans.length) // 5
 - The 70 existing Tree Building drawing keys (`zone-0` through `zone-69`) remain aliases. The navigation mesh and Three.js groups expose `spaceIdentifier`. `session.interior` accepts the corresponding Space UUIDs and codes. Outdoor routes use only explicit `stopKey` associations. Passing a garden bed UUID does not invent a walkable destination.
 - `campus.spatial.locate` returns the most specific available address. Modelled planting footprints take priority over the approximate radii of outdoor drawing labels. Use `resolveEntity` to select a drawing label directly.
 - The 14 work and storage Subspaces in the Rain Laboratory, care and laundry, harvest, receiving, workshop, energy storage, water treatment and resource recovery Facilities have flush floor inlays. The [drawing dimensions](src/architecture/subspace-footprints.ts) are metres east and north of each Facility centre. The inlay perimeter belongs to the Subspace. Immediately outside, lookup returns its parent Space. Each tagged Three.js group in `placeModel` carries the same six-rank address as `locate` at the Level datum. Shared aisles and existing stops keep their original addresses.
+- Run `node scripts/verification/destination.mjs <output-directory>` after building to export `EC-Spaces.csv` and `EC-Subspaces.csv`. Each row includes the full UUID address and parent references.
 
 ## Destination candidate in this workspace
 

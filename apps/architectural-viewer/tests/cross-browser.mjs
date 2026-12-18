@@ -1,7 +1,15 @@
 // Run from the repository root after npm run build. The test starts a temporary HTTP server.
 import { checkRequests, serveViewer } from './preview.mjs'
 import assert from 'node:assert/strict'
-import { siteIdentity, zoneIdentities } from '@aesircodeworks/eco-campus'
+import {
+  facilityIdentities,
+  requireFacilityIdentity,
+  levelsForFacility,
+  spacesForLevel,
+  subspacesForSpace,
+  siteIdentity,
+  zoneIdentities,
+} from '@aesircodeworks/eco-campus'
 import { mkdir } from 'node:fs/promises'
 import { chromium, firefox, webkit } from 'playwright-core'
 
@@ -308,10 +316,43 @@ try {
     await choose('restore')
     assert.match(await detail(), /189\.34 m/)
     await choose('tab:places')
-    await page.selectOption('#building', 'B06')
+    const choices = await page
+      .locator('#building option')
+      .evaluateAll((options) => options.map((option) => [option.value, option.textContent]))
+    assert.equal(choices.length, 41)
+    assert.deepEqual(
+      new Map(choices),
+      new Map(
+        Object.values(facilityIdentities).map((f) => [
+          f.identifier,
+          f.referenceCode + ' · ' + f.name,
+        ]),
+      ),
+    )
+    assert.match(
+      await page.locator('#building option:checked').textContent(),
+      /ECO-FAC-000002 · Focus Pavilion/,
+    )
+    await page.selectOption('#building', requireFacilityIdentity('B06').identifier)
+    for (const level of levelsForFacility('B06')) {
+      const label = page.locator('[data-level-identifier="' + level.identifier + '"]')
+      assert.ok((await label.textContent()).includes(level.referenceCode))
+      await label.locator('summary').click()
+      for (const space of spacesForLevel(level.identifier)) {
+        const row = label.locator('[data-space-identifier="' + space.identifier + '"]')
+        assert.ok((await row.innerText()).includes(space.referenceCode))
+        for (const part of subspacesForSpace(space.identifier)) {
+          assert.ok(
+            (
+              await row.locator('[data-subspace-identifier="' + part.identifier + '"]').innerText()
+            ).includes(part.referenceCode),
+          )
+        }
+      }
+    }
     await choose('weather=wet')
     for (const id of ['B06', 'B05']) {
-      await page.selectOption('#building', id)
+      await page.selectOption('#building', requireFacilityIdentity(id).identifier)
       assert.match(await detail(), /Closed during rain/)
       assert.match(await detail(), /AccessClosed/)
       await page.locator('#spHud text').filter({ hasText: 'Entry closed' }).first().waitFor()

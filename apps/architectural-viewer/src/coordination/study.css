@@ -205,3 +205,33 @@
   padding: 7px 10px;
   border-radius: 8px;
 }
+
+.co-body .co-spaces {
+  border-bottom: 1px solid rgb(from var(--ink) r g b / 14%);
+  font-size: var(--t14);
+  overflow-wrap: anywhere;
+}
+.co-spaces summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: var(--s8);
+  font-weight: 620;
+  color: var(--green);
+}
+.co-spaces small {
+  display: block;
+  font:
+    var(--t11) Plex,
+    monospace;
+  line-height: 1.5;
+  color: rgb(from var(--ink) r g b / 76%);
+}
+.co-spaces ul {
+  list-style: none;
+  padding-inline-start: var(--s12);
+  border-inline-start: 1px solid rgb(from var(--green) r g b / 28%);
+  margin: var(--s8) 0 var(--s12) var(--s4);
+}
+.co-spaces li + li {
+  margin-block-start: var(--s8);
+}

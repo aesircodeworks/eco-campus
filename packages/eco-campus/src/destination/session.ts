@@ -1,6 +1,7 @@
 import type { Campus, CampusState } from '../index.js'
 import { route, type RouteOptions } from './network.js'
-import { allowed, aircraft, places, roles, type Role } from './places.js'
+import { requireFacilityIdentity, resolveFacilityIdentity } from '../core/facilities.js'
+import { allowed, aircraft, facilities, roles, type Role } from './places.js'
 export const devices = [
   'D01.vents',
   'F1.irrigation',
@@ -18,13 +19,15 @@ type Transfer = {
   count: number
 }
 export type Snapshot = {
-  schema: 'EC-P11/1'
+  schema: 'EC-P11/2'
   core: CampusState
   devices: Record<Device, boolean>
   reservations: Reservation[]
   transfers: Transfer[]
   wet: boolean
 }
+/** Original snapshots stored P12 register keys in reservations[].place. */
+export type LegacySnapshot = Omit<Snapshot, 'schema'> & { schema: 'EC-P11/1' }
 type Change = {
   action: 'control' | 'reserve' | 'release' | 'arrive' | 'depart' | 'restore' | 'weather'
   id: string
@@ -50,10 +53,14 @@ function validTransfer(t: Transfer) {
   )
 }
 const entryGates = new Set(['E01', 'E08'])
-const rainClosures = new Set(['B05', 'B06'])
-export const closedInRain = (place: string) => rainClosures.has(place)
+const exposed = ['B05', 'B06'].map(requireFacilityIdentity)
+const rainClosures = new Set(exposed.map((p) => p.identifier))
+export const closedInRain = (place: string) => {
+  const facility = resolveFacilityIdentity(place)
+  return !!facility && rainClosures.has(facility.identifier)
+}
 const wetBlocks = [
-  ...[...rainClosures].flatMap((id) => [id, id + '.inside']),
+  ...exposed.flatMap(({ identifier }) => [identifier, identifier + '.inside']),
   'bowl',
   'forum-ramp',
   'forum-steps',
@@ -78,14 +85,14 @@ function validate(list: Reservation[], trips: Transfer[], wet: boolean) {
       typeof a.place !== 'string' ||
       !validId(a.actor) ||
       actors.has(a.actor) ||
-      !Object.hasOwn(places, a.place) ||
+      !Object.hasOwn(facilities, a.place) ||
       (wet && rainClosures.has(a.place)) ||
       !roles.includes(a.role) ||
       !quantity(a.count)
     )
       return false
-    const p = places[a.place],
-      total = (loads.get(p.id) ?? 0) + a.count
+    const p = facilities[a.place],
+      total = (loads.get(p.identifier) ?? 0) + a.count
     const trip = trips.find((t) => t.actor === a.actor)
     if (
       trip &&
@@ -96,7 +103,7 @@ function validate(list: Reservation[], trips: Transfer[], wet: boolean) {
       return false
     if (!allowed(a.role, p.access) || total > p.capacity) return false
     actors.add(a.actor)
-    loads.set(p.id, total)
+    loads.set(p.identifier, total)
   }
   return true
 }
@@ -142,7 +149,7 @@ export function destinationSession(core: Campus) {
   function snapshot(): Snapshot {
     active()
     return structuredClone({
-      schema: 'EC-P11/1',
+      schema: 'EC-P11/2',
       core: core.getState(),
       devices: equipment,
       reservations,
@@ -150,17 +157,26 @@ export function destinationSession(core: Campus) {
       wet,
     })
   }
-  function restore(input: Snapshot) {
+  function restore(input: Snapshot | LegacySnapshot) {
     ready()
-    let s: Snapshot
+    let s: Snapshot | LegacySnapshot
     try {
       s = structuredClone(input)
+      // Upgrade only the private copy. Validate the complete result before changing live state.
+      if (s?.schema === 'EC-P11/1' && Array.isArray(s.reservations)) {
+        for (const r of s.reservations) {
+          const record = resolveFacilityIdentity(r?.place)
+          if (!record || record.legacyKey !== r.place) throw RangeError('Unknown legacy Facility')
+          r.place = record.identifier
+        }
+        s = { ...s, schema: 'EC-P11/2' }
+      }
     } catch {
       throw RangeError('Invalid destination snapshot')
     }
     if (
       !s ||
-      s.schema !== 'EC-P11/1' ||
+      s.schema !== 'EC-P11/2' ||
       typeof s.wet !== 'boolean' ||
       !s.devices ||
       Object.keys(s.devices).length !== devices.length ||
@@ -191,7 +207,9 @@ export function destinationSession(core: Campus) {
   }
   function reserve(actor: string, place: string, role: Role, count = 1) {
     ready()
-    const next = [...reservations, { actor, place, role, count }]
+    const facility = resolveFacilityIdentity(place)
+    if (!facility) return false
+    const next = [...reservations, { actor, place: facility.identifier, role, count }]
     if (!validate(next, transfers, wet)) return false
     reservations = next
     return emit('reserve', actor)

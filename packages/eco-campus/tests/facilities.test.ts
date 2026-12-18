@@ -13,7 +13,10 @@ import {
   route,
   stops,
   resolveStop,
+  destinationSession,
+  closedInRain,
   placeModel,
+  type LegacySnapshot,
 } from '../src/destination/index.js'
 
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -125,4 +128,85 @@ test('All Facility models and spatial lookups link to the same identifier', (t) 
     core.spatial.resolveEntity('E01')?.facilityIdentifier,
     requireFacility('B01').identifier,
   )
+})
+
+test('All 41 legacy reservations upgrade atomically and round-trip as UUIDs', (t) => {
+  const core = createCampus()
+  const session = destinationSession(core)
+  t.after(() => {
+    session.dispose()
+    core.dispose()
+  })
+  const old: LegacySnapshot = {
+    ...session.snapshot(),
+    schema: 'EC-P11/1',
+    reservations: all.map((f) => ({
+      actor: f.legacyKey,
+      place: f.legacyKey,
+      count: 1,
+      role: f.access === 'Service' ? 'service' : 'resident',
+    })),
+  }
+  session.restore(old)
+  const current = session.snapshot()
+  assert.equal(current.schema, 'EC-P11/2')
+  assert.deepEqual(
+    current.reservations.map((r) => r.place),
+    all.map((f) => f.identifier),
+  )
+  assert.deepEqual(
+    old.reservations.map((r) => r.place),
+    all.map((f) => f.legacyKey),
+  )
+  session.restore(JSON.parse(JSON.stringify(current)))
+  for (const bad of [
+    { ...old, reservations: [{ ...old.reservations[0], place: 'B001' }] },
+    { ...old, wet: true, devices: { ...old.devices, 'D01.vents': false } },
+    { ...current, reservations: old.reservations },
+    { ...current, reservations: [{ ...current.reservations[0], place: all[0].referenceCode }] },
+  ]) {
+    assert.throws(() => session.restore(bad), RangeError)
+    assert.deepEqual(session.snapshot(), current)
+  }
+})
+
+test('Aliases share capacity and restrictions, including interior paths and weather', (t) => {
+  const core = createCampus()
+  const s = destinationSession(core)
+  t.after(() => {
+    s.dispose()
+    core.dispose()
+  })
+  const lounge = requireFacility('B04')
+  assert.ok(s.reserve('a', lounge.identifier, 'visitor', 6))
+  assert.ok(s.reserve('b', lounge.referenceCode, 'visitor', 6))
+  assert.equal(s.reserve('c', 'B04', 'visitor'), false)
+  const arrival = requireFacility('A1')
+  const dome = requireFacility('B07')
+  assert.deepEqual(
+    s.travel(arrival.identifier, dome.referenceCode + '.inside', { role: 'hosted' })?.points,
+    route('A1', 'B07.inside', { role: 'hosted' })?.points,
+  )
+  assert.ok(s.travel(arrival.identifier, dome.referenceCode + '.inside', { role: 'hosted' }))
+  assert.equal(
+    s.travel('A1', 'B07.inside', { role: 'hosted', blocked: [dome.identifier + '.inside'] }),
+    null,
+  )
+  for (const key of ['B05', 'B06']) {
+    const f = requireFacility(key)
+    assert.ok(s.reserve(key, f.referenceCode, 'visitor'))
+    assert.ok(s.travel(arrival.identifier, f.identifier))
+    assert.ok(closedInRain(f.identifier))
+    assert.ok(closedInRain(f.referenceCode))
+  }
+  s.weather(true)
+  assert.deepEqual(
+    s.snapshot().reservations.map((r) => r.place),
+    [lounge.identifier, lounge.identifier],
+  )
+  for (const key of ['B05', 'B06']) {
+    const f = requireFacility(key)
+    assert.equal(s.reserve(key, f.identifier, 'visitor'), false)
+    assert.equal(s.travel(arrival.identifier, f.referenceCode), null)
+  }
 })

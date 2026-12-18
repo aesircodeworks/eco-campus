@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto'
 import issued from '../assets/identity/spaces.json' with { type: 'json' }
 import parts from '../assets/identity/subspaces.json' with { type: 'json' }
 import {
+  createCampus,
   levelIdentities,
+  levelsForFacility,
   spaceIdentities,
   subspaceIdentities,
   spacesForLevel,
@@ -15,7 +17,13 @@ import {
   requireSubspaceIdentity,
   resolveSpatialIdentity,
 } from '../src/index.js'
-import { destinationLevels } from '../src/destination/index.js'
+import {
+  destinationLevels,
+  destinationSession,
+  resolveStop,
+  route,
+  stops,
+} from '../src/destination/index.js'
 
 test('Issued Spaces and Subspaces are immutable and each has exactly one parent', () => {
   const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex')
@@ -91,4 +99,31 @@ test('Issued Spaces and Subspaces are immutable and each has exactly one parent'
     assert.throws(() => requireSpaceIdentity(key), RangeError)
     assert.throws(() => requireSubspaceIdentity(key), RangeError)
   }
+})
+
+test('Registered stops preserve access rules and address the two independent apron transfers', (t) => {
+  const c = createCampus({ people: false })
+  const session = destinationSession(c)
+  t.after(() => {
+    session.dispose()
+    c.dispose()
+  })
+  assert.equal(stops.size, 97)
+  for (const r of [...Object.values(spaceIdentities), ...Object.values(subspaceIdentities)]) {
+    for (const key of [r.identifier, r.referenceCode]) {
+      assert.equal(resolveStop(key), r.stopKey ? stops.get(r.stopKey) : undefined)
+    }
+  }
+  const [people, cargo] = spacesForLevel(levelsForFacility('A2')[0].identifier)
+  assert.deepEqual([people.name, cargo.name], ['Passenger Transfer', 'Cargo Transfer'])
+  assert.equal(resolveStop(people.identifier), stops.get('A2'))
+  assert.equal(resolveStop(cargo.referenceCode), stops.get('cargo'))
+  assert.equal(route('A1', cargo.identifier, { role: 'visitor' }), null)
+  assert.ok(route('A1', people.identifier, { role: 'hosted' }))
+  assert.equal(
+    route('A1', people.identifier, { role: 'hosted', blocked: [people.referenceCode] }),
+    null,
+  )
+  session.weather(true)
+  assert.equal(session.travel('A1', requireSpaceIdentity('ECO-SPC-000089').identifier), null)
 })

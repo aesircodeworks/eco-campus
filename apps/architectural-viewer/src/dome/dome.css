@@ -1,0 +1,53 @@
+.dome-body .sp-title h2 {
+  font-size: var(--t20);
+}
+.dome-body .sp-title button {
+  width: 36px;
+}
+.dome-body .sp-title svg {
+  width: 20px;
+}
+.dome-body .sp-footer a {
+  color: var(--green);
+  font-size: var(--t12);
+  font-weight: 620;
+  padding: 10px 0;
+}
+.dome-body .sp-caption {
+  background: #f5f8f5ea;
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin: -5px -6px;
+}
+.dome-body .sp-caption strong {
+  font-size: var(--t16);
+}
+.dome-body .sp-metrics strong {
+  font-size: var(--t20);
+}
+.dome-body .dome-story p {
+  font-size: var(--t14);
+  line-height: 1.5;
+  color: rgb(from var(--ink) r g b / 80%);
+  margin: 0;
+}
+.dome-body #scene {
+  touch-action: none;
+  cursor: grab;
+}
+.dome-body #scene:active {
+  cursor: grabbing;
+}
+@media (max-width: 800px) {
+  .dome-body #spCamera button {
+    padding: 0 7px;
+  }
+  .dome-body .sp-caption strong {
+    font-size: var(--t14);
+  }
+}
+@media (max-width: 400px) {
+  .dome-body .sp-caption strong {
+    font-size: var(--t12);
+  }
+}

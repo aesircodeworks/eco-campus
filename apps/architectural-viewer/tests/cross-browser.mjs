@@ -394,6 +394,30 @@ try {
         }),
       ),
     )
+    await page.selectOption('#building', requireFacilityIdentity('B07').identifier)
+    assert.match(await detail(), /Permanent perimeter garden/)
+    await page.locator('#spPanel a[href="/dome"]').click()
+    await page.locator('#viewer[data-mode="dome"] #scene[data-ready=true]').waitFor()
+    const active = async (name) =>
+      assert.equal(
+        await page.getAttribute('[data-cmd="' + name + '"]', 'aria-pressed'),
+        'true',
+        name,
+      )
+    await choose('roof')
+    await active('roof')
+    await choose('plan')
+    assert.equal(await page.isVisible('#shellControls'), false)
+    await choose('orbit')
+    await active('roof')
+    await choose('clear')
+    await active('clear')
+    await choose('reset')
+    for (const id of ['orbit', 'cut', 'seated']) await active(id)
+    await page.setViewportSize({ width: 1024, height: 720 })
+    await open('dome')
+    await choose('orbit')
+    await choose('cut')
     assert.deepEqual(errors, [])
     console.log(
       engine,

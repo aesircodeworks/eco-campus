@@ -45,6 +45,7 @@ const destinations = [
   'home',
   'campus',
   'interior',
+  'dome',
   'expansion',
   'terrain',
   'climate',
@@ -309,6 +310,7 @@ try {
     'safety',
     'coordination',
     'campus-review',
+    'dome',
     'expansion',
     'terrain',
   ]) {

@@ -71,6 +71,7 @@ const paths: Record<string, [string, string, string, Role]> = {
   food: ['Greenhouse to cold store', 'F1.inside', 'F3.inside', 'service'],
   focus: ['Core to quiet desks', 'E01', 'B02.inside', 'visitor'],
   deck: ['Lounge to deck', 'B04.inside', 'B05.inside', 'visitor'],
+  dome: ['Hosted dome visit', 'A1', 'B07.inside', 'hosted'],
   stage: ['Forum ramp', 'E06', 'bowl', 'visitor'],
   exit: ['Forum stair', 'bowl', 'west-exit', 'visitor'],
   custom: ['Choose endpoints', 'A1', 'E01', 'visitor'],
@@ -303,6 +304,12 @@ export function campusStudy(s: Stage) {
           s.label([0, 60, 1], 'G02 · North', blue)
           s.label([-14, 58, 0], 'Tree Building catchment')
           s.label([22, 35, 34], 'PV · ' + r.modules)
+        } else if (p.legacyKey === 'B07') {
+          sections.push(
+            <div className="co-links">
+              <ViewLink view="dome">Explore the immersive dome ↗</ViewLink>
+            </div>,
+          )
         } else if (p.legacyKey === 'B06') {
           s.line(forumRamp, closed ? amber : green)
           s.label([0, -44, -1.5], closed ? 'Bowl closed' : 'Stage', closed ? amber : blue)

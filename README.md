@@ -12,6 +12,10 @@ One architectural model, two npm workspaces. The [library](packages/eco-campus/R
 
 The six spatial ranks cover [Eco Campus and eight Zones](packages/eco-campus/assets/identity/site-zones.json), [41 Facilities](packages/eco-campus/assets/identity/facilities.json), [46 Levels](packages/eco-campus/assets/identity/levels.json), [202 Spaces](packages/eco-campus/assets/identity/spaces.json) and [90 Subspaces](packages/eco-campus/assets/identity/subspaces.json). The [package identity API](packages/eco-campus/README.md#spatial-identities) derives each UUID address from its parent. Open **Master plan** for the Site and Zones or **Campus review → Facilities** to inspect the Spaces and Subspaces under each Level.
 
+## P12 · Immersive Dome
+
+Choose **Menu → Immersive Dome** or open `/dome` locally. Compare the permanent garden and two floor layouts. [Viewer controls and project limits](apps/architectural-viewer/README.md#p12--immersive-dome).
+
 ## P11 destination milestone
 
 The [P11 handoff](docs/P11.md) covers the coordinated B01 studies, dome, other buildings, expanded site and destination package API. Visit `/handoff` in the running viewer, or choose **Menu → Campus review → Handoff**. The package includes a [Three.js example](packages/eco-campus/README.md#destination-candidate-in-this-workspace). The [P11 milestone](docs/milestones/P11/README.md) freezes the reviewed source and records the checksums of the local builds. The workspace package remains at 0.7.0.

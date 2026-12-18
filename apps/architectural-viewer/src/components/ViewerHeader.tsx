@@ -14,6 +14,7 @@ import {
   CloudSun,
   Cuboid,
   Droplets,
+  Orbit,
   House,
   Landmark,
   Map,
@@ -38,6 +39,7 @@ const places = {
   home: ['Home', House],
   campus: [requireZoneIdentity('C').name, Landmark],
   interior: [requireFacilityIdentity('B01').name, Building2],
+  dome: [requireFacilityIdentity('B07').name, Orbit],
   expansion: ['Master plan', Map],
   terrain: ['Terrain', Mountain],
 } satisfies Record<string, [string, LucideIcon]>
@@ -71,8 +73,10 @@ const related: Record<string, (keyof typeof studies | keyof typeof places)[]> = 
   safety: ['terrain', 'electrical'],
   coordination: ['stormwater', 'campus-review'],
   'campus-review': ['coordination', 'terrain'],
+  dome: ['campus-review', 'campus'],
 }
 const revisions: Record<string, string> = {
+  dome: 'P12',
   expansion: 'MP-X01',
   terrain: 'MP-X02',
   safety: 'P03.12',

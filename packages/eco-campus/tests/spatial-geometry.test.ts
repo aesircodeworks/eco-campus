@@ -1,11 +1,49 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { createCampus, requireSpaceIdentity } from '../src/index.js'
+import { createCampus, requireSpaceIdentity, requireSubspaceIdentity } from '../src/index.js'
+import { beds, profile } from '../src/landscape/gardens/beds.js'
 
 const campus = createCampus({ people: false }, { safetyStudy: true })
 after(() => campus.dispose())
 const locate = (x: number, y: number, z: number) => campus.spatial.locate({ x, y, z })
+
+test('All 70 Space markers resolve correctly and the four garden bay markers are on paving', () => {
+  for (const zone of campus.layout.zones) {
+    const hit = campus.spatial.locate(zone)
+    assert.equal(hit.spaceIdentifier, zone.spaceIdentifier, zone.title)
+    if (/^Garden bay (2|5|7|10)$/.test(zone.title)) {
+      assert.ok(campus.spatial.surface(zone))
+      assert.equal(hit.subspaceIdentifier, undefined)
+    }
+  }
+  // A signed remainder used to extrapolate unrelated profiles into the southwest.
+  const terrace = locate(-19.013, -3.011, 10)
+  assert.equal(terrace.spaceIdentifier, requireSpaceIdentity('ECO-SPC-000044').identifier)
+  assert.equal(terrace.subspaceIdentifier, undefined)
+  const byId = new Map(beds.map((b) => [requireSubspaceIdentity('Planter ' + b.id).identifier, b]))
+  for (const bed of beds) {
+    for (const t of [0.05, 0.5, 0.95]) {
+      const { a, inner, outer } = profile(bed, t)
+      const r = (inner + outer) / 2
+      const hit = locate(r * Math.cos(a), r * Math.sin(a), bed.floor * 5)
+      assert.equal(byId.get(hit.subspaceIdentifier!), bed)
+    }
+  }
+  for (const z of [10, 20]) {
+    for (let x = -24.95; x < 0; x += 0.2)
+      for (let y = -23.95; y < 0; y += 0.2) {
+        const sub = locate(x, y, z).subspaceIdentifier
+        if (!sub) continue
+        const bed = byId.get(sub)!
+        const angle = Math.atan2(y, x)
+        assert.ok(
+          [angle, angle + 2 * Math.PI].some((a) => a >= bed.start && a <= bed.end),
+          bed.id,
+        )
+      }
+  }
+})
 
 test('The three enclosed Rooms have four sides, a clear approach and coordinated terminals', () => {
   for (const ref of ['ECO-SPC-000004', 'ECO-SPC-000035', 'ECO-SPC-000040']) {

@@ -36,6 +36,7 @@ import { atrium } from './architecture/buildings/B01/atrium.js'
 import { centralTree } from './landscape/vegetation/tree.js'
 import { buildFrame } from './architecture/buildings/B01/structure.js'
 import { collisionMap, floors, normalLayers } from './spatial/collision/layout.js'
+import { drawTreePlans } from './architecture/buildings/B01/plan.js'
 import { furnish } from './architecture/interiors/furnish.js'
 import { matte, mesh, group } from './three/primitives.js'
 
@@ -63,6 +64,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
   const envelope = buildEnvelope(levels, layout)
   const shaft = liftModel(root, levels)
   const roomDoors = furnish(levels, layout)
+  drawTreePlans(levels, layout.zones)
   if (layout.safetyStudy)
     for (let i = 1; i < plates.length; i++) {
       const [x, y] = eastBay(i)

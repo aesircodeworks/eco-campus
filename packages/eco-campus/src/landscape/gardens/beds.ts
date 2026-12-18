@@ -1,3 +1,6 @@
+import type { Outline } from '../../architecture/outlines.js'
+import { requireSubspaceIdentity } from '../../core/spaces.js'
+import { tagSpace, tagSubspace } from '../../three/facility.js'
 import * as T from 'three'
 import { Surface, radial } from '../vegetation/botany.js'
 import type { Kit } from '../../architecture/interiors/furnish.js'
@@ -125,12 +128,22 @@ export function bedStats(b: Bed) {
     at: polar(0, 0, (p.inner + p.outer) / 2, p.a),
   }
 }
-function planter(k: Kit, b: Bed) {
+const sections = (b: Bed) => Math.ceil((b.end - b.start) * edge(b.floor, b.start) * 4)
+export function bedOutline(b: Bed): Outline {
+  const n = sections(b)
+  const side = (key: 'inner' | 'outer') =>
+    Array.from({ length: n + 1 }, (_, j) => {
+      const p = profile(b, j / n)
+      return polar(0, 0, p[key], p.a)
+    })
+  return [[[...side('outer'), ...side('inner').reverse()]]]
+}
+function planter(k: Kit, b: Bed, parent = k.frame) {
   const shell = new Surface(),
     bench = new Surface(),
     plants = new Surface()
   const h = b.seat ? 0.62 : 0.49
-  const count = Math.ceil((b.end - b.start) * edge(k.i, b.start) * 4)
+  const count = sections(b)
   const point = (t: number, side: 'inner' | 'outer', offset: number, z: number) => {
     const section = profile(b, t)
     return radial(section.a, section[side] + offset, z)
@@ -274,8 +287,9 @@ function planter(k: Kit, b: Bed) {
     for (let n = 0; n < 6; n++)
       plants.leaf(head, head.clone().add(radial((n * TAU) / 6, 0.071, 0.045)), 0.037, 0.019, bone)
   }
-  const node = group(k.frame, 'Planter ' + b.id)
+  const node = group(parent, 'Planter ' + b.id)
   node.userData.bed = b.id
+  tagSubspace(node, node.name)
   shell.add(node, 'Raised bed')
   if (b.seat) bench.add(node, 'Bench slats')
   plants.add(node, 'Outdoor planting')
@@ -319,17 +333,14 @@ function lookout(k: Kit) {
 export function outdoorBay(k: Kit, index: number) {
   k.frame.userData.outdoor = true
   const local = beds.filter((b) => b.floor === k.i)
-  for (const b of local) {
-    const mid = (b.start + b.end) / 2 / rad
-    const owner =
-      k.i === 1
-        ? 0
-        : k.i === 4
-          ? Math.round(mid / 30) % 12
-          : [151, 189, 226, 265, 300]
-              .map((a) => Math.cos((a - mid) * rad))
-              .reduce((best, c, j, all) => (c > all[best] ? j : best), 0)
-    if (owner === index) planter(k, b)
+  if (k.i === 4 && index === 0) {
+    const garden = group(k.frame.parent!, 'Roof Garden')
+    tagSpace(garden, 'ECO-SPC-000080')
+    for (const b of local) planter(k, b, garden)
+  } else if (k.i !== 4) {
+    for (const b of local)
+      if (requireSubspaceIdentity('Planter ' + b.id).spaceIdentifier === k.zone.spaceIdentifier)
+        planter(k, b)
   }
   if (k.i === 4) {
     if (index % 3 === 0) {

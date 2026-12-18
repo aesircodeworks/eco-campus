@@ -1,3 +1,4 @@
+import { requireZoneIdentity } from '@aesircodeworks/eco-campus'
 import { chromeOptions, checkRequests, serveViewer } from './preview.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
@@ -46,10 +47,11 @@ try {
   await load('expansion')
   assert.equal(await p.locator('[data-zone]').count(), 8)
   await shot('site')
-  await click('#mp-pins button[title="Forest village"]')
+  await click('#mp-pins button[title="Forest Village"]')
   assert.equal(await p.locator('[data-lot]').count(), 19)
   await shot('village')
   await click('[data-lot=H04]')
+  assert.match(await p.innerText('#mp-content'), /ECO-FAC-000018/)
   assert.match(await p.innerText('#mp-content'), /120 m²/)
   await click('#mp-plan')
   await press('plan', true)
@@ -62,7 +64,7 @@ try {
   }
   await shot('uncovered')
   for (const key of ['dome', 'roofs', 'forest', 'labels']) await click('#mp-' + key)
-  await click('[data-zone=A]')
+  await click('[data-zone="' + requireZoneIdentity('A').identifier + '"]')
   await shot('arrival')
   await click('#mp-routes')
   for (const [route, length] of [

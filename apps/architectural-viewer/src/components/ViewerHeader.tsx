@@ -1,3 +1,4 @@
+import { requireFacilityIdentity, requireZoneIdentity } from '@aesircodeworks/eco-campus'
 import { ViewLink } from '@/components/ViewLink'
 import type { Mode } from '@aesircodeworks/eco-campus/core'
 import { ViewSelector } from './ViewSelector'
@@ -35,8 +36,8 @@ import { Picker } from './Picker'
 
 const places = {
   home: ['Home', House],
-  campus: ['Central campus', Landmark],
-  interior: ['Tree building', Building2],
+  campus: [requireZoneIdentity('C').name, Landmark],
+  interior: [requireFacilityIdentity('B01').name, Building2],
   expansion: ['Master plan', Map],
   terrain: ['Terrain', Mountain],
 } satisfies Record<string, [string, LucideIcon]>
@@ -77,7 +78,7 @@ const revisions: Record<string, string> = {
   safety: 'P03.12',
   electrical: 'P03.13',
   stormwater: 'P03.14',
-  coordination: 'B01',
+  coordination: requireFacilityIdentity('B01').referenceCode,
   'campus-review': 'P11',
 }
 export const nameOf = (view: string) => destinations[view]?.[0] ?? cameras[view]

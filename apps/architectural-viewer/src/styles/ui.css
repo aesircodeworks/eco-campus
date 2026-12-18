@@ -775,7 +775,7 @@ h2 {
 #storeyToggle[aria-expanded='false'] svg:last-child {
   transform: rotate(180deg);
 }
-#storeys:has([aria-expanded='false']) {
+#storeys:has(#storeyToggle[aria-expanded='false']) {
   width: 224px;
 }
 #floors {
@@ -805,6 +805,9 @@ h2 {
   letter-spacing: -0.18px;
 }
 #floors strong {
+  display: grid;
+  justify-items: start;
+  line-height: 1.1;
   font-weight: 530;
   margin-right: auto;
   font-size: var(--t14);
@@ -896,7 +899,7 @@ h2 {
     gap: var(--s8);
     font-size: var(--t14);
   }
-  #storeys:has([aria-expanded='false']) {
+  #storeys:has(#storeyToggle[aria-expanded='false']) {
     width: 220px;
   }
   #sidebar #layers:has([aria-expanded='true']) {

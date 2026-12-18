@@ -17,6 +17,18 @@ The menu has 19 destinations. Each path works from the address bar and in shared
 
 The tree building also supports `/walk`, `/plan`, `/exploded`, `/stairs` and `/elevator`. Review tabs have direct paths at `/occupancy`, `/annual`, `/building-review` and `/handoff`. For archived milestone guides, use the view name as a path. For example, the P11 handoff is at `/handoff`.
 
+## Site and Zone identities
+
+**Master plan** and **Terrain** show the Site code and the eight Zone reference codes. Selecting a Zone uses its UUID. The original MP-X01 keys still locate its geometry. **Campus review → Facilities** shows each Facility’s parent Zone and Site. The CSV includes both parent UUIDs, their codes and the complete spatial address as a JSON array. The Handoff export identifies the Site and any associated Zone separately from the stop key.
+
+## Level identities
+
+**Tree Building → Floors** shows each Level code with its programme, drawing key and elevation. Selection uses the Level UUID. The four lift stops and stairs-only Roof Level keep their original behaviour.
+
+## Spaces and Subspaces
+
+The Tree Building room selector uses the 70 original drawing targets. Selection passes a Space UUID to the viewer, and the inspector shows its reference code. The inventory also includes circulation, planted beds and shafts that have no selectable room marker.
+
 ## P03.15–P11 study views
 
 Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other buildings, change the roof and weather, or follow a journey. The arrow controls move through buildings or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.

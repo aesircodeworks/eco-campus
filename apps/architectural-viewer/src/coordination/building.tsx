@@ -1,3 +1,4 @@
+import { requireFacilityIdentity } from '@aesircodeworks/eco-campus'
 import { ViewLink } from '@/components/ViewLink'
 import { Children, type ReactNode, Fragment } from 'react'
 import { StudyButton } from '@/components/Study'
@@ -551,7 +552,7 @@ export function buildingStudy(s: Stage) {
       } else {
         filename = 'P03.18-Review'
         title = 'Building review'
-        subtitle = 'B01 · P03.18'
+        subtitle = requireFacilityIdentity('B01').referenceCode + ' · P03.18'
         const summary = {
           'Planter area': num(report.planting.reduce((a, b) => a + b.area, 0)) + ' m²',
           'Wet medium trial': num(report.planting.reduce((a, b) => a + b.wetMass, 0)) + ' t',

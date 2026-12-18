@@ -1,6 +1,7 @@
 // Run from the repository root after npm run build. The test starts a temporary HTTP server.
 import { checkRequests, serveViewer } from './preview.mjs'
 import assert from 'node:assert/strict'
+import { siteIdentity, zoneIdentities } from '@aesircodeworks/eco-campus'
 import { mkdir } from 'node:fs/promises'
 import { chromium, firefox, webkit } from 'playwright-core'
 
@@ -74,7 +75,14 @@ try {
     assert.equal(await page.textContent('#cwClock'), '12:00')
 
     await open('expansion')
+    assert.equal(await page.getAttribute('#mp-all', 'data-site'), siteIdentity.identifier)
+    assert.ok((await page.textContent('#mp-all')).includes(siteIdentity.referenceCode))
     assert.equal(await page.locator('[data-zone]').count(), 8)
+    for (const z of Object.values(zoneIdentities)) {
+      const row = page.locator('[data-zone="' + z.identifier + '"]')
+      assert.ok((await row.textContent()).includes(z.name))
+      assert.equal(await row.locator('small').textContent(), z.referenceCode)
+    }
     await page.click('#mp-plan')
     assert.equal(await page.getAttribute('#mp-plan', 'aria-pressed'), 'true')
 

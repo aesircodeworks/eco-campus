@@ -1,3 +1,10 @@
+import {
+  requireFacilityIdentity,
+  requireZoneIdentity,
+  siteIdentity,
+  zoneIdentities,
+  type ZoneIdentity,
+} from '@aesircodeworks/eco-campus'
 import { ViewLink } from '@/components/ViewLink'
 import { Children, type ReactNode, Fragment } from 'react'
 import { Control, type Controls, Input, Panel, Readout } from '@/components/Controls'
@@ -42,6 +49,7 @@ import {
   expansionPlan as plan,
   journeys as originalJourneys,
   dimensions,
+  zoneAt,
   type ZoneId,
   type FootprintId,
   type JourneyId,
@@ -67,44 +75,36 @@ const shortNames: Record<ZoneId, string> = {
   E: 'Energy',
   W: 'Water',
 }
-const zones: Record<ZoneId, [string, LucideIcon, string]> = {
+const zoneDetails: Record<ZoneId, [LucideIcon, string]> = {
   C: [
-    'Central campus',
     Landmark,
-    'The P01 core stays fixed around the tree at J10. Open the original viewer to explore B01, its interiors and building systems.',
+    'The P01 core stays fixed around the tree at J10. Open the original viewer to explore the Tree Building, its interiors and building systems.',
   ],
   V: [
-    'Forest village',
     House,
     'Seventeen two-bedroom homes serve 34 residents. Private lanes connect the lodge, care facilities and covered walk to G04.',
   ],
   A: [
-    'VTOL terminal',
     Plane,
     'A sheltered pavilion welcomes up to 12 visitors. The south platform reserves space for the separate aircraft project.',
   ],
   B: [
-    'Rain field station',
     FlaskConical,
     'A hosted visit branches off the public walk at the rain gauge. Follow the instruments from the deck.',
   ],
   F: [
-    'Food production',
     Sprout,
     'Two growing houses share a harvest and wash station. Food yield and supply needs remain open.',
   ],
   S: [
-    'Receiving & repair',
     Warehouse,
     'Freight from the east reaches the stores and workshop before joining the resident approach at the north junction.',
   ],
   E: [
-    'Energy',
     Zap,
     'The solar array and storage hall reserve space for an off-grid study. Output and autonomy remain unverified.',
   ],
   W: [
-    'Water & recovery',
     Droplets,
     'Separate studies for treatment, storm storage and outbound waste. The storm basin has no approved discharge route.',
   ],
@@ -139,7 +139,11 @@ const trips: Record<JourneyId, [string, LucideIcon, string, string, string]> = {
     'T1 · T2 · B1',
   ],
 }
-const ids = Object.keys(zones) as ZoneId[]
+const zones = Object.values(zoneIdentities)
+function facilityLabel(key: FootprintId) {
+  const facility = requireFacilityIdentity(key)
+  return facility.referenceCode + ' · ' + facility.name
+}
 const lots = Object.keys(plan.footprints) as FootprintId[]
 const tripIds = Object.keys(trips) as JourneyId[]
 function glyph(Icon: LucideIcon) {
@@ -281,7 +285,7 @@ export function explorer(
     compact = false,
     open = true,
     showTrips = false
-  let zone: ZoneId | undefined, lot: FootprintId | undefined, trip: JourneyId | undefined
+  let zone: ZoneIdentity | undefined, lot: FootprintId | undefined, trip: JourneyId | undefined
   let playing = false,
     follow = false,
     metres = 0
@@ -350,7 +354,7 @@ export function explorer(
       : lot
         ? plan.footprints[lot].rect
         : zone
-          ? plan.zones[zone].rect
+          ? plan.zones[zone.legacyKey].rect
           : trip
             ? extent(journeys[trip].points)
             : bounds
@@ -410,13 +414,13 @@ export function explorer(
     }
     fit(false, true)
   }
-  function choose(z?: ZoneId, f?: FootprintId) {
+  function choose(key?: string, f?: FootprintId) {
     ground(false)
     area = undefined
     panel?.open(false)
     trip = undefined
     playing = follow = showTrips = false
-    zone = z
+    zone = key ? requireZoneIdentity(key) : undefined
     lot = f
     open = !compact
     renderIndex()
@@ -450,7 +454,13 @@ export function explorer(
     icon: LucideIcon,
     title: string,
     text: string,
-    attrs: { id?: string; 'data-lot'?: FootprintId; 'data-trip'?: JourneyId; 'data-zone'?: ZoneId },
+    attrs: {
+      id?: string
+      'data-lot'?: FootprintId
+      'data-trip'?: JourneyId
+      'data-zone'?: string
+      'data-site'?: string
+    },
   ) {
     return (
       <Control
@@ -463,7 +473,7 @@ export function explorer(
                 attrs['data-trip']
                   ? selectTrip(attrs['data-trip'])
                   : attrs['data-lot']
-                    ? choose(zone, attrs['data-lot'])
+                    ? choose(zone?.identifier, attrs['data-lot'])
                     : choose(attrs['data-zone'])
         }
       >
@@ -548,13 +558,13 @@ export function explorer(
         </>,
       )
     } else if (zone) {
-      const z = plan.zones[zone]
+      const z = plan.zones[zone.legacyKey]
       const item = lot ? plan.footprints[lot] : z
       const [a, b, c, d] = item.rect
-      const name = lot ? (lot.startsWith('H') ? 'Home ' + lot.slice(1) : item.name) : zones[zone][0]
+      const name = lot ? requireFacilityIdentity(lot).name : zone.name
       sections.push(
         <>
-          {control('back', 'Go back', ChevronLeft, lot ? zones[zone][0] : 'All places')}
+          {control('back', 'Go back', ChevronLeft, lot ? zone.name : 'All places')}
           <h2>{name}</h2>
           {stats(
             measurement(item.rect),
@@ -567,18 +577,21 @@ export function explorer(
         sections.push(
           <>
             <p className="mp-stripe">
-              {lot} &nbsp; / &nbsp; X {x} &nbsp; Y {y}
+              {requireFacilityIdentity(lot).referenceCode} &nbsp; / &nbsp; X {x} &nbsp; Y {y}
             </p>
             <p>
               {lot.startsWith('H')
                 ? 'Two private bedrooms with a sheltered porch and a 2 m link to the village lane.'
-                : zones[zone][2]}
+                : zoneDetails[zone.legacyKey][1]}
             </p>
           </>,
         )
       } else {
-        sections.push(<p>{zones[zone][2]}</p>)
-        if (zone === 'C')
+        sections.push(
+          <p className="mp-stripe">{zone.referenceCode}</p>,
+          <p>{zoneDetails[zone.legacyKey][1]}</p>,
+        )
+        if (zone?.legacyKey === 'C')
           sections.push(
             <>
               <ViewLink view="interior">
@@ -592,15 +605,10 @@ export function explorer(
         else
           sections.push(
             lots
-              .filter((k) => plan.footprints[k].zone === zone)
+              .filter((k) => requireFacilityIdentity(k).zoneIdentifier === zone?.identifier)
               .map((k) => (
                 <Fragment key={k}>
-                  {row(
-                    k.startsWith('H') ? House : Boxes,
-                    k + ' · ' + (k.startsWith('H') ? 'Two bedrooms' : plan.footprints[k].name),
-                    '',
-                    { 'data-lot': k },
-                  )}
+                  {row(k.startsWith('H') ? House : Boxes, facilityLabel(k), '', { 'data-lot': k })}
                 </Fragment>
               )),
           )
@@ -619,9 +627,16 @@ export function explorer(
     } else {
       sections.push(
         <>
-          {row(MapPin, 'Entire site', '30 ha · 600 × 500 m', { id: 'mp-all' })}
-          {ids.map((k) => (
-            <Fragment key={k}>{row(zones[k][1], zones[k][0], '', { 'data-zone': k })}</Fragment>
+          {row(MapPin, siteIdentity.name, siteIdentity.referenceCode + ' · 30 ha · 600 × 500 m', {
+            id: 'mp-all',
+            'data-site': siteIdentity.identifier,
+          })}
+          {zones.map((z) => (
+            <Fragment key={z.identifier}>
+              {row(zoneDetails[z.legacyKey][0], z.name, z.referenceCode, {
+                'data-zone': z.identifier,
+              })}
+            </Fragment>
           ))}
           <div className="mp-foot">
             <Trees />
@@ -632,7 +647,7 @@ export function explorer(
     }
     ui.content('mp-content', Children.toArray(sections))
     if (area) bind('layers', () => panel?.open(true))
-    if (zone || trip || area) bind('back', () => (lot ? choose(zone) : list(showTrips)))
+    if (zone || trip || area) bind('back', () => (lot ? choose(zone?.identifier) : list(showTrips)))
     if (!showTrips && !zone && !area)
       bind('all', () => {
         choose()
@@ -714,7 +729,7 @@ export function explorer(
       const xyz = [
         x,
         y,
-        z + (site ? (trip ? deckLevel(trip, y, x) : zone ? levels[zone] : 0) : 0),
+        z + (site ? (trip ? deckLevel(trip, y, x) : zone ? levels[zone.legacyKey] : 0) : 0),
       ].join(',')
       labels.push(
         <Control
@@ -746,22 +761,25 @@ export function explorer(
       pin(end[0].toUpperCase() + end.slice(1), a, b, 5)
     } else if (lot) {
       const { x, y } = dimensions(plan.footprints[lot].rect)
-      pin(lot, x, y, 11, () => toggleIndex(true))
-    } else if (zone && zone !== 'C') {
+      pin(requireFacilityIdentity(lot).referenceCode, x, y, 11, () => toggleIndex(true))
+    } else if (zone && zone.legacyKey !== 'C') {
       for (const k of lots) {
         const p = plan.footprints[k]
-        if (p.zone !== zone) continue
+        if (requireFacilityIdentity(k).zoneIdentifier !== zone.identifier) continue
         const { x, y } = dimensions(p.rect)
-        pin(k, x, y, k.startsWith('H') ? 5 : 9, () => choose(zone, k))
+        pin(requireFacilityIdentity(k).referenceCode, x, y, k.startsWith('H') ? 5 : 9, () =>
+          choose(zone?.identifier, k),
+        )
       }
-    } else if (zone === 'C') {
-      pin('Tree building', 0, 0, 40, enterBuilding)
+    } else if (zone?.legacyKey === 'C') {
+      pin(requireFacilityIdentity('B01').name, 0, 0, 40, enterBuilding)
       pin('G01', 0, -90, 0)
       pin('G04', 0, 70, 0)
     } else
-      for (const k of ids) {
+      for (const z of zones) {
+        const k = z.legacyKey
         const { x, y } = dimensions(plan.zones[k].rect)
-        pin(zones[k][0], x, y, k === 'C' ? 45 : 10, () => choose(k), shortNames[k])
+        pin(z.name, x, y, k === 'C' ? 45 : 10, () => choose(z.identifier), shortNames[k])
       }
     ui.content('mp-pins', labels)
   }
@@ -771,7 +789,7 @@ export function explorer(
       const p = views.project(
         x,
         y,
-        trip && site ? deckLevel(trip, y, x) : site && zone ? levels[zone] : 0,
+        trip && site ? deckLevel(trip, y, x) : site && zone ? levels[zone.legacyKey] : 0,
       )
       return p.x.toFixed(1) + ',' + p.y.toFixed(1)
     }
@@ -855,17 +873,14 @@ export function explorer(
     const hit = ray.intersectObject(expansion.buildings)[0]
     if (hit) {
       const id = hit.object.parent!.name as FootprintId
-      const target = plan.footprints[id].zone as ZoneId
-      choose(target, zone === target ? id : undefined)
+      const target = requireFacilityIdentity(id).zoneIdentifier
+      choose(target, zone?.identifier === target ? id : undefined)
       return
     }
     const p = ray.ray.intersectPlane(floor, new T.Vector3())
     if (!p) return
-    const picked = ids.find((k) => {
-      const [a, b, c, d] = plan.zones[k].rect
-      return p.x >= a && p.x <= c && -p.z >= b && -p.z <= d
-    })
-    if (picked) choose(picked)
+    const picked = zoneAt(p.x, -p.z)
+    if (picked) choose(picked.identifier)
     else if (zone) choose()
   })
   views.orbit.addEventListener('start', () => {
@@ -916,7 +931,14 @@ export function explorer(
   bind('orbit', () => camera(false))
   bind('capture', () => {
     const link = document.createElement('a')
-    link.download = 'Eco-Campus-' + revision + '-' + (lot ?? zone ?? trip ?? 'site') + '.png'
+    link.download =
+      'Eco-Campus-' +
+      revision +
+      '-' +
+      (lot
+        ? requireFacilityIdentity(lot).referenceCode
+        : (zone?.referenceCode ?? trip ?? siteIdentity.referenceCode)) +
+      '.png'
     link.href = canvas.toDataURL()
     link.click()
   })
@@ -933,7 +955,7 @@ export function explorer(
     if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement || walk?.active)
       return
     if (e.key === 'Escape') {
-      if (lot) choose(zone)
+      if (lot) choose(zone?.identifier)
       else if (zone || trip || area) list(showTrips)
       else toggleIndex(!open)
     }

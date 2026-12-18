@@ -124,7 +124,6 @@ header {
   width: 38px;
   height: 38px;
   color: var(--green);
-  margin-top: calc(-1 * var(--s4));
 }
 h1 {
   font-size: var(--t20);

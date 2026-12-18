@@ -21,17 +21,25 @@ The tree building also supports `/walk`, `/plan`, `/exploded`, `/stairs` and `/e
 
 **Master plan** and **Terrain** show the Site code and the eight Zone reference codes. Selecting a Zone uses its UUID. The original MP-X01 keys still locate its geometry. **Campus review → Facilities** shows each Facility’s parent Zone and Site. The CSV includes both parent UUIDs, their codes and the complete spatial address as a JSON array. The Handoff export identifies the Site and any associated Zone separately from the stop key.
 
+## Facility identities
+
+**Campus review → Facilities** lists all 41 Facilities by reference code and name. Selection uses each Facility’s permanent UUIDv7. The CSV download includes `identifier`, `referenceCode` and `legacyKey`. The Handoff export keeps all 97 stop keys and includes the related Facility identifier and reference code where applicable.
+
 ## Level identities
+
+**Campus review → Facilities** lists each child Level with its reference code and local design elevation. The Facilities CSV includes `levelIdentifiers` and `levelReferenceCodes` as matching JSON arrays. The Handoff CSV includes `levelIdentifier` and `levelReferenceCode` when a stop belongs to a Level. Five stops have no assigned Facility and leave these fields empty.
 
 **Tree Building → Floors** shows each Level code with its programme, drawing key and elevation. Selection uses the Level UUID. The four lift stops and stairs-only Roof Level keep their original behaviour.
 
 ## Spaces and Subspaces
 
+Expand a Level in **Campus review → Facilities** to inspect its Spaces and nested Subspaces. A multilevel Space appears under its base Level with the Levels it spans. The Facilities CSV includes matching arrays of UUIDs and codes for both ranks. The Handoff CSV identifies directly associated Spaces and Subspaces where an existing stop provides access.
+
 The Tree Building room selector uses the 70 original drawing targets. Selection passes a Space UUID to the viewer, and the inspector shows its reference code. The inventory also includes circulation, planted beds and shafts that have no selectable room marker.
 
 ## P03.15–P11 study views
 
-Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other buildings, change the roof and weather, or follow a journey. The arrow controls move through buildings or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.
+Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other Facilities, change the roof and weather, or follow a journey. The arrow controls move through Facilities or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.
 
 The CSV button exports the current study. See [the study guide](../../docs/P11.md) for the reproducible reports, assumptions and limitations.
 

@@ -5,10 +5,19 @@ import type { XYZ } from '@aesircodeworks/eco-campus/core'
 
 import { csv, months } from '@aesircodeworks/eco-campus/coordination'
 import {
+  descendantColumns,
   closedInRain,
   restoreDetail,
   syncDestination,
-  places,
+  facilities,
+  siteIdentity,
+  zoneIdentities,
+  levelIdentities,
+  spaceIdentities,
+  subspaceIdentities,
+  spacesForLevel,
+  subspacesForSpace,
+  requireFacility,
   placeModel,
   stops,
   destinationSite,
@@ -44,7 +53,7 @@ import {
   eyebrow,
 } from './ui'
 export const campusModes = {
-  places: 'Buildings',
+  places: 'Facilities',
   journey: 'Routes',
   resources: 'Systems',
   handoff: 'Handoff',
@@ -67,7 +76,7 @@ const paths: Record<string, [string, string, string, Role]> = {
   custom: ['Choose endpoints', 'A1', 'E01', 'visitor'],
 }
 const initial = {
-  building: 'B02',
+  building: requireFacility('B02').identifier,
   roof: 'off',
   weather: 'dry',
   itinerary: 'visitor',
@@ -88,9 +97,21 @@ export function campusStudy(s: Stage) {
     session = destinationSession(c)
   const cache = new Map<string, ReturnType<typeof balance>>()
   const state = { ...initial }
-  const list = Object.values(places)
-  const names = Object.fromEntries(list.map((p) => [p.id, p.id + ' · ' + p.name]))
-  const ids = [...stops.keys()]
+  const list = Object.values(facilities)
+  const names = Object.fromEntries(
+    list.map((p) => [p.identifier, p.referenceCode + ' · ' + p.name]),
+  )
+  function stopLabel(key: string, compact = false) {
+    const identifier = stops.get(key)?.facilityIdentifier
+    if (!identifier) return key
+    const facility = facilities[identifier]
+    const label = compact ? facility.referenceCode : names[identifier]
+    if (key === facility.legacyKey) return label
+    if (key === facility.legacyKey + '.inside') return label + ' · Interior'
+    if (key === facility.legacyKey + '.sample') return label + ' · Sampling'
+    return key
+  }
+  const stopNames = Object.fromEntries([...stops.keys()].map((key) => [key, stopLabel(key)]))
   let site: ReturnType<typeof destinationSite> | undefined,
     unit: ReturnType<typeof placeModel> | undefined
   let saved = session.snapshot(),
@@ -102,6 +123,7 @@ export function campusStudy(s: Stage) {
   const role = () => state.role as Role
   const wet = () => state.weather === 'wet'
   function input(k: string, v: string) {
+    if (k === 'building') v = requireFacility(v).identifier
     if (Object.hasOwn(state, k)) state[k as keyof typeof state] = v
     if (k === 'weather') session.weather(wet())
     if (k !== 'scope') step = 0
@@ -115,7 +137,9 @@ export function campusStudy(s: Stage) {
       const d = key === 'next' ? 1 : -1
       if (current === 'places')
         state.building =
-          list[(list.findIndex((p) => p.id === state.building) + d + list.length) % list.length].id
+          list[
+            (list.findIndex((p) => p.identifier === state.building) + d + list.length) % list.length
+          ].identifier
       else step = (step + d + 11) % 11
     }
     if (key === 'save') {
@@ -171,7 +195,9 @@ export function campusStudy(s: Stage) {
     let download = () =>
       csv([
         [
-          'id',
+          'identifier',
+          'referenceCode',
+          'legacyKey',
           'zone',
           'name',
           'stage',
@@ -184,9 +210,23 @@ export function campusStudy(s: Stage) {
           'entry_y',
           'entry_z',
           'brief',
+          'siteIdentifier',
+          'siteReferenceCode',
+          'zoneIdentifier',
+          'zoneReferenceCode',
+          'zoneName',
+          'spatialAddress',
+          'levelIdentifiers',
+          'levelReferenceCodes',
+          'spaceIdentifiers',
+          'spaceReferenceCodes',
+          'subspaceIdentifiers',
+          'subspaceReferenceCodes',
         ],
         ...list.map((p) => [
-          p.id,
+          p.identifier,
+          p.referenceCode,
+          p.legacyKey,
           p.zone,
           p.name,
           p.phase,
@@ -195,6 +235,15 @@ export function campusStudy(s: Stage) {
           ...p.center,
           ...p.entry,
           p.brief,
+          p.siteIdentifier,
+          siteIdentity.referenceCode,
+          p.zoneIdentifier,
+          zoneIdentities[p.zoneIdentifier].referenceCode,
+          zoneIdentities[p.zoneIdentifier].name,
+          JSON.stringify(p.spatialAddress),
+          JSON.stringify(p.levelIdentifiers),
+          JSON.stringify(p.levelIdentifiers.map((id) => levelIdentities[id].referenceCode)),
+          ...descendantColumns(p.levelIdentifiers),
         ]),
       ])
     const weather = bar({ dry: 'Dry', wet: 'Rain' }, state.weather, 'weather=')
@@ -202,18 +251,19 @@ export function campusStudy(s: Stage) {
       at: XYZ = [0, -8, 5],
       span = 175
     if (mode === 'places') {
-      const p = places[state.building],
-        closed = wet() && closedInRain(p.id),
+      const p = facilities[state.building],
+        zone = zoneIdentities[p.zoneIdentifier],
+        closed = wet() && closedInRain(p.identifier),
         roof = state.roof === 'on'
       at = [...p.center]
       at[2] += p.size[2] * 0.32
       span = Math.max(...p.size) * 1.53
-      id += p.id
-      title = p.phase + ' · ' + p.id
+      id += p.identifier
+      title = p.phase + ' · ' + p.referenceCode
       subtitle = p.name
       sections.push(
         <>
-          {opts('building', 'Building', names, p.id)}
+          {opts('building', 'Facility', names, p.identifier)}
           {bar({ off: 'Cutaway', on: 'Roof on' }, state.roof, 'roof=')}
           {weather}
           {pair('Access', closed ? 'Closed' : p.access, 'Group limit', p.capacity)}
@@ -221,35 +271,39 @@ export function campusStudy(s: Stage) {
       )
       const k = list.indexOf(p)
       rail = nextPair(k + 1 + ' / ' + list.length)
-      if (p.id === 'B01') {
+      if (p.legacyKey === 'B01') {
         s.building()
         s.label([0, 0, 34], 'Central tree')
         sections.push(
           <div className="co-links">
-            <ViewLink view="building-review">Open B01 review ↗</ViewLink>
+            <ViewLink view="building-review">Open Tree Building review ↗</ViewLink>
           </div>,
         )
       } else {
-        unit = placeModel(p.id, { roof, wet: wet(), vent: session.snapshot().devices['D01.vents'] })
+        unit = placeModel(p.identifier, {
+          roof,
+          wet: wet(),
+          vent: session.snapshot().devices['D01.vents'],
+        })
         const node = new T.Group()
         node.rotation.x = -Math.PI / 2
         node.add(unit.root)
         s.showExternal(node)
-        if (p.id === 'D01') {
+        if (p.legacyKey === 'D01') {
           context()
           const r = domeRunoff(60)
           sections.push(
             rows({
               'Solar modules': r.modules,
               'Runoff · 60 mm': num(r.runoff, 0) + ' m³',
-              'B01 sector': num(r.connected, 1) + ' m³',
+              'Tree Building sector': num(r.connected, 1) + ' m³',
               Unassigned: num(r.unassigned, 1) + ' m³',
             }),
           )
           s.label([0, 60, 1], 'G02 · North', blue)
-          s.label([-14, 58, 0], 'B01 catchment')
+          s.label([-14, 58, 0], 'Tree Building catchment')
           s.label([22, 35, 34], 'PV · ' + r.modules)
-        } else if (p.id === 'B06') {
+        } else if (p.legacyKey === 'B06') {
           s.line(forumRamp, closed ? amber : green)
           s.label([0, -44, -1.5], closed ? 'Bowl closed' : 'Stage', closed ? amber : blue)
           sections.push(
@@ -260,36 +314,38 @@ export function campusStudy(s: Stage) {
               'Level bypass': 'P02',
             }),
           )
-        } else if (p.id === 'B03') s.label([45, 0.2, 0], 'Staff transfer', amber)
-        else if (p.id[0] === 'H') {
+        } else if (p.legacyKey === 'B03') s.label([45, 0.2, 0], 'Staff transfer', amber)
+        else if (p.legacyKey[0] === 'H') {
           s.label([at[0] - 4.6, at[1] + 2.6, at[2]], 'Room 1')
           s.label([at[0] + 4.6, at[1] + 2.6, at[2]], 'Room 2')
           sections.push(rows({ Village: '17 homes', 'Single beds': '34' }))
-        } else if (p.id === 'B02') {
+        } else if (p.legacyKey === 'B02') {
           s.label([-50, 2, 1], 'Acoustic screens', blue)
           s.label([-53, -5, 1], 'Services', amber, 39)
-        } else if (p.id === 'A2') {
+        } else if (p.legacyKey === 'A2') {
           s.label(aircraft.cargo.door, 'Cargo', amber)
           s.label(aircraft.passenger.door, 'Passenger')
         }
-        if (!closed && ['B02', 'B03', 'B04', 'B05', 'B07', 'A1', 'B1'].includes(p.id))
+        if (!closed && ['B02', 'B03', 'B04', 'B05', 'B07', 'A1', 'B1'].includes(p.legacyKey))
           s.line([p.entry, p.center])
       }
       if (closed) {
         s.label(p.entry, 'Entry closed', amber, 43)
         sections.push(
           note(
-            p.id === 'B06'
+            p.legacyKey === 'B06'
               ? 'Closed during rain. Keep to P02.'
-              : 'Closed during rain. Move meetings to B04.',
+              : 'Closed during rain. Move meetings to the Connect Lounge.',
             true,
           ),
         )
-      } else if (p.id !== 'A2')
-        s.label(p.entry, p.id === 'D01' ? 'G01 · South' : p.access + ' entry', green, 43)
+      } else if (p.legacyKey !== 'A2')
+        s.label(p.entry, p.legacyKey === 'D01' ? 'G01 · South' : p.access + ' entry', green, 43)
       sections.push(
         <>
           {rows({
+            Site: siteIdentity.name + ' · ' + siteIdentity.referenceCode,
+            Zone: zone.name + ' · ' + zone.referenceCode,
             Footprint:
               p.size
                 .slice(0, 2)
@@ -297,7 +353,48 @@ export function campusStudy(s: Stage) {
                 .join(' × ') + ' m',
             'Entry elevation': m(p.entry[2]),
           })}
-          {note(p.brief, p.id === 'B07')}
+          {eyebrow(p.levelIdentifiers.length === 1 ? 'Level' : 'Levels')}
+          {p.levelIdentifiers.map((id) => {
+            const level = levelIdentities[id]
+            const rooms = spacesForLevel(id)
+            return (
+              <details className="co-spaces" key={id} data-level-identifier={id}>
+                <summary>
+                  {level.name} · {m(level.elevationM)}
+                  <small>
+                    {level.referenceCode} · {rooms.length} {rooms.length === 1 ? 'Space' : 'Spaces'}
+                  </small>
+                </summary>
+                <ul>
+                  {rooms.map((space) => {
+                    const parts = subspacesForSpace(space.identifier)
+                    return (
+                      <li key={space.identifier} data-space-identifier={space.identifier}>
+                        {space.name}
+                        <small>{space.referenceCode}</small>
+                        {space.spans.length > 1 && (
+                          <small>
+                            Spans {space.spans.map((k) => levelIdentities[k].name).join(', ')}
+                          </small>
+                        )}
+                        {!!parts.length && (
+                          <ul>
+                            {parts.map((part) => (
+                              <li key={part.identifier} data-subspace-identifier={part.identifier}>
+                                {part.name}
+                                <small>{part.referenceCode}</small>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </details>
+            )
+          })}
+          {note(p.brief)}
           {note(
             'Design limits are scenario inputs. Circulation and services require further review.',
           )}
@@ -356,7 +453,7 @@ export function campusStudy(s: Stage) {
           <>
             {pair('Campus load', mwh(t.load), 'Shortfall', mwh(t.import))}
             {rows({
-              'B01 load': mwh(ref.load),
+              'Tree Building load': mwh(ref.load),
               'PV generation': mwh(t.pv),
               Backup: mwh(t.backup),
               'Critical gap': mwh(t.criticalGap),
@@ -371,9 +468,9 @@ export function campusStudy(s: Stage) {
           </>,
         )
         s.line(corridors['Power reserve'], amber)
-        s.label(places.E1.center, 'Solar · E1')
-        s.label(places.E2.center, 'Storage · E2', amber, 40)
-        s.label([0, 0, 20], 'B01 · ' + mwh(ref.load), blue)
+        s.label(requireFacility('E1').center, requireFacility('E1').name)
+        s.label(requireFacility('E2').center, requireFacility('E2').name, amber, 40)
+        s.label([0, 0, 20], 'Tree Building · ' + mwh(ref.load), blue)
       } else if (state.system === 'water') {
         sections.push(
           <>
@@ -381,7 +478,7 @@ export function campusStudy(s: Stage) {
             {rows({
               'Growing beds': vol(t.irrigation),
               Wastewater: vol(t.grey),
-              'B01 excess': vol(ref.excess),
+              'Tree Building excess': vol(ref.excess),
               'Other D01 runoff': vol(t.unassigned),
             })}
             {note(
@@ -392,8 +489,8 @@ export function campusStudy(s: Stage) {
         )
         s.line(corridors['Storm transfer'], blue, true)
         s.line(corridors['Water reserve'], green)
-        s.label(places.W2.center, 'W2 · Hold only', blue, 46)
-        s.label(places.W1.center, 'W1 · Treatment')
+        s.label(requireFacility('W2').center, 'Stormwater storage', blue, 46)
+        s.label(requireFacility('W1').center, 'Water treatment')
         s.label([-14, -22, 0], 'W01 / W02', blue)
       } else {
         sections.push(
@@ -413,9 +510,9 @@ export function campusStudy(s: Stage) {
           </>,
         )
         s.line(route('F1.inside', 'F3.inside', { role: 'service' })!.points)
-        s.label(places.F1.center, 'Growing beds')
-        s.label(places.F3.center, 'Cold store', blue, 42)
-        s.label(places.W3.center, 'Recovery', amber)
+        s.label(requireFacility('F1').center, 'Growing beds')
+        s.label(requireFacility('F3').center, 'Cold store', blue, 42)
+        s.label(requireFacility('W3').center, 'Recovery', amber)
       }
       filename = 'P10.8-' + state.case
       download = () => balanceCSV(b)
@@ -465,10 +562,10 @@ export function campusStudy(s: Stage) {
         s.ball(marker, Math.max(0.36, span * 0.007), blue)
         if (step > 0 && step < 10) s.label(marker, m(d), blue)
       }
-      s.label(pts[0], from, blue, 40)
-      s.label(pts.at(-1)!, to, r ? green : amber)
+      s.label(pts[0], stopLabel(from, true), blue, 40)
+      s.label(pts.at(-1)!, stopLabel(to, true), r ? green : amber)
       title = hand ? 'P11.7 · Integration' : custom ? 'P10.9 · Route' : q[0]
-      subtitle = from + ' → ' + to
+      subtitle = stopLabel(from, true) + ' → ' + stopLabel(to, true)
       if (!hand)
         sections.push(
           opts(
@@ -483,8 +580,8 @@ export function campusStudy(s: Stage) {
           <>
             {opts('role', 'Access', keys([...roles]), who)}
             <div className="co-pair">
-              {opts('from', 'From', keys(ids), from)}
-              {opts('to', 'To', keys(ids), to)}
+              {opts('from', 'From', stopNames, from)}
+              {opts('to', 'To', stopNames, to)}
             </div>
           </>,
         )
@@ -538,25 +635,61 @@ export function campusStudy(s: Stage) {
             </div>
             {note(event)}
             {note(
-              'Service access operates equipment and cargo. Other roles test a party of 12. Save and restore include B01, controls and transfers.',
+              'Service access operates equipment and cargo. Other roles test a party of 12. Save and restore include the Tree Building, controls and transfers.',
             )}
           </>,
         )
         const cost = active.cost()
         sections.push(
           rows({
-            Locations: ids.length,
+            Locations: stops.size,
             'Walk strips': surfaces.length,
             'Site meshes': cost.meshes,
-            'B01 scene': sceneCost(c.root).meshes + ' meshes',
+            'Tree Building scene': sceneCost(c.root).meshes + ' meshes',
             'Site buffers': num(cost.bufferBytes / 1048576) + ' MiB',
           }),
         )
         filename = 'P11.1-Locations'
         download = () =>
           csv([
-            ['id', 'kind', 'access', 'east', 'north', 'up'],
-            ...[...stops.values()].map((v) => [v.id, v.kind, v.access, ...v.at]),
+            [
+              'id',
+              'kind',
+              'access',
+              'east',
+              'north',
+              'up',
+              'facilityIdentifier',
+              'referenceCode',
+              'siteIdentifier',
+              'siteReferenceCode',
+              'zoneIdentifier',
+              'zoneReferenceCode',
+              'levelIdentifier',
+              'levelReferenceCode',
+              'spaceIdentifier',
+              'spaceReferenceCode',
+              'subspaceIdentifier',
+              'subspaceReferenceCode',
+            ],
+            ...[...stops.values()].map((v) => [
+              v.id,
+              v.kind,
+              v.access,
+              ...v.at,
+              v.facilityIdentifier ?? '',
+              v.facilityIdentifier ? facilities[v.facilityIdentifier].referenceCode : '',
+              v.siteIdentifier,
+              siteIdentity.referenceCode,
+              v.zoneIdentifier ?? '',
+              v.zoneIdentifier ? zoneIdentities[v.zoneIdentifier].referenceCode : '',
+              v.levelIdentifier ?? '',
+              v.levelIdentifier ? levelIdentities[v.levelIdentifier].referenceCode : '',
+              v.spaceIdentifier ?? '',
+              v.spaceIdentifier ? spaceIdentities[v.spaceIdentifier].referenceCode : '',
+              v.subspaceIdentifier ?? '',
+              v.subspaceIdentifier ? subspaceIdentities[v.subspaceIdentifier].referenceCode : '',
+            ]),
           ])
       } else {
         sections.push(note(r?.paths.join(' › ') ?? who))

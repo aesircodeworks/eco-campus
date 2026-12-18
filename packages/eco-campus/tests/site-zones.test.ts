@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto'
 import allocation from '../assets/identity/site-zones.json' with { type: 'json' }
 import schema from '../assets/identity/spatial-identity.schema.json' with { type: 'json' }
 import {
+  createCampus,
   siteIdentity,
   zoneIdentities,
+  facilityIdentities,
   spatialIdentities,
   resolveSpatialIdentity,
   resolveSiteIdentity,
@@ -14,13 +16,15 @@ import {
   resolveFacilityIdentity,
 } from '../src/index.js'
 import {
+  facilitiesInZone,
   findZonesByName,
   siteZones,
   resolveZone,
   siteAt,
   zoneAt,
 } from '../src/destination/index.js'
-import { expansionPlan } from '../src/expansion/index.js'
+import { createExpansion, expansionPlan } from '../src/expansion/index.js'
+import { createTerrainSite } from '../src/terrain/index.js'
 
 test('Site and Zone allocations are fixed and never depend on the current drawing order', () => {
   const sorted = {
@@ -38,6 +42,7 @@ test('Site and Zone allocations are fixed and never depend on the current drawin
   assert.deepEqual(siteIdentity.spatialAddress, [siteIdentity.identifier])
   assert.equal(Object.keys(zoneIdentities).length, 8)
   assert.equal(Object.keys(siteZones).length, 8)
+  const sizes = { C: 8, A: 2, B: 2, V: 19, F: 3, S: 2, E: 2, W: 3 }
   for (const z of allocation.zones) {
     const zone = zoneIdentities[z.identifier]
     assert.equal(zone.siteIdentifier, siteIdentity.identifier)
@@ -49,13 +54,25 @@ test('Site and Zone allocations are fixed and never depend on the current drawin
     for (const key of [z.identifier, z.legacyKey, z.referenceCode]) {
       assert.equal(resolveZoneIdentity(key), zone)
       assert.equal(resolveZone(key), siteZones[z.identifier])
+      assert.equal(facilitiesInZone(key).length, sizes[zone.legacyKey])
     }
     assert.equal(siteZones[z.identifier].legacyName, drawing.name)
     assert.deepEqual(siteZones[z.identifier].rect, drawing.rect)
     assert.deepEqual(findZonesByName(drawing.name), [siteZones[z.identifier]])
     const [w, s, e, n] = drawing.rect
     assert.equal(zoneAt((w + e) / 2, (s + n) / 2)?.identifier, z.identifier)
+    for (const f of facilitiesInZone(zone.identifier)) {
+      assert.equal(f.zoneIdentifier, z.identifier)
+      assert.equal(f.zoneKey, z.legacyKey)
+      assert.equal(f.siteIdentifier, siteIdentity.identifier)
+      assert.deepEqual(f.spatialAddress, [...zone.spatialAddress, f.identifier])
+      assert.deepEqual(facilityIdentities[f.identifier].spatialAddress, f.spatialAddress)
+    }
   }
+  assert.equal(
+    new Set(Object.values(zoneIdentities).flatMap((z) => facilitiesInZone(z.identifier))).size,
+    41,
+  )
 })
 
 test('388 portable identities have exactly the schema fields and a valid address at every prefix', () => {
@@ -117,4 +134,28 @@ test('Site, Zone, Facility and room keys cannot substitute for one another', () 
   assert.equal(zoneAt(-299, 249), undefined)
   assert.equal(siteAt(-299, 249), siteIdentity)
   assert.equal(siteAt(-301, 249), undefined)
+})
+
+test('The same Site and Zone identifiers follow both master plans and the central model', (t) => {
+  const core = createCampus()
+  t.after(() => core.dispose())
+  const central = requireZoneIdentity('C')
+  assert.equal(core.root.userData.siteIdentifier, siteIdentity.identifier)
+  assert.equal(core.root.getObjectByName('Campus')?.userData.zoneIdentifier, central.identifier)
+  assert.equal(core.entities.get('zone-54')?.zoneIdentifier, central.identifier)
+  for (const build of [createExpansion, createTerrainSite]) {
+    const model = build()
+    try {
+      assert.equal(model.root.userData.siteIdentifier, siteIdentity.identifier)
+      assert.equal(model.footprints.size, 33)
+      for (const [key, node] of model.footprints) {
+        const f = resolveFacilityIdentity(key)!
+        assert.equal(node.userData.zoneIdentifier, f.zoneIdentifier)
+        assert.deepEqual(node.userData.spatialAddress, f.spatialAddress)
+        assert.equal(node.userData.siteIdentifier, siteIdentity.identifier)
+      }
+    } finally {
+      model.dispose()
+    }
+  }
 })

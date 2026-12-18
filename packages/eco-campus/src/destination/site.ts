@@ -1,3 +1,4 @@
+import { tagSite } from '../three/facility.js'
 import * as T from 'three'
 import { campus } from '../campus.js'
 import { normalLayers } from '../spatial/collision/layout.js'
@@ -5,7 +6,7 @@ import { destinationSession } from './session.js'
 import { createTerrainSite } from '../terrain/index.js'
 import { retainResources } from '../three/resources.js'
 import { sceneCost } from '../three/rendering.js'
-import { places } from './places.js'
+import { facilities } from './places.js'
 import { placeModel, type ModelOptions } from './model.js'
 import { site, polar, TAU, type XYZ } from '../core/site.js'
 import { kit } from '../expansion/architecture.js'
@@ -92,16 +93,16 @@ export function destinationSite() {
     terrain.terrain.season(wet)
     silhouette.visible = radius <= 60
     terrain.trees.visible = !silhouette.visible
-    for (const p of Object.values(places)) {
-      if (p.id === 'B01') continue
+    for (const p of Object.values(facilities)) {
+      if (p.legacyKey === 'B01') continue
       const detail = Math.hypot(p.center[0] - at[0], p.center[1] - at[1]) <= radius
       const key = [detail, roof, wet, vent].join('/')
-      const old = loaded.get(p.id)
+      const old = loaded.get(p.identifier)
       if (old?.key === key) continue
-      const model = placeModel(p.id, { roof, wet, detail, vent })
+      const model = placeModel(p.identifier, { roof, wet, detail, vent })
       old?.model.dispose()
       root.add(model.root)
-      loaded.set(p.id, { key, model })
+      loaded.set(p.identifier, { key, model })
     }
   }
   function grades() {
@@ -182,6 +183,7 @@ export function createDestination() {
   const session = destinationSession(core)
   const root = new T.Group()
   root.name = 'Eco Campus / P11'
+  tagSite(root)
   root.add(layer.root, core.root)
   syncDestination(core)
   const stop = session.on((e) => {

@@ -1,3 +1,7 @@
+import { resolveSpaceIdentity } from '../core/spaces.js'
+import { requireLevelIdentity, resolveLevelIdentity } from '../core/levels.js'
+import { requireZoneIdentity } from '../core/site-zones.js'
+import { resolveFacilityIdentity } from '../core/facilities.js'
 import { buildings, gap, grade, plates, polar, site, type LayerState } from '../core/site.js'
 import { entrances } from '../interactions/doors/entrances.js'
 import { lobbyX } from '../interactions/elevators/elevator.js'
@@ -34,6 +38,13 @@ export type Entity = Readonly<{
   position: Position
   floor?: string
   building?: string
+  siteIdentifier?: string
+  zoneIdentifier?: string
+  facilityIdentifier?: string
+  levelIdentifier?: string
+  spaceIdentifier?: string
+  spatialAddress?: readonly string[]
+  referenceCode?: string
   /** Existing controller key, also used by the P03.11 viewer. */
   doorKey?: string
 }>
@@ -55,9 +66,29 @@ export function inZone(zone: Zone, x: number, y: number) {
 export function worldMetadata(layout: Layout, layers: LayerState) {
   const entities = new Map<string, Entity>(),
     spawns = new Map<string, Spawn>()
+  const central = requireZoneIdentity('C')
   function add(e: Entity) {
     if (entities.has(e.id)) throw new Error('Duplicate campus ID ' + e.id)
-    entities.set(e.id, Object.freeze({ ...e, position: Object.freeze(e.position) }))
+    const facility =
+      e.kind === 'building' || e.kind === 'dome' ? resolveFacilityIdentity(e.id) : undefined
+    const owner = facility ?? (e.building ? resolveFacilityIdentity(e.building) : undefined)
+    const level = e.floor && owner ? requireLevelIdentity(e.floor, owner.identifier) : undefined
+    const space = resolveSpaceIdentity(e.kind === 'door' ? (e.doorKey ?? '') : e.id)
+    entities.set(
+      e.id,
+      Object.freeze({
+        ...e,
+        siteIdentifier: central.siteIdentifier,
+        zoneIdentifier: owner?.zoneIdentifier ?? central.identifier,
+        ...(owner && { facilityIdentifier: owner.identifier }),
+        ...(level && { levelIdentifier: level.identifier }),
+        ...(space && { spaceIdentifier: space.identifier, spatialAddress: space.spatialAddress }),
+        ...(space && e.kind !== 'door' && { referenceCode: space.referenceCode, name: space.name }),
+        ...(level && e.kind === 'floor' && { referenceCode: level.referenceCode }),
+        ...(facility && { name: facility.name, referenceCode: facility.referenceCode }),
+        position: Object.freeze(e.position),
+      }),
+    )
   }
   for (const b of buildings)
     add({
@@ -192,9 +223,17 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
     layout.advance(feet, dx, dy, layers)
     return feet
   }
+  function resolveEntity(key: string) {
+    return entities.get(
+      resolveSpaceIdentity(key)?.legacyKey ??
+        resolveLevelIdentity(key, 'B01')?.legacyKey ??
+        resolveFacilityIdentity(key)?.legacyKey ??
+        key,
+    )
+  }
   return {
     entities: entities as ReadonlyMap<string, Entity>,
     spawns: spawns as ReadonlyMap<string, Spawn>,
-    spatial: { queryRadius, locate, ground: grade, surface, move },
+    spatial: { resolveEntity, queryRadius, locate, ground: grade, surface, move },
   }
 }

@@ -1,3 +1,4 @@
+import { tagSite } from '../three/facility.js'
 import * as T from 'three'
 import { group } from '../three/primitives.js'
 import { retainResources } from '../three/resources.js'
@@ -245,6 +246,7 @@ export function createTerrainSite() {
   const root = new T.Group()
   root.rotation.x = -Math.PI / 2
   root.name = 'MP-X02'
+  tagSite(root)
   const batch = kit()
   const terrain = surface()
   root.add(terrain.ground)

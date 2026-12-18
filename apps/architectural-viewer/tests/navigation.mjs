@@ -18,6 +18,9 @@ const page = await browser.newPage({
   isMobile: true,
   reducedMotion: 'reduce',
 })
+await page.addInitScript(() => {
+  Element.prototype.requestPointerLock = () => Promise.reject(Error('Disabled in browser tests'))
+})
 const errors = []
 const baseURL = await serveViewer(browser)
 checkRequests(page, baseURL, errors)
@@ -187,7 +190,7 @@ try {
   await page.locator('#studyMenu').waitFor({ state: 'hidden' })
   await tap('.home-open')
   await check('campus')
-  await page.getByRole('button', { name: 'Tree building', exact: true }).tap()
+  await page.getByRole('button', { name: 'Tree Building', exact: true }).tap()
   await tap('#enter')
   await check('interior')
   await snap('interior')

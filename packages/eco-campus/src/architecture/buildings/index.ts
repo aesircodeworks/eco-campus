@@ -1,3 +1,4 @@
+import { tagFacility } from '../../three/facility.js'
 import type { Group } from 'three'
 import { buildings } from '../../core/site.js'
 import { group, disc, ring, clay, water } from '../../three/primitives.js'
@@ -17,7 +18,7 @@ const builders = {
 }
 
 export function buildingsModel(parent: Group, includePavilions = true) {
-  // B01 has separate storeys and moving parts. B07 shares the dome builder with D01.
+  // B01 has separate storeys and moving parts. B07 uses its own dome assembly.
   for (const b of buildings) {
     if (b.id === 'B01' || b.id === 'B07') continue
     // The forum steps and basin floors fill permanent holes in the terrain.
@@ -27,6 +28,7 @@ export function buildingsModel(parent: Group, includePavilions = true) {
       ring(node, clay, b.x, b.y, b.top_z, b.radius, 0.17, 0.36)
       disc(node, water, b.x, b.y, b.base_z, b.radius - 0.17, 0.14)
     } else {
+      tagFacility(node, b.id)
       builders[b.id as keyof typeof builders](node)
     }
   }

@@ -15,16 +15,21 @@ import {
   requireSubspaceIdentity,
   resolveSpatialIdentity,
 } from '../src/index.js'
+import { destinationLevels } from '../src/destination/index.js'
 
 test('Issued Spaces and Subspaces are immutable and each has exactly one parent', () => {
   const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex')
   assert.equal(digest(issued), '1201dd3a4180a512a9af2ad3df197d5fe3720d4f0a41b8df7e0ee900e70a724f')
   assert.equal(digest(parts), '553a893554c244b7a7b05f6f8444df3b8cc4524286407ae9d67a592ff042263d')
   const all = new Set<string>()
-  for (const level of Object.values(levelIdentities)) {
+  for (const level of destinationLevels) {
     const children = spacesForLevel(level.identifier)
     assert.ok(children.length && Object.isFrozen(children))
     assert.equal(spacesForLevel(level.referenceCode), children)
+    assert.deepEqual(
+      level.spaceIdentifiers,
+      children.map((s) => s.identifier),
+    )
     for (const space of children) {
       assert.equal(space.levelIdentifier, level.identifier)
       assert.deepEqual(space.spatialAddress, [...level.spatialAddress, space.identifier])

@@ -105,16 +105,27 @@ try {
     import { createExpansion, expansionPlan, journeys } from '@aesircodeworks/eco-campus/expansion'
     import { plates } from '@aesircodeworks/eco-campus/core'
     import { world } from '@aesircodeworks/eco-campus/three'
-    import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
+    import { normalLayers, spacesForLevel, subspacesForSpace, resolveSubspaceIdentity, levelIdentities, requireLevelIdentity, levelsForFacility, spatialIdentities, siteIdentity, requireZoneIdentity, resolveSpatialIdentity } from '@aesircodeworks/eco-campus/spatial'
     import { Scene } from 'three'
     const options: RenderOptions = { distantMassing: true }
     const focus: FocusOptions = { detailDistance: 0 }
     const campus: Campus = createCampus({}, options)
     const design = createCampus({}, { safetyStudy: true })
-    import {destinationSession, destinationSite, alignDoor, stops, surfaces, placeModel} from '@aesircodeworks/eco-campus/destination'
+    import {facilities, resolveFacility, destinationSession, destinationSite, alignDoor, stops, surfaces, placeModel} from '@aesircodeworks/eco-campus/destination'
     import {coordinate as geometryOnly} from '@aesircodeworks/eco-campus/coordination/geometry'
     import {coordinate, observation} from '@aesircodeworks/eco-campus/coordination'
     const dest = destinationSession(design)
+    const dome = resolveFacility('ECO-FAC-000007')
+    if(Object.keys(facilities).length!==41 || !dome || dome!==facilities[dome.identifier] || dome!==resolveFacility('B07'))throw Error('Facility identity mismatch')
+    const central = requireZoneIdentity('ECO-ZON-000001')
+    if(Object.keys(spatialIdentities).length!==388 || central.legacyKey!=='C' ||
+      dome.zoneIdentifier!==central.identifier || resolveSpatialIdentity(dome.identifier)?.spatialAddress.join('/')!==[siteIdentity.identifier,central.identifier,dome.identifier].join('/'))throw Error('Incomplete spatial address')
+    const roof = requireLevelIdentity('ECO-LVL-000005')
+    if(Object.keys(levelIdentities).length!==46 || roof.legacyKey!=='RF' || roof.spatialAddress.length!==4 ||
+       levelsForFacility(dome.identifier).length!==1 || levelsForFacility('B06').length!==2 ||
+       resolveSpatialIdentity(roof.identifier)?.referenceCode!==roof.referenceCode)throw Error('Invalid Level allocation')
+    const plants=spacesForLevel(roof.identifier).flatMap(s=>subspacesForSpace(s.identifier))
+    if(plants.length!==16||plants.some(p=>resolveSubspaceIdentity(p.referenceCode)?.identifier!==p.identifier||resolveSpatialIdentity(p.identifier)?.spatialAddress.length!==6))throw Error('Incomplete roof subdivisions')
     const events:string[]=[]
     dest.on(e=>events.push(e.action))
     design.events.on('door:opened', e=>events.push(e.entityId))

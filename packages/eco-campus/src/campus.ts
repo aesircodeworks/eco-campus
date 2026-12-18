@@ -1,3 +1,6 @@
+import { requireLevelIdentity, type LevelIdentity } from './core/levels.js'
+import { tagTreeLevel, tagSite, tagZone } from './three/facility.js'
+import { resolveFacilityIdentity, requireFacilityIdentity } from './core/facilities.js'
 import { eastBay } from './safety/escape.js'
 import { navigation } from './navigation/index.js'
 import { rendering, type RenderOptions } from './three/rendering.js'
@@ -39,8 +42,10 @@ import { matte, mesh, group } from './three/primitives.js'
 export function campus(options: Partial<LayerState> = {}, renderOptions: RenderOptions = {}) {
   const root = new T.Group()
   root.name = 'Eco Campus'
+  tagSite(root)
   root.rotation.x = -Math.PI / 2
   const exterior = group(root, 'Campus')
+  tagZone(exterior, 'C')
   const omit = new Set(renderOptions.omit)
   const ground = makeGround(exterior, !omit.has('dome'), renderOptions.openDomeSills)
   buildingsModel(exterior, !omit.has('pavilions'))
@@ -53,6 +58,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     : shell(exterior, true, renderOptions.openDomeSills)
   const layout = collisionMap(renderOptions.safetyStudy)
   const levels = buildFrame(root, layout)
+  levels.forEach((level, i) => tagTreeLevel(level, plates[i].id))
   const landingCuts = levels.slice(0, -1).map((l) => l.getObjectByName('Upper landing section')!)
   const envelope = buildEnvelope(levels, layout)
   const shaft = liftModel(root, levels)
@@ -316,7 +322,8 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
 export const entries = [
   ...buildings.map((b) => ({
     id: b.id,
-    title: b.name,
+    title: resolveFacilityIdentity(b.id)?.name ?? b.name,
+    facility: resolveFacilityIdentity(b.id),
     x: b.x,
     y: b.y,
     r: b.radius,
@@ -327,7 +334,8 @@ export const entries = [
   })),
   {
     id: 'D01',
-    title: 'Main dome',
+    title: requireFacilityIdentity('D01').name,
+    facility: requireFacilityIdentity('D01'),
     x: domeX,
     y: domeY,
     r: site.dome.radius,
@@ -349,7 +357,8 @@ export const entries = [
   },
 ]
 export type Entry = (typeof entries)[number]
-export const levelEntries: Entry[] = plates.map((pl) => ({
+export const levelEntries: (Entry & { level: LevelIdentity })[] = plates.map((pl) => ({
+  level: requireLevelIdentity(pl.id, 'B01'),
   id: pl.id,
   title: floors[plates.indexOf(pl)].name,
   x: pl.center[0],

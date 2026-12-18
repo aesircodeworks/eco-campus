@@ -1,3 +1,4 @@
+import { tagFacility, tagZone } from '../three/facility.js'
 import * as T from 'three'
 import { dimensions, type FootprintId, expansionPlan as plan } from './plan.js'
 import { group, mesh, matte } from '../three/primitives.js'
@@ -68,6 +69,7 @@ export function kit() {
 
 type Batch = ReturnType<ReturnType<typeof kit>>
 export function building(parent: T.Group, id: FootprintId, batch: Batch) {
+  tagFacility(parent, id)
   const { rect } = plan.footprints[id]
   const { x, y, width: w, depth: d } = dimensions(rect)
   const [a, b, r, t] = rect
@@ -334,5 +336,6 @@ export function ground(root: T.Group) {
     const pad = mesh(clearings, new T.BoxGeometry(width, depth, 0.035), matte(0xe0e3db), false)
     pad.position.set(x, y, -0.06)
     pad.name = id
+    tagZone(pad, id)
   }
 }

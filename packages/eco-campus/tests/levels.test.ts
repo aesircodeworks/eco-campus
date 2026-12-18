@@ -1,4 +1,3 @@
-import { facilityIdentities } from '../src/core/facilities.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -11,6 +10,7 @@ import {
   resolveSpatialIdentity,
   levelAtElevation,
 } from '../src/index.js'
+import { destinationLevels, facilities } from '../src/destination/index.js'
 import { Elevator } from '../src/interactions/elevators/elevator.js'
 
 test('All 46 issued Level identities have the correct Facility, design elevation and address', () => {
@@ -20,14 +20,21 @@ test('All 46 issued Level identities have the correct Facility, design elevation
     '1afc5f9f442bddc4b3beecf7995fb0f99b2f05eb27555aff948bd6002fec6d95',
   )
   assert.equal(Object.keys(levelIdentities).length, 46)
+  assert.equal(destinationLevels.length, 46)
+  assert.equal(destinationLevels.filter((l) => l.name === 'Ground Level').length, 41)
   assert.ok(Object.isFrozen(levelIdentities))
   const seen = new Set<string>()
-  for (const f of Object.values(facilityIdentities)) {
+  for (const f of Object.values(facilities)) {
     const children = levelsForFacility(f.identifier)
     assert.equal(children.length, f.legacyKey === 'B01' ? 5 : f.legacyKey === 'B06' ? 2 : 1)
     assert.equal(levelsForFacility(f.legacyKey), children)
     assert.equal(levelsForFacility(f.referenceCode), children)
     assert.ok(Object.isFrozen(children))
+    assert.deepEqual(
+      f.levelIdentifiers,
+      children.map((l) => l.identifier),
+    )
+    assert.equal(children[0].elevationM, f.entry[2])
     assert.equal(children[0].name, 'Ground Level')
     for (const level of children) {
       assert.equal(level.facilityIdentifier, f.identifier)
@@ -44,6 +51,7 @@ test('All 46 issued Level identities have the correct Facility, design elevation
     }
   }
   assert.equal(seen.size, 46)
+  assert.deepEqual(destinationLevels.map((l) => l.identifier).sort(), [...seen].sort())
   assert.deepEqual(
     levelsForFacility('B01').map((l) => [l.legacyKey, l.elevationM]),
     [
@@ -95,4 +103,8 @@ test('The lift accepts Tree Building Level UUIDs and codes and still ends at L03
   for (let n = 0; n < 1800 && lift.moving; n++) lift.tick(1 / 60)
   assert.equal(lift.floor, 'L03')
   assert.equal(lift.levelIdentifier, top.identifier)
+  assert.deepEqual(
+    destinationLevels.filter((l) => l.lift).map((l) => l.legacyKey),
+    ['L00', 'L01', 'L02', 'L03'],
+  )
 })

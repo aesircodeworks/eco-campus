@@ -1,3 +1,4 @@
+import { homeTerraceEdge } from '../architecture/footprints.js'
 import type { KitTools } from './model.js'
 import type { XYZ } from '../core/site.js'
 import type { Facility } from './places.js'
@@ -69,16 +70,21 @@ export function outbuilding(
         for (const t of [-1, 1]) {
           box(chalk, s * 5.9, t * 2.46, 1.48, 0.2, 4.92, 2.96)
           box(chalk, s * 3.55, t * 4.9, 0.48, 4.8, 0.2, 0.96)
-          pane(
-            [s * 1.2, t * 4.9, 0.96],
-            [s * 5.9, t * 4.9, 0.96],
-            [s * 5.9, t * 4.9, 3],
-            [s * 1.2, t * 4.9, 3],
-          )
+          // The shaded south terrace stays open above its low parapet.
+          if (t > 0)
+            pane(
+              [s * 1.2, t * 4.9, 0.96],
+              [s * 5.9, t * 4.9, 0.96],
+              [s * 5.9, t * 4.9, 3],
+              [s * 1.2, t * 4.9, 3],
+            )
         }
         box(chalk, s * 1.38, 2.2, 1.4, 0.16, 5.5, 2.8)
-        box(chalk, s * 1.38, -3.45, 1.4, 0.16, 3, 2.8)
-        box(chalk, s * 3.6, -2.35, 1.4, 4.4, 0.16, 2.8)
+        // End the bedroom returns at the partition. One continuous terrace
+        // now opens onto the shared entrance, retaining both bedroom doorways.
+        const end = homeTerraceEdge - 0.08
+        box(chalk, s * 1.38, (end - 1.95) / 2, 1.4, 0.16, -1.95 - end, 2.8)
+        box(chalk, s * 3.63, homeTerraceEdge, 1.4, 4.34, 0.16, 2.8)
         box(ash, s * 4.6, 2.62, 0.24, 1.4, 2.35, 0.48)
         box(chalk, s * 4.6, 2.62, 0.58, 1.35, 2.3, 0.2)
         box(linen, s * 4.6, 3.35, 0.76, 1, 0.46, 0.16)

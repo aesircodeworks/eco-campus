@@ -1,8 +1,15 @@
-import { addressAt, verticalSpace, treeSpace } from './space-location.js'
+import {
+  addressAt,
+  forumDatum,
+  onDomeThreshold,
+  verticalSpace,
+  treeSpace,
+  spaceOnPlan,
+} from './space-location.js'
 import { inOpenBay } from '../architecture/buildings/B01/plan.js'
 import { resolveSpaceIdentity } from '../core/spaces.js'
-import { requireLevelIdentity, resolveLevelIdentity } from '../core/levels.js'
-import { siteAt, zoneAt } from '../expansion/plan.js'
+import { levelAtElevation, requireLevelIdentity, resolveLevelIdentity } from '../core/levels.js'
+import { footprintAt, siteAt, zoneAt } from '../expansion/plan.js'
 import { requireZoneIdentity } from '../core/site-zones.js'
 import { resolveFacilityIdentity } from '../core/facilities.js'
 import { buildings, gap, grade, plates, polar, site, type LayerState } from '../core/site.js'
@@ -215,10 +222,30 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
     const zone = onPlate && !vertical ? byLevel[i].find((z) => inZone(z, x, y)) : undefined
     const room = zone?.size ? zone : undefined
     const planningZone = zoneAt(x, y)
-    const key = building ?? (vertical ? 'B01' : undefined)
+    // Keep the dome footprint local to its perimeter and two ground thresholds.
+    const [dx, dy, dz] = site.dome.center_xyz
+    const onRim =
+      Math.abs(z - dz) < 1e-6 &&
+      (onDomeThreshold(x, y) || Math.abs(gap(x, y, dx, dy) - site.dome.radius) < 1e-6)
+    const footprint =
+      !building && planningZone && planningZone.legacyKey !== 'C' ? footprintAt(x, y) : undefined
+    const key =
+      building ??
+      (vertical ? 'B01' : undefined) ??
+      (onRim ? site.dome.id : footprint && levelAtElevation(footprint, z) ? footprint : undefined)
     const facility = key ? resolveFacilityIdentity(key) : undefined
-    const level = onPlate ? requireLevelIdentity(plates[i].id, 'B01') : undefined
-    const match = vertical ?? (onPlate ? treeSpace(i, x, y, zone?.id) : undefined)
+    const level = onPlate
+      ? requireLevelIdentity(plates[i].id, 'B01')
+      : facility && key !== 'B01'
+        ? levelAtElevation(facility.identifier, key === 'B06' ? forumDatum(x, y, z) : z)
+        : undefined
+    const match =
+      vertical ??
+      (onPlate
+        ? treeSpace(i, x, y, zone?.id)
+        : level && key && key !== 'B01'
+          ? spaceOnPlan(key, level, x, y)
+          : undefined)
     return {
       ...addressAt(match),
       spatialAddress:

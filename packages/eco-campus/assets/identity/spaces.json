@@ -1,0 +1,2243 @@
+[
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Reception",
+    "legacyKey": "zone-0",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000001",
+    "identifier": "01a28791-29c0-7698-9f13-7ad0b4b3faba"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Arrival lounge",
+    "legacyKey": "zone-1",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000002",
+    "identifier": "01a28791-29c0-7698-9f13-7ad15d875a24"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Community café",
+    "legacyKey": "zone-2",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000003",
+    "identifier": "01a28791-29c0-7698-9f13-7ad211698858"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Reading room",
+    "legacyKey": "zone-3",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000004",
+    "identifier": "01a28791-29c0-7698-9f13-7ad369406f61"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Atrium lounge",
+    "legacyKey": "zone-4",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000005",
+    "identifier": "01a28791-29c0-7698-9f13-7ad4adcf5608"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Conversation room",
+    "legacyKey": "zone-5",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000006",
+    "identifier": "01a28791-29c0-7698-9f13-7ad55a03b4ae"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Quiet room",
+    "legacyKey": "zone-6",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000007",
+    "identifier": "01a28791-29c0-7698-9f13-7ad6a53a1e77"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "North Waiting Lounge",
+    "legacyKey": "zone-7",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000008",
+    "identifier": "01a28791-29c0-7698-9f13-7ad7c80a47d5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "North restroom",
+    "legacyKey": "zone-54",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000009",
+    "identifier": "01a28791-29c0-7698-9f13-7ad88ee2bc67"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "South restroom",
+    "legacyKey": "zone-55",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000010",
+    "identifier": "01a28791-29c0-7698-9f13-7ad96e3632db"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Café storage",
+    "legacyKey": "zone-56",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000011",
+    "identifier": "01a28791-29c0-7698-9f13-7adac3f79afc"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Building services",
+    "legacyKey": "zone-57",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000012",
+    "identifier": "01a28791-29c0-7698-9f13-7adb92a8b341"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d",
+      "01a2877b-dd17-7034-a750-b72d033c523b",
+      "01a2877b-dd17-7034-a750-b72e96f5a049",
+      "01a2877b-dd17-7034-a750-b72f33415717",
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Central Atrium",
+    "legacyKey": "atrium",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000013",
+    "identifier": "01a28791-29c0-7698-9f13-7adc4de579f6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d",
+      "01a2877b-dd17-7034-a750-b72d033c523b",
+      "01a2877b-dd17-7034-a750-b72e96f5a049",
+      "01a2877b-dd17-7034-a750-b72f33415717",
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "East Stairwell",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000014",
+    "identifier": "01a28791-29c0-7698-9f13-7add9d9126dc"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d",
+      "01a2877b-dd17-7034-a750-b72d033c523b",
+      "01a2877b-dd17-7034-a750-b72e96f5a049",
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "West Lift Shaft",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000015",
+    "identifier": "01a28791-29c0-7698-9f13-7adea970b4f0"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d",
+      "01a2877b-dd17-7034-a750-b72d033c523b",
+      "01a2877b-dd17-7034-a750-b72e96f5a049",
+      "01a2877b-dd17-7034-a750-b72f33415717",
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "North Service Shaft",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000016",
+    "identifier": "01a28791-29c0-7698-9f13-7adf94750963"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d",
+      "01a2877b-dd17-7034-a750-b72d033c523b",
+      "01a2877b-dd17-7034-a750-b72e96f5a049",
+      "01a2877b-dd17-7034-a750-b72f33415717",
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "South Service Shaft",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000017",
+    "identifier": "01a28791-29c0-7698-9f13-7ae071f2451b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72cde17e91d"
+    ],
+    "name": "Circulation Gallery",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000018",
+    "identifier": "01a28791-29c0-7698-9f13-7ae16e0250c9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Project room",
+    "legacyKey": "zone-8",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000019",
+    "identifier": "01a28791-29c0-7698-9f13-7ae21e74a866"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "South workbench",
+    "legacyKey": "zone-9",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000020",
+    "identifier": "01a28791-29c0-7698-9f13-7ae3a4f1e486"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "East workbench",
+    "legacyKey": "zone-10",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000021",
+    "identifier": "01a28791-29c0-7698-9f13-7ae4778e1014"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Library",
+    "legacyKey": "zone-11",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000022",
+    "identifier": "01a28791-29c0-7698-9f13-7ae52f0e42e5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Shared desks",
+    "legacyKey": "zone-12",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000023",
+    "identifier": "01a28791-29c0-7698-9f13-7ae69179e8e9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Team room",
+    "legacyKey": "zone-13",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000024",
+    "identifier": "01a28791-29c0-7698-9f13-7ae790192ad6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Focus room",
+    "legacyKey": "zone-14",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000025",
+    "identifier": "01a28791-29c0-7698-9f13-7ae8edf5a10d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Breakout lounge",
+    "legacyKey": "zone-15",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000026",
+    "identifier": "01a28791-29c0-7698-9f13-7ae92720c934"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "East terrace",
+    "legacyKey": "zone-16",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000027",
+    "identifier": "01a28791-29c0-7698-9f13-7aeae610447f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "North restroom",
+    "legacyKey": "zone-58",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000028",
+    "identifier": "01a28791-29c0-7698-9f13-7aeb7306a402"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "South restroom",
+    "legacyKey": "zone-59",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000029",
+    "identifier": "01a28791-29c0-7698-9f13-7aecb0b527b8"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Office storage",
+    "legacyKey": "zone-60",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000030",
+    "identifier": "01a28791-29c0-7698-9f13-7aed62aa375d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Cleaning room",
+    "legacyKey": "zone-61",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000031",
+    "identifier": "01a28791-29c0-7698-9f13-7aeebe50ecb4"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72d033c523b"
+    ],
+    "name": "Circulation Gallery",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000032",
+    "identifier": "01a28791-29c0-7698-9f13-7aefa6682a26"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Model workshop",
+    "legacyKey": "zone-17",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000033",
+    "identifier": "01a28791-29c0-7698-9f13-7af001cff480"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Design studio 1",
+    "legacyKey": "zone-18",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000034",
+    "identifier": "01a28791-29c0-7698-9f13-7af10c6c85c0"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Critique room",
+    "legacyKey": "zone-19",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000035",
+    "identifier": "01a28791-29c0-7698-9f13-7af2be6981df"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Design studio 2",
+    "legacyKey": "zone-20",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000036",
+    "identifier": "01a28791-29c0-7698-9f13-7af3f932ef0a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Design studio 3",
+    "legacyKey": "zone-21",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000037",
+    "identifier": "01a28791-29c0-7698-9f13-7af45660dcb1"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Materials",
+    "legacyKey": "zone-22",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000038",
+    "identifier": "01a28791-29c0-7698-9f13-7af5e54e2912"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Design studio 4",
+    "legacyKey": "zone-23",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000039",
+    "identifier": "01a28791-29c0-7698-9f13-7af637f6897b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Review room",
+    "legacyKey": "zone-24",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000040",
+    "identifier": "01a28791-29c0-7698-9f13-7af7017f7e93"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Design studio 5",
+    "legacyKey": "zone-25",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000041",
+    "identifier": "01a28791-29c1-769a-9bab-39de955a6e5f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Design studio 6",
+    "legacyKey": "zone-26",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000042",
+    "identifier": "01a28791-29c1-769a-9bab-39df2010c4af"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Review terrace 1",
+    "legacyKey": "zone-27",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000043",
+    "identifier": "01a28791-29c1-769a-9bab-39e0cda6ee39"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Review terrace 2",
+    "legacyKey": "zone-28",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000044",
+    "identifier": "01a28791-29c1-769a-9bab-39e1907eae8e"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Review terrace 3",
+    "legacyKey": "zone-29",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000045",
+    "identifier": "01a28791-29c1-769a-9bab-39e27ada09d5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Review terrace 4",
+    "legacyKey": "zone-30",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000046",
+    "identifier": "01a28791-29c1-769a-9bab-39e305f62150"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Review terrace 5",
+    "legacyKey": "zone-31",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000047",
+    "identifier": "01a28791-29c1-769a-9bab-39e4d08860e6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "North restroom",
+    "legacyKey": "zone-62",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000048",
+    "identifier": "01a28791-29c1-769a-9bab-39e5383f9a8a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "South restroom",
+    "legacyKey": "zone-63",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000049",
+    "identifier": "01a28791-29c1-769a-9bab-39e69a09c7d3"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Studio storage",
+    "legacyKey": "zone-64",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000050",
+    "identifier": "01a28791-29c1-769a-9bab-39e72ca762a5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Studio services",
+    "legacyKey": "zone-65",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000051",
+    "identifier": "01a28791-29c1-769a-9bab-39e850adcc93"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72e96f5a049"
+    ],
+    "name": "Circulation Gallery",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000052",
+    "identifier": "01a28791-29c1-769a-9bab-39e9e94935b1"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Meeting room 1",
+    "legacyKey": "zone-32",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000053",
+    "identifier": "01a28791-29c1-769a-9bab-39ea2804bc4a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Private office 1",
+    "legacyKey": "zone-33",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000054",
+    "identifier": "01a28791-29c1-769a-9bab-39eb9890593b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Private office 2",
+    "legacyKey": "zone-34",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000055",
+    "identifier": "01a28791-29c1-769a-9bab-39ec5e53a0c9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Private office 3",
+    "legacyKey": "zone-35",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000056",
+    "identifier": "01a28791-29c1-769a-9bab-39ed03b2f214"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Meeting room 2",
+    "legacyKey": "zone-36",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000057",
+    "identifier": "01a28791-29c1-769a-9bab-39ee0cab1624"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Archive",
+    "legacyKey": "zone-37",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000058",
+    "identifier": "01a28791-29c1-769a-9bab-39efec540e90"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Meeting room 3",
+    "legacyKey": "zone-38",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000059",
+    "identifier": "01a28791-29c1-769a-9bab-39f044a1e4e9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Private office 4",
+    "legacyKey": "zone-39",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000060",
+    "identifier": "01a28791-29c1-769a-9bab-39f15ec8e9cb"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Private office 5",
+    "legacyKey": "zone-40",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000061",
+    "identifier": "01a28791-29c1-769a-9bab-39f21f1e5aea"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Private office 6",
+    "legacyKey": "zone-41",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000062",
+    "identifier": "01a28791-29c1-769a-9bab-39f34790515d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "North restroom",
+    "legacyKey": "zone-66",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000063",
+    "identifier": "01a28791-29c1-769a-9bab-39f4bb9de016"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "South restroom",
+    "legacyKey": "zone-67",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000064",
+    "identifier": "01a28791-29c1-769a-9bab-39f50f4a129d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Records storage",
+    "legacyKey": "zone-68",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000065",
+    "identifier": "01a28791-29c1-769a-9bab-39f60c4691fa"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Floor services",
+    "legacyKey": "zone-69",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000066",
+    "identifier": "01a28791-29c1-769a-9bab-39f77e8c828f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b72f33415717"
+    ],
+    "name": "Circulation Gallery",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000067",
+    "identifier": "01a28791-29c1-769a-9bab-39f813183000"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Lookout East",
+    "legacyKey": "zone-42",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000068",
+    "identifier": "01a28791-29c1-769a-9bab-39f9a71d1956"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 1",
+    "legacyKey": "zone-43",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000069",
+    "identifier": "01a28791-29c1-769a-9bab-39fae4415071"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 2",
+    "legacyKey": "zone-44",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000070",
+    "identifier": "01a28791-29c1-769a-9bab-39fbf38fe405"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Lookout North",
+    "legacyKey": "zone-45",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000071",
+    "identifier": "01a28791-29c1-769a-9bab-39fc13afd91f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 4",
+    "legacyKey": "zone-46",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000072",
+    "identifier": "01a28791-29c1-769a-9bab-39fd6dc75914"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 5",
+    "legacyKey": "zone-47",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000073",
+    "identifier": "01a28791-29c1-769a-9bab-39fe28d7b82b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Lookout West",
+    "legacyKey": "zone-48",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000074",
+    "identifier": "01a28791-29c1-769a-9bab-39ffa2b9e9ad"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 7",
+    "legacyKey": "zone-49",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000075",
+    "identifier": "01a28791-29c1-769a-9bab-3a00b1eda5cb"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 8",
+    "legacyKey": "zone-50",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000076",
+    "identifier": "01a28791-29c1-769a-9bab-3a017c15495c"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Lookout South",
+    "legacyKey": "zone-51",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000077",
+    "identifier": "01a28791-29c1-769a-9bab-3a02b3e6bab9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 10",
+    "legacyKey": "zone-52",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000078",
+    "identifier": "01a28791-29c1-769a-9bab-3a03193fe628"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Garden bay 11",
+    "legacyKey": "zone-53",
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000079",
+    "identifier": "01a28791-29c1-769a-9bab-3a04a3eea81d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7309a8e568e"
+    ],
+    "name": "Roof Garden",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000080",
+    "identifier": "01a28791-29c1-769a-9bab-3a056adaa3b5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b731aab950a0",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b731aab950a0"
+    ],
+    "name": "Focus Studio",
+    "legacyKey": null,
+    "stopKey": "B02.inside",
+    "referenceCode": "ECO-SPC-000081",
+    "identifier": "01a28791-29c1-769a-9bab-3a064739cd93"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7321059f4dc",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7321059f4dc"
+    ],
+    "name": "Demonstration Hall",
+    "legacyKey": null,
+    "stopKey": "B03.inside",
+    "referenceCode": "ECO-SPC-000082",
+    "identifier": "01a28791-29c1-769a-9bab-3a07cd019b77"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7321059f4dc",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7321059f4dc"
+    ],
+    "name": "Sample Preparation",
+    "legacyKey": null,
+    "stopKey": "B03.sample",
+    "referenceCode": "ECO-SPC-000083",
+    "identifier": "01a28791-29c1-769a-9bab-3a08f204b142"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73376440901",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73376440901"
+    ],
+    "name": "Social Lounge",
+    "legacyKey": null,
+    "stopKey": "B04.inside",
+    "referenceCode": "ECO-SPC-000084",
+    "identifier": "01a28791-29c1-769a-9bab-3a0910f4f63e"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73376440901",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73376440901"
+    ],
+    "name": "Counter Service",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000085",
+    "identifier": "01a28791-29c1-769a-9bab-3a0aaf1cf2f7"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b734735c39be",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b734735c39be"
+    ],
+    "name": "Drafting Terrace",
+    "legacyKey": null,
+    "stopKey": "B05.inside",
+    "referenceCode": "ECO-SPC-000086",
+    "identifier": "01a28791-29c1-769a-9bab-3a0be0c65967"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b735a34c120c",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b735a34c120c"
+    ],
+    "name": "Forum Concourse",
+    "legacyKey": null,
+    "stopKey": "B06",
+    "referenceCode": "ECO-SPC-000087",
+    "identifier": "01a28791-29c1-769a-9bab-3a0c7942291d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b735a34c120c",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b735a34c120c"
+    ],
+    "name": "Audience Seating",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000088",
+    "identifier": "01a28791-29c1-769a-9bab-3a0db9517043"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73636f3553b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73636f3553b"
+    ],
+    "name": "Performance Floor",
+    "legacyKey": null,
+    "stopKey": "bowl",
+    "referenceCode": "ECO-SPC-000089",
+    "identifier": "01a28791-29c1-769a-9bab-3a0ecce3461e"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b737a52ac47f",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b737a52ac47f"
+    ],
+    "name": "Auditorium",
+    "legacyKey": null,
+    "stopKey": "B07.inside",
+    "referenceCode": "ECO-SPC-000090",
+    "identifier": "01a28791-29c1-769a-9bab-3a0f04d30177"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b737a52ac47f",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b737a52ac47f"
+    ],
+    "name": "Botanical Garden",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000091",
+    "identifier": "01a28791-29c1-769a-9bab-3a101e5a346b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b738c6725fd4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b738c6725fd4"
+    ],
+    "name": "South Entrance",
+    "legacyKey": null,
+    "stopKey": "G01",
+    "referenceCode": "ECO-SPC-000092",
+    "identifier": "01a28791-29c1-769a-9bab-3a11dd96d357"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b738c6725fd4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b738c6725fd4"
+    ],
+    "name": "North Entrance",
+    "legacyKey": null,
+    "stopKey": "G02",
+    "referenceCode": "ECO-SPC-000093",
+    "identifier": "01a28791-29c1-769a-9bab-3a1243697cb6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7393a26c284",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7393a26c284"
+    ],
+    "name": "Arrivals Hall",
+    "legacyKey": null,
+    "stopKey": "A1.inside",
+    "referenceCode": "ECO-SPC-000094",
+    "identifier": "01a28791-29c1-769a-9bab-3a13da53ddae"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7393a26c284",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7393a26c284"
+    ],
+    "name": "Service Bay",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000095",
+    "identifier": "01a28791-29c1-769a-9bab-3a14fc289c8c"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73a5c53bcdd",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73a5c53bcdd"
+    ],
+    "name": "Passenger Transfer",
+    "legacyKey": null,
+    "stopKey": "A2",
+    "referenceCode": "ECO-SPC-000096",
+    "identifier": "01a28791-29c1-769a-9bab-3a15e3fada7f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73a5c53bcdd",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73a5c53bcdd"
+    ],
+    "name": "Cargo Transfer",
+    "legacyKey": null,
+    "stopKey": "cargo",
+    "referenceCode": "ECO-SPC-000097",
+    "identifier": "01a28791-29c1-769a-9bab-3a1640977aa7"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73bfa3cb9dc",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73bfa3cb9dc"
+    ],
+    "name": "Rain Laboratory Deck",
+    "legacyKey": null,
+    "stopKey": "B1.inside",
+    "referenceCode": "ECO-SPC-000098",
+    "identifier": "01a28791-29c1-769a-9bab-3a17155c7e13"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73c1b95beb3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73c1b95beb3"
+    ],
+    "name": "Weather Observation Deck",
+    "legacyKey": null,
+    "stopKey": "B2.inside",
+    "referenceCode": "ECO-SPC-000099",
+    "identifier": "01a28791-29c1-769a-9bab-3a189de54626"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73d508fb35c",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73d508fb35c"
+    ],
+    "name": "Shared Kitchen",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000100",
+    "identifier": "01a28791-29c1-769a-9bab-3a19d4246431"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73d508fb35c",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73d508fb35c"
+    ],
+    "name": "Dining Hall",
+    "legacyKey": null,
+    "stopKey": "V1.inside",
+    "referenceCode": "ECO-SPC-000101",
+    "identifier": "01a28791-29c1-769a-9bab-3a1ab7fdb31d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73d508fb35c",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73d508fb35c"
+    ],
+    "name": "Residents’ Lounge",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000102",
+    "identifier": "01a28791-29c1-769a-9bab-3a1bd1e05d9d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73e05bdeac4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73e05bdeac4"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "V2.inside",
+    "referenceCode": "ECO-SPC-000103",
+    "identifier": "01a28791-29c1-769a-9bab-3a1c27f77ebb"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73e05bdeac4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73e05bdeac4"
+    ],
+    "name": "Care Suite",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000104",
+    "identifier": "01a28791-29c1-769a-9bab-3a1d0a2aca2b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73e05bdeac4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73e05bdeac4"
+    ],
+    "name": "Laundry",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000105",
+    "identifier": "01a28791-29c1-769a-9bab-3a1edcb9cbee"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73f575c973d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73f575c973d"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H01.inside",
+    "referenceCode": "ECO-SPC-000106",
+    "identifier": "01a28791-29c1-769a-9bab-3a1fb27860fe"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73f575c973d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73f575c973d"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000107",
+    "identifier": "01a28791-29c1-769a-9bab-3a20f3772eaa"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73f575c973d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73f575c973d"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000108",
+    "identifier": "01a28791-29c1-769a-9bab-3a21ef54884a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73f575c973d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73f575c973d"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000109",
+    "identifier": "01a28791-29c1-769a-9bab-3a22ed040aed"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b73f575c973d",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b73f575c973d"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000110",
+    "identifier": "01a28791-29c1-769a-9bab-3a2307037dbf"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b740471a08f5",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b740471a08f5"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H02.inside",
+    "referenceCode": "ECO-SPC-000111",
+    "identifier": "01a28791-29c1-769a-9bab-3a24c8c8b934"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b740471a08f5",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b740471a08f5"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000112",
+    "identifier": "01a28791-29c1-769a-9bab-3a25dadef89c"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b740471a08f5",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b740471a08f5"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000113",
+    "identifier": "01a28791-29c1-769a-9bab-3a260d239c8f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b740471a08f5",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b740471a08f5"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000114",
+    "identifier": "01a28791-29c1-769a-9bab-3a2789f710c5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b740471a08f5",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b740471a08f5"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000115",
+    "identifier": "01a28791-29c1-769a-9bab-3a28590a2a33"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7418e34cd03",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7418e34cd03"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H03.inside",
+    "referenceCode": "ECO-SPC-000116",
+    "identifier": "01a28791-29c1-769a-9bab-3a2962a11111"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7418e34cd03",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7418e34cd03"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000117",
+    "identifier": "01a28791-29c1-769a-9bab-3a2a014d3169"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7418e34cd03",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7418e34cd03"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000118",
+    "identifier": "01a28791-29c1-769a-9bab-3a2b2c3677d0"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7418e34cd03",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7418e34cd03"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000119",
+    "identifier": "01a28791-29c1-769a-9bab-3a2c28b8fa17"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7418e34cd03",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7418e34cd03"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000120",
+    "identifier": "01a28791-29c1-769a-9bab-3a2d1653b936"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7429c20d8a1",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7429c20d8a1"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H04.inside",
+    "referenceCode": "ECO-SPC-000121",
+    "identifier": "01a28791-29c1-769a-9bab-3a2ee6bbb7b8"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7429c20d8a1",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7429c20d8a1"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000122",
+    "identifier": "01a28791-29c1-769a-9bab-3a2f5b0c0688"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7429c20d8a1",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7429c20d8a1"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000123",
+    "identifier": "01a28791-29c1-769a-9bab-3a3081809301"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7429c20d8a1",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7429c20d8a1"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000124",
+    "identifier": "01a28791-29c1-769a-9bab-3a31ef4ee836"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7429c20d8a1",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7429c20d8a1"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000125",
+    "identifier": "01a28791-29c1-769a-9bab-3a32f4df5e48"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b743cc9b29ab",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b743cc9b29ab"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H05.inside",
+    "referenceCode": "ECO-SPC-000126",
+    "identifier": "01a28791-29c1-769a-9bab-3a33ef7446c6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b743cc9b29ab",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b743cc9b29ab"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000127",
+    "identifier": "01a28791-29c1-769a-9bab-3a345bd9ae7e"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b743cc9b29ab",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b743cc9b29ab"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000128",
+    "identifier": "01a28791-29c1-769a-9bab-3a354d893be4"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b743cc9b29ab",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b743cc9b29ab"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000129",
+    "identifier": "01a28791-29c1-769a-9bab-3a369d154667"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b743cc9b29ab",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b743cc9b29ab"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000130",
+    "identifier": "01a28791-29c1-769a-9bab-3a37c5e43135"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b744f392ea92",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b744f392ea92"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H06.inside",
+    "referenceCode": "ECO-SPC-000131",
+    "identifier": "01a28791-29c1-769a-9bab-3a387ca03367"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b744f392ea92",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b744f392ea92"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000132",
+    "identifier": "01a28791-29c1-769a-9bab-3a396bcbbc8b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b744f392ea92",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b744f392ea92"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000133",
+    "identifier": "01a28791-29c1-769a-9bab-3a3a02b3150a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b744f392ea92",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b744f392ea92"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000134",
+    "identifier": "01a28791-29c1-769a-9bab-3a3b23546e19"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b744f392ea92",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b744f392ea92"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000135",
+    "identifier": "01a28791-29c1-769a-9bab-3a3c3b2613b1"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b745ddd754b4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b745ddd754b4"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H07.inside",
+    "referenceCode": "ECO-SPC-000136",
+    "identifier": "01a28791-29c1-769a-9bab-3a3d030f20e0"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b745ddd754b4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b745ddd754b4"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000137",
+    "identifier": "01a28791-29c1-769a-9bab-3a3ed6445e42"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b745ddd754b4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b745ddd754b4"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000138",
+    "identifier": "01a28791-29c1-769a-9bab-3a3fb1c953df"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b745ddd754b4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b745ddd754b4"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000139",
+    "identifier": "01a28791-29c1-769a-9bab-3a40e0adfac6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b745ddd754b4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b745ddd754b4"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000140",
+    "identifier": "01a28791-29c1-769a-9bab-3a41d53e0e80"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b746f0497e09",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b746f0497e09"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H08.inside",
+    "referenceCode": "ECO-SPC-000141",
+    "identifier": "01a28791-29c1-769a-9bab-3a42a9a6f670"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b746f0497e09",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b746f0497e09"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000142",
+    "identifier": "01a28791-29c1-769a-9bab-3a433254c209"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b746f0497e09",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b746f0497e09"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000143",
+    "identifier": "01a28791-29c1-769a-9bab-3a44f2c2269f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b746f0497e09",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b746f0497e09"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000144",
+    "identifier": "01a28791-29c1-769a-9bab-3a45126e06c8"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b746f0497e09",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b746f0497e09"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000145",
+    "identifier": "01a28791-29c1-769a-9bab-3a46dcf97adb"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74759c2bae7",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74759c2bae7"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H09.inside",
+    "referenceCode": "ECO-SPC-000146",
+    "identifier": "01a28791-29c1-769a-9bab-3a470d8c9412"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74759c2bae7",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74759c2bae7"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000147",
+    "identifier": "01a28791-29c1-769a-9bab-3a48bee98ba7"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74759c2bae7",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74759c2bae7"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000148",
+    "identifier": "01a28791-29c1-769a-9bab-3a4901fe5dc1"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74759c2bae7",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74759c2bae7"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000149",
+    "identifier": "01a28791-29c1-769a-9bab-3a4abc6521c9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74759c2bae7",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74759c2bae7"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000150",
+    "identifier": "01a28791-29c1-769a-9bab-3a4b570ce36d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b748e03a5d02",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b748e03a5d02"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H10.inside",
+    "referenceCode": "ECO-SPC-000151",
+    "identifier": "01a28791-29c1-769a-9bab-3a4cf39b6c79"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b748e03a5d02",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b748e03a5d02"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000152",
+    "identifier": "01a28791-29c1-769a-9bab-3a4de67fe174"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b748e03a5d02",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b748e03a5d02"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000153",
+    "identifier": "01a28791-29c1-769a-9bab-3a4ef82bd423"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b748e03a5d02",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b748e03a5d02"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000154",
+    "identifier": "01a28791-29c1-769a-9bab-3a4f9881c8ef"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b748e03a5d02",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b748e03a5d02"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000155",
+    "identifier": "01a28791-29c1-769a-9bab-3a50f7b69715"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7491c0ae928",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7491c0ae928"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H11.inside",
+    "referenceCode": "ECO-SPC-000156",
+    "identifier": "01a28791-29c1-769a-9bab-3a519689b214"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7491c0ae928",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7491c0ae928"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000157",
+    "identifier": "01a28791-29c1-769a-9bab-3a5222b3ded1"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7491c0ae928",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7491c0ae928"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000158",
+    "identifier": "01a28791-29c1-769a-9bab-3a53f81c16fe"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7491c0ae928",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7491c0ae928"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000159",
+    "identifier": "01a28791-29c1-769a-9bab-3a54e5a6d409"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7491c0ae928",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7491c0ae928"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000160",
+    "identifier": "01a28791-29c1-769a-9bab-3a553bff18d5"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74a123040d3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74a123040d3"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H12.inside",
+    "referenceCode": "ECO-SPC-000161",
+    "identifier": "01a28791-29c1-769a-9bab-3a562e410634"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74a123040d3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74a123040d3"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000162",
+    "identifier": "01a28791-29c1-769a-9bab-3a5764d5dd67"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74a123040d3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74a123040d3"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000163",
+    "identifier": "01a28791-29c1-769a-9bab-3a58de234386"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74a123040d3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74a123040d3"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000164",
+    "identifier": "01a28791-29c1-769a-9bab-3a59afa4570e"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74a123040d3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74a123040d3"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000165",
+    "identifier": "01a28791-29c1-769a-9bab-3a5a40b58bca"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74bc0f9eb1a",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74bc0f9eb1a"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H13.inside",
+    "referenceCode": "ECO-SPC-000166",
+    "identifier": "01a28791-29c1-769a-9bab-3a5b2f6ecaba"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74bc0f9eb1a",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74bc0f9eb1a"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000167",
+    "identifier": "01a28791-29c1-769a-9bab-3a5c9bfab34c"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74bc0f9eb1a",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74bc0f9eb1a"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000168",
+    "identifier": "01a28791-29c1-769a-9bab-3a5d4cb3c188"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74bc0f9eb1a",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74bc0f9eb1a"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000169",
+    "identifier": "01a28791-29c1-769a-9bab-3a5e6bf2befe"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74bc0f9eb1a",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74bc0f9eb1a"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000170",
+    "identifier": "01a28791-29c1-769a-9bab-3a5ff327710a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74ce53d2969",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74ce53d2969"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H14.inside",
+    "referenceCode": "ECO-SPC-000171",
+    "identifier": "01a28791-29c1-769a-9bab-3a60d09d8758"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74ce53d2969",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74ce53d2969"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000172",
+    "identifier": "01a28791-29c1-769a-9bab-3a612c419534"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74ce53d2969",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74ce53d2969"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000173",
+    "identifier": "01a28791-29c1-769a-9bab-3a62ebd1246c"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74ce53d2969",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74ce53d2969"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000174",
+    "identifier": "01a28791-29c1-769a-9bab-3a637c13c579"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74ce53d2969",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74ce53d2969"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000175",
+    "identifier": "01a28791-29c1-769a-9bab-3a6464fc5a1a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74dab950fc0",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74dab950fc0"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H15.inside",
+    "referenceCode": "ECO-SPC-000176",
+    "identifier": "01a28791-29c1-769a-9bab-3a657cef84a7"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74dab950fc0",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74dab950fc0"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000177",
+    "identifier": "01a28791-29c1-769a-9bab-3a663db176b7"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74dab950fc0",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74dab950fc0"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000178",
+    "identifier": "01a28791-29c1-769a-9bab-3a67d025efff"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74dab950fc0",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74dab950fc0"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000179",
+    "identifier": "01a28791-29c1-769a-9bab-3a68318c8386"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74dab950fc0",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74dab950fc0"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000180",
+    "identifier": "01a28791-29c1-769a-9bab-3a6984ffabbf"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74e6f9d796e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74e6f9d796e"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H16.inside",
+    "referenceCode": "ECO-SPC-000181",
+    "identifier": "01a28791-29c1-769a-9bab-3a6ab7125d78"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74e6f9d796e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74e6f9d796e"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000182",
+    "identifier": "01a28791-29c1-769a-9bab-3a6bab9cb163"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74e6f9d796e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74e6f9d796e"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000183",
+    "identifier": "01a28791-29c1-769a-9bab-3a6c8e5c4d84"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74e6f9d796e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74e6f9d796e"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000184",
+    "identifier": "01a28791-29c1-769a-9bab-3a6ddd6dd5c9"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74e6f9d796e",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74e6f9d796e"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000185",
+    "identifier": "01a28791-29c1-769a-9bab-3a6eb0b97489"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74fcb2eee14",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74fcb2eee14"
+    ],
+    "name": "Shared Entrance",
+    "legacyKey": null,
+    "stopKey": "H17.inside",
+    "referenceCode": "ECO-SPC-000186",
+    "identifier": "01a28791-29c1-769a-9bab-3a6fafc0ac9b"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74fcb2eee14",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74fcb2eee14"
+    ],
+    "name": "West Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000187",
+    "identifier": "01a28791-29c1-769a-9bab-3a70e3cddc38"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74fcb2eee14",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74fcb2eee14"
+    ],
+    "name": "East Bedroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000188",
+    "identifier": "01a28791-29c1-769a-9bab-3a71cfb4c76d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74fcb2eee14",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74fcb2eee14"
+    ],
+    "name": "Shared Washroom",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000189",
+    "identifier": "01a28791-29c1-769a-9bab-3a72ec905693"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b74fcb2eee14",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b74fcb2eee14"
+    ],
+    "name": "Shaded Terrace",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000190",
+    "identifier": "01a28791-29c1-769a-9bab-3a735dbc9b33"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b75030e70ac2",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b75030e70ac2"
+    ],
+    "name": "Growing Hall",
+    "legacyKey": null,
+    "stopKey": "F1.inside",
+    "referenceCode": "ECO-SPC-000191",
+    "identifier": "01a28791-29c1-769a-9bab-3a7413f9768e"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b7517fcf8395",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b7517fcf8395"
+    ],
+    "name": "Growing Hall",
+    "legacyKey": null,
+    "stopKey": "F2.inside",
+    "referenceCode": "ECO-SPC-000192",
+    "identifier": "01a28791-29c1-769a-9bab-3a7532c5ce5a"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b752a3b19083",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b752a3b19083"
+    ],
+    "name": "Harvest Processing",
+    "legacyKey": null,
+    "stopKey": "F3.inside",
+    "referenceCode": "ECO-SPC-000193",
+    "identifier": "01a28791-29c1-769a-9bab-3a761784e03d"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b752a3b19083",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b752a3b19083"
+    ],
+    "name": "Cold Storage",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000194",
+    "identifier": "01a28791-29c1-769a-9bab-3a775806fabc"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b753f8bcdcf3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b753f8bcdcf3"
+    ],
+    "name": "Receiving Hall",
+    "legacyKey": null,
+    "stopKey": "S1.inside",
+    "referenceCode": "ECO-SPC-000195",
+    "identifier": "01a28791-29c1-769a-9bab-3a78fc0ffaf2"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b753f8bcdcf3",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b753f8bcdcf3"
+    ],
+    "name": "Dry Storage",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000196",
+    "identifier": "01a28791-29c1-769a-9bab-3a7957445873"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b754598f06ed",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b754598f06ed"
+    ],
+    "name": "Repair Workshop",
+    "legacyKey": null,
+    "stopKey": "S2.inside",
+    "referenceCode": "ECO-SPC-000197",
+    "identifier": "01a28791-29c1-769a-9bab-3a7ada5ef3d6"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b755dcc5d074",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b755dcc5d074"
+    ],
+    "name": "Solar Array Field",
+    "legacyKey": null,
+    "stopKey": "E1.inside",
+    "referenceCode": "ECO-SPC-000198",
+    "identifier": "01a28791-29c1-769a-9bab-3a7b2e574cff"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b756c7fc63d4",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b756c7fc63d4"
+    ],
+    "name": "Electrical Plant Room",
+    "legacyKey": null,
+    "stopKey": "E2.inside",
+    "referenceCode": "ECO-SPC-000199",
+    "identifier": "01a28791-29c1-769a-9bab-3a7c481e2048"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b75709bfde1b",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b75709bfde1b"
+    ],
+    "name": "Water Processing Hall",
+    "legacyKey": null,
+    "stopKey": "W1.inside",
+    "referenceCode": "ECO-SPC-000200",
+    "identifier": "01a28791-29c1-769a-9bab-3a7d4a3ae49f"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b75889b87d41",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b75889b87d41"
+    ],
+    "name": "Stormwater Retention",
+    "legacyKey": null,
+    "stopKey": null,
+    "referenceCode": "ECO-SPC-000201",
+    "identifier": "01a28791-29c1-769a-9bab-3a7eaac7c4af"
+  },
+  {
+    "levelIdentifier": "01a2877b-dd17-7034-a750-b759961d56ee",
+    "spans": [
+      "01a2877b-dd17-7034-a750-b759961d56ee"
+    ],
+    "name": "Resource Sorting Hall",
+    "legacyKey": null,
+    "stopKey": "W3.inside",
+    "referenceCode": "ECO-SPC-000202",
+    "identifier": "01a28791-29c1-769a-9bab-3a7f64060199"
+  }
+]

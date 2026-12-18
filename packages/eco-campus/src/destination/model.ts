@@ -1,7 +1,10 @@
-import { tagFacility } from '../three/facility.js'
+import { eastApron, performance, westLanding } from '../architecture/facility-plans.js'
+import { floorFinish } from '../architecture/outlines.js'
+import { forumAisleHalfWidth, forumStage } from '../architecture/footprints.js'
+import { tagFacility, tagSubspace } from '../three/facility.js'
 import * as T from 'three'
 import { kit } from '../expansion/architecture.js'
-import { polar, TAU, type XYZ } from '../core/site.js'
+import { bowl, stepCount, stepSize, stepRise, polar, TAU, type XYZ } from '../core/site.js'
 import { retainResources } from '../three/resources.js'
 import { sceneCost } from '../three/rendering.js'
 import { modules, design } from '../systems/energy/energy.js'
@@ -37,7 +40,8 @@ export function placeModel(
   root.name = id
   tagFacility(root, p.identifier)
   root.position.set(...p.center)
-  const { add, box, finish } = kit()(root)
+  const batch = kit()
+  const { add, box, finish } = batch(root)
   function round(x: number, y: number, z: number, d: number, h: number, color = white) {
     add('round', color, x, y, z, d, d, h)
   }
@@ -97,7 +101,10 @@ export function placeModel(
     outbuilding(p, tools, roof, detail, wet)
   } else if (id === 'B06') {
     // Local zero is the recessed stage. Leave the eastern half open for the ramp.
-    round(0, 0, -0.13, 12, 0.26, stone)
+    floorFinish(root, 'ECO-SPC-000089', performance, stone, 0.26)
+    const rim = bowl.rim_z - bowl.z
+    floorFinish(root, 'ECO-SPC-000087', eastApron, stone, 0.18).position.z = rim
+    floorFinish(root, 'ECO-SPC-000087', westLanding, stone).position.z = rim
     const local = forumRamp.map(([x, y, z]): XYZ => [x, y + 44, z + 1.5])
     for (let i = 1; i < local.length; i++) {
       const a = local[i - 1],
@@ -113,12 +120,12 @@ export function placeModel(
           if (i % 2 === 0) beam(v, dz(v, 0.93), 0.05, 0.05, steel)
         }
     }
-    for (let j = 0; j < 6; j++)
+    for (let j = 0; j < stepCount; j++)
       for (let i = 0; i < 48; i++) {
         const a = Math.PI / 2 + ((i + 0.5) * Math.PI) / 48,
-          q = 6.5 + j
-        const step = Math.abs(Math.sin(a) * q) < 1.3
-        const top = (j + 1) * 0.25
+          q = bowl.radius + (j + 0.5) * stepSize
+        const step = Math.abs(Math.sin(a) * q) < forumAisleHalfWidth
+        const top = (j + 1) * stepRise
         box(
           step ? white : stone,
           ...polar(0, 0, q, a),
@@ -134,9 +141,31 @@ export function placeModel(
         for (const s of [-1, 1])
           for (let i = 0; i < 6; i++) {
             const a = Math.PI + s * (0.24 + 0.178 * i)
-            box(wood, ...polar(0, 0, q, a), (q - 5.5) * 0.25 + 0.15, 0.53, 0.83, 0.3, a)
+            box(
+              wood,
+              ...polar(0, 0, q, a),
+              ((q - bowl.radius) / stepSize + 0.5) * stepRise + 0.15,
+              0.53,
+              0.83,
+              0.3,
+              a,
+            )
           }
-    box(white, 2.6, 0, 0.09, 3.8, 6, 0.18)
+    const platform = new T.Group()
+    platform.name = 'Forum stage'
+    tagSubspace(platform, 'ECO-SUB-000048')
+    root.add(platform)
+    const stage = batch(platform)
+    stage.box(
+      white,
+      forumStage.x,
+      0,
+      forumStage.height / 2,
+      forumStage.width,
+      forumStage.depth,
+      forumStage.height,
+    )
+    stage.finish()
     box(dark, 4.6, 0, 1.78, 0.12, 5.5, 3)
     for (const s of [-1, 1]) box(steel, 4.6, s * 3.1, 1.04, 0.45, 0.36, 2.08)
     round(0, 5.4, 0.012, 0.62, 0.02, steel)

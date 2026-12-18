@@ -20,10 +20,14 @@ import {
 import {
   destinationLevels,
   destinationSession,
+  domePlan,
+  facilities,
+  placeModel,
   resolveStop,
   route,
   stops,
 } from '../src/destination/index.js'
+import { beds, profile } from '../src/landscape/gardens/beds.js'
 
 test('Issued Spaces and Subspaces are immutable and each has exactly one parent', () => {
   const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex')
@@ -155,4 +159,61 @@ test('Registered stops preserve access rules and address the two independent apr
   )
   session.weather(true)
   assert.equal(session.travel('A1', requireSpaceIdentity('ECO-SPC-000089').identifier), null)
+})
+
+test('Planters, auditorium, botanical displays and repeated homes resolve within their own parent', (t) => {
+  const c = createCampus({ people: false })
+  const model = placeModel('B07')
+  t.after(() => {
+    model.dispose()
+    c.dispose()
+  })
+  for (const b of beds) {
+    const p = profile(b, 0.5),
+      r = (p.inner + p.outer) / 2
+    const key = 'Planter ' + b.id,
+      part = requireSubspaceIdentity(key)
+    const at = c.spatial.locate({ x: r * Math.cos(p.a), y: r * Math.sin(p.a), z: b.floor * 5 })
+    assert.equal(at.subspaceIdentifier, part.identifier)
+    assert.deepEqual(at.spatialAddress, part.spatialAddress)
+    assert.equal(c.root.getObjectByName(key)?.userData.subspaceIdentifier, part.identifier)
+  }
+  const garden = requireSpaceIdentity('ECO-SPC-000091')
+  const displays = subspacesForSpace(garden.identifier)
+  const { beds: count, opening, inner, outer } = domePlan.garden
+  assert.equal(displays.length, count)
+  assert.equal(
+    model.root.getObjectByName('B07 / Botanical garden')?.userData.spaceIdentifier,
+    garden.identifier,
+  )
+  const [cx, cy, z] = facilities[garden.facilityIdentifier].center
+  for (let i = 0; i < count; i++) {
+    const a =
+      domePlan.yaw - Math.PI / 2 + opening / 2 + ((i + 0.5) * (2 * Math.PI - opening)) / count
+    const hit = c.spatial.locate({
+      x: cx + (Math.cos(a) * (inner + outer)) / 2,
+      y: cy + (Math.sin(a) * (inner + outer)) / 2,
+      z,
+    })
+    assert.equal(hit.subspaceIdentifier, displays[i].identifier)
+  }
+  const homes = Object.values(facilities).filter((f) => f.legacyKey.startsWith('H'))
+  assert.equal(homes.length, 17)
+  for (const home of homes) {
+    const [x, y, z] = home.center
+    const children = spacesForLevel(home.levelIdentifiers[0])
+    assert.equal(children.length, 5)
+    for (const [index, [dx, dy]] of [
+      [0, 0],
+      [-4, 2],
+      [4, 2],
+      [0, 3],
+      [-3, -4],
+    ].entries()) {
+      assert.equal(
+        c.spatial.locate({ x: x + dx, y: y + dy, z }).spaceIdentifier,
+        children[index].identifier,
+      )
+    }
+  }
 })

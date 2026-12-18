@@ -31,6 +31,7 @@ function checkFiles(tarball) {
     'dist/assets/geometry/EC-MP-X01.json',
     'dist/assets/identity/facilities.json',
     'dist/assets/identity/site-zones.json',
+    'dist/assets/identity/levels.json',
     'dist/assets/identity/spatial-identity.schema.json',
   ]
   for (const path of readdirSync('packages/eco-campus/src', { recursive: true })) {

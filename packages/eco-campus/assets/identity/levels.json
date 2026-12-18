@@ -1,0 +1,370 @@
+[
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "legacyKey": "L00",
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000001",
+    "identifier": "01a2877b-dd17-7034-a750-b72cde17e91d"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "legacyKey": "L01",
+    "name": "Level 1",
+    "elevationM": 5,
+    "referenceCode": "ECO-LVL-000002",
+    "identifier": "01a2877b-dd17-7034-a750-b72d033c523b"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "legacyKey": "L02",
+    "name": "Level 2",
+    "elevationM": 10,
+    "referenceCode": "ECO-LVL-000003",
+    "identifier": "01a2877b-dd17-7034-a750-b72e96f5a049"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "legacyKey": "L03",
+    "name": "Level 3",
+    "elevationM": 15,
+    "referenceCode": "ECO-LVL-000004",
+    "identifier": "01a2877b-dd17-7034-a750-b72f33415717"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "legacyKey": "RF",
+    "name": "Roof Level",
+    "elevationM": 20,
+    "referenceCode": "ECO-LVL-000005",
+    "identifier": "01a2877b-dd17-7034-a750-b7309a8e568e"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107134788208",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000006",
+    "identifier": "01a2877b-dd17-7034-a750-b731aab950a0"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1072128395fa",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000007",
+    "identifier": "01a2877b-dd17-7034-a750-b7321059f4dc"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1073b3a2e10a",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000008",
+    "identifier": "01a2877b-dd17-7034-a750-b73376440901"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1074612ddde7",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000009",
+    "identifier": "01a2877b-dd17-7034-a750-b734735c39be"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10759e68ae2d",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000010",
+    "identifier": "01a2877b-dd17-7034-a750-b735a34c120c"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10759e68ae2d",
+    "legacyKey": null,
+    "name": "Recessed Level",
+    "elevationM": -1.5,
+    "referenceCode": "ECO-LVL-000011",
+    "identifier": "01a2877b-dd17-7034-a750-b73636f3553b"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000012",
+    "identifier": "01a2877b-dd17-7034-a750-b737a52ac47f"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1077d37a5a6c",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0,
+    "referenceCode": "ECO-LVL-000013",
+    "identifier": "01a2877b-dd17-7034-a750-b738c6725fd4"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1078219f95d9",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 1.52,
+    "referenceCode": "ECO-LVL-000014",
+    "identifier": "01a2877b-dd17-7034-a750-b7393a26c284"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10796876abe4",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 1.52,
+    "referenceCode": "ECO-LVL-000015",
+    "identifier": "01a2877b-dd17-7034-a750-b73a5c53bcdd"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107a268fa0da",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.82,
+    "referenceCode": "ECO-LVL-000016",
+    "identifier": "01a2877b-dd17-7034-a750-b73bfa3cb9dc"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107beadd4a6e",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.82,
+    "referenceCode": "ECO-LVL-000017",
+    "identifier": "01a2877b-dd17-7034-a750-b73c1b95beb3"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107cff5730b4",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000018",
+    "identifier": "01a2877b-dd17-7034-a750-b73d508fb35c"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107d6d143a1d",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000019",
+    "identifier": "01a2877b-dd17-7034-a750-b73e05bdeac4"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107e2d6ae009",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000020",
+    "identifier": "01a2877b-dd17-7034-a750-b73f575c973d"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107f5c91436a",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000021",
+    "identifier": "01a2877b-dd17-7034-a750-b740471a08f5"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1080b0ecc17a",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000022",
+    "identifier": "01a2877b-dd17-7034-a750-b7418e34cd03"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1081b17f6897",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000023",
+    "identifier": "01a2877b-dd17-7034-a750-b7429c20d8a1"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108249238cd2",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000024",
+    "identifier": "01a2877b-dd17-7034-a750-b743cc9b29ab"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1083268c85c7",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000025",
+    "identifier": "01a2877b-dd17-7034-a750-b744f392ea92"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10840b8c7d4e",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000026",
+    "identifier": "01a2877b-dd17-7034-a750-b745ddd754b4"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10855550d0b8",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000027",
+    "identifier": "01a2877b-dd17-7034-a750-b746f0497e09"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1086455a6e47",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000028",
+    "identifier": "01a2877b-dd17-7034-a750-b74759c2bae7"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1087a184fb66",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000029",
+    "identifier": "01a2877b-dd17-7034-a750-b748e03a5d02"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1088a44d21df",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000030",
+    "identifier": "01a2877b-dd17-7034-a750-b7491c0ae928"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108920031f17",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000031",
+    "identifier": "01a2877b-dd17-7034-a750-b74a123040d3"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108af35b826c",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000032",
+    "identifier": "01a2877b-dd17-7034-a750-b74bc0f9eb1a"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108ba0688d22",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000033",
+    "identifier": "01a2877b-dd17-7034-a750-b74ce53d2969"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108c7754215e",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000034",
+    "identifier": "01a2877b-dd17-7034-a750-b74dab950fc0"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108dc0e3c986",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000035",
+    "identifier": "01a2877b-dd17-7034-a750-b74e6f9d796e"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108e5cef3324",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 2.2,
+    "referenceCode": "ECO-LVL-000036",
+    "identifier": "01a2877b-dd17-7034-a750-b74fcb2eee14"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-108f1dece612",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000037",
+    "identifier": "01a2877b-dd17-7034-a750-b75030e70ac2"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1090d7e6d5d1",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000038",
+    "identifier": "01a2877b-dd17-7034-a750-b7517fcf8395"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1091e3a1cb73",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000039",
+    "identifier": "01a2877b-dd17-7034-a750-b752a3b19083"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1092a393af63",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000040",
+    "identifier": "01a2877b-dd17-7034-a750-b753f8bcdcf3"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-109312ae49e7",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000041",
+    "identifier": "01a2877b-dd17-7034-a750-b754598f06ed"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10943623a2f3",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000042",
+    "identifier": "01a2877b-dd17-7034-a750-b755dcc5d074"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10957a4d53f5",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 0.4,
+    "referenceCode": "ECO-LVL-000043",
+    "identifier": "01a2877b-dd17-7034-a750-b756c7fc63d4"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-1096e23ed836",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 1.52,
+    "referenceCode": "ECO-LVL-000044",
+    "identifier": "01a2877b-dd17-7034-a750-b75709bfde1b"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-109764680ca9",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 1.52,
+    "referenceCode": "ECO-LVL-000045",
+    "identifier": "01a2877b-dd17-7034-a750-b75889b87d41"
+  },
+  {
+    "facilityIdentifier": "01a2873e-bc9c-764c-80b2-10988eaa5716",
+    "legacyKey": null,
+    "name": "Ground Level",
+    "elevationM": 1.52,
+    "referenceCode": "ECO-LVL-000046",
+    "identifier": "01a2877b-dd17-7034-a750-b759961d56ee"
+  }
+]

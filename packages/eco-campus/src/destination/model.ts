@@ -9,6 +9,8 @@ import {
 } from '../architecture/facility-plans.js'
 import { floorFinish } from '../architecture/outlines.js'
 import { forumAisleHalfWidth, forumStage } from '../architecture/footprints.js'
+import { subspaceFootprints } from '../architecture/subspace-footprints.js'
+import { furnishSubspace } from './subspaces.js'
 import { tagFacility, tagSubspace } from '../three/facility.js'
 import * as T from 'three'
 import { kit } from '../expansion/architecture.js'
@@ -113,7 +115,8 @@ export function placeModel(
   for (const f of finishes[id] ?? []) floorFinish(root, f.code, f.paving, f.tint)
   const dome = id === 'D01'
   if (p.zone !== 'C') {
-    outbuilding(p, tools, roof, detail, wet)
+    const pads = subspaceFootprints(p.identifier)
+    outbuilding(p, tools, roof, detail, wet, pads)
     if (id === 'E1')
       for (const bank of solarBanks) {
         const panels = new T.Group()
@@ -127,6 +130,16 @@ export function placeModel(
         }
         row.finish()
       }
+    for (const pad of pads) {
+      const group = new T.Group()
+      group.name = id + ' / ' + pad.part.name
+      group.position.set(pad.x, pad.y, 0)
+      tagSubspace(group, pad.code)
+      root.add(group)
+      const parts = batch(group)
+      furnishSubspace(pad, fittings(parts), detail)
+      parts.finish()
+    }
   } else if (id === 'B06') {
     // Local zero is the recessed stage. Leave the eastern half open for the ramp.
     floorFinish(root, 'ECO-SPC-000089', performance, stone, 0.26)

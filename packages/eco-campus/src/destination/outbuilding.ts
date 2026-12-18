@@ -6,6 +6,8 @@ import {
   rackCount,
 } from '../architecture/facility-plans.js'
 import { homeTerraceEdge } from '../architecture/footprints.js'
+import type { SubspaceFootprint } from '../architecture/subspace-footprints.js'
+import { insetFloor } from './subspaces.js'
 import type { KitTools, Fittings } from './model.js'
 import type { XYZ } from '../core/site.js'
 import type { Facility } from './places.js'
@@ -26,6 +28,7 @@ export function outbuilding(
   roof: boolean,
   detail: boolean,
   wet: boolean,
+  pads: readonly SubspaceFootprint[],
 ) {
   const [w, d] = p.size,
     a = w / 2,
@@ -35,7 +38,7 @@ export function outbuilding(
     farm = id === 'F1' || id === 'F2'
   const open = ['A2', 'B2', 'E1', 'W2'].includes(id)
   const eave = home ? 3 : 4
-  box(linen, 0, 0, -0.09, w, d, 0.18)
+  insetFloor(box, w, d, linen, pads)
   if (!open) {
     for (const s of [-1, 1]) {
       for (let i = 0; i <= Math.ceil(w / 4); i++) {
@@ -133,15 +136,6 @@ export function outbuilding(
       round(s * 3, -3, 2.29, 0.72, 0.03, metal)
     }
     box(metal, 0, 3, 6.21, 2, 0.09, 0.09)
-  } else if (id === 'B1') {
-    for (const s of [-1, 1])
-      for (let i = -2; i <= 2; i++) {
-        const x = i * 7,
-          y = s * 5
-        table(x, y, 4, 1.46)
-        round(x + 1, y, 1.12, 0.8, 0.67)
-        if (detail) for (const u of [-1, 1]) seat(x + u, y - s * 1.44, s > 0 ? 0 : Math.PI)
-      }
   } else if (id === 'V1') {
     for (const s of [-1, 1])
       for (let j = 0; j < 2; j++) {

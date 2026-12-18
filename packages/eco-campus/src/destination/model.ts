@@ -8,6 +8,7 @@ import { modules, design } from '../systems/energy/energy.js'
 import { sector } from '../systems/irrigation/water.js'
 
 import { resolveFacility, forumRamp } from './places.js'
+import { assembleDome } from '../architecture/buildings/B07/index.js'
 import { outbuilding } from './outbuilding.js'
 
 const white = 0xfffefa,
@@ -25,6 +26,11 @@ export function placeModel(
   if (!p || p.legacyKey === 'B01')
     throw RangeError('Use the campus root for B01 or choose a registered place')
   const id = p.legacyKey
+  if (id === 'B07') {
+    const { root, front } = assembleDome(detail, wet)
+    front.visible = roof
+    return { root, dispose: retainResources(root), cost: () => sceneCost(root) }
+  }
   const r = p.size[0] / 2,
     h = p.size[2],
     root = new T.Group()
@@ -86,8 +92,7 @@ export function placeModel(
     }
   }
   const tools = { add, box, round, pane, beam, seat, table, plant }
-  const dome = id === 'D01',
-    minor = id === 'B07'
+  const dome = id === 'D01'
   if (p.zone !== 'C') {
     outbuilding(p, tools, roof, detail, wet)
   } else if (id === 'B06') {
@@ -141,39 +146,39 @@ export function placeModel(
     const count = dome ? 60 : 32
     const point = (a: number, z: number, radius = r): XYZ => [...polar(0, 0, radius, a), z]
     if (!dome) round(0, 0, -0.135, r * 2, 0.27, stone)
-    if (dome || minor) {
-      const n = dome ? 14 : 5,
+    if (dome) {
+      const n = 14,
         da = TAU / count
       const shell = (a: number, i: number): XYZ =>
         point(a, h * Math.sin((i * Math.PI) / (2 * n)), r * Math.cos((i * Math.PI) / (2 * n)))
       for (let j = 0; j < count; j++) {
         const a = angle + da * (j - 0.5),
           b = a + da
-        if (!roof && (dome ? Math.sin(a) < -0.05 : Math.sin(a) < 0.4)) continue
-        const gate = j === 0 || (dome && j === count / 2) || (minor && (j === 1 || j === count - 1))
+        if (!roof && Math.sin(a) < -0.05) continue
+        const gate = j === 0 || j === count / 2
         for (let i = 0; i < n; i++) {
           if (!i && gate) {
-            beam(shell(a, 1), shell(b, 1), dome ? 0.46 : 0.15)
+            beam(shell(a, 1), shell(b, 1), 0.46)
             continue
           }
           const v = shell(a, i),
             u = shell(b, i),
             w = shell(b, i + 1),
             t = shell(a, i + 1)
-          const gauge = dome ? 0.22 : 0.105
+          const gauge = 0.22
           if (i < n - 1) pane(v, u, w, t)
           else if (!vent) pane(v, u, w, t)
-          else if (detail && j % 2 === 0) beam(v, [t[0], t[1], t[2] + (dome ? 1.2 : 0.5)], gauge)
+          else if (detail && j % 2 === 0) beam(v, [t[0], t[1], t[2] + 1.2], gauge)
           beam(v, t, gauge)
           beam(v, u, gauge, i ? gauge * 0.8 : gauge * 1.8, i ? white : steel)
-          if (i === 0 && detail) beam(v, u, dome ? 0.65 : 0.24, 0.18, wet ? 0x739da9 : steel)
+          if (i === 0 && detail) beam(v, u, 0.65, 0.18, wet ? 0x739da9 : steel)
         }
-        if (detail && !gate && j % 2 === 0 && dome) {
+        if (detail && !gate && j % 2 === 0) {
           const a0 = angle + j * da
           beam(point(a0, 0, 70.3), point(a0, -0.5, 70.3), 0.24, 0.24, steel)
         }
       }
-      if (dome && detail) {
+      if (detail) {
         for (const m of modules) {
           const [x, y, z] = m.at,
             tilt = Math.acos(m.normal[2])
@@ -285,19 +290,6 @@ export function placeModel(
                 0.035,
                 0.02,
               )
-        } else if (minor) {
-          for (let i = -3; i <= 3; i++) {
-            const a = angle + (sign * Math.PI) / 2
-            const [x, y] = polar(...polar(0, 0, 4.3, a), i * 1.7, angle)
-            plant(x, y, 1.7 + Math.cos(i))
-          }
-          beam(
-            point(angle + (sign * Math.PI) / 2, 0.1, 4),
-            point(angle + (sign * Math.PI) / 2, 0.1, 7.4),
-            0.12,
-            0.13,
-            dark,
-          )
         }
       }
     }

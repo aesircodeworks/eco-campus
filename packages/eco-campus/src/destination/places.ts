@@ -8,6 +8,7 @@ import {
   resolveFacilityIdentity,
   type FacilityIdentity,
 } from '../core/facilities.js'
+import { domePlan } from '../architecture/buildings/B07/index.js'
 import { site, plates, polar, type XYZ } from '../core/site.js'
 import { freezeData, type Frozen } from '../core/register.js'
 import { dimensions, expansionPlan as plan, type ZoneId } from '../expansion/plan.js'
@@ -84,10 +85,10 @@ const briefs: Record<string, [string, Access, number, string]> = {
     'East ramp descends to the stage. West stair is a second approach. Keep P02 open at grade. Close the bowl in rain pending a sump, backup and discharge review.',
   ],
   B07: [
-    'P09',
+    'P12',
     'Hosted',
-    14,
-    'Provisional conservatory option for review only. Twelve guests and two guides. Paired beds, mist loop and high vents. Use and humidity limits await confirmation.',
+    domePlan.seats + domePlan.hosts,
+    'Immersive presentation dome. Twelve audience seats and two hosts. Permanent perimeter garden, central presentation floor and switchable projection shell.',
   ],
   A1: [
     'P10.3',
@@ -161,7 +162,7 @@ for (const q of Object.values(site.allocations)) {
   const [phase, access, capacity, brief] = briefs[q.id]
   register.push({
     id: q.id,
-    name: q.name,
+    name: q.id === 'B07' ? 'Immersive dome' : q.name,
     zone: 'C',
     center: [q.x, q.y, q.base_z],
     entry: [...q.entry] as XYZ,

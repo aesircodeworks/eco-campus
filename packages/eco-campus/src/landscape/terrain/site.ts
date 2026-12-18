@@ -1,3 +1,4 @@
+import { domeGate } from '../../architecture/footprints.js'
 import * as T from 'three'
 import {
   site,
@@ -97,7 +98,8 @@ export function makeGround(parent: T.Group, includeDome = true, openSills = fals
   }
   paths.finish()
   if (includeDome) {
-    if (openSills) splitRing(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055, 3.18)
+    if (openSills)
+      splitRing(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055, domeGate.halfWidth)
     else ring(base, stone, domeX, domeY, 0.012, site.dome.radius, 0.41, 0.055)
   }
   // The foam base sits on a continuous studio floor.

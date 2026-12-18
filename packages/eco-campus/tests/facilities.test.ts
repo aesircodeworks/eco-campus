@@ -22,11 +22,15 @@ import {
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const all = Object.values(facilities)
 
-test('Frozen allocation matches the approved 41 rows', () => {
+test('Frozen allocation matches the approved 41 rows and original P12 lookup names', () => {
   // SHA-256 of the approved facilities array and of the earlier [key, sourceName] pairs.
   // Sort before hashing so neither a display order nor a drawing order can reassign an identity.
   const sorted = [...allocation].sort((a, b) => a.referenceCode.localeCompare(b.referenceCode))
   assert.equal(digest(sorted), '1c579fb59d631b33c930f304b930deedc790d5ae1704a1abd265afb4d61bd472')
+  assert.equal(
+    digest(all.map((f) => [f.legacyKey, f.legacyName]).sort()),
+    '25de8463e726bfcd9ba37a063377fa90cf89e3c31b8f09b57098867ab054d893',
+  )
   assert.equal(sorted.length, 41)
   assert.equal(all.length, 41)
   assert.equal(Object.keys(facilityIdentities).length, 41)

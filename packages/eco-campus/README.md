@@ -166,6 +166,7 @@ console.log(resolveStop(id)?.at) // EC-LOCAL entrance
 
 - `facilityIdentities` and `facilities` use UUID keys. The latter adds dimensions, position, entry, access and occupancy. `resolveFacilityIdentity` and `resolveFacility` accept the exact UUID, reference code or legacy Facility key and return `undefined` for unknown input. The corresponding `require` functions throw a RangeError. `findFacilitiesByName` searches approved and original names and returns every match.
 - Keep drawing, object and stop keys in their original registries. The deprecated `places` export supports existing keys. `B1` means Rain Laboratory and `B01` means Tree Building. The `A2` passenger stop and the `cargo` stop share the Aircraft Transfer Apron UUID and retain distinct coordinates.
+- `placeModel`, `session.reserve`, `route`, `session.travel` and route exclusions accept all three forms. `resolveStop` also handles activity suffixes such as `.inside`. Model groups expose `userData.facilityIdentifier` and `userData.referenceCode`. Use `campus.spatial.resolveEntity` for central model entities and `expansion.resolveFootprint` for expansion drawings. Existing scene object names and device keys remain usable.
 - `zoneIdentifier` is the Facility’s immediate parent UUID. `zoneKey` and `zone` retain the drawing key for compatibility. `spatialAddress` contains the Site UUID, Zone UUID and Facility UUID. Each Facility lists its immediate children in `levelIdentifiers`.
 
 ## Level identities
@@ -215,7 +216,7 @@ The additive `/coordination` and `/destination` entry points are available in th
 
 ```ts
 import { Scene } from 'three'
-import { createDestination, alignDoor } from '@aesircodeworks/eco-campus/destination'
+import { createDestination, alignDoor, requireFacility } from '@aesircodeworks/eco-campus/destination'
 
 const scene = new Scene()
 const campus = createDestination()
@@ -229,7 +230,7 @@ core.interact('E01', 'open')
 core.update(2) // example animation interval in seconds
 const walk = session.travel('A1', 'E01', { role: 'hosted', stepFree: true })
 const links = session.interior('E01', 'L03', true)
-if (walk && links) session.reserve('party', 'B02', 'hosted', 12)
+if (walk && links) session.reserve('party', requireFacility('ECO-FAC-000002').identifier, 'hosted', 12)
 const saved = session.snapshot()
 session.weather(true)
 session.restore(saved)
@@ -243,7 +244,7 @@ campus.dispose()
 - `facilities` contains the occupancy briefs. `stops` holds named locations. `surfaces` exposes polygon strips in EC-LOCAL metres. `route` is a static connectivity query. `session.travel` checks live exterior gates and rain closures. A missing or forbidden connection returns `null`. The shared registers are read-only. To transform coordinates, copy a stop with `[...stop.at]` or edit the independent points returned by `route()`. A route with no segments has length zero and `width: null`. Allow 0.12 m on either side of the stated probe. Strips represent nominal clear corridors. Furniture sweeps and agent avoidance remain separate checks.
 - `session.interior` returns `B01` transition IDs between an open entrance and a level, or between levels. Each floor uses all eligible stair and lift landings. Entrances use the exterior approach, independent of link order. Pass `true` for step-free links. `L03` is the highest lift stop. Use `core.navigation.build()` for detailed polygons and `core.physics` for collision checks. The host operates lifts, validates access, runs time and handles movement.
 - `session.control(device, on, role)` requires the `service` role (valid roles: `visitor`, `hosted`, `resident`, `service`; valid devices: `D01.vents`, `F1.irrigation`, `F2.irrigation`, `E2.backup`, `W1.treatment`). Equipment flags describe intent. Rain closes the crown vents and blocks both travel and reservations for `B05` and `B06`, including their entrances, the `B05` interior and the forum bowl. `P02` remains open for through travel. The session applies all closures before sending a `control` event for a newly closed vent, one `release` per cancelled booking, then `weather`. Dry weather restores route access. It does not reopen the vents or reinstate bookings. The host handles relocation. Wet snapshots with bookings in closed spaces (or with `D01.vents` open) are rejected before any state changes. `session.reserve` takes one place per actor or party. Release before moving or departing. Roles and actor strings are host assertions. The event stream carries changed IDs. Listeners can query routes and snapshots. Apply further session changes after the callback returns. Listen to `core.events` separately for door and lift transitions.
-- `session.snapshot()` wraps the existing `B01` snapshot with schema `EC-P11/1`. Keep the same campus options on restore. Weather and control flags, admissions and transfers round-trip as data. Host time, vehicles, people, save files and camera state stay external. Dispose a standalone `destinationSession(core)` separately from its caller-owned core.
+- `session.snapshot()` writes `EC-P11/2` with the Facility UUID in `reservations[].place`. `restore()` also accepts `EC-P11/1` and translates legacy keys on a private copy before validation. Old saves are upgraded on the next snapshot. Transfer destinations, device keys and the embedded core snapshot keep their original formats. Keep the same campus options on restore. Weather and control flags, admissions and transfers round-trip as data. Host time, vehicles, people, save files and camera state stay external. Dispose a standalone `destinationSession(core)` separately from its caller-owned core.
 - `alignDoor(kind, offset, heading)` takes the aircraft-local XYZ door offset in metres and its outward bearing clockwise from north in degrees. It returns a registration transform (`{ origin, heading }`) for the stationary handoff. Passenger and cargo anchors are provisional. `session.transfer` records a round trip. Departure must match the arrival's actor, kind, count and site identifier. A new arrival can start a different trip. It does not move an aircraft or call a server.
 - `campus.focus(point, radius, roof)` selects building detail, with a simplified canopy at 60 m or less. `B01` keeps its detail when `radius` is above 60 m or the focus point lies within `Math.max(radius, 22)` m of `B01`'s center. Use the default radius of 70 m or higher for close review. `placeModel` creates a single EC-LOCAL group except for `B01`, which uses `createCampus`. `destinationSite` supplies a Three.js sibling layer for a core created with `{ omit: ['groves', 'people', 'pavilions', 'dome'] }` and paired with `syncDestination(core)` (which hides `B06`). For the integrated model prefer `createDestination()`.
 - `/destination` also exports campus balance and site-planning utilities: `balance`, `balanceCSV`, `domeRunoff`, `laneCheck`, `corridors` and `assumptionsP10`.

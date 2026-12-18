@@ -1,5 +1,12 @@
+import { requireLevelIdentity, resolveLevelIdentity } from '../../core/levels.js'
 import { lift, liftStops } from '../../spatial/collision/layout.js'
 import { assertStep } from '../../core/validation.js'
+
+function stopIndex(level: string | number) {
+  if (typeof level === 'number') return level
+  const key = resolveLevelIdentity(level, 'B01')?.legacyKey
+  return liftStops.findIndex((p) => p.id === key)
+}
 
 export const lobbyX = -9.59
 const waitingX = lobbyX + 0.38
@@ -91,6 +98,9 @@ export class Elevator {
   get floor() {
     return liftStops[this.stop].id
   }
+  get levelIdentifier() {
+    return requireLevelIdentity(this.floor, 'B01').identifier
+  }
   get moving() {
     return this.duration > 0 || this.queued !== null
   }
@@ -111,7 +121,7 @@ export class Elevator {
     this.start(this.stop === this.target ? 'opening' : 'travel')
   }
   call(level: string | number) {
-    const index = typeof level === 'string' ? liftStops.findIndex((p) => p.id === level) : level
+    const index = stopIndex(level)
     if (!liftStops[index] || this.phase !== 'parked') return false
     this.target = index
     this.dispatch()
@@ -128,7 +138,7 @@ export class Elevator {
     return true
   }
   go(level: string | number) {
-    const index = typeof level === 'string' ? liftStops.findIndex((p) => p.id === level) : level
+    const index = stopIndex(level)
     if (!liftStops[index] || index === this.stop) return false
     if (this.phase === 'open') {
       this.queued = index

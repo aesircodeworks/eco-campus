@@ -6,6 +6,7 @@ import {
 } from '../core/spaces.js'
 import { shaftTop } from '../architecture/structure/members.js'
 import { plates, site } from '../core/site.js'
+import { bedAt, commonSpace } from '../architecture/buildings/B01/plan.js'
 import { inRootBed } from '../architecture/buildings/B01/atrium.js'
 import { shaftHead, shafts } from '../systems/plumbing/shafts.js'
 import { stair, lift } from './collision/layout.js'
@@ -52,4 +53,10 @@ export function verticalSpace(x: number, y: number, z: number) {
     Math.abs(y - lift.y) <= lift.d / 2
   )
     return space('ECO-SPC-000015')
+}
+
+// Called only on the plate after the vertical cores have been excluded.
+// The Gallery (Roof Garden on RF) is the remaining net floor finish.
+export function treeSpace(floor: number, x: number, y: number, zone?: string) {
+  return bedAt(floor, x, y) ?? space(zone ?? commonSpace(floor))
 }

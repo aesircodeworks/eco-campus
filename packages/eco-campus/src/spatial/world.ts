@@ -1,4 +1,5 @@
-import { addressAt, verticalSpace } from './space-location.js'
+import { addressAt, verticalSpace, treeSpace } from './space-location.js'
+import { inOpenBay } from '../architecture/buildings/B01/plan.js'
 import { resolveSpaceIdentity } from '../core/spaces.js'
 import { requireLevelIdentity, resolveLevelIdentity } from '../core/levels.js'
 import { siteAt, zoneAt } from '../expansion/plan.js'
@@ -56,7 +57,7 @@ export const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y 
 export function inZone(zone: Zone, x: number, y: number) {
   const dx = x - zone.x,
     dy = y - zone.y
-  if (!zone.size) return Math.hypot(dx, dy) <= zone.radius
+  if (!zone.size) return inOpenBay(zone, x, y)
   const c = Math.cos(zone.angle),
     s = Math.sin(zone.angle)
   return (
@@ -217,7 +218,7 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
     const key = building ?? (vertical ? 'B01' : undefined)
     const facility = key ? resolveFacilityIdentity(key) : undefined
     const level = onPlate ? requireLevelIdentity(plates[i].id, 'B01') : undefined
-    const match = vertical ?? (onPlate ? zone && resolveSpaceIdentity(zone.id) : undefined)
+    const match = vertical ?? (onPlate ? treeSpace(i, x, y, zone?.id) : undefined)
     return {
       ...addressAt(match),
       spatialAddress:

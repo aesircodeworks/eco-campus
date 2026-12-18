@@ -85,7 +85,7 @@ const feet = campus.spatial.move(
 const location = campus.spatial.locate(feet)
 ```
 
-Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves `B01` membership without assigning a floor or room. `locate(feet).room` matches oriented partitions (including shifted walls); `locate(feet).zone` returns that room or falls back to the nearest overlapping destination circle. A footprint is not a clearance test. `surface` returns a walkable point near the previous elevation or `null`, including moving obstructions. `ground(x, y)` gives walking grade, with steps in the `B06` forum and zero elsewhere. For basin beds use the `W01` and `W02` entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. For non-finite coordinates, `surface` returns `null` and `move` throws `RangeError`. Set a validated position directly for teleports.
+Radius queries measure 3D distance to anchors. Use `Infinity` to return every match sorted by distance. Floor anchors are plate centers and can lie in the atrium. Use `locate(feet).floor` to identify the current floor. Between floors, `locate` preserves `B01` membership without assigning a floor or room. `locate(feet).room` matches oriented partitions (including shifted walls). `locate(feet).zone` identifies the room or open bay containing the point. Use `spaceIdentifier` for all Spaces, including circulation galleries. Check clearance separately. `surface` returns a walkable point near the previous elevation or `null`, including moving obstructions. `ground(x, y)` gives walking grade, with steps in the `B06` forum and zero elsewhere. For basin beds use the `W01` and `W02` entity elevations. `move` returns a new point, honors furniture and tree settings, and rejects displacements longer than the site diagonal. For non-finite coordinates, `surface` returns `null` and `move` throws `RangeError`. Set a validated position directly for teleports.
 
 ## Collision data
 
@@ -148,6 +148,7 @@ console.log(zoneAt(-120, -132)?.name, resolveZone('B')?.name) // Rain Field Stat
 
 - `resolveSiteIdentity` also accepts `ECO`. Use `zoneIdentities` or `resolveZoneIdentity` for Zone records. Exact legacy keys are scoped to the rank, so Zone `B`, Rain Laboratory `B1` and Tree Building `B01` remain distinct.
 - `/expansion` and `/destination` expose `siteZones`, `resolveZone`, `findZonesByName`, `siteAt` and `zoneAt`. They use the original MP-X01 rectangles in EC-LOCAL metres. Points outside a registered Zone can still be on the Site. The original drawings remain available through `expansionPlan.zones` and the deprecated `destinationZones`.
+- `campus.spatial.locate` reports `siteIdentifier` and `zoneIdentifier` separately from the historical indoor `zone` key. Three.js groups expose the corresponding identifiers and `spatialAddress` in `userData`. Navigation stops keep their own IDs.
 
 ## Facility identities
 

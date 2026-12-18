@@ -14,7 +14,7 @@ The six spatial ranks cover [Eco Campus and eight Zones](packages/eco-campus/ass
 
 ## P12 · Immersive Dome
 
-Choose **Menu → Immersive Dome** or open `/dome` locally. Compare the permanent garden and two floor layouts. [Viewer controls and project limits](apps/architectural-viewer/README.md#p12--immersive-dome).
+Choose **Menu → Immersive Dome** or open `/dome` locally. Compare the permanent garden and two floor layouts, then select **Presentation** to watch *Flying rivers* from inside the dome. [Viewer controls and project limits](apps/architectural-viewer/README.md#p12--immersive-dome).
 
 ## P11 destination milestone
 

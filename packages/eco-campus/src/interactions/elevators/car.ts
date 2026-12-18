@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { floors, lift, rise, liftStops, lastLift } from '../../spatial/collision/layout.js'
-import { slabDepth } from '../../architecture/structure/members.js'
+import { floors, lift, rise, liftStops } from '../../spatial/collision/layout.js'
+import { shaftHeight } from '../../architecture/structure/members.js'
 import {
   Batch,
   group,
@@ -23,7 +23,7 @@ const { x, w, d } = lift
 const front = x + w / 2
 const doorHeight = 2.26
 export const opening = 1.24
-export const shaftHeight = (i: number) => (i === lastLift ? rise - slabDepth(i + 1) : rise)
+export { shaftHeight }
 const half = opening / 2
 
 // Two tracks on each side allow a wider opening within the existing jambs.

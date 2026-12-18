@@ -91,7 +91,7 @@ npm run test:browser
 - `npm test` builds the package, checks types, runs library and viewer tests and checks for modeled overlaps and crossing service centerlines.
 - `test:package` installs the tarball in a temporary directory, checks the archive file list and all exported paths, compiles a strict TypeScript consumer and exercises movement, doors, elevator travel and climate calculations.
 - `check:routes` and `schedule` generate the route dataset and schedules for verification. Run these after the build because Vite clears the output directory.
-- `verify:data` checks both archived and generated copies of all 27 registers, plus the generated route dataset, against the [P03.11 checksums](docs/milestones/P03.11/data-sha256.json). Keep that historical record unchanged.
+- `verify:data` checks both archived and generated copies of all 27 registers, plus the generated route dataset, against the [P03.11 checksums](docs/milestones/P03.11/data-sha256.json). The archive stays unchanged. For generated files, [four updated checksums](scripts/verification/baseline.mjs) cover the revised Tree Building approaches and atrium finishes.
 - `test:browser` starts temporary Vite preview servers and uses Chrome with temporary profiles to check navigation, WebGL scenes, controls and exports. Set `CHROMIUM_PATH` to use another Chromium executable.
 
 ### GitHub checks

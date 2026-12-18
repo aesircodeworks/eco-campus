@@ -1,3 +1,4 @@
+import { tagSpace } from '../../three/facility.js'
 import { outdoorBay } from '../../landscape/gardens/beds.js'
 import * as T from 'three'
 import { fitSupport } from './support.js'
@@ -71,9 +72,29 @@ export class Kit {
       eye[0] = i === 4 ? -13.44 : -13.83
       eye[1] = i === 4 ? 3.12 : 1.37
     }
-    this.zone = { id, floor: i, title, detail, x, y, z: plates[i].z, angle, eye, radius }
-    layout.zones.push(this.zone)
     this.frame = group(parent, id, true)
+    const space = tagSpace(this.frame, id)
+    if (
+      space.levelIdentifier !== parent.userData.levelIdentifier &&
+      parent.userData.levelIdentifier
+    )
+      throw Error('Wrong Level for ' + id)
+    this.zone = {
+      id,
+      spaceIdentifier: space.identifier,
+      spaceName: space.name,
+      referenceCode: space.referenceCode,
+      floor: i,
+      title,
+      detail,
+      x,
+      y,
+      z: plates[i].z,
+      angle,
+      eye,
+      radius,
+    }
+    layout.zones.push(this.zone)
     this.b = new Batch(group(this.frame, 'furniture'))
     this.green = new Batch(group(this.frame, 'greenery'))
     this.fixed = new Batch(group(this.frame, 'partitions'))
@@ -307,7 +328,14 @@ export class Kit {
       this.box(steel, u, v, h / 2, 0.052, 0.054, h, a, this.fixed)
     }
   }
-  room(w: number, d: number, shift = 0, rear = 0) {
+  room(
+    w: number,
+    d: number,
+    shift = 0,
+    rear = 0,
+    use: 'reading' | 'conference' | 'office' | 'presentation' = 'conference',
+  ) {
+    const presentation = use === 'presentation'
     this.zone.size = [w, d - shift + rear]
     this.zone.depthOffset = (shift + rear) / 2
     if (shift)
@@ -315,21 +343,28 @@ export class Kit {
         ' The front moved another ' +
         Math.round(100 * (shift - 0.3)) +
         ' cm toward the perimeter in P03.2.'
-    const jamb = rear ? 0.68 : 0.62
+    // Half the spacing between the 52 mm posts. Conference seating
+    // needs a turning circle in the open threshold, offices have an aisle.
+    const jamb = presentation ? 0.84 : use === 'conference' ? 0.8 : 0.68
+    const front = shift - d / 2
+    if (use === 'conference') this.zone.eye = this.at(0, front + 0.17)
+    if (use === 'office') this.zone.eye = this.at(0, front + 0.65)
     for (const sign of [-1, 1]) {
       this.partition((sign * w) / 2, (shift + rear) / 2, d - shift + rear, half, true)
       this.partition(sign * (w / 4 + jamb / 2), -d / 2 + shift, w * 0.5 - jamb, 0)
     }
-    this.partition(0, d / 2 + rear, w, 0)
-    const u = -1.46,
+    this.partition(0, d / 2 + rear, w, 0, presentation)
+    const plateWidth = Math.min(1.38, w / 2 - jamb - 0.08),
+      u = -Math.min(1.46, w / 4 + jamb / 2),
       v = -d / 2 + shift - (shift ? 0.037 : 0.083)
-    this.box(stone, u, v, 1.6, 1.38, shift ? 0.026 : 0.051, 0.268, 0, this.fixed)
+    this.box(stone, u, v, 1.6, plateWidth, shift ? 0.026 : 0.051, 0.268, 0, this.fixed)
     nameplate(
       this.frame,
       this.zone.title,
       plates[this.i].id,
       [...this.at(u, v - (shift ? 0.014 : 0.027)), 1.6],
       this.angle,
+      plateWidth - 0.02,
     )
   }
   meetingTable(y: number, compact = false) {
@@ -363,14 +398,14 @@ export class Kit {
     }
     this.box(steel, 0, y, 0.788, 0.45, 0.116, 0.015)
   }
-  conference(x: number, y: number, n: number) {
-    const len = n * 1.07
+  conference(x: number, y: number, n: number, pitch = 1.07) {
+    const len = n * pitch
     this.obstacle(x, y, len, 1.08)
     this.box(deskTop, x, y, 0.738, len, 1.08, 0.083)
     for (const sign of [-1, 1]) {
       this.box(clay, x + sign * (len / 2 - 0.4), y, 0.37, 0.126, 0.74, 0.68)
       for (let j = 0; j < n; j++) {
-        const u = x + (j - (n - 1) / 2) * 1.07
+        const u = x + (j - (n - 1) / 2) * pitch
         this.chair(u, y + 0.87 * sign, sign === 1 ? Math.PI : 0, true)
         this.box(white, u, y + sign * 0.31, 0.795, 0.32, 0.235, 0.025)
       }
@@ -424,6 +459,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       'Arrival desk and a waiting area beside the south entrance.',
       4.7,
     )
+    reception.zone.eye = reception.at(0, -1.8)
     reception.island(0, 0, 5.4)
     for (const x of [-1.47, 1.47]) {
       reception.chair(x, 1.14, Math.PI, true)
@@ -444,6 +480,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       'Paired sofas overlook the reception gallery and the south garden.',
       5,
     )
+    waiting.zone.eye = waiting.at(0, -1.75)
     waiting.lounge(0, 0)
     waiting.border(0, 2.83, 5.2)
     waiting.plant(-2.9, 1.8)
@@ -457,6 +494,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       'A shared coffee bar, six café tables and counter seating overlook the east garden.',
       8,
     )
+    cafe.zone.eye = cafe.at(0, -2.8)
     cafe.island(0, 1.28, 7.35)
     for (let j = 0; j < 6; j++) {
       cafe.pole(clay, (j - 2.5) * 1.05, 0.17, 0, 0.275, 0.68)
@@ -486,18 +524,21 @@ export function furnish(levels: T.Group[], layout: Layout) {
     cafe.finish()
     const read = make(
       0,
-      51,
+      49.4,
       16.43,
       'Reading room',
       'Open bookshelves, a communal reading table and window seats.',
       5.55,
     )
-    read.conference(0, -1, 5)
+    read.zone.serviceAnchor = polar(0, 0, 16.43, 51 * rad)
+    read.room(8.08, 6.68, 0, 0, 'reading')
+    read.zone.eye = read.at(0, -2.54)
+    read.conference(0, -0.52, 5, 0.88)
     read.shelves(0, 2.94, 7.51)
-    read.sofa(-4, 0, -half, 3)
-    read.sofa(4, 0, half, 3)
-    read.plant(3.72, 2.17)
-    read.plant(-3.72, 2.17)
+    read.sofa(-3.42, 0, -half, 3)
+    read.sofa(3.42, 0, half, 3)
+    read.plant(3.42, 2.17)
+    read.plant(-3.42, 2.17)
     read.finish()
     const club = make(
       0,
@@ -507,6 +548,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       'Soft seating along the north side of the gallery.',
       5.45,
     )
+    club.zone.eye = club.at(0, -1.45)
     club.lounge(-0.085, 0.05, true)
     club.sofa(0, 2.56, Math.PI, 3.6)
     club.plant(-1.94, 1.65)
@@ -535,6 +577,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       'A quiet seating bay near the north entrance.',
       3.4,
     )
+    nook.zone.eye = nook.at(0, -1.6)
     nook.lounge(0, 0, true)
     nook.plant(2.3, 0.25)
     nook.finish()
@@ -577,17 +620,21 @@ export function furnish(levels: T.Group[], layout: Layout) {
       k.plant(2.19, 1.6)
       k.screen(0, 2.12, 2.24)
     } else if (a === 249) {
+      k.zone.eye = k.at(0, -1.6)
       k.lounge(0, 0)
       k.border(0, 2.78, 5)
     } else if (a === 54) {
+      k.zone.eye = k.at(0, -2.4)
       k.shelves(0, 2.77, 6)
       k.conference(0, -0.5, 4)
     } else {
       if (a === 120) {
+        k.zone.eye = k.at(1.35, -3.4)
         k.angle += half
         k.desk(0, 0, 4, true)
         k.angle -= half
       } else {
+        k.zone.eye = k.at(0, -2.12)
         k.desk(0, 0, 4, true)
         k.border(0, 2.35, 4.95, 0.7)
         k.plant(3.34, 1.14)
@@ -605,8 +652,9 @@ export function furnish(levels: T.Group[], layout: Layout) {
   for (const a of [0, 38, 69, 113, 139, 180, 221, 247, 292, 323]) {
     const k = make(
       2,
-      a,
-      a === 180 ? 14.67 : 13.03,
+      // Rotate the Review room clear of the D22 terrace approach.
+      a === 247 ? 243.2 : a,
+      a === 180 ? 14.67 : a === 69 || a === 247 ? 12.805 : 13.03,
       a === 0
         ? 'Model workshop'
         : a === 180
@@ -629,10 +677,16 @@ export function furnish(levels: T.Group[], layout: Layout) {
     else if ([69, 247].includes(a)) {
       // Keep the D22 approach free at the east end of the presentation wall.
       const review = a === 247
-      k.partition(review ? 0.65 : 0, 1.55, review ? 3.91 : 5.21, 0, true)
-      k.screen(0, 1.46, 2)
-      k.conference(review ? 0.35 : 0, -0.34, 3)
+      k.zone.serviceAnchor = polar(0, 0, 13.03, a * rad)
+      k.room(review ? 4 : 5.04, 3.55, 0, 0, 'presentation')
+      k.screen(0, 1.61, 2)
+      k.conference(0, 0.2, 3, review ? 0.86 : 1.07)
+      k.zone.eye = k.at(0, -1.72)
     } else {
+      // Use the open end of the drafting row, clear of the pin-up board.
+      if (a === 38 || a === 113) k.zone.eye = k.at(2.2, -1.65)
+      if (a === 139 || a === 221) k.zone.eye = k.at(a === 139 ? -2.05 : 2.05, -1.75)
+      if (a === 292 || a === 323) k.zone.eye = k.at(-2.6, -1.75)
       k.desk(0, 0, a === 0 ? 4 : 3, false, true)
       k.partition(0, 1.35, 4.16, 0, true)
       for (const x of [-1.39, -0.46, 0.46, 1.39]) {
@@ -687,6 +741,7 @@ export function furnish(levels: T.Group[], layout: Layout) {
       3.37,
       a === 0 ? 0.6 : east ? 0.5 : 0,
       a === 0 ? 0.12 : 0,
+      meeting ? 'conference' : 'office',
     )
     if (meeting) {
       k.meetingTable(east ? 0.36 : 0, east)
@@ -705,11 +760,17 @@ export function furnish(levels: T.Group[], layout: Layout) {
     const k = make(
       4,
       a,
-      13.18,
+      // The four islands occupy the nominal bay centres. Mark their open
+      // promenade side, clear of both the raised bed and its bench.
+      [2, 5, 7, 10].includes(n) ? 11.02 : 13.18,
       n % 3 === 0 ? 'Lookout ' + ['East', 'North', 'West', 'South'][n / 3] : 'Garden bay ' + n,
       'An open terrace with a continuous inner promenade and low planting.',
       4,
     )
+    // Stand alongside the island bench, or just inside the open bay.
+    if (n === 2 || n === 5 || n === 7 || n === 10) k.zone.eye = k.at(n < 6 ? -1.9 : 1.9, 0)
+    else if (n === 4 || n === 8) k.zone.eye = k.at(n === 4 ? 1.7 : -1.7, -1.65)
+    else if (n % 3 === 0 && n !== 0) k.zone.eye = k.at(0, -1.2)
     outdoorBay(k, n)
   }
   const roomDoors: ReturnType<typeof fitSupport>[] = []

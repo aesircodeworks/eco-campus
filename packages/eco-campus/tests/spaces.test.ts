@@ -101,6 +101,35 @@ test('Issued Spaces and Subspaces are immutable and each has exactly one parent'
   }
 })
 
+test('The atrium, stairwell and shafts have one base address regardless of elevation', (t) => {
+  const c = createCampus({ people: false })
+  t.after(() => c.dispose())
+  const atrium = requireSpaceIdentity('atrium')
+  const tree = levelsForFacility('B01')
+  assert.deepEqual(
+    atrium.spans,
+    tree.map((l) => l.identifier),
+  )
+  assert.equal(
+    tree.flatMap((l) => spacesForLevel(l.identifier)).filter((s) => s === atrium).length,
+    1,
+  )
+  assert.equal(c.root.getObjectByName('atrium')?.userData.spaceIdentifier, atrium.identifier)
+  for (const z of [2.5, 5, 10, 15, 20]) {
+    const at = c.spatial.locate({ x: 0, y: 0, z })
+    assert.equal(at.spaceIdentifier, atrium.identifier)
+    assert.equal(at.levelIdentifier, undefined)
+    assert.deepEqual(at.spatialAddress, atrium.spatialAddress)
+  }
+  const shaft = requireSpaceIdentity('ECO-SPC-000015')
+  assert.deepEqual(
+    shaft.spans,
+    tree.slice(0, 4).map((l) => l.identifier),
+  )
+  assert.equal(c.spatial.locate({ x: -12, y: 0, z: 10 }).spaceIdentifier, shaft.identifier)
+  assert.notEqual(c.spatial.locate({ x: -12, y: 0, z: 20 }).spaceIdentifier, shaft.identifier)
+})
+
 test('Registered stops preserve access rules and address the two independent apron transfers', (t) => {
   const c = createCampus({ people: false })
   const session = destinationSession(c)

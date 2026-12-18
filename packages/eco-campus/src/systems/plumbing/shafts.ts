@@ -1,4 +1,5 @@
 import { type Point } from '../../core/site.js'
+export const shaftHead = { height: 1.48, width: 1.39, depth: 0.45, thickness: 0.08 } as const
 // Distances between wall faces. Each bay sits immediately outside the rear wall of its WC.
 export const shafts = [160.02, 199.98].map((deg, i) => {
   const angle = (deg * Math.PI) / 180,
@@ -12,6 +13,7 @@ export const shafts = [160.02, 199.98].map((deg, i) => {
   const [x, y] = at(0, 0)
   return {
     offset,
+    spaceCode: i ? 'ECO-SPC-000017' : 'ECO-SPC-000016',
     id: i ? 'S2' : 'S1',
     name: i ? 'South' : 'North',
     angle,

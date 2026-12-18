@@ -292,7 +292,7 @@ export function traceBay(members: Member[], level: 1 | 2) {
   const ends = members.filter((m) => m.i === level && m.shape.kind === 'rib' && m.family === 'tips')
   const length = (m: Member) => (m.shape.kind === 'rib' ? m.shape.end - m.shape.start : 0)
   const tip = ends.sort((a, b) => length(b) - length(a))[0]
-  if (tip.shape.kind !== 'rib') throw new Error('Missing cantilever')
+  if (!tip || tip.shape.kind !== 'rib') throw new Error('Missing cantilever')
   const { a, start } = tip.shape
   const [x, y] = polar(0, 0, start, a)
   const ids = members

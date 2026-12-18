@@ -28,8 +28,8 @@ export function stage(
   const overlay = new T.Group()
   overlay.rotation.x = -Math.PI / 2
   scene.add(overlay, model.root)
-  const labels: { p: XYZ; title: string; ink: number; dy: number; cmd?: string }[] = []
-  const polylines: { pts: XYZ[]; ink: number; dashed: boolean }[] = []
+  const labels: { p: Readonly<XYZ>; title: string; ink: number; dy: number; cmd?: string }[] = []
+  const polylines: { pts: readonly Readonly<XYZ>[]; ink: number; dashed: boolean }[] = []
   let external: T.Group | undefined
   let visible = true
   const color = (n: number) => '#' + n.toString(16).padStart(6, '0')
@@ -155,9 +155,10 @@ export function stage(
       n.quaternion.setFromUnitVectors(up, b.sub(a).normalize())
     }
   }
-  const label = (p: XYZ, title: string, ink = green, dy = -42, cmd?: string) =>
+  const label = (p: Readonly<XYZ>, title: string, ink = green, dy = -42, cmd?: string) =>
     labels.push({ p, title, ink, dy, cmd })
-  const line = (pts: XYZ[], ink = blue, dashed = false) => polylines.push({ pts, ink, dashed })
+  const line = (pts: readonly Readonly<XYZ>[], ink = blue, dashed = false) =>
+    polylines.push({ pts, ink, dashed })
   function clear() {
     for (const v of owned) v.dispose()
     owned.clear()

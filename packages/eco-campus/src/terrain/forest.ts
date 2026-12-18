@@ -4,7 +4,8 @@ import { group, matte } from '../three/primitives.js'
 import { expansionPlan as plan } from '../expansion/plan.js'
 import { kit } from '../expansion/architecture.js'
 import { clearance, seasonalLevels } from './landform.js'
-import { walkNetwork, nearest } from './network.js'
+import { walkNetwork } from './network.js'
+import { projectOnSpan } from './projection.js'
 
 // Folded and arched fronds use one shared geometry at both palm and understory scales.
 function leaf() {
@@ -59,7 +60,7 @@ export function rainforest(
       return false
     if (
       walkNetwork.some(
-        (s) => s.id !== 'visitor' && nearest(s, x, y).distance < r + s.width / 2 + 0.8,
+        (s) => s.id !== 'visitor' && projectOnSpan(s, x, y).distance < r + s.width / 2 + 0.8,
       )
     )
       return false

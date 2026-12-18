@@ -349,6 +349,32 @@ test('rain closes outdoor bookings and every route endpoint without closing P02'
   assert.equal(s.travel('A1', 'B06'), null)
   assert.equal(s.travel('A1', 'B04', { blocked: ['P02'] }), null)
 })
+test('Shared stops, places and strips cannot invalidate routing or change access', () => {
+  const expected = d.route('A1', 'E01')
+  assert.ok(expected)
+  const stop = d.stops.get('A1')!
+  const strip = d.surfaces[expected.indices[0]]
+  assert.equal(Reflect.set(stop.at, '1', 0), false)
+  assert.equal(Reflect.set(stop, 'access', 'Private'), false)
+  assert.equal(Reflect.set(d.places.A1.entry, '0', 123), false)
+  assert.equal(Reflect.set(d.places.A1, 'capacity', 0), false)
+  assert.equal(Reflect.set(strip, 'width', 0), false)
+  assert.equal(Reflect.set(strip.a, '0', 1), false)
+  assert.equal(Reflect.set(strip.vertices[0], '1', 2), false)
+  assert.equal(Reflect.deleteProperty(d.surfaces, '0'), false)
+  for (const method of ['set', 'delete', 'clear']) assert.ok(!(method in d.stops))
+  assert.throws(() => Map.prototype.clear.call(d.stops), TypeError)
+  const ids: string[] = []
+  d.stops.forEach((value, id, map) => {
+    assert.equal(map, d.stops)
+    assert.equal(value, map.get(id))
+    ids.push(id)
+  })
+  assert.deepEqual(ids, [...d.stops.keys()])
+  assert.equal(ids.length, d.stops.size)
+  assert.deepEqual(d.route('A1', 'E01'), expected)
+})
+
 test('route output is detached from the shared network and zero hops have no minimum width', () => {
   const route = d.route('A1', 'B06')!
   const expected = structuredClone(route)

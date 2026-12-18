@@ -6,12 +6,14 @@ import { commands } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
 import { worldMetadata } from './spatial/world.js'
 import { retainResources } from './three/resources.js'
+import { assertStep } from './core/validation.js'
+import { singleLevel } from './core/view.js'
 import type { Slide } from './interactions/doors/entrances.js'
 import { outdoorStudy } from './landscape/gardens/terraces.js'
 import { buildEnvelope } from './architecture/envelope/facade.js'
 import { openingView } from './architecture/structure/openings.js'
 import { liftModel } from './interactions/elevators/car.js'
-import { buildStudy } from './architecture/structure/frame.js'
+import { buildStudy, studyMaterials } from './architecture/structure/frame.js'
 import { buildServices } from './systems/plumbing/services.js'
 import * as T from 'three'
 import { buildingsModel } from './architecture/buildings/index.js'
@@ -106,12 +108,13 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
     heading = 0,
     { stairStudy = false, seeBelow = false }: { stairStudy?: boolean; seeBelow?: boolean } = {},
   ) {
+    const single = singleLevel(mode, index, amount, heading)
     const visibilityChanged = visibility.reset()
     Object.assign(activeLayers, layers)
     active = index
     split = mode === 'exploded'
     garden = mode === 'landscape'
-    isolated = mode === 'orbit' || mode === 'plan' || garden
+    isolated = single
     const botanical = mode === 'tree'
     const baseStudy = botanical && botany.section
     const study = mode === 'envelope'
@@ -248,6 +251,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
 
   // The architectural viewer owns its guided elevator timeline and ticks only the doors here.
   function updateDoors(seconds: number, mode: Mode, feet?: { x: number; y: number; z: number }) {
+    assertStep(seconds)
     let changed = envelope.tick(seconds, mode, feet)
     for (const room of roomDoors) {
       if (room.tick(seconds, mode === 'walk' ? feet : undefined)) changed = true
@@ -258,8 +262,6 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
 
   /** Advance manually requested door and lift movement using the host clock, in seconds. */
   function update(seconds: number) {
-    if (!Number.isFinite(seconds) || seconds < 0)
-      throw new RangeError('Expected non-negative seconds')
     const doorsChanged = updateDoors(seconds, 'envelope')
     const carChanged = shaft.elevator.tick(seconds)
     if (carChanged) syncCar()
@@ -268,7 +270,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
 
   const metadata = worldMetadata(layout, activeLayers)
   const interactions = commands(metadata, doors, shaft.elevator)
-  const release = retainResources(root)
+  const release = retainResources(root, studyMaterials)
   const dispose = () => {
     interactions.dispose()
     release()

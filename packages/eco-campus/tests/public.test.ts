@@ -1,7 +1,7 @@
 import { architecturalLighting } from '@aesircodeworks/eco-campus/systems/lighting'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Group, Mesh, BoxGeometry, MeshBasicMaterial } from 'three'
+import { Scene, Group, Mesh, BoxGeometry, MeshBasicMaterial, type Material } from 'three'
 import { createCampus, modelRevision } from '@aesircodeworks/eco-campus'
 import { createCampus as createThreeCampus } from '@aesircodeworks/eco-campus/three'
 import { normalLayers } from '@aesircodeworks/eco-campus/spatial'
@@ -76,6 +76,46 @@ test('Disposal detaches only this campus and preserves host resources', () => {
   b.dispose()
   other.geometry.dispose()
   other.material.dispose()
+})
+
+test('Swapped study materials are released exactly once by the last campus', (t) => {
+  const a = createCampus()
+  const b = createCampus()
+  t.after(() => {
+    a.dispose()
+    b.dispose()
+  })
+  const seen = new Set<Material>()
+  function collect() {
+    a.frame.study.traverse((o) => {
+      if (o instanceof Mesh) seen.add(o.material)
+    })
+  }
+  collect()
+  const original = new Set(seen)
+  const { state, members, traces } = a.frame
+  state.active = true
+  for (let i = 0; i < a.levels.length; i++) {
+    a.sync('plan', normalLayers, 0, i)
+    collect()
+  }
+  state.selected = members[0].id
+  a.sync('assembly', normalLayers, 0)
+  collect()
+  state.trace = traces[1]
+  a.sync('assembly', normalLayers, 0)
+  collect()
+  const alternates = [...seen].filter((m) => !original.has(m))
+  assert.equal(alternates.length, 8)
+  const released: Material[] = []
+  for (const material of alternates)
+    material.addEventListener('dispose', () => released.push(material))
+  a.dispose()
+  assert.equal(released.length, 0)
+  b.dispose()
+  b.dispose()
+  assert.equal(released.length, alternates.length)
+  assert.equal(new Set(released).size, alternates.length)
 })
 
 test('The actual studio floor masks the atrium after lighting creates its materials', () => {

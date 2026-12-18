@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createCampus } from '../src/index.js'
 import { site, domeY } from '../src/core/site.js'
 import { Scene, Raycaster, Vector3 } from 'three'
-import { expansionPlan as plan, journeys, type ZoneId } from '../src/expansion/plan.js'
+import { expansionPlan as plan, journey, journeys, type ZoneId } from '../src/expansion/plan.js'
 import {
   createTerrainSite,
   terrainJourneys,
@@ -28,6 +28,8 @@ test('Terrain follows the MP-X01 register and the seasonal surfaces leave the de
   assert.deepEqual(forest.counts, { canopy: 1224, palms: 496, understory: 4389 })
   assert.equal(terrain.water.position.z, seasonalLevels.high)
   const bed = terrain.heightAt(-36, -114)
+  assert.throws(() => terrain.heightAt(NaN, 0), RangeError)
+  assert.throws(() => terrain.heightAt(0, Infinity), RangeError)
   assert.ok(bed < seasonalLevels.low)
   terrain.season(false)
   assert.equal(terrain.water.position.z, seasonalLevels.low)
@@ -58,6 +60,85 @@ test('Terrain follows the MP-X01 register and the seasonal surfaces leave the de
   }
   site.dispose()
   assert.equal(scene.children.length, 0)
+})
+
+test('Freight needs x to distinguish the northern lane from the receiving ramp', () => {
+  // @ts-expect-error A freight northing alone is ambiguous.
+  assert.throws(() => deckLevel('freight', 60), RangeError)
+  assert.equal(deckLevel('freight', 60, lanes.freight.x), 0)
+  assert.equal(deckLevel('freight', 60, 230), deckLevel('S3', 60))
+  assert.ok(deckLevel('S3', 60) > 0)
+  assert.equal(deckLevel('visitor', -166), levels.A)
+  assert.equal(deckLevel('resident', 153), levels.V)
+  assert.equal(deckLevel('field', 0), levels.B)
+})
+
+test('Invalid terrain coordinates and degenerate journeys fail at the API boundary', () => {
+  for (const n of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => deckLevel('field', n), RangeError)
+    assert.throws(() => deckLevel('freight', 0, n), RangeError)
+    assert.throws(() => nearest(walkNetwork[0], n, 0), RangeError)
+    assert.throws(() => nearest(walkNetwork[0], 0, n), RangeError)
+    assert.throws(() => journeys.visitor.at(n), RangeError)
+    assert.throws(
+      () =>
+        journey({
+          points: [
+            [0, 0],
+            [1, n],
+          ],
+        }),
+      RangeError,
+    )
+    assert.throws(
+      () =>
+        journey({
+          points: [
+            [0, 0],
+            [1, 1],
+          ],
+          arcLength: n,
+        }),
+      RangeError,
+    )
+  }
+  assert.throws(() => journey(), RangeError)
+  assert.throws(() => journey({ points: [[0, 0]] }), RangeError)
+  assert.throws(
+    () =>
+      journey({
+        points: [
+          [1, 2],
+          [1, 2],
+        ],
+      }),
+    RangeError,
+  )
+  assert.throws(() => nearest({ ...walkNetwork[0], length: 0 }, 0, 0), RangeError)
+  assert.throws(() => nearest({ ...walkNetwork[0], a: [0, 1, NaN] }, 0, 0), RangeError)
+  assert.deepEqual(
+    journey({
+      points: [
+        [1, 2],
+        [1, 2],
+        [1, 4],
+      ],
+    }).at(1),
+    [1, 3],
+  )
+})
+
+test('The plan, walking spans and shared journeys keep their original coordinates', () => {
+  const freight = terrainJourneys.freight
+  const start = freight.at(0)
+  assert.equal(Reflect.set(plan.paths.S3.xy[0], '0', -20), false)
+  assert.equal(Reflect.set(levels, 'A', -1), false)
+  assert.equal(Reflect.set(walkNetwork[0].a, '2', 10), false)
+  assert.equal(Reflect.set(walkNetwork[0].neighbors, '0', 100), false)
+  assert.equal(Reflect.set(freight.points[0], '1', 0), false)
+  assert.equal(Reflect.set(freight.distances, '0', 20), false)
+  assert.equal(Reflect.set(journeys.visitor.points[0], '1', 0), false)
+  assert.deepEqual(freight.at(0), start)
 })
 
 test('All four journeys can be walked continuously at deck height in both directions', () => {

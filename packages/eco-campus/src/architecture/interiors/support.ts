@@ -1,4 +1,5 @@
 import { Slide } from '../../interactions/doors/entrances.js'
+import { assertStep } from '../../core/validation.js'
 import * as T from 'three'
 import type { Kit } from './furnish.js'
 import { plates, type Point } from '../../core/site.js'
@@ -103,6 +104,7 @@ export function fitSupport(k: Kit, type: Use, w: number, d: number) {
     )
   })
   function tick(dt: number, feet?: { x: number; y: number; z: number }) {
+    assertStep(dt)
     if (feet && nearby(feet, 0.32)) slide.requested = true
     if (!slide.advance(dt)) return false
     position()

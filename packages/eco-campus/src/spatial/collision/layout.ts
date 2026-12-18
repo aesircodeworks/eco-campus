@@ -1,10 +1,13 @@
 import { serviceArea } from '../../systems/plumbing/shafts.js'
+import { clearance } from '../../core/clearance.js'
 import {
   plates,
   site,
   polar,
   canStand,
   grade,
+  width,
+  depth,
   type Point,
   type LayerState,
 } from '../../core/site.js'
@@ -106,7 +109,13 @@ export function collisionMap(safetyStudy = false) {
       height,
     })
   }
-  function clear(i: number, x: number, y: number, flags: LayerState, radius = 0.217) {
+  function clear(
+    i: number,
+    x: number,
+    y: number,
+    flags: LayerState,
+    radius: number = clearance.radius,
+  ) {
     for (const o of obstacles[i]) {
       if ((o.kind === 'furniture' && !flags.furniture) || (o.kind === 'greenery' && !flags.trees))
         continue
@@ -127,20 +136,22 @@ export function collisionMap(safetyStudy = false) {
     y: number,
     previous: number,
     flags: LayerState,
-    radius = 0.217,
+    radius: number = clearance.radius,
   ): number | null {
-    const extra = radius - 0.217
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(previous)) return null
+    const extra = radius - clearance.radius
     const r = Math.hypot(x, y),
       a = Math.atan2(y, x)
-    if (r < site.tree.open_radius + 0.47 + extra || !canStand(x, y, flags.trees, extra)) return null
+    if (r < site.tree.open_radius + clearance.atrium + extra || !canStand(x, y, flags.trees, extra))
+      return null
     const i = Math.min(plates.length - 1, Math.max(0, Math.round(previous / rise)))
     if (
       liftStops[i] &&
-      Math.abs(x - lift.x) < lift.w / 2 + 0.25 + extra &&
-      Math.abs(y - lift.y) < lift.d / 2 + 0.25 + extra
+      Math.abs(x - lift.x) < lift.w / 2 + clearance.shaft + extra &&
+      Math.abs(y - lift.y) < lift.d / 2 + clearance.shaft + extra
     )
       return null
-    if (a >= stair.start && a <= stair.end && r < stair.outer + 0.2 + extra) {
+    if (a >= stair.start && a <= stair.end && r < stair.outer + clearance.stair + extra) {
       if (r < stair.inner + 0.22 + extra || r > stair.outer - 0.22 - extra) return null
       const elevation = stairHeight(a)
       const flight = Math.round((previous - elevation) / rise)
@@ -158,7 +169,12 @@ export function collisionMap(safetyStudy = false) {
     dy: number,
     flags: LayerState,
   ) {
-    const count = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.095))
+    if (![at.x, at.y, at.z, dx, dy].every(Number.isFinite))
+      throw new RangeError('Expected finite movement coordinates')
+    const distance = Math.hypot(dx, dy)
+    if (distance > Math.hypot(width, depth))
+      throw new RangeError('Displacement exceeds the site diagonal')
+    const count = Math.max(1, Math.ceil(distance / 0.095))
     for (let k = 0; k < count; k++) {
       const u = dx / count,
         v = dy / count

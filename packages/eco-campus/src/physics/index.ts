@@ -1,4 +1,5 @@
 import { plates, buildings, treePositions, type LayerState } from '../core/site.js'
+import { clearance } from '../core/clearance.js'
 import { slabDepth } from '../architecture/structure/members.js'
 import { supportOpening, supportOverhead } from '../architecture/interiors/support.js'
 import { entrances, type Slide } from '../interactions/doors/entrances.js'
@@ -17,7 +18,7 @@ import {
 import { point, type Position } from '../spatial/world.js'
 
 export type Body = { radius: number; height: number }
-export const pedestrian: Readonly<Body> = Object.freeze({ radius: 0.217, height: 1.8 })
+export const pedestrian: Readonly<Body> = Object.freeze({ radius: clearance.radius, height: 1.8 })
 export function validateBody(body: Body) {
   if (
     !Number.isFinite(body.radius) ||

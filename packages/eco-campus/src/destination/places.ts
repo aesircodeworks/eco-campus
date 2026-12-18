@@ -1,7 +1,8 @@
 import { site, plates, polar, type XYZ } from '../core/site.js'
+import { freezeData, type Frozen } from '../core/register.js'
 import { dimensions, expansionPlan as plan, type ZoneId } from '../expansion/plan.js'
 import { levels, walkNetwork } from '../terrain/network.js'
-export const roles = ['visitor', 'hosted', 'resident', 'service'] as const
+export const roles = Object.freeze(['visitor', 'hosted', 'resident', 'service'] as const)
 export type Role = (typeof roles)[number]
 export type Access = 'Public' | 'Hosted' | 'Resident' | 'Private' | 'Service'
 export function allowed(role: Role, access: Access) {
@@ -15,7 +16,7 @@ export function allowed(role: Role, access: Access) {
           : role === 'resident'))
   )
 }
-export type Place = {
+export type Place = Frozen<{
   id: string
   name: string
   zone: ZoneId
@@ -26,7 +27,7 @@ export type Place = {
   capacity: number
   phase: string
   brief: string
-}
+}>
 const register: Place[] = []
 const briefs: Record<string, [string, Access, number, string]> = {
   B01: [
@@ -146,7 +147,7 @@ for (const q of Object.values(site.allocations)) {
     name: q.name,
     zone: 'C',
     center: [q.x, q.y, q.base_z],
-    entry: q.entry as XYZ,
+    entry: [...q.entry] as XYZ,
     size: [q.radius * 2, q.radius * 2, q.top_z - q.base_z],
     phase,
     access,
@@ -209,20 +210,22 @@ for (const [id, q] of Object.entries(plan.footprints)) {
     brief,
   })
 }
-export const places: Readonly<Record<string, Place>> = Object.fromEntries(
-  register.map((p) => [p.id, p]),
+export const places: Readonly<Record<string, Place>> = freezeData(
+  Object.fromEntries(register.map((p) => [p.id, p])),
 )
 export const destinationFrame = plan.frame
 export const destinationZones = plan.zones
-export const destinationLevels = plates.map((p) => ({
-  id: p.id,
-  z: p.z,
-  center: p.center,
-  lift: p.z <= 15,
-}))
-export const displayPoint = ([x, y, z]: XYZ): XYZ => [x, z, -y]
-export const localPoint = ([x, y, z]: XYZ): XYZ => [x, -z, y]
-export const forumRamp: XYZ[] = [
+export const destinationLevels = freezeData(
+  plates.map((p) => ({
+    id: p.id,
+    z: p.z,
+    center: [...p.center],
+    lift: p.z <= 15,
+  })),
+)
+export const displayPoint = ([x, y, z]: Readonly<XYZ>): XYZ => [x, z, -y]
+export const localPoint = ([x, y, z]: Readonly<XYZ>): XYZ => [x, -z, y]
+export const forumRamp = freezeData<XYZ[]>([
   [0, -56, 0],
   ...Array.from({ length: 49 }, (_, i): XYZ => [
     ...polar(0, -44, 10, -Math.PI / 2 + (Math.PI * i) / 48),
@@ -230,9 +233,11 @@ export const forumRamp: XYZ[] = [
   ]),
   [0, -38, -1.5],
   [0, -44, -1.5],
-]
-export const forumStair: XYZ[] = Array.from({ length: 7 }, (_, i): XYZ => [-12 + i, -44, -i * 0.25])
-export const aircraft = {
+])
+export const forumStair = freezeData(
+  Array.from({ length: 7 }, (_, i): XYZ => [-12 + i, -44, -i * 0.25]),
+)
+export const aircraft = freezeData({
   passenger: {
     door: [0, -192, 1.52] as XYZ,
     heading: 0,
@@ -251,9 +256,9 @@ export const aircraft = {
     lobby: 'dispatch',
     return: 'cargo',
   },
-}
+})
 // A door pose expressed in aircraft-local EC axes. Heading increases clockwise from north.
-export function alignDoor(kind: keyof typeof aircraft, offset: XYZ, heading: number) {
+export function alignDoor(kind: keyof typeof aircraft, offset: Readonly<XYZ>, heading: number) {
   if (
     !Object.hasOwn(aircraft, kind) ||
     !Number.isFinite(heading) ||

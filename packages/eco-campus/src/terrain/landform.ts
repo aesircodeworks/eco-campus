@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { group, matte, mesh } from '../three/primitives.js'
 import { expansionPlan as plan, type ZoneId } from '../expansion/plan.js'
-import { walkNetwork, nearest, levels } from './network.js'
+import { walkNetwork, levels } from './network.js'
+import { projectOnSpan } from './projection.js'
+import { assertXY } from '../core/validation.js'
 
 export const seasonalLevels = { low: -1.38, high: -0.36 }
 export const streamX = (y: number) =>
@@ -21,7 +23,7 @@ const edges = walkNetwork
     y0: Math.min(p.a[1], p.b[1]) - 21,
     y1: Math.max(p.a[1], p.b[1]) + 21,
   }))
-export function clearance(x: number, y: number, [a, b, c, d]: number[]) {
+export function clearance(x: number, y: number, [a, b, c, d]: readonly number[]) {
   return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))
 }
 // A fictional pair of forest ridges and a meandering lowland. No geographic survey is implied.
@@ -56,7 +58,7 @@ function sculpt(x: number, y: number) {
   }
   for (const { p, x0, x1, y0, y1 } of edges) {
     if (x < x0 || x > x1 || y < y0 || y > y1) continue
-    const q = nearest(p, x, y)
+    const q = projectOnSpan(p, x, y)
     const d = Math.max(0, q.distance - p.width / 2 - 2)
     const dip = p.access === 'Service' ? 0.42 : 1.22 + 0.48 * Math.sin(x * 0.07 + y * 0.03)
     z = Math.min(z, q.z - dip + 0.05 * d * d)
@@ -128,6 +130,7 @@ export function surface() {
         triangles.push(k - cols - 1, k - cols, k, k - cols - 1, k, k - 1)
     }
   function heightAt(x: number, y: number) {
+    assertXY(x, y)
     const col = Math.max(0, Math.min(cols - 1, (x - west) / step)),
       row = Math.max(0, Math.min(rows - 1, (y - south) / step))
     const i = Math.min(cols - 2, Math.floor(col)),

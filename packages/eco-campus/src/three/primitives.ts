@@ -110,6 +110,15 @@ export function splitRing(
   h: number,
   halfWidth: number,
 ) {
+  if (
+    ![x, y, z, r, t, h, halfWidth].every(Number.isFinite) ||
+    t <= 0 ||
+    t >= r ||
+    h <= 0 ||
+    halfWidth < 0 ||
+    halfWidth > r - t
+  )
+    throw new RangeError('Invalid split ring dimensions')
   const shape = new T.Shape()
   const outer = Math.acos(halfWidth / r),
     inner = Math.acos(halfWidth / (r - t))

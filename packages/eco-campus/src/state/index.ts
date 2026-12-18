@@ -1,4 +1,5 @@
 import { advance, firstState, steps } from '../systems/climate/climate.js'
+import { assertStep } from '../core/validation.js'
 import { Door, type Slide } from '../interactions/doors/entrances.js'
 import { validControls, type Controls, type commands } from '../interactions/commands.js'
 import type { Elevator, LiftState } from '../interactions/elevators/elevator.js'
@@ -117,12 +118,8 @@ export function persistence(
   // The host chooses the study time scale independently of animation seconds.
   const interval = 3600 / steps
   function advanceEnvironment(seconds: number) {
-    if (
-      !Number.isFinite(seconds) ||
-      seconds < 0 ||
-      seconds > 86400 * 7 ||
-      !Number.isSafeInteger(Math.trunc(elapsedSeconds + seconds))
-    )
+    assertStep(seconds)
+    if (seconds > 86400 * 7 || !Number.isSafeInteger(Math.trunc(elapsedSeconds + seconds)))
       throw new RangeError('Expected 0 to 7 days per step')
     if (seconds === 0) return structuredClone(climate)
     // Compensated summation keeps small host deltas when the clock is large.

@@ -6,7 +6,7 @@ import { building, ground, kit, walks } from './architecture.js'
 import { expansionPlan as plan, type FootprintId, type ZoneId } from './plan.js'
 export * from './plan.js'
 
-function distance(x: number, y: number, [a, b, e, n]: number[]) {
+function distance(x: number, y: number, [a, b, e, n]: readonly number[]) {
   return Math.hypot(Math.max(a - x, 0, x - e), Math.max(b - y, 0, y - n))
 }
 

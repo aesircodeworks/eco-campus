@@ -1,4 +1,5 @@
 import { site, type XYZ } from '../core/site.js'
+import { freezeData, type Frozen } from '../core/register.js'
 import { walkNetwork } from '../terrain/network.js'
 import {
   allowed,
@@ -9,7 +10,7 @@ import {
   type Role,
   type Access,
 } from './places.js'
-export type Surface = {
+export type Surface = Frozen<{
   id: string
   access: Access
   a: XYZ
@@ -18,22 +19,33 @@ export type Surface = {
   length: number
   vertices: XYZ[]
   stairs: boolean
-}
-export type Stop = {
+}>
+export type Stop = Frozen<{
   id: string
   at: XYZ
   access: Access
   kind: 'entry' | 'gate' | 'activity' | 'transfer'
-}
+}>
 const nodes = new Map<string, Stop>()
 const strips: Surface[] = []
 const adjacency = new Map<string, number[]>()
-const key = (p: XYZ) => p.map((v) => Math.round(v * 1000)).join('/')
-function mark(id: string, at: XYZ, access: Access = 'Public', kind: Stop['kind'] = 'activity') {
+const key = (p: Readonly<XYZ>) => p.map((v) => Math.round(v * 1000)).join('/')
+function mark(
+  id: string,
+  at: Readonly<XYZ>,
+  access: Access = 'Public',
+  kind: Stop['kind'] = 'activity',
+) {
   if (nodes.has(id)) throw Error('Duplicate stop ' + id)
-  nodes.set(id, { id, at, access, kind })
+  nodes.set(id, freezeData({ id, at, access, kind }))
 }
-function path(id: string, points: XYZ[], width: number, access: Access = 'Public', stairs = false) {
+function path(
+  id: string,
+  points: readonly Readonly<XYZ>[],
+  width: number,
+  access: Access = 'Public',
+  stairs = false,
+) {
   for (let j = 1; j < points.length; j++) {
     const a = points[j - 1],
       b = points[j],
@@ -41,7 +53,7 @@ function path(id: string, points: XYZ[], width: number, access: Access = 'Public
       dy = b[1] - a[1],
       d = Math.hypot(dx, dy)
     if (d < 0.00001) continue
-    const corner = ([x, y, z]: XYZ, s: number): XYZ => [
+    const corner = ([x, y, z]: Readonly<XYZ>, s: number): XYZ => [
       x - (s * dy * width) / (2 * d),
       y + (s * dx * width) / (2 * d),
       z,
@@ -66,7 +78,7 @@ function path(id: string, points: XYZ[], width: number, access: Access = 'Public
 }
 for (const item of Object.values(places)) mark(item.id, item.entry, item.access, 'entry')
 for (const [id, t] of Object.entries(site.thresholds))
-  mark(id, t.xyz as XYZ, places[t.allocation].access, 'gate')
+  mark(id, [...t.xyz] as XYZ, places[t.allocation].access, 'gate')
 mark('G01', [0, -80, 0], 'Public', 'gate')
 mark('G02', [0, 60, 0], 'Resident', 'gate')
 mark('G02.cart', [1, 60, 0], 'Service', 'gate')
@@ -169,8 +181,21 @@ for (const p of Object.values(places)) {
 }
 mark('B03.sample', [45, 0.2, 0], 'Service')
 path('sample', [places.B03.center, [45, 0.2, 0]], 1.6, 'Service')
-export const stops: ReadonlyMap<string, Stop> = nodes
-export const surfaces: readonly Surface[] = strips
+// Freezing a Map still permits set/delete/clear. Never hand out the backing map,
+// including through the third argument of a forEach callback.
+export const stops: ReadonlyMap<string, Stop> = Object.freeze<ReadonlyMap<string, Stop>>({
+  size: nodes.size,
+  get: (id) => nodes.get(id),
+  has: (id) => nodes.has(id),
+  keys: () => nodes.keys(),
+  values: () => nodes.values(),
+  entries: () => nodes.entries(),
+  [Symbol.iterator]: () => nodes.entries(),
+  forEach(callback, thisArg) {
+    nodes.forEach((stop, id) => callback.call(thisArg, stop, id, stops))
+  },
+})
+export const surfaces: readonly Surface[] = freezeData(strips)
 export type RouteOptions = {
   role?: Role
   diameter?: number
@@ -203,7 +228,7 @@ export function route(
   if (walls.has(start) || walls.has(end)) return null
   const pending = new Set([start]),
     dist = new Map([[start, 0]]),
-    via = new Map<string, { prev: string; point: XYZ; strip: number }>()
+    via = new Map<string, { prev: string; point: Readonly<XYZ>; strip: number }>()
   while (pending.size) {
     let cur = ''
     for (const k of pending) if (!cur || dist.get(k)! < dist.get(cur)!) cur = k

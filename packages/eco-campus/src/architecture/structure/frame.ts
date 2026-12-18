@@ -13,6 +13,7 @@ import {
 import { lift } from '../../spatial/collision/layout.js'
 import { group, matte, mesh, porcelain } from '../../three/primitives.js'
 import { floorZ, plates, polar, TAU, type Mode } from '../../core/site.js'
+import { singleLevel } from '../../core/view.js'
 
 const contextMat = new T.MeshBasicMaterial({
   color: 0x9ca9a4,
@@ -49,6 +50,8 @@ const drawing = {
   core: matte(0xa5a79e),
   columns: matte(0x637771),
 }
+// These finishes can be swapped in after the initial scene traversal.
+export const studyMaterials = [contextMat, selectedMat, tracedMat, ...Object.values(drawing)]
 const outline = new T.LineBasicMaterial({ color: 0x70857e, transparent: true, opacity: 0.52 })
 const ink = new T.LineBasicMaterial({ color: 0x56766b })
 function geometry(m: Member, levels: T.Group[]) {
@@ -126,11 +129,13 @@ export function buildStudy(root: T.Group, levels: T.Group[]) {
   const decks = plates.map((p) => group(study, 'Supporting ' + p.id))
   const members = frameSchedule()
   const index = new Map(members.map((m) => [m.id, m]))
+  const slabs: T.Mesh[] = []
   const items = members.map((m) => {
     const body = mesh(decks[m.i], geometry(m, levels), palette[m.family])
     body.position.z = m.base - plates[m.i].z
     body.name = m.id
     if (m.family === 'slabs') {
+      slabs[m.i] = body
       body.add(new T.LineSegments(new T.EdgesGeometry(body.geometry, 32), outline))
     }
     if (m.family === 'reserve') {
@@ -160,17 +165,19 @@ export function buildStudy(root: T.Group, levels: T.Group[]) {
   // Tint the thickness of the existing floors beneath traced columns.
   // These display marks are kept out of the structural member register.
   const bearings = traces.map((trace) => {
-    const highlights = group(study, 'Slab bearing highlights')
+    const highlights: T.Mesh[] = []
     for (const m of members) {
       if (!trace.ids.has(m.id) || m.shape.kind !== 'post') continue
       const depth = slabDepth(m.i - 1)
       const disk = mesh(
-        highlights,
+        slabs[m.i - 1],
         new T.CylinderGeometry(0.24, 0.24, depth, 24).rotateX(Math.PI / 2),
         tracedMat,
         false,
       )
-      disk.position.set(...m.shape.at, m.base - depth / 2)
+      disk.name = 'Slab bearing highlights'
+      disk.position.set(...m.shape.at, depth / 2)
+      highlights.push(disk)
     }
     return highlights
   })
@@ -184,10 +191,12 @@ export function buildStudy(root: T.Group, levels: T.Group[]) {
   const ray = new T.Raycaster()
   let visible: T.Mesh[] = []
   function sync(mode: Mode, i: number, explosion: number) {
+    const single = singleLevel(mode, i, explosion)
     study.visible = state.active
     if (!state.active) return
-    bearings.forEach((g, j) => (g.visible = state.trace === traces[j]))
-    const single = mode === 'orbit' || mode === 'plan'
+    bearings.forEach((marks, j) => {
+      for (const disk of marks) disk.visible = state.trace === traces[j]
+    })
     decks.forEach((level, k) => {
       level.visible = !single || k === i
       level.position.z = floorZ(k, explosion)

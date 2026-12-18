@@ -1,4 +1,5 @@
 import { rise, wallPoint } from '../../spatial/collision/layout.js'
+import { assertStep } from '../../core/validation.js'
 import { TAU, type Point } from '../../core/site.js'
 
 // The wrap-around pair at the east terrace is one opening across the angle origin.
@@ -75,6 +76,7 @@ export class Slide {
     return this.requested ? 'Opening' : 'Closing'
   }
   advance(dt: number) {
+    assertStep(dt)
     const before = this.progress
     this.progress = Math.max(0, Math.min(1, before + dt / (this.requested ? 0.88 : -1.15)))
     return this.progress !== before
@@ -104,6 +106,7 @@ export class Door extends Slide {
     return this.spec.clear * this.fraction
   }
   update(dt: number, walk?: { x: number; y: number; z: number }, manual = false) {
+    assertStep(dt)
     const d = this.spec
     if (walk) {
       const [u, v] = d.local(walk.x, walk.y)

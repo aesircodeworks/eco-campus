@@ -1,14 +1,4 @@
-import {
-  buildings,
-  gap,
-  grade,
-  plates,
-  polar,
-  site,
-  width,
-  depth,
-  type LayerState,
-} from '../core/site.js'
+import { buildings, gap, grade, plates, polar, site, type LayerState } from '../core/site.js'
 import { entrances } from '../interactions/doors/entrances.js'
 import { lobbyX } from '../interactions/elevators/elevator.js'
 import {
@@ -198,8 +188,6 @@ export function worldMetadata(layout: Layout, layers: LayerState) {
       : point(at.x, at.y, z)
   }
   function move(from: Position, dx: number, dy: number) {
-    if (!(Math.hypot(dx, dy) <= Math.hypot(width, depth)))
-      throw new RangeError('Displacement exceeds the site diagonal')
     const feet = { ...from }
     layout.advance(feet, dx, dy, layers)
     return feet

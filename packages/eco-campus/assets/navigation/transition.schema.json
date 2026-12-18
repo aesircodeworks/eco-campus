@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:transition:1",
+  "description": "A Connection with two explicitly named sides. Only a door may link an exterior gate. The policy on either side can further restrict passage.",
+  "$defs": {
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["levelIdentifier", "policy"],
+      "properties": {
+        "levelIdentifier": {
+          "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+        },
+        "policy": {
+          "$ref": "urn:aesircodeworks:eco-campus:access-policy:1"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "key", "policy", "kind", "stepFree", "sides"],
+      "properties": {
+        "context": {
+          "allOf": [
+            {
+              "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "graph": {
+                  "const": "interior"
+                }
+              }
+            }
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "policy": {
+          "$ref": "urn:aesircodeworks:eco-campus:access-policy:1"
+        },
+        "kind": {
+          "const": "door"
+        },
+        "stepFree": {
+          "type": "boolean"
+        },
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outer", "inner"],
+          "properties": {
+            "outer": {
+              "$ref": "#/$defs/side"
+            },
+            "inner": {
+              "$ref": "#/$defs/side"
+            }
+          }
+        },
+        "gate": {
+          "allOf": [
+            {
+              "$ref": "urn:aesircodeworks:eco-campus:navigation-reference:1#/$defs/reference"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "const": "gate"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "key", "policy", "kind", "stepFree", "sides"],
+      "properties": {
+        "context": {
+          "allOf": [
+            {
+              "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "graph": {
+                  "const": "interior"
+                }
+              }
+            }
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "policy": {
+          "$ref": "urn:aesircodeworks:eco-campus:access-policy:1"
+        },
+        "kind": {
+          "const": "stairs"
+        },
+        "stepFree": {
+          "const": false
+        },
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lower", "upper"],
+          "properties": {
+            "lower": {
+              "$ref": "#/$defs/side"
+            },
+            "upper": {
+              "$ref": "#/$defs/side"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "key", "policy", "kind", "stepFree", "sides"],
+      "properties": {
+        "context": {
+          "allOf": [
+            {
+              "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "graph": {
+                  "const": "interior"
+                }
+              }
+            }
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "policy": {
+          "$ref": "urn:aesircodeworks:eco-campus:access-policy:1"
+        },
+        "kind": {
+          "const": "elevator"
+        },
+        "stepFree": {
+          "const": true
+        },
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lower", "upper"],
+          "properties": {
+            "lower": {
+              "$ref": "#/$defs/side"
+            },
+            "upper": {
+              "$ref": "#/$defs/side"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

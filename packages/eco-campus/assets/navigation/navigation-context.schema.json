@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:navigation-context:1",
+  "description": "Each resolver has its own key space. Interior requests always name a Facility.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["graph", "siteIdentifier"],
+      "properties": {
+        "graph": {
+          "const": "exterior"
+        },
+        "siteIdentifier": {
+          "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["graph", "facilityIdentifier"],
+      "properties": {
+        "graph": {
+          "const": "interior"
+        },
+        "facilityIdentifier": {
+          "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "namespace",
+    "type",
+    "value"
+  ],
+  "properties": {
+    "version": {
+      "const": "0.1.0-draft.2"
+    },
+    "namespace": {
+      "const": "@aesircodeworks/eco-campus"
+    },
+    "type": {
+      "const": "navigationReference"
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectIdentifier",
+        "role"
+      ],
+      "properties": {
+        "subjectIdentifier": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "role": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "role": {
+              "enum": [
+                "entry",
+                "activity",
+                "transfer"
+              ]
+            },
+            "code": false
+          }
+        },
+        {
+          "properties": {
+            "role": {
+              "const": "gate"
+            },
+            "code": {
+              "enum": [
+                "E01",
+                "E02",
+                "E03",
+                "E04",
+                "E05",
+                "E06",
+                "E07",
+                "E08",
+                "G01",
+                "G02",
+                "G02.cart"
+              ]
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "properties": {
+            "role": {
+              "const": "waypoint"
+            },
+            "code": {
+              "enum": [
+                "spur",
+                "receiving",
+                "home-lane",
+                "cart-lane",
+                "west-exit"
+              ]
+            }
+          },
+          "required": [
+            "code"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -14,3 +14,19 @@ export * from './balance.js'
 export * from './session.js'
 export * from './site.js'
 export { domePlan, createPresentationDome } from '../architecture/buildings/B07/index.js'
+export {
+  exteriorContext,
+  interiorContext,
+  interiorGraph,
+  navigationTransition,
+  resolveNavigationEndpoint,
+  resolveNavigationPoint,
+  type NavigationContext,
+  type NavigationEndpoint,
+  type NavigationInput,
+  type NavigationPoint,
+  type NavigationReference,
+  type NavigationReferenceDocument,
+  type NavigationRole,
+  type NavigationTransition,
+} from '../navigation/register.js'

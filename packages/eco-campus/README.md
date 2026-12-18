@@ -93,6 +93,40 @@ Radius queries measure 3D distance to anchors. Use `Infinity` to return every ma
 
 `physics.clear(feet, { radius: 0.3, height: 1.8 })` checks standing clearance near a walking surface. Pass `true` as the third argument for fully open doors. Use `portals` and `landings` for widths and thresholds. The shaft stays excluded from walking. The host owns physics bodies and collision response. Import `Body`, `Box`, `Portal`, `CollisionData` and `pedestrian` from `@aesircodeworks/eco-campus/physics`.
 
+## Navigation v1
+
+The exterior campus and Tree Building interior share one navigation contract. Import `getNavigationRegister` from `@aesircodeworks/eco-campus/destination` to read the immutable v1 document. Each graph publishes its context, points, connections, defaults and compatibility inputs. Existing string routes keep their return shapes. Use a Navigation Reference to persist a point independently of its coordinates.
+
+```ts
+import {
+  exteriorContext,
+  interiorContext,
+  resolveNavigationEndpoint,
+  resolveNavigationPoint,
+  type NavigationReferenceDocument,
+} from '@aesircodeworks/eco-campus/destination'
+
+const gate = resolveNavigationPoint(exteriorContext, 'E01')!
+const savedGate: NavigationReferenceDocument = {
+  version: 1,
+  namespace: '@aesircodeworks/eco-campus',
+  type: 'navigationReference',
+  value: gate.reference,
+}
+const threshold = resolveNavigationEndpoint(interiorContext, 'E01')!
+const ground = resolveNavigationEndpoint(interiorContext, 'L00')!
+// With the destination session and the south entrance open
+const outside = session.travel('A1', savedGate)
+const inside = session.interior(threshold, ground)
+const lobby = session.interior({ kind: 'side', transitionKey: 'E01', side: 'inner' }, 'L01', true)
+```
+
+`resolveNavigationEndpoint` accepts an exact legacy input, Entity UUID or reference code with an explicit default, a Navigation Reference, its v1 document, or a typed Endpoint. The result identifies a point, a Transition Side or a Level rule. Unknown inputs and references from another graph return `undefined`. Route methods return `null` for unavailable journeys. The same drawing key may have different meanings in the two contexts. For example, the exterior `L00` resolves to B01 while the interior `L00` accepts every reachable arrival Region on the Ground Level.
+
+The `kind` on existing stops now matches the frozen role. A2 is a transfer. `spur`, `receiving`, `home-lane`, `cart-lane` and `west-exit` are waypoints. Mesh activities expose `reference`. A registered door, stair or elevator link exposes `transition`. Door sides are `outer` and `inner`. Vertical sides are `lower` and `upper`. Temporary mesh cell and Region indices expire with the mesh.
+
+Load `navigationSchemas` and `spatialIdentitySchema` from `@aesircodeworks/eco-campus/navigation/schemas` when validating external documents. Register the spatial schema and the 17 navigation schemas by their `$id` values in a Draft 2020-12 validator. Then resolve the reference against the live register. The host remains responsible for authorizing interior travel and individual grants. Published interior access groups describe the planned policy.
+
 ## Navigation for external agents
 
 Import `NavigationMesh`, `Polygon`, `Transition` and `BuildOptions` as types from `@aesircodeworks/eco-campus/navigation`. Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers `B01`, terraces and both approach spawns. `includeSite: true` extends `L00` across the site and forum. The optional `body` uses radius and height in metres.
@@ -148,7 +182,7 @@ console.log(zoneAt(-120, -132)?.name, resolveZone('B')?.name) // Rain Field Stat
 
 - `resolveSiteIdentity` also accepts `ECO`. Use `zoneIdentities` or `resolveZoneIdentity` for Zone records. Exact legacy keys are scoped to the rank, so Zone `B`, Rain Laboratory `B1` and Tree Building `B01` remain distinct.
 - `/expansion` and `/destination` expose `siteZones`, `resolveZone`, `findZonesByName`, `siteAt` and `zoneAt`. They use the original MP-X01 rectangles in EC-LOCAL metres. Points outside a registered Zone can still be on the Site. The original drawings remain available through `expansionPlan.zones` and the deprecated `destinationZones`.
-- `campus.spatial.locate` reports `siteIdentifier` and `zoneIdentifier` separately from the historical indoor `zone` key. Three.js groups expose the corresponding identifiers and `spatialAddress` in `userData`. Navigation stops keep their own IDs.
+- `campus.spatial.locate` reports `siteIdentifier` and `zoneIdentifier` separately from the historical indoor `zone` key. Three.js groups expose the corresponding identifiers and `spatialAddress` in `userData`. Navigation stops expose stable references and retain existing keys for compatibility.
 
 ## Facility identities
 
@@ -247,6 +281,7 @@ campus.dispose()
 ```
 
 - `facilities` contains the occupancy briefs. `stops` holds named locations. `surfaces` exposes polygon strips in EC-LOCAL metres. `route` is a static connectivity query. `session.travel` checks live exterior gates and rain closures. A missing or forbidden connection returns `null`. The shared registers are read-only. To transform coordinates, copy a stop with `[...stop.at]` or edit the independent points returned by `route()`. A route with no segments has length zero and `width: null`. Allow 0.12 m on either side of the stated probe. Strips represent nominal clear corridors. Furniture sweeps and agent avoidance remain separate checks.
+- Both `session.travel` and `session.interior` require a door to be fully `Open` to use it as an endpoint or cross it. The rule applies in both directions, including after a restore. The lower-level `mesh.available()` reports physical clearance and can include a partly open door.
 - `session.interior` returns `B01` transition IDs between an open entrance and a level, or between levels. Each floor uses all eligible stair and lift landings. Entrances use the exterior approach, independent of link order. Pass `true` for step-free links. `L03` is the highest lift stop. Use `core.navigation.build()` for detailed polygons and `core.physics` for collision checks. The host operates lifts, validates access, runs time and handles movement.
 - `session.control(device, on, role)` requires the `service` role (valid roles: `visitor`, `hosted`, `resident`, `service`; valid devices: `D01.vents`, `F1.irrigation`, `F2.irrigation`, `E2.backup`, `W1.treatment`). Equipment flags describe intent. Rain closes the crown vents and blocks both travel and reservations for `B05` and `B06`, including their entrances, the `B05` interior and the forum bowl. `P02` remains open for through travel. The session applies all closures before sending a `control` event for a newly closed vent, one `release` per cancelled booking, then `weather`. Dry weather restores route access. It does not reopen the vents or reinstate bookings. The host handles relocation. Wet snapshots with bookings in closed spaces (or with `D01.vents` open) are rejected before any state changes. `session.reserve` takes one place per actor or party. Release before moving or departing. Roles and actor strings are host assertions. The event stream carries changed IDs. Listeners can query routes and snapshots. Apply further session changes after the callback returns. Listen to `core.events` separately for door and lift transitions.
 - `session.snapshot()` writes `EC-P11/2` with the Facility UUID in `reservations[].place`. `restore()` also accepts `EC-P11/1` and translates legacy keys on a private copy before validation. Old saves are upgraded on the next snapshot. Transfer destinations, device keys and the embedded core snapshot keep their original formats. Keep the same campus options on restore. Weather and control flags, admissions and transfers round-trip as data. Host time, vehicles, people, save files and camera state stay external. Dispose a standalone `destinationSession(core)` separately from its caller-owned core.
@@ -389,6 +424,7 @@ To reproduce the selection from `inmet_autoh_db.parquet`, filter `station_id` to
 | `/architecture`, `/landscape` | Frame, façade, tree, outdoor spaces and drainage |
 | `/interactions`, `/spatial` | Door and lift components, command/event types, collision map, destinations, floors and stairs |
 | `/physics` | Static and dynamic collision shapes, portals, landings, standing clearance (`clear`) and `Body`/`Box`/`Portal` types |
+| `/navigation/schemas` | The 17 frozen navigation schemas and their spatial identity dependency |
 | `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |
 | `/systems/lighting`, `/systems/water`, `/systems/energy`, `/systems/climate` | P03.11 lighting, rainwater, power and coupled weather studies |

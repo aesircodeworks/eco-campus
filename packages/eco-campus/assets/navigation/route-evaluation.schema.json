@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:route-evaluation:1",
+  "description": "Authorization, availability and traversability are independent checks. A successful evaluation includes the ordered route.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorized", "available", "traversable", "route"],
+      "properties": {
+        "authorized": {
+          "const": true
+        },
+        "available": {
+          "const": true
+        },
+        "traversable": {
+          "const": true
+        },
+        "route": {
+          "$ref": "urn:aesircodeworks:eco-campus:route:1"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorized", "available", "traversable", "request"],
+      "properties": {
+        "authorized": {
+          "type": "boolean"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "traversable": {
+          "type": "boolean"
+        },
+        "request": {
+          "$ref": "urn:aesircodeworks:eco-campus:route-request:1"
+        }
+      },
+      "not": {
+        "type": "object",
+        "properties": {
+          "authorized": {
+            "const": true
+          },
+          "available": {
+            "const": true
+          },
+          "traversable": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -36,6 +36,11 @@ function checkFiles(tarball) {
     'dist/assets/identity/subspaces.json',
     'dist/assets/identity/spatial-identity.schema.json',
   ]
+  const schemas = readdirSync('packages/eco-campus/assets/navigation').filter((name) =>
+    name.endsWith('.schema.json'),
+  )
+  assert.equal(schemas.length, 17)
+  for (const name of schemas) expected.push('dist/assets/navigation/' + name)
   for (const path of readdirSync('packages/eco-campus/src', { recursive: true })) {
     if (!path.endsWith('.ts')) continue
     const stem = path.replaceAll('\\', '/').slice(0, -3)
@@ -114,7 +119,17 @@ try {
     import {facilities, resolveFacility, destinationSession, destinationSite, alignDoor, stops, surfaces, placeModel} from '@aesircodeworks/eco-campus/destination'
     import {coordinate as geometryOnly} from '@aesircodeworks/eco-campus/coordination/geometry'
     import {coordinate, observation} from '@aesircodeworks/eco-campus/coordination'
+    import { navigationSchemas, spatialIdentitySchema } from '@aesircodeworks/eco-campus/navigation/schemas'
+    import { getNavigationRegister, resolveNavigationEndpoint } from '@aesircodeworks/eco-campus/destination'
     const dest = destinationSession(design)
+    const [outside,inside] = getNavigationRegister().value.graphs
+    if(navigationSchemas.length!==17 || !spatialIdentitySchema.$id || outside.points.length!==97 ||
+       inside.points.length!==70 || inside.connections.length!==34)throw Error('Incomplete navigation register')
+    const gate=resolveNavigationEndpoint(inside.context,'E01')
+    const arrivals=resolveNavigationEndpoint(inside.context,'L00')
+    const apron=resolveNavigationEndpoint(outside.context,'A2')
+    if(!gate || !arrivals || apron?.kind!=='point' || apron.reference.role!=='transfer')
+      throw Error('Missing navigation bindings')
     const dome = resolveFacility('ECO-FAC-000007')
     if(Object.keys(facilities).length!==41 || !dome || dome!==facilities[dome.identifier] || dome!==resolveFacility('B07'))throw Error('Facility identity mismatch')
     const central = requireZoneIdentity('ECO-ZON-000001')
@@ -131,6 +146,8 @@ try {
     design.events.on('door:opened', e=>events.push(e.entityId))
     if(!design.interact('E01','open'))throw Error('Door command failed')
     design.update(2)
+    if(dest.interior(gate,arrivals)?.[0]!=='E01' || !dest.travel(apron.reference,'A1',{role:'hosted'}))
+      throw Error('Typed route failed')
     design.configure({auto:false})
     if(design.controls().auto || !design.interact('lift:L00','call'))throw Error('Core command failed')
     design.update(2)

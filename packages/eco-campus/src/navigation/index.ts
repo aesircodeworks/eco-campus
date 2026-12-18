@@ -1,3 +1,4 @@
+import { interiorContext, resolveNavigationPoint, navigationTransition } from './register.js'
 import { requireLevelIdentity } from '../core/levels.js'
 import { plates, polar } from '../core/site.js'
 import { opening } from '../interactions/elevators/car.js'
@@ -52,7 +53,19 @@ export function navigation(
       const a = at(entry),
         b = at(exit)
       if (!a || !b || a === b) return
-      links.push({ kind, id, from: a.id, to: b.id, entry, exit, stepFree: kind !== 'stairs' })
+      const transition = navigationTransition(id)
+      if (!transition || transition.kind !== kind)
+        throw Error('Unknown navigation transition ' + id)
+      links.push({
+        kind,
+        id,
+        from: a.id,
+        to: b.id,
+        entry,
+        exit,
+        stepFree: transition.stepFree,
+        transition,
+      })
     }
     const anchor = (id: string) => world.entities.get(id)!.position
     for (const p of physics.portals) {
@@ -143,9 +156,13 @@ export function navigation(
       return nearestPoint(p, range)
     }
     const destinations = layout.zones.map((z) => {
+      const registration = resolveNavigationPoint(interiorContext, z.spaceIdentifier)
+      if (!registration || registration.reference.subjectIdentifier !== z.spaceIdentifier)
+        throw Error('Unknown interior activity ' + z.id)
       const target = point(z.eye[0], z.eye[1], z.z)
       return {
         id: z.id,
+        reference: registration.reference,
         spaceIdentifier: z.spaceIdentifier,
         referenceCode: z.referenceCode,
         floor: plates[z.floor].id,
@@ -178,3 +195,19 @@ export function navigation(
   return { build, occupancy }
 }
 export type NavigationMesh = ReturnType<ReturnType<typeof navigation>['build']>
+export {
+  exteriorContext,
+  interiorContext,
+  interiorGraph,
+  navigationTransition,
+  resolveNavigationEndpoint,
+  resolveNavigationPoint,
+  type NavigationContext,
+  type NavigationEndpoint,
+  type NavigationInput,
+  type NavigationPoint,
+  type NavigationReference,
+  type NavigationReferenceDocument,
+  type NavigationRole,
+  type NavigationTransition,
+} from './register.js'

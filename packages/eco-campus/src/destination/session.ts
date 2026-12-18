@@ -1,5 +1,11 @@
-import { resolveSpaceIdentity } from '../core/spaces.js'
-import { resolveLevelIdentity } from '../core/levels.js'
+import {
+  interiorContext,
+  interiorGraph,
+  resolveNavigationEndpoint,
+  type NavigationEndpoint,
+  type NavigationInput,
+  type NavigationReference,
+} from '../navigation/register.js'
 import type { Campus, CampusState } from '../index.js'
 import { route, type RouteOptions } from './network.js'
 import { requireFacilityIdentity, resolveFacilityIdentity } from '../core/facilities.js'
@@ -54,7 +60,11 @@ function validTransfer(t: Transfer) {
     t.count <= (t.kind === 'passenger' ? 12 : 1)
   )
 }
-const entryGates = new Set(['E01', 'E08'])
+// Only explicit gate-to-door links join the two graphs.
+const entryGates = new Map<string, NavigationReference>()
+for (const link of interiorGraph.connections) {
+  if (link.kind === 'door' && link.gate) entryGates.set(link.key, link.gate)
+}
 const exposed = ['B05', 'B06'].map(requireFacilityIdentity)
 const rainClosures = new Set(exposed.map((p) => p.identifier))
 export const closedInRain = (place: string) => {
@@ -278,17 +288,25 @@ export function destinationSession(core: Campus) {
     }
     return emit('weather', wet ? 'rain' : 'dry')
   }
-  function travel(from: string, to: string, options: RouteOptions = {}) {
+  // A moving door can already clear the mesh probe. Live routes wait for full opening.
+  function doorOpen(id: string) {
+    const key = core.entities.get(id)?.doorKey
+    return key !== undefined && core.doors.get(key)?.state === 'Open'
+  }
+  function travel(from: NavigationInput, to: NavigationInput, options: RouteOptions = {}) {
     active()
     const blocked = [...(options.blocked ?? [])]
     if (wet) blocked.push(...wetBlocks)
-    for (const k of entryGates) if (core.doors.get(k)?.state !== 'Open') blocked.push(k)
+    for (const [door, gate] of entryGates) if (!doorOpen(door)) blocked.push(gate)
     return route(from, to, { ...options, blocked })
   }
   const portals = new Map(core.physics.portals.map((p) => [p.id, p]))
   let mesh: ReturnType<Campus['navigation']['build']> | undefined
-  function interior(from: string, to: string, stepFree = false) {
+  function interior(from: NavigationInput, to: NavigationInput, stepFree = false) {
     active()
+    const origin = resolveNavigationEndpoint(interiorContext, from)
+    const destination = resolveNavigationEndpoint(interiorContext, to)
+    if (!origin || !destination) return null
     mesh ??= core.navigation.build()
     const links = mesh.available({ stepFree })
     // A region identifies a walkable area. The two exterior thresholds
@@ -296,8 +314,11 @@ export function destinationSession(core: Campus) {
     type Node = number | string
     const edges = new Map<Node, { next: Node; id: string }[]>()
     const graph = mesh.polygons
-    const targets = new Map<string, Set<Node>>()
-    function target(id: string, region: Node) {
+    // All inputs for a particular point, side or Level resolve to the same frozen endpoint.
+    const targets = new Map<NavigationEndpoint, Set<Node>>()
+    function target(input: NavigationInput, region: Node) {
+      const id = resolveNavigationEndpoint(interiorContext, input)
+      if (!id) return
       if (!targets.has(id)) targets.set(id, new Set())
       targets.get(id)!.add(region)
     }
@@ -307,6 +328,7 @@ export function destinationSession(core: Campus) {
       let start: Node = u.region,
         end: Node = v.region
       if (l.kind === 'door') {
+        if (!doorOpen(l.id)) continue
         // The portal's positive local Y points inside. Select the outside
         // approach even if the bidirectional transition is stored in reverse.
         const portal = portals.get(l.id)
@@ -318,10 +340,14 @@ export function destinationSession(core: Campus) {
             if (inward > 0) start = l.id
             else end = l.id
           }
-          target(l.id, inward > 0 ? start : end)
+          target({ kind: 'side', transitionKey: l.id, side: 'outer' }, inward > 0 ? start : end)
+          target({ kind: 'side', transitionKey: l.id, side: 'inner' }, inward > 0 ? end : start)
         }
       }
       if (l.kind === 'elevator' || l.kind === 'stairs') {
+        const ascending = l.entry.z < l.exit.z
+        target({ kind: 'side', transitionKey: l.id, side: 'lower' }, ascending ? start : end)
+        target({ kind: 'side', transitionKey: l.id, side: 'upper' }, ascending ? end : start)
         target(u.floor, u.region)
         target(v.floor, v.region)
       }
@@ -334,12 +360,10 @@ export function destinationSession(core: Campus) {
       }
     }
     for (const d of mesh.destinations) {
-      if (d.access) target(d.spaceIdentifier, graph[d.access.polygon].region)
+      if (d.access) target(d.reference, graph[d.access.polygon].region)
     }
-    const endpoint = (key: string) =>
-      resolveSpaceIdentity(key)?.identifier ?? resolveLevelIdentity(key, 'B01')?.legacyKey ?? key
-    const start = targets.get(endpoint(from)),
-      end = targets.get(endpoint(to))
+    const start = targets.get(origin),
+      end = targets.get(destination)
     if (start === undefined || end === undefined) return null
     const seen = new Map<Node, string[]>()
     for (const region of start) seen.set(region, [])

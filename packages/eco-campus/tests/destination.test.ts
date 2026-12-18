@@ -260,6 +260,41 @@ test('change listeners can query updated routes but cannot mutate the session', 
   assert.throws(() => s.interior('E01', 'L03'))
 })
 
+test('restoring a moving gate keeps both routes blocked until that gate fully opens', (t) => {
+  const core = createCampus({ people: false })
+  const session = d.destinationSession(core)
+  t.after(() => {
+    session.dispose()
+    core.dispose()
+  })
+  core.interact('E08', 'open')
+  core.update(1)
+  core.interact('E01', 'open')
+  core.update(0.75)
+  const opening = session.snapshot()
+  core.update(1)
+  assert.ok(session.travel('A1', 'B01'))
+  assert.deepEqual(session.interior('E01', 'L00'), ['E01'])
+  core.interact('E01', 'close')
+  core.update(0.1)
+  const closing = session.snapshot()
+  for (const saved of [opening, closing]) {
+    session.restore(saved)
+    const portal = core.physics.portals.find((p) => p.id === 'E01')!
+    assert.ok(core.physics.clear(portal.center))
+    assert.equal(session.travel('A1', 'B01'), null)
+    assert.equal(session.travel('E01', 'A1'), null)
+    assert.equal(session.interior('E01', 'L00'), null)
+    assert.equal(session.interior('L00', 'E01'), null)
+    assert.ok(session.travel('home-lane', 'E08', { role: 'resident' }))
+    assert.deepEqual(session.interior('E08', 'L00'), ['E08'])
+    if (saved === closing) core.interact('E01', 'open')
+    core.update(1)
+    assert.ok(session.travel('A1', 'B01'))
+    assert.deepEqual(session.interior('E01', 'L00'), ['E01'])
+  }
+})
+
 test('interior searches every landing in both directions and uses the approach side of a reversed gate', (t) => {
   const c = createCampus({ people: false }, { safetyStudy: true })
   const s = d.destinationSession(c)

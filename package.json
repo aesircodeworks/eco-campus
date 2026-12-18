@@ -14,6 +14,8 @@
     "dev": "npm run build:package && npm run dev -w apps/architectural-viewer --",
     "preview": "npm run preview -w apps/architectural-viewer --",
     "test": "npm run build:package && tsc --noEmit && npm test --workspaces && tsx scripts/verification/clashes.ts && tsx scripts/verification/coordination.ts",
+    "test:navigation-review": "node --import tsx --test --test-concurrency=1 packages/eco-campus/tests/navigation-review.test.ts",
+    "inspect:navigation-review": "node --import tsx packages/eco-campus/tests/navigation-review/inspect.ts",
     "check:routes": "tsx scripts/verification/routes.ts apps/architectural-viewer/dist/routes.json 40",
     "schedule": "tsx scripts/schedules/schedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/lightingSchedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/waterSchedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/energySchedule.ts apps/architectural-viewer/dist && tsx scripts/schedules/climateSchedule.ts apps/architectural-viewer/dist",
     "test:browser": "npm run test:browser:viewer && npm run test:browser:vertical && npm run test:browser:envelope && npm run test:browser:systems && npm run test:browser:site",

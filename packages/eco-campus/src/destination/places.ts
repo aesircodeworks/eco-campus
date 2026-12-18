@@ -13,20 +13,8 @@ import { site, plates, polar, type XYZ } from '../core/site.js'
 import { freezeData, type Frozen } from '../core/register.js'
 import { dimensions, expansionPlan as plan, type ZoneId } from '../expansion/plan.js'
 import { levels, walkNetwork } from '../terrain/network.js'
-export const roles = Object.freeze(['visitor', 'hosted', 'resident', 'service'] as const)
-export type Role = (typeof roles)[number]
-export type Access = 'Public' | 'Hosted' | 'Resident' | 'Private' | 'Service'
-export function allowed(role: Role, access: Access) {
-  return (
-    roles.includes(role) &&
-    (access === 'Public' ||
-      (access === 'Hosted'
-        ? role !== 'visitor'
-        : access === 'Service'
-          ? role === 'service'
-          : role === 'resident'))
-  )
-}
+import type { Access } from '../navigation/policy.js'
+export { roles, allowed, type Access, type Role } from '../navigation/policy.js'
 type Registration = {
   id: string
   name: string

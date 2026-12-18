@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:compatibility:1",
+  "description": "Exact scoped input, including case and any composite suffix.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "legacyKey", "endpoint"],
+  "properties": {
+    "context": {
+      "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+    },
+    "legacyKey": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "endpoint": {
+      "$ref": "urn:aesircodeworks:eco-campus:endpoint:1"
+    }
+  }
+}

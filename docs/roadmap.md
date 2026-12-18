@@ -1,6 +1,6 @@
 # Eco Campus roadmap
 
-P03.11–14, MP-X01 and MP-X02 are frozen reference points. The [frozen P11 milestone](milestones/P11/README.md) covers P03.15–18 through P11.7 with engineering questions and the B07 brief still open. P11 ends at the package boundary. Aesir Continuum supplies the external engine.
+P03.11–14, MP-X01 and MP-X02 are frozen reference points. The [frozen P11 milestone](milestones/P11/README.md) covers P03.15–18 through P11.7 and records the earlier B07 conservatory proposal. P12 begins with the approved immersive presentation dome and its permanent perimeter garden. P11 ends at the package boundary. Aesir Continuum supplies the external engine.
 
 | Milestone | Scope |
 | --- | --- |
@@ -23,3 +23,4 @@ P03.11–14, MP-X01 and MP-X02 are frozen reference points. The [frozen P11 mile
 | P11.1–3 | Spatial registry, navigation and restorable controls |
 | P11.4–5 | Access, capacity and aircraft transfer interface |
 | P11.6–7 | Performance, isolated consumer and release candidate |
+| P12 | [B07 immersive presentation dome and perimeter garden](../apps/architectural-viewer/README.md#p12--immersive-dome) |

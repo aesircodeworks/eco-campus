@@ -8,6 +8,7 @@ import { levelAtElevation, resolveLevelIdentity } from '../core/levels.js'
 import { siteIdentity } from '../core/site-zones.js'
 import { zoneAt } from '../expansion/plan.js'
 import { requireFacilityIdentity, resolveFacilityIdentity } from '../core/facilities.js'
+import { domePlan } from '../architecture/buildings/B07/index.js'
 import { site, type XYZ } from '../core/site.js'
 import { freezeData, type Frozen } from '../core/register.js'
 import { walkNetwork } from '../terrain/network.js'
@@ -212,7 +213,8 @@ for (const p of Object.values(facilities)) {
   const id = p.legacyKey + '.inside'
   mark(id, p.center, p.access, 'activity', p.identifier)
   const [x, , z] = p.center
-  if (p.legacyKey === 'F1' || p.legacyKey === 'F2')
+  if (p.legacyKey === 'B07') path(id, [p.entry, p.center], domePlan.aisle, p.access)
+  else if (p.legacyKey === 'F1' || p.legacyKey === 'F2')
     path(id, [p.entry, [p.entry[0], 136.35, z], [x, 136.35, z], p.center], 1.8, p.access)
   else path(id, [p.entry, [x, p.entry[1], z], p.center], 1.8, p.access)
 }

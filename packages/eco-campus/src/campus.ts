@@ -55,7 +55,7 @@ export function campus(options: Partial<LayerState> = {}, renderOptions: RenderO
   const people = omit.has('people') ? group(exterior, 'people (omitted)') : peopleModel(exterior)
   const dome = omit.has('dome')
     ? group(exterior, 'dome (omitted)')
-    : shell(exterior, true, renderOptions.openDomeSills)
+    : shell(exterior, renderOptions.openDomeSills)
   const layout = collisionMap(renderOptions.safetyStudy)
   const levels = buildFrame(root, layout)
   levels.forEach((level, i) => tagTreeLevel(level, plates[i].id))

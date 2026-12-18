@@ -6,7 +6,7 @@
 
 ## Where to start
 
-**[P11 milestone](milestones/P11/README.md) · 16 December 2026.** The P03.15–P11 concept register tracks the latest checks and remaining work. The issue count above is historical. Prioritize the B07 use decision, access flags, receivers and emergency overflow, energy shortfall and aircraft interface. Retain the original IDs for specialist review.
+**[P11 milestone](milestones/P11/README.md) · 16 December 2026.** The P03.15–P11 concept register tracks the latest checks and remaining work. The issue count above is historical. Prioritize B07 services, access flags, receivers and emergency overflow, energy shortfall and aircraft interface. Retain the original IDs for specialist review.
 
 **[Frozen design study · P03.14](milestones/P03.14/README.md) · 16 December 2026.** The [Stormwater layer](../apps/architectural-viewer/README.md#stormwater--p0314) uses MP-X01 north and Manaus A101 records. Vented D01 is the working comparison. The closed case collects only one sector. First flush is isolated and the W2 trial is off by default. The emergency route remains open under WTR-01.
 
@@ -158,7 +158,8 @@ These are the remaining campus elements to develop beyond the exterior study. Ex
 - [ ] **B04 · Connect Lounge** — Develop the architecture, interiors, circulation and building services.
 - [ ] **B05 · Design Table** — Detail the outdoor work deck, furniture, access and weather exposure.
 - [ ] **B06 · Circular Forum** — Detail seating, a step-free route into the bowl, exits and drainage at the recessed floor.
-- [ ] **B07 · Secondary Dome** — Decide its use before developing the layout, enclosure and services.
+- [x] **B07 · Secondary dome use** — On 17 December 2026, the owner chose a hosted immersive presentation dome with a permanent perimeter garden. See [P12](../apps/architectural-viewer/README.md#p12--immersive-dome).
+- [ ] **B07 · Design review** — Verify egress, sightlines, seating changeover, projection and acoustic requirements. Coordinate irrigation, drainage, daylight, heat and electricity with the site studies.
 - [ ] **D01 · Main Dome** — Develop framing, glazing, openings, ventilation, solar supports and drainage for the full shell.
 - [ ] **W01 · West Basin** — Establish depth, edge treatment and water systems beneath the L02 overhang.
 - [ ] **W02 · East Basin** — Establish depth, edge treatment and water systems beneath the L01 overhang.

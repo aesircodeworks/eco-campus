@@ -39,7 +39,8 @@ const bundle = await build({
 })
 const source = [bundle].flat()[0].output.find((o) => o.type === 'chunk').code
 const browser = await chromium.launch({
-  ...chromeOptions,
+  // The Chromium job installs Playwright's locked headless shell.
+  ...(process.env.VIEWER_BROWSER === 'chromium' && !process.env.CHROMIUM_PATH ? {} : chromeOptions),
   headless: true,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--renderer-process-limit=1'],
 })

@@ -1,8 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { Matrix4, Box3, InstancedMesh, Vector3 } from 'three'
 import { spatialIdentities, resolveSpatialIdentity } from '@aesircodeworks/eco-campus/core'
-import { activeBuild } from '../scripts/page-release.ts'
+import { activeBuild, modelRevision } from '../scripts/page-release.ts'
 import { pageRegister } from '../src/pages/register.ts'
 import { defaultResolver } from '../src/pages/release.ts'
 import { architecture } from '../src/pages/geometry.ts'
@@ -10,6 +13,37 @@ import { isometricCamera, measure } from '../src/pages/isometric.ts'
 
 const entity = (code) => resolveSpatialIdentity('ECO-' + code)
 const stamp = activeBuild()
+
+test('a reused package build matches a clean build after modules and JSON imports change', (t) => {
+  const base = mkdtempSync(join(tmpdir(), 'eco-campus-revision-'))
+  t.after(() => rmSync(base, { recursive: true, force: true }))
+  function write(path, text) {
+    const file = join(base, path)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, text)
+  }
+  const code = "import data from '../../assets/active.json' with { type: 'json' }"
+  write('package.json', '{}')
+  write('src/core/model.ts', code)
+  write('assets/active.json', '{}')
+  write('dist/src/core/model.js', code)
+  write('dist/assets/active.json', '{}')
+  const clean = modelRevision(base)
+
+  // A previous branch also compiled old.ts and copied a now unused asset.
+  write('dist/src/core/old.js', "import '../../assets/old.json'")
+  write('dist/assets/old.json', '{}')
+  write('assets/unused.json', '{}')
+  write('dist/assets/unused.json', '{}')
+  write('src/core/only-types.d.ts', 'export type T = string')
+  assert.equal(modelRevision(base), clean)
+
+  write('dist/assets/active.json', '{"changed":true}')
+  assert.notEqual(modelRevision(base), clean)
+  write('dist/assets/active.json', '{}')
+  write('dist/src/core/model.js', code + '\nexport { data }')
+  assert.notEqual(modelRevision(base), clean)
+})
 
 test('only the measured build and the 388 exact Isometric SE defaults are authorized', () => {
   const resolver = defaultResolver(stamp)

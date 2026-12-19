@@ -293,17 +293,26 @@ export function verify() {
     ruleSet({ ...verifiedFixture, current: true }),
   )
   const cutURL = urls[pages.length + titles.indexOf('Cut Plan')]
+  function withFraming(url, encodedValue) {
+    const [path, query] = url.split('?')
+    const fields = query.split('&')
+    const index = fields.findIndex((field) => field.startsWith('framing='))
+    assert.equal(fields[index], 'framing=%7B%22mode%22%3A%22fit%22%7D')
+    fields[index] = 'framing=' + encodedValue
+    return path + '?' + fields.join('&')
+  }
+  const mode = '%22mode%22%3A%22fit%22'
   const normalizedUrls = [
-    [cutURL.replace('%7B%22mode%22%3A%22fit%22%7D', '%7b%22mode%22%3a%22fit%22%7d'), cutURL],
+    [withFraming(cutURL, '%7b%22mode%22%3a%22fit%22%7d'), cutURL],
     [base + '?utm_source=mail&utm_medium=copy+paste', base],
-    [base.replace('ECO-', 'ECO%2D'), base],
+    [base.replaceAll('ECO-', 'ECO%2D'), base],
     [u + '&gclid=123&fbclid=abc', u],
-    [u.replace('=135&', '=135.0&'), u],
-    [u.replace('kind=', '%6Bind='), u],
-    [u.replace('%7B', '%7b'), u],
-    [u.replace('%7B', '%7B+'), u],
+    [u.replaceAll('=135&', '=135.0&'), u],
+    [u.replaceAll('kind=', '%6Bind='), u],
+    [withFraming(u, '%7b' + mode + '%7D'), u],
+    [withFraming(u, '%7B+' + mode + '%7D'), u],
     [base + '?' + u.split('?')[1].split('&').reverse().join('&'), u],
-    [u.replace('v=1', 'utm_content=a&v=1&utm_campaign=b&utm_term=c'), u],
+    [u.replaceAll('v=1', 'utm_content=a&v=1&utm_campaign=b&utm_term=c'), u],
   ]
   for (const [input, expected] of normalizedUrls) {
     assert.notEqual(input, expected)
@@ -323,13 +332,13 @@ export function verify() {
     Fragment: base + '#x',
     'Empty query': base + '?',
     'Missing Kind': base + '?v=1&form=cut',
-    'Unsupported version': u.replace('?v=1', '?v=2'),
+    'Unsupported version': u.replaceAll('?v=1', '?v=2'),
     'Extra key': u + '&weather=rain',
     'Repeated Kind': u + '&kind=axonometric',
     'Duplicate version': u + '&v=1',
-    'Malformed UTF-8': u.replace('fit', '%FF'),
+    'Malformed UTF-8': withFraming(u, '%7B%22mode%22%3A%22%FF%22%7D'),
     'Entity override': u + '&entityIdentifier=' + tree,
-    'Duplicate nested key': u.replace('%7B', '%7B%22mode%22%3A%22fit%22%2C'),
+    'Duplicate nested key': withFraming(u, '%7B' + mode + '%2C' + mode + '%7D'),
   }
 
   Object.assign(badURLs, {
@@ -338,12 +347,15 @@ export function verify() {
     'Tracking prefix without allowlist entry': base + '?utm_extra=x',
     'Duplicate ignored key': base + '?utm_source=a&utm_source=b',
     'Duplicate encoded key': u + '&%6Bind=axonometric',
-    'Double encoding': u.replace('%7B', '%257B'),
-    'Duplicate escaped nested key': u.replace('%7B', '%7B%22%5Cu006dode%22%3A%22fit%22%2C'),
+    'Double encoding': withFraming(u, '%257B' + mode + '%7D'),
+    'Duplicate escaped nested key': withFraming(
+      u,
+      '%7B%22%5Cu006dode%22%3A%22fit%22%2C' + mode + '%7D',
+    ),
     'Incomplete Exact Form with tracking': base + '?utm_campaign=demo&v=1',
     'Empty Reference Code': '/e/',
     'Truncated percent escape': u + '%',
-    'Numeric overflow': u.replace('=135&', '=1e999&'),
+    'Numeric overflow': u.replaceAll('=135&', '=1e999&'),
     'Empty query component': u + '&&utm_source=mail',
     'Unrecognized dot in key': u + '&representation.kind=axonometric',
     'Case alias for tracking': u + '&UTM_CAMPAIGN=demo',

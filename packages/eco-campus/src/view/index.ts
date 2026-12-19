@@ -160,7 +160,7 @@ function geometryChecks(view: View, e: Evidence): [string, boolean | undefined][
     checks.push(['Vertical silhouette', e.silhouette?.(r.observerAzimuthDeg)])
   if (r.kind === 'exploded') {
     const levels = explodedLevels(view.entityIdentifier, r.separationM)
-    const ids = e.separableLevels
+    const ids = e.separableLevels?.map((id) => id.toLowerCase())
     checks.push([
       'Independent Level geometry',
       ids &&
@@ -286,6 +286,19 @@ export function createViewValidator(check: Checks) {
         p.parameters.kind !== base.representation.kind
       )
         return { stage: 'register', status: 'invalid', reason: 'Preset restriction' }
+      // A Surface Plan cannot inherit the outgoing Cut Plan's elevation.
+      // If the Preset supplied one itself, validatePreset already rejected it.
+      if (
+        base.representation.kind === 'plan' &&
+        p.parameters.kind === 'plan' &&
+        p.parameters.form === 'surface'
+      ) {
+        const upAzimuthDeg = p.parameters.upAzimuthDeg ?? base.representation.upAzimuthDeg
+        return validate(
+          { ...base, representation: { kind: 'plan', form: 'surface', upAzimuthDeg } },
+          env,
+        )
+      }
       const rep = { ...base.representation, ...p.parameters }
       return validate({ ...base, representation: rep }, env)
     },

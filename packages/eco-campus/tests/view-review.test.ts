@@ -438,6 +438,47 @@ test('RV-12, 21, 25–26 · typed presets, UUID case, resolved values and applic
     ['valid', 'invalid', 'valid', 'invalid'],
   )
 })
+test('RV-31 · changing Plan Form clears only inherited cut parameters', () => {
+  const preset = { name: 'Surface', parameters: { kind: 'plan', form: 'surface' } }
+  const original = structuredClone(plan)
+  const base = { ...plan, representation: { ...plan.representation, upAzimuthDeg: 90 } }
+  const changed = validator.applyPreset(base, preset, available)
+  assert.equal(changed.status, 'valid')
+  assert.deepEqual(changed.view?.representation, { ...surface, upAzimuthDeg: 90 })
+  assert.deepEqual(
+    validator.applyPreset(base, { ...preset, parameters: surface }, available).view?.representation,
+    surface,
+  )
+  assert.equal(
+    validator.applyPreset(
+      base,
+      { ...preset, parameters: { ...surface, cutElevationM: 0 } },
+      available,
+    ).status,
+    'invalid',
+  )
+  const cut = { name: 'Cut', parameters: { kind: 'plan', form: 'cut' } }
+  assert.equal(validator.applyPreset(changed.view, cut, available).status, 'invalid')
+  assert.equal(
+    validator.applyPreset(
+      changed.view,
+      { ...cut, parameters: { ...cut.parameters, cutElevationM: 11.2 } },
+      available,
+    ).status,
+    'valid',
+  )
+  assert.equal('cutElevationM' in base.representation, true)
+  assert.deepEqual(plan, original)
+})
+test('RV-05 · Level evidence uses the canonical UUID comparison', () => {
+  const ids = explodedLevels(tree, 8).map((l) => l.identifier.toUpperCase())
+  const result = check(exploded, {
+    ...available,
+    geometry: () => ({ nonempty: true, separableLevels: ids }),
+  })
+  assert.equal(result.status, 'valid')
+  assert.equal(ids[0], id('ECO-LVL-000001').toUpperCase())
+})
 test('RV-17 · 205 exact defaults, 204 Entities, 167 points and 68 sides, no fallback', () => {
   const seen = new Set<string>()
   let count = 0,

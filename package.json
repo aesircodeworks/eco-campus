@@ -14,6 +14,8 @@
     "dev": "npm run build:package && npm run dev -w apps/architectural-viewer --",
     "preview": "npm run preview -w apps/architectural-viewer --",
     "test": "npm run build:package && tsc --noEmit && npm test --workspaces && tsx scripts/verification/clashes.ts && tsx scripts/verification/coordination.ts",
+    "test:view-review": "node --import tsx --test --test-concurrency=1 packages/eco-campus/tests/view-review.test.ts",
+    "inspect:view-review": "node --import tsx packages/eco-campus/tests/view-review/inspect.ts",
     "test:navigation-review": "node --import tsx --test --test-concurrency=1 packages/eco-campus/tests/navigation-review.test.ts",
     "inspect:navigation-review": "node --import tsx packages/eco-campus/tests/navigation-review/inspect.ts",
     "check:routes": "tsx scripts/verification/routes.ts apps/architectural-viewer/dist/routes.json 40",

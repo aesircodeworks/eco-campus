@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:view-preset:1",
+  "description": "Supply one or more parameters for a Kind, optionally restricted to one Entity. Validate the resolved View after application.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "parameters"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "entityIdentifier": {
+      "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+    },
+    "parameters": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/perspective/properties/kind"
+            },
+            "viewpoint": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/perspective/properties/viewpoint"
+            },
+            "focus": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/perspective/properties/focus"
+            },
+            "verticalFieldOfViewDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/perspective/properties/verticalFieldOfViewDeg"
+            }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/axonometric/properties/kind"
+            },
+            "observerAzimuthDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/axonometric/properties/observerAzimuthDeg"
+            },
+            "observerInclinationDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/axonometric/properties/observerInclinationDeg"
+            },
+            "focus": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/axonometric/properties/focus"
+            }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/plan/properties/kind"
+            },
+            "form": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/plan/properties/form"
+            },
+            "upAzimuthDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/plan/properties/upAzimuthDeg"
+            },
+            "cutElevationM": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/plan/properties/cutElevationM"
+            }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/elevationDrawing/properties/kind"
+            },
+            "observerAzimuthDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/elevationDrawing/properties/observerAzimuthDeg"
+            }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/section/properties/kind"
+            },
+            "point": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/section/properties/point"
+            },
+            "normalAzimuthDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/section/properties/normalAzimuthDeg"
+            }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/exploded/properties/kind"
+            },
+            "observerAzimuthDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/exploded/properties/observerAzimuthDeg"
+            },
+            "observerInclinationDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/exploded/properties/observerInclinationDeg"
+            },
+            "focus": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/exploded/properties/focus"
+            },
+            "separationM": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/exploded/properties/separationM"
+            }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/walkthrough/properties/kind"
+            },
+            "navigationContext": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/walkthrough/properties/navigationContext"
+            },
+            "start": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/walkthrough/properties/start"
+            },
+            "movementMethod": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/walkthrough/properties/movementMethod"
+            },
+            "initialHeadingDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/walkthrough/properties/initialHeadingDeg"
+            },
+            "initialPitchDeg": {
+              "$ref": "urn:aesircodeworks:eco-campus:representation:1#/$defs/walkthrough/properties/initialPitchDeg"
+            }
+          },
+          "minProperties": 2
+        }
+      ]
+    }
+  }
+}

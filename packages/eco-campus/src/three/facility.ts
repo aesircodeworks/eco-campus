@@ -39,7 +39,11 @@ export function tagFacility(object: Object3D, key: string) {
 }
 /** The plate keeps its drawing key for animation, with a Level address for spatial consumers. */
 export function tagTreeLevel(object: Object3D, key: string) {
-  const level = requireLevelIdentity(key, 'B01')
+  tagLevel(object, requireLevelIdentity(key, 'B01').identifier)
+}
+
+export function tagLevel(object: Object3D, key: string) {
+  const level = requireLevelIdentity(key)
   tagFacility(object, level.facilityIdentifier)
   object.userData.levelIdentifier = level.identifier
   object.userData.levelIdentifiers = [level.identifier]

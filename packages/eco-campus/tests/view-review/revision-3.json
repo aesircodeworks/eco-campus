@@ -1,0 +1,68 @@
+{
+  "visibility": {
+    "scope": "ancestor",
+    "ancestorIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+    "treatments": ["isolateLevel", "lookThroughOpenings"],
+    "hiddenGroups": ["people"],
+    "annotations": ["labels"]
+  },
+  "views": [
+    {
+      "entityIdentifier": "01a28791-29c0-7698-9f13-7ad0b4b3faba",
+      "representation": {
+        "kind": "axonometric",
+        "observerAzimuthDeg": 135,
+        "observerInclinationDeg": 35.26438968
+      },
+      "framing": {
+        "mode": "fit"
+      },
+      "visualStyle": "whiteModel"
+    },
+    {
+      "entityIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+      "representation": {
+        "kind": "plan",
+        "form": "cut",
+        "cutElevationM": 11.2,
+        "upAzimuthDeg": 0
+      },
+      "framing": {
+        "mode": "fit"
+      },
+      "visualStyle": "whiteModel"
+    },
+    {
+      "entityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+      "representation": {
+        "kind": "exploded",
+        "separationM": 8,
+        "observerAzimuthDeg": 146,
+        "observerInclinationDeg": 22
+      },
+      "framing": {
+        "mode": "fit"
+      },
+      "visualStyle": "whiteModel"
+    },
+    {
+      "entityIdentifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+      "representation": {
+        "kind": "walkthrough",
+        "navigationContext": {
+          "graph": "exterior",
+          "siteIdentifier": "01a28770-aad6-75a3-9a70-3dc9453398da"
+        },
+        "start": {
+          "kind": "point",
+          "reference": {
+            "subjectIdentifier": "01a28791-29c1-769a-9bab-3ab0c6fd5910",
+            "role": "activity"
+          }
+        },
+        "movementMethod": "free"
+      },
+      "visualStyle": "whiteModel"
+    }
+  ]
+}

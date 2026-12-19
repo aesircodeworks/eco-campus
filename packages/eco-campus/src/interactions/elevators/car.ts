@@ -1,3 +1,4 @@
+import { tagSpace } from '../../three/facility.js'
 import * as T from 'three'
 import { floors, lift, rise, liftStops } from '../../spatial/collision/layout.js'
 import { shaftHeight } from '../../architecture/structure/members.js'
@@ -67,12 +68,15 @@ function doors(parent: T.Group, at: number) {
 function landing(level: T.Group, i: number) {
   const lobby = group(level, 'lift')
   const h = shaftHeight(i)
+  const shaft = group(lobby, 'Lift shaft walls')
+  tagSpace(shaft, 'ECO-SPC-000015')
+  const walls = new Batch(shaft)
   const b = new Batch(lobby)
   // Wall thicknesses and east rough opening match the P03.3 frame.
-  b.box(stone, x - w / 2 + 0.11, 0, h / 2, 0.22, d, h)
+  walls.box(stone, x - w / 2 + 0.11, 0, h / 2, 0.22, d, h)
   for (const sign of [-1, 1]) {
-    b.box(clay, x, sign * (d / 2 - 0.11), h / 2, w - 0.44, 0.22, h)
-    b.box(clay, front - 0.11, sign * (d / 2 - 0.15), h / 2, 0.22, 0.3, h)
+    walls.box(clay, x, sign * (d / 2 - 0.11), h / 2, w - 0.44, 0.22, h)
+    walls.box(clay, front - 0.11, sign * (d / 2 - 0.15), h / 2, 0.22, 0.3, h)
     b.box(steel, x, sign * 1.083, h / 2, 0.075, 0.066, h)
     for (let j = 0; j < 19; j++)
       b.box(porcelain, x - w / 2 + 0.1 + j * 0.12, sign * (d / 2 + 0.008), h / 2, 0.03, 0.016, h)
@@ -80,7 +84,8 @@ function landing(level: T.Group, i: number) {
     b.box(steel, front + 0.066, sign * (half + 0.04), 1.16, 0.125, 0.08, 2.32)
     b.box(porcelain, front + 0.054, sign * 0.985, 1.24, 0.08, 0.11, 2.48)
   }
-  b.box(clay, front - 0.11, 0, (2.48 + h) / 2, 0.22, d - 0.6, h - 2.48)
+  walls.box(clay, front - 0.11, 0, (2.48 + h) / 2, 0.22, d - 0.6, h - 2.48)
+  walls.finish()
   b.box(steel, front + 0.05, 0, 2.3, 0.17, opening + 0.16, 0.08)
   b.box(glow, front + 0.13, 0, 2.27, 0.036, opening - 0.03, 0.015)
   b.box(stone, front + 0.01, 0, 2.41, 0.105, 1.9, 0.14)

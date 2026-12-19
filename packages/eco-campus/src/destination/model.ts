@@ -8,10 +8,13 @@ import {
   westLanding,
 } from '../architecture/facility-plans.js'
 import { floorFinish } from '../architecture/outlines.js'
-import { forumAisleHalfWidth, forumStage } from '../architecture/footprints.js'
+import { forumAisleHalfWidth, forumStage, focusBays } from '../architecture/footprints.js'
 import { subspaceFootprints } from '../architecture/subspace-footprints.js'
 import { furnishSubspace } from './subspaces.js'
-import { tagFacility, tagSubspace } from '../three/facility.js'
+import { slab, entrancePaving } from './slabs.js'
+import { group } from '../three/primitives.js'
+import { levelAtElevation } from '../core/levels.js'
+import { tagFacility, tagSpace, tagSubspace, tagLevel } from '../three/facility.js'
 import * as T from 'three'
 import { kit } from '../expansion/architecture.js'
 import { bowl, stepCount, stepSize, stepRise, polar, TAU, type XYZ } from '../core/site.js'
@@ -70,7 +73,25 @@ export function placeModel(
   tagFacility(root, p.identifier)
   root.position.set(...p.center)
   const batch = kit()
-  const { add, box, finish } = batch(root)
+  // Keep the Facility root selectable. Common structure in a one-Level
+  // drawing belongs to that Level, never to every room on the plate.
+  const shared = p.levelIdentifiers.length === 1 ? group(root, id + ' / Structure') : root
+  if (shared !== root) tagLevel(shared, p.levelIdentifiers[0])
+  const { add, box, finish } = batch(shared)
+  const sets = new Map<string, ReturnType<typeof batch>>()
+  function furniture(code: string) {
+    let parts = sets.get(code)
+    if (!parts) {
+      const node = group(shared, code + ' / Fittings')
+      if (code.startsWith('ECO-SUB-')) tagSubspace(node, code)
+      else tagSpace(node, code)
+      if (node.userData.facilityIdentifier !== shared.userData.facilityIdentifier)
+        throw Error('Wrong Facility for ' + code)
+      parts = batch(node)
+      sets.set(code, parts)
+    }
+    return fittings(parts)
+  }
   const { round, seat, table } = fittings({ add, box })
   const panes: number[] = []
   const pane = (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => panes.push(...a, ...b, ...c, ...a, ...c, ...d)
@@ -111,12 +132,12 @@ export function placeModel(
       )
     }
   }
-  const tools = { add, box, round, pane, beam, seat, table, plant }
+  const tools = { add, box, round, pane, beam, seat, table, plant, furniture }
   for (const f of finishes[id] ?? []) floorFinish(root, f.code, f.paving, f.tint)
   const dome = id === 'D01'
   if (p.zone !== 'C') {
     const pads = subspaceFootprints(p.identifier)
-    outbuilding(p, tools, roof, detail, wet, pads)
+    outbuilding(shared, p, tools, roof, detail, wet, pads)
     if (id === 'E1')
       for (const bank of solarBanks) {
         const panels = new T.Group()
@@ -141,11 +162,28 @@ export function placeModel(
       parts.finish()
     }
   } else if (id === 'B06') {
-    // Local zero is the recessed stage. Leave the eastern half open for the ramp.
-    floorFinish(root, 'ECO-SPC-000089', performance, stone, 0.26)
-    const rim = bowl.rim_z - bowl.z
-    floorFinish(root, 'ECO-SPC-000087', eastApron, stone, 0.18).position.z = rim
-    floorFinish(root, 'ECO-SPC-000087', westLanding, stone).position.z = rim
+    // Level origins follow physical elevations. The ramp and central stair
+    // span both Levels and stay anchored to the Facility during separation.
+    const levelGroup = (z: number) => {
+      const level = levelAtElevation(p.identifier, z)!
+      const node = group(root, level.name)
+      tagLevel(node, level.identifier)
+      node.position.z = z - p.center[2]
+      return node
+    }
+    const lower = levelGroup(bowl.z),
+      upper = levelGroup(bowl.rim_z)
+    floorFinish(lower, 'ECO-SPC-000089', performance, stone, 0.26)
+    floorFinish(upper, 'ECO-SPC-000087', eastApron, stone, 0.18)
+    floorFinish(upper, 'ECO-SPC-000087', westLanding, stone)
+    const banks = ['ECO-SUB-000046', 'ECO-SUB-000047'].map((code) => {
+      const bank = group(upper, code)
+      tagSubspace(bank, code)
+      // Tier dimensions are measured from the recessed datum.
+      bank.position.z = bowl.z - bowl.rim_z
+      return batch(bank)
+    })
+    const seatingAt = (angle: number) => banks[Math.sin(angle) > 0 ? 0 : 1].box
     const local = forumRamp.map(([x, y, z]): XYZ => [x, y + 44, z + 1.5])
     for (let i = 1; i < local.length; i++) {
       const a = local[i - 1],
@@ -167,7 +205,8 @@ export function placeModel(
           q = bowl.radius + (j + 0.5) * stepSize
         const step = Math.abs(Math.sin(a) * q) < forumAisleHalfWidth
         const top = (j + 1) * stepRise
-        box(
+        const build = step ? box : seatingAt(a)
+        build(
           step ? white : stone,
           ...polar(0, 0, q, a),
           top / 2,
@@ -182,7 +221,7 @@ export function placeModel(
         for (const s of [-1, 1])
           for (let i = 0; i < 6; i++) {
             const a = Math.PI + s * (0.24 + 0.178 * i)
-            box(
+            seatingAt(a)(
               wood,
               ...polar(0, 0, q, a),
               ((q - bowl.radius) / stepSize + 0.5) * stepRise + 0.15,
@@ -192,10 +231,11 @@ export function placeModel(
               a,
             )
           }
+    for (const bank of banks) bank.finish()
     const platform = new T.Group()
     platform.name = 'Forum stage'
     tagSubspace(platform, 'ECO-SUB-000048')
-    root.add(platform)
+    lower.add(platform)
     const stage = batch(platform)
     stage.box(
       white,
@@ -207,15 +247,19 @@ export function placeModel(
       forumStage.height,
     )
     stage.finish()
-    box(dark, 4.6, 0, 1.78, 0.12, 5.5, 3)
-    for (const s of [-1, 1]) box(steel, 4.6, s * 3.1, 1.04, 0.45, 0.36, 2.08)
-    round(0, 5.4, 0.012, 0.62, 0.02, steel)
-    if (wet) round(0, 0, 0.04, 11.95, 0.07, 0xa6c0c5)
+    const equipment = batch(lower)
+    const floor = fittings(equipment)
+    equipment.box(dark, 4.6, 0, 1.78, 0.12, 5.5, 3)
+    for (const s of [-1, 1]) equipment.box(steel, 4.6, s * 3.1, 1.04, 0.45, 0.36, 2.08)
+    floor.round(0, 5.4, 0.012, 0.62, 0.02, steel)
+    if (wet) floor.round(0, 0, 0.04, 11.95, 0.07, 0xa6c0c5)
+    equipment.finish()
   } else {
     const angle = Math.atan2(p.entry[1] - p.center[1], p.entry[0] - p.center[0])
     const count = dome ? 60 : 32
     const point = (a: number, z: number, radius = r): XYZ => [...polar(0, 0, radius, a), z]
-    if (!dome) round(0, 0, -0.135, r * 2, 0.27, stone)
+    if (dome) entrancePaving(shared)
+    else if (!slab(shared, p, stone)) throw Error('Missing pavilion floor ' + id)
     if (dome) {
       const n = 14,
         da = TAU / count
@@ -303,12 +347,16 @@ export function placeModel(
     }
     if (detail && !dome) {
       if (id === 'B04') {
+        const { box } = furniture('ECO-SPC-000085')
         box(wood, 0, counter.y, 0.5, 7.1, 0.98, 1)
         box(white, 0, counter.y, 1.06, counter.width, counter.depth, 0.12)
       }
       for (const sign of [-1, 1]) {
         if (id === 'B02') {
-          for (const x of [-5, 0, 5]) {
+          for (const [index, x] of focusBays.x.entries()) {
+            const { box, table, seat } = furniture(
+              (sign < 0 ? focusBays.south : focusBays.north)[index],
+            )
             const y = sign * 4.9
             table(x, y, 3.45, 0.95)
             for (const dx of [-0.88, 0.88]) {
@@ -322,6 +370,9 @@ export function placeModel(
           box(steel, -8, sign * 2.2, 1.03, 1.15, 1.85, 2.06)
         } else if (id === 'B03') {
           for (const x of [-5.5, 0, 5.5]) {
+            const { box, round, table, seat } = furniture(
+              sign < 0 ? 'ECO-SPC-000082' : 'ECO-SPC-000083',
+            )
             const y = sign * 5.4
             table(x, y, 4.1, 1.35)
             box(stone, x, y, 0.34, 3.4, 1.19, 0.65)
@@ -335,6 +386,9 @@ export function placeModel(
           box(steel, sign * 9.1, 3.2, 1.24, 1.15, 1.46, 2.48)
         } else if (id === 'B04' || id === 'B05') {
           for (const x of [-3.85, 3.85]) {
+            const { round, table, seat } = furniture(
+              id === 'B04' ? 'ECO-SPC-000084' : 'ECO-SPC-000086',
+            )
             const y = sign * 3.82
             if (id === 'B04') {
               round(x, y, 0.39, 0.26, 0.78, steel)
@@ -365,6 +419,7 @@ export function placeModel(
     }
   }
   finish()
+  for (const parts of sets.values()) parts.finish()
   if (panes.length) {
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(panes, 3))
@@ -380,7 +435,7 @@ export function placeModel(
       }),
     )
     mesh.name = id + ' / glazing'
-    root.add(mesh)
+    shared.add(mesh)
   }
   return { root, dispose: retainResources(root), cost: () => sceneCost(root) }
 }

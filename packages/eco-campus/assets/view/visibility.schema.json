@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:visibility:1",
+  "description": "Cutaway is a category. Opening visibility requires Level isolation within a strict Ancestor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scope"],
+  "properties": {
+    "scope": {
+      "enum": ["viewSubject", "ancestor"]
+    },
+    "ancestorIdentifier": {
+      "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+    },
+    "treatments": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["isolateLevel", "openShell", "lookThroughOpenings"]
+      }
+    },
+    "hiddenGroups": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["dome", "trees", "people", "furniture", "facade"]
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["labels"]
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "scope": {
+        "const": "ancestor"
+      }
+    }
+  },
+  "then": {
+    "required": ["ancestorIdentifier"],
+    "properties": {
+      "ancestorIdentifier": true
+    }
+  },
+  "else": {
+    "not": {
+      "required": ["ancestorIdentifier"],
+      "properties": {
+        "ancestorIdentifier": true
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["treatments"],
+        "properties": {
+          "treatments": {
+            "type": "array",
+            "contains": {
+              "const": "lookThroughOpenings"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "const": "ancestor"
+          },
+          "treatments": {
+            "type": "array",
+            "contains": {
+              "const": "isolateLevel"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

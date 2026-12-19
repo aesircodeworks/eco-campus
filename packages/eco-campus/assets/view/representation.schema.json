@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:representation:1",
+  "description": "Version 1. EC-LOCAL metres and clockwise degrees from north. Camera Projection is derived.",
+  "$defs": {
+    "perspective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "viewpoint", "focus", "verticalFieldOfViewDeg"],
+      "properties": {
+        "kind": {
+          "const": "perspective"
+        },
+        "viewpoint": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        },
+        "focus": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        },
+        "verticalFieldOfViewDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 180
+        }
+      }
+    },
+    "axonometric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "observerAzimuthDeg", "observerInclinationDeg"],
+      "properties": {
+        "kind": {
+          "const": "axonometric"
+        },
+        "observerAzimuthDeg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "observerInclinationDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 90
+        },
+        "focus": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "form", "upAzimuthDeg"],
+      "properties": {
+        "kind": {
+          "const": "plan"
+        },
+        "form": {
+          "enum": ["surface", "cut"]
+        },
+        "upAzimuthDeg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "cutElevationM": {
+          "type": "number"
+        }
+      },
+      "if": {
+        "properties": {
+          "form": {
+            "const": "cut"
+          }
+        }
+      },
+      "then": {
+        "required": ["cutElevationM"],
+        "properties": {
+          "cutElevationM": true
+        }
+      },
+      "else": {
+        "not": {
+          "required": ["cutElevationM"],
+          "properties": {
+            "cutElevationM": true
+          }
+        }
+      }
+    },
+    "elevationDrawing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "observerAzimuthDeg"],
+      "properties": {
+        "kind": {
+          "const": "elevationDrawing"
+        },
+        "observerAzimuthDeg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "point", "normalAzimuthDeg"],
+      "properties": {
+        "kind": {
+          "const": "section"
+        },
+        "point": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        },
+        "normalAzimuthDeg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        }
+      }
+    },
+    "exploded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "observerAzimuthDeg", "observerInclinationDeg", "separationM"],
+      "properties": {
+        "kind": {
+          "const": "exploded"
+        },
+        "observerAzimuthDeg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "observerInclinationDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 90
+        },
+        "focus": {
+          "$ref": "urn:aesircodeworks:eco-campus:physical-position:1"
+        },
+        "separationM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "walkthrough": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "navigationContext", "start", "movementMethod"],
+      "properties": {
+        "kind": {
+          "const": "walkthrough"
+        },
+        "navigationContext": {
+          "$ref": "urn:aesircodeworks:eco-campus:navigation-context:1"
+        },
+        "start": {
+          "$ref": "urn:aesircodeworks:eco-campus:endpoint:1"
+        },
+        "movementMethod": {
+          "enum": ["free", "guided"]
+        },
+        "initialHeadingDeg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "initialPitchDeg": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/perspective"
+    },
+    {
+      "$ref": "#/$defs/axonometric"
+    },
+    {
+      "$ref": "#/$defs/plan"
+    },
+    {
+      "$ref": "#/$defs/elevationDrawing"
+    },
+    {
+      "$ref": "#/$defs/section"
+    },
+    {
+      "$ref": "#/$defs/exploded"
+    },
+    {
+      "$ref": "#/$defs/walkthrough"
+    }
+  ]
+}

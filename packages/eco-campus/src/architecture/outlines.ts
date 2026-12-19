@@ -65,6 +65,13 @@ export function floorFinish(
   tint: number,
   depth = 0,
 ) {
+  const object = floorMesh(parent, outline, tint, depth)
+  object.name = 'Floor finish ' + code
+  tagSpace(object, code)
+  return object
+}
+
+export function floorMesh(parent: T.Object3D, outline: Outline, tint: number, depth: number) {
   const shapes = outline.map(([outer, ...holes]) => {
     const path = (r: Ring) => r.map(([x, y]) => new T.Vector2(x, y))
     const shape = new T.Shape(path(outer))
@@ -82,8 +89,5 @@ export function floorFinish(
     material.polygonOffsetFactor = -1
     material.polygonOffsetUnits = -1
   }
-  const object = mesh(parent, geometry, material, false)
-  object.name = 'Floor finish ' + code
-  tagSpace(object, code)
-  return object
+  return mesh(parent, geometry, material, false)
 }

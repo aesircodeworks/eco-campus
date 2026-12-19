@@ -41,6 +41,11 @@ function checkFiles(tarball) {
   )
   assert.equal(schemas.length, 17)
   for (const name of schemas) expected.push('dist/assets/navigation/' + name)
+  const viewFiles = readdirSync('packages/eco-campus/assets/view').filter((name) =>
+    name.endsWith('.schema.json'),
+  )
+  assert.equal(viewFiles.length, 5)
+  for (const name of viewFiles) expected.push('dist/assets/view/' + name)
   for (const path of readdirSync('packages/eco-campus/src', { recursive: true })) {
     if (!path.endsWith('.ts')) continue
     const stem = path.replaceAll('\\', '/').slice(0, -3)
@@ -119,6 +124,10 @@ try {
     import {facilities, resolveFacility, destinationSession, destinationSite, alignDoor, stops, surfaces, placeModel} from '@aesircodeworks/eco-campus/destination'
     import {coordinate as geometryOnly} from '@aesircodeworks/eco-campus/coordination/geometry'
     import {coordinate, observation} from '@aesircodeworks/eco-campus/coordination'
+    import { viewSchemaSet, viewSchemas } from '@aesircodeworks/eco-campus/view/schemas'
+    import { cameraProjection, viewDistanceToleranceM } from '@aesircodeworks/eco-campus/view'
+    if(viewDistanceToleranceM!==1e-6 || !viewSchemas.every(s=>s.$id.endsWith(':1')) || viewSchemas.length!==5 || viewSchemaSet.length!==23 || cameraProjection('section')!=='orthographic')
+      throw Error('Incomplete View contract')
     import { navigationSchemas, spatialIdentitySchema } from '@aesircodeworks/eco-campus/navigation/schemas'
     import { getNavigationRegister, resolveNavigationEndpoint } from '@aesircodeworks/eco-campus/destination'
     const dest = destinationSession(design)

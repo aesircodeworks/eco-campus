@@ -5,7 +5,9 @@ import {
   rack,
   rackCount,
 } from '../architecture/facility-plans.js'
-import { homeTerraceEdge } from '../architecture/footprints.js'
+import { slab } from './slabs.js'
+import type { Group } from 'three'
+import { homeTerraceEdge, homes, cropRows, cropBeds } from '../architecture/footprints.js'
 import type { SubspaceFootprint } from '../architecture/subspace-footprints.js'
 import { insetFloor } from './subspaces.js'
 import type { KitTools, Fittings } from './model.js'
@@ -16,6 +18,7 @@ type Tools = KitTools &
   Fittings & {
     pane: (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => number
     plant: (x: number, y: number, k?: number) => void
+    furniture: (code: string) => Fittings
   }
 const chalk = 0xfdfcf8,
   linen = 0xe3e5de,
@@ -23,8 +26,9 @@ const chalk = 0xfdfcf8,
   metal = 0x95a8a4,
   sage = 0xa0bca5
 export function outbuilding(
+  root: Group,
   p: Facility,
-  { box, round, pane, seat, plant, table }: Tools,
+  { box, round, pane, seat, plant, table, furniture }: Tools,
   roof: boolean,
   detail: boolean,
   wet: boolean,
@@ -38,7 +42,7 @@ export function outbuilding(
     farm = id === 'F1' || id === 'F2'
   const open = ['A2', 'B2', 'E1', 'W2'].includes(id)
   const eave = home ? 3 : 4
-  insetFloor(box, w, d, linen, pads)
+  if (!slab(root, p, linen)) insetFloor(box, w, d, linen, pads)
   if (!open) {
     for (const s of [-1, 1]) {
       for (let i = 0; i <= Math.ceil(w / 4); i++) {
@@ -93,40 +97,54 @@ export function outbuilding(
         const end = homeTerraceEdge - 0.08
         box(chalk, s * 1.38, (end - 1.95) / 2, 1.4, 0.16, -1.95 - end, 2.8)
         box(chalk, s * 3.63, homeTerraceEdge, 1.4, 4.34, 0.16, 2.8)
-        box(ash, s * 4.6, 2.62, 0.24, 1.4, 2.35, 0.48)
-        box(chalk, s * 4.6, 2.62, 0.58, 1.35, 2.3, 0.2)
-        box(linen, s * 4.6, 3.35, 0.76, 1, 0.46, 0.16)
+        const bedroom = furniture(homes[id][s < 0 ? 1 : 2])
+        bedroom.box(ash, s * 4.6, 2.62, 0.24, 1.4, 2.35, 0.48)
+        bedroom.box(chalk, s * 4.6, 2.62, 0.58, 1.35, 2.3, 0.2)
+        bedroom.box(linen, s * 4.6, 3.35, 0.76, 1, 0.46, 0.16)
         if (detail) {
-          table(s * 3.1, -0.3, 1.58, 0.66)
-          seat(s * 3.1, 0.68, Math.PI)
-          box(ash, s * 4.9, -1.84, 1, 0.98, 0.78, 2)
+          bedroom.table(s * 3.1, -0.3, 1.58, 0.66)
+          bedroom.seat(s * 3.1, 0.68, Math.PI)
+          bedroom.box(ash, s * 4.9, -1.84, 1, 0.98, 0.78, 2)
         }
       }
     }
     if (home) {
       box(chalk, 0, 4.9, 1.42, 2.68, 0.2, 2.84)
       box(chalk, -0.52, 1.8, 1.42, 1.6, 0.14, 2.84)
-      box(metal, 0, 4.18, 0.4, 1.9, 0.73, 0.8)
-      round(-0.6, 2.67, 0.23, 0.59, 0.46)
+      const washroom = furniture(homes[id][3])
+      washroom.box(metal, 0, 4.18, 0.4, 1.9, 0.73, 0.8)
+      washroom.round(-0.6, 2.67, 0.23, 0.59, 0.46)
     }
   }
   if (id === 'A2') {
     for (const x of [0, 24]) {
+      const { box } = furniture(x === 0 ? 'ECO-SPC-000096' : 'ECO-SPC-000097')
       box(chalk, x, 10, 0.015, 3, 14, 0.03)
       for (let i = 0; i < 14; i++) box(metal, x, 3.5 + i, 0.04, 0.11, 0.6, 0.035)
       for (const s of [-1, 1]) box(metal, x + 1.6 * s, 16, 0.06, 0.18, 2, 0.12)
     }
   } else if (id === 'A1') {
     for (const s of [-1, 1]) {
+      const { box } = furniture('ECO-SUB-000061')
       box(ash, s * 5, 3, 0.5, 5, 1.4, 1)
       box(chalk, s * 5, 3, 1.1, 5.3, 1.6, 0.2)
       plant(s * 12, 5, 1.6)
-      for (let i = 0; i < 6; i++) seat(-21 + i * 2.4, s * 3, s === 1 ? Math.PI : 0)
+      for (let i = 0; i < 6; i++)
+        furniture('ECO-SUB-000062').seat(-21 + i * 2.4, s * 3, s === 1 ? Math.PI : 0)
     }
-    for (let i = 0; i < 4; i++) box(metal, -24 + i * 2.6, 7, 0.84, 2.5, 2.1, 1.68)
+    for (let i = 0; i < 4; i++)
+      furniture('ECO-SUB-000063').box(metal, -24 + i * 2.6, 7, 0.84, 2.5, 2.1, 1.68)
     box(chalk, 19, 0, 1.67, 0.2, d, 3.34)
     for (let i = 0; i < 4; i++)
-      box(ash, 23 + (i % 2) * 2, 2 + Math.floor(i / 2) * 2, 0.8, 1.92, 1.9, 1.6)
+      furniture('ECO-SPC-000095').box(
+        ash,
+        23 + (i % 2) * 2,
+        2 + Math.floor(i / 2) * 2,
+        0.8,
+        1.92,
+        1.9,
+        1.6,
+      )
     if (roof) box(chalk, 24, -13, 3.8, 4.4, 6.3, 0.24)
   } else if (id === 'B2') {
     round(0, 3, 3.1, 0.16, 6.2, metal)
@@ -149,7 +167,8 @@ export function outbuilding(
       seat(-7.3, s * 2, Math.PI * 1.5)
     }
   } else if (farm) {
-    for (const x of [-10, -4, 4, 10]) {
+    for (const [index, x] of cropRows.x.entries()) {
+      const { box, round } = furniture(cropBeds[id][index])
       box(ash, x, 0, 0.45, 4.5, 49, 0.9)
       box(sage, x, 0, 0.94, 4.38, 48.9, 0.1)
       for (const dx of [-1, 1]) {

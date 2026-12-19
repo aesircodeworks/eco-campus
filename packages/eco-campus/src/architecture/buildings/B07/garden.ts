@@ -1,4 +1,5 @@
-import { tagSpace } from '../../../three/facility.js'
+import { gardenBeds } from '../../footprints.js'
+import { tagSpace, tagSubspace } from '../../../three/facility.js'
 import * as T from 'three'
 import { polar, TAU, type XYZ } from '../../../core/site.js'
 import { group, mesh } from '../../../three/primitives.js'
@@ -10,7 +11,7 @@ export const garden = { inner: 7.1, outer: 9.35, beds: 8, opening: 0.52 } as con
 export function botanicalRing(parent: T.Group, detail: boolean) {
   const node = group(parent, 'B07 / Botanical garden')
   tagSpace(node, 'ECO-SPC-000091')
-  const { box, add, finish } = kit()(node)
+  const batch = kit()
   const { inner, outer, beds, opening } = garden
   const step = (TAU - opening) / beds
   const vertices: number[] = [],
@@ -66,6 +67,9 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
     }
   }
   for (let i = 0; i < beds; i++) {
+    const bed = group(node, gardenBeds[i])
+    tagSubspace(bed, gardenBeds[i])
+    const { box, add, finish } = batch(bed)
     const start = -Math.PI / 2 + opening / 2 + i * step
     const mid = start + step / 2
     const span = step - 0.017
@@ -85,6 +89,7 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
     if (!detail) {
       for (let j = -2; j <= 2; j++)
         add('crown', 0xbbcdb8, ...polar(0, 0, radius, mid + j * 0.126), 0.7, 0.81, 0.74, 0.63, mid)
+      finish()
       continue
     }
     for (const side of [-1, 1]) {
@@ -106,6 +111,7 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
       add('trunk', 0xc7c5b6, x, y, 0.46 + h * 0.5, 0.24, 0.24, h)
       rosette(x, y, h + 0.46, 1.06, i * 8 + (side + 1), true)
     }
+    finish()
   }
   if (vertices.length) {
     const geometry = new T.BufferGeometry()
@@ -118,5 +124,4 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
       new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
     ).name = 'B07 / Fronds'
   }
-  finish()
 }

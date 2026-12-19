@@ -1,3 +1,4 @@
+import { tagSpace } from '../../../three/facility.js'
 import { slabDepth } from '../../structure/members.js'
 import * as T from 'three'
 import {
@@ -209,6 +210,7 @@ export function staircase(level: T.Group, index: number) {
         curveSegments: mid ? 12 : 3,
       })
       const tread = mesh(frame, geometry, mid ? stone : clay)
+      tagSpace(tread, 'ECO-SPC-000014')
       tread.name = mid ? 'Half landing' : 'Tread ' + (i + 1)
       tread.position.z = top - riser
       b.box(

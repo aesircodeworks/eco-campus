@@ -29,6 +29,7 @@ import { ViewerHeader, nameOf } from './components/ViewerHeader'
 import { ControlsContext, createControls, Panel, Readout } from './components/Controls'
 import { canTransition } from './components/ViewLink'
 import { isBuilding, reviewPage, studies, views, viewPath } from './routes'
+import { viewerRoutes } from './router'
 import type { startBuilding } from './building'
 
 // Load the scene before the router commits the new screen. This keeps the
@@ -301,9 +302,8 @@ function Viewer({
   )
 }
 
-const router = createBrowserRouter([
-  {
-    path: '/:view?',
+const router = createBrowserRouter(
+  viewerRoutes({
     Component: App,
     loader: loadScene,
     shouldRevalidate: ({ currentParams, nextParams }) =>
@@ -319,9 +319,8 @@ const router = createBrowserRouter([
         Couldn’t load this view. <a href="/">Return to Home</a>
       </div>
     ),
-  },
-  { path: '*', loader: () => replace('/') },
-])
+  }),
+)
 createRoot(document.getElementById('root')!).render(
   <RouterProvider router={router} useTransitions={false} />,
 )

@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, normalizePath } from 'vite'
+import { browserChecks } from './scripts/page-checks.ts'
+
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -22,7 +24,10 @@ function license(name: string) {
   }
   throw new Error('License missing for ' + name)
 }
+const checksPath = normalizePath(fileURLToPath(new URL('./src/pages/checks.ts', import.meta.url)))
 const packages = [
+  'ajv',
+  'fast-deep-equal',
   'three',
   'lucide-react',
   'react',
@@ -65,6 +70,13 @@ export default defineConfig({
   },
   plugins: [
     tailwindcss(),
+    {
+      name: 'frozen-page-checks',
+      enforce: 'pre',
+      load(id) {
+        if (normalizePath(id.split('?')[0]) === checksPath) return browserChecks()
+      },
+    },
     {
       name: 'include-distribution-notices',
       configureServer(server) {

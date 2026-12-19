@@ -1,6 +1,7 @@
 // Run from the repository root after npm run build. The test starts a temporary HTTP server.
 import { checkRequests, serveViewer } from './preview.mjs'
 import assert from 'node:assert/strict'
+import { checkPageHistory } from './page-history.mjs'
 import {
   facilityIdentities,
   requireFacilityIdentity,
@@ -66,6 +67,8 @@ try {
   }
 
   try {
+    await checkPageHistory(page, baseURL)
+    assert.deepEqual(errors, [])
     await open('home')
     assert.equal(await page.locator('.home-index a').count(), 4)
     assert.equal(await page.locator('#climatePanel').count(), 0)

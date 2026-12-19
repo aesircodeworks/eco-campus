@@ -35,7 +35,7 @@ function revision(base: string, paths: string[]) {
 export function modelRevision(base: string) {
   const scripts: string[] = []
   const assets = new Set<string>()
-  for (const name of readdirSync(join(base, 'src'), { recursive: true })) {
+  for (const name of readdirSync(join(base, 'src'), { recursive: true, encoding: 'utf8' })) {
     if (!name.endsWith('.ts') || name.endsWith('.d.ts')) continue
     const source = posix.join('src', name.split(sep).join('/'))
     scripts.push(posix.join('dist', source.slice(0, -3) + '.js'))

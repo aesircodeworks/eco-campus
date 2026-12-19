@@ -1,0 +1,43 @@
+{
+  "application": "@aesircodeworks/architectural-viewer",
+  "applicationBuild": "795a14da64a6dce24a02148131c8cb84a487ecbc1fba8e2ee7efbf1eef0852c4",
+  "modelRevision": "147d259305ffb1e0b1023d423a7a6f4407ddd299a8be0524665ecb1b168764cf",
+  "renderingConfiguration": "webgl2-white-model-isometric-se-1",
+  "evidenceId": "iso-8cc1bde1e40d8f4ae87d4a6ee95541890376bd3cadeef88a350798cd7130cfc4",
+  "subjects": 388,
+  "isolatedSubjects": [
+    "01a2877b-dd17-7034-a750-b72cde17e91d",
+    "01a2877b-dd17-7034-a750-b72d033c523b",
+    "01a2877b-dd17-7034-a750-b72e96f5a049",
+    "01a2877b-dd17-7034-a750-b72f33415717",
+    "01a2877b-dd17-7034-a750-b7309a8e568e"
+  ],
+  "standard": {
+    "representation": {
+      "kind": "axonometric",
+      "observerAzimuthDeg": 135,
+      "observerInclinationDeg": 35.264389682754654
+    },
+    "framing": {
+      "mode": "fit"
+    },
+    "visualStyle": "whiteModel"
+  },
+  "isolated": {
+    "representation": {
+      "kind": "axonometric",
+      "observerAzimuthDeg": 135,
+      "observerInclinationDeg": 35.264389682754654
+    },
+    "framing": {
+      "mode": "fit"
+    },
+    "visibility": {
+      "scope": "viewSubject",
+      "treatments": [
+        "isolateLevel"
+      ]
+    },
+    "visualStyle": "whiteModel"
+  }
+}

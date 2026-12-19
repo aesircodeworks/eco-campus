@@ -1,10 +1,16 @@
-import { useLayoutEffect, useMemo } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { spatialIdentities } from '@aesircodeworks/eco-campus/core'
 import type { Representation } from '@aesircodeworks/eco-campus/view'
 import { ViewerHeader } from '../components/ViewerHeader'
 import { rankOf } from './register'
-import { pageResolver, type Resolution } from './resolver'
+import type { Resolution } from './resolver'
+import { defaultResolver } from './release'
+import type { activeBuild } from '../../scripts/page-release'
+import { DefaultViewScene } from './DefaultViewScene'
+
+declare const __PAGE_BUILD__: ReturnType<typeof activeBuild>
+const pageResolver = defaultResolver(__PAGE_BUILD__)
 
 const errors = {
   malformed: 'Invalid Page Address',
@@ -85,21 +91,35 @@ export function Component() {
       <header data-page="entity">
         <ViewerHeader view="entity" pageTitle={entity?.referenceCode ?? 'Page Address'} />
       </header>
-      <main
-        id="viewer"
-        aria-label={title}
-        data-entity={entity?.identifier}
-        data-code={entity?.referenceCode}
-        data-resolution={result.kind}
-        data-status={resolved?.assessment.status}
-        data-stage={resolved?.assessment.stage}
-        data-representation={resolved?.view.representation.kind}
-        className="grid overflow-auto p-5 select-text"
-      >
+      <PageBody key={resolved?.canonicalURL ?? raw} result={result} title={title} />
+    </>
+  )
+}
+
+function PageBody({ result, title }: { result: Resolution; title: string }) {
+  const [unavailable, setUnavailable] = useState(false)
+  const entity = 'entity' in result ? result.entity : undefined
+  const resolved = result.kind === 'resolved' ? result : undefined
+  const renderable = resolved?.assessment.status === 'valid'
+  return (
+    <main
+      id="viewer"
+      aria-label={title}
+      data-entity={entity?.identifier}
+      data-code={entity?.referenceCode}
+      data-resolution={result.kind}
+      data-status={unavailable ? 'unverified' : resolved?.assessment.status}
+      data-stage={resolved?.assessment.stage}
+      data-representation={resolved?.view.representation.kind}
+      className={renderable ? 'flex flex-col bg-[#e8ecea]' : 'grid overflow-auto p-5 select-text'}
+    >
+      {renderable ? (
+        <DefaultViewScene onUnavailable={setUnavailable} entity={resolved.entity} />
+      ) : (
         <section className="m-auto w-full max-w-lg rounded-2xl bg-background p-6 shadow-sm sm:p-9">
           <PageContent result={result} />
         </section>
-      </main>
-    </>
+      )}
+    </main>
   )
 }

@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts tests/*.test.mjs",
+    "test:isometric": "node --import tsx tests/verify-renderer.mjs",
     "test:terrain": "node tests/terrain.mjs",
     "test:expansion": "node tests/expansion.mjs",
     "test:browser": "node tests/browser.mjs",

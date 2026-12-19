@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, normalizePath } from 'vite'
+import { activeBuild } from './scripts/page-release.ts'
 import { browserChecks } from './scripts/page-checks.ts'
 
 import { readFileSync, readdirSync } from 'node:fs'
@@ -64,6 +65,7 @@ const notices = [
   ...packages.map((name) => name + '\n' + license(name)),
 ].join('\n')
 export default defineConfig({
+  define: { __PAGE_BUILD__: JSON.stringify(activeBuild()) },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     dedupe: ['three', 'react', 'react-dom'],

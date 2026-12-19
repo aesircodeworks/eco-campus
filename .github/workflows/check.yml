@@ -56,6 +56,11 @@ jobs:
       - name: Install the locked Playwright browser and Linux dependencies
         run: node_modules/.bin/playwright-core install --with-deps --only-shell "$VIEWER_BROWSER"
       - run: npm run build
+      - name: Reproduce the Isometric SE record from a clean build
+        if: env.VIEWER_BROWSER == 'chromium'
+        run: |
+          npm run test:isometric -w apps/architectural-viewer -- --record
+          git diff --exit-code -- apps/architectural-viewer/verification/isometric.json
       - name: Check viewer routes and WebGL controls
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'

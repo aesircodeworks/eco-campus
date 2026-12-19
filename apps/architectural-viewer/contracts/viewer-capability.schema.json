@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:viewer-capability:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "application",
+    "view",
+    "variableParameters"
+  ],
+  "properties": {
+    "application": {
+      "const": "@aesircodeworks/architectural-viewer"
+    },
+    "view": {
+      "$ref": "urn:aesircodeworks:eco-campus:view:1"
+    },
+    "variableParameters": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "observerAzimuthDeg",
+          "observerInclinationDeg"
+        ]
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "variableParameters": {
+        "type": "array",
+        "minItems": 1
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "view": {
+        "type": "object",
+        "properties": {
+          "representation": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "axonometric",
+                  "exploded"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

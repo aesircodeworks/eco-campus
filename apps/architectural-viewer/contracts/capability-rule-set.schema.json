@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:capability-rule-set:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "application",
+    "applicationBuild",
+    "modelRevision",
+    "renderingConfiguration",
+    "complete",
+    "evidenceId",
+    "rules"
+  ],
+  "properties": {
+    "application": {
+      "const": "@aesircodeworks/architectural-viewer"
+    },
+    "applicationBuild": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "modelRevision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "renderingConfiguration": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "evidenceId": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        }
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:aesircodeworks:eco-campus:viewer-capability:1"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "complete": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "evidenceId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+      }
+    }
+  }
+}

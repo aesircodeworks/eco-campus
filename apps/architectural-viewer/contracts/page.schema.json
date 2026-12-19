@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:page:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "application",
+    "entityIdentifier"
+  ],
+  "properties": {
+    "application": {
+      "const": "@aesircodeworks/architectural-viewer"
+    },
+    "entityIdentifier": {
+      "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+    }
+  }
+}

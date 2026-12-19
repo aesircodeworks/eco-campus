@@ -4,6 +4,10 @@ This private Vite application consumes the compiled `@aesircodeworks/eco-campus`
 
 From the repository root, run `npm ci` and `npm run dev`. Use a second terminal with `npm run watch:package` when changing library source. Run `npm run build` followed by `npm run preview` to test the production app. See [hosting instructions](../../README.md#serve-the-viewer) for direct links and refreshes.
 
+## Viewer Capability, Page and Page Address v1
+
+The [frozen contract](contracts/v1.md) covers VP-01–VP-07 and four JSON Schemas. The 29 URL paths below remain active. The `/e/` examples describe future routing. Run `npm run test:viewer-contracts` to verify the contract or `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. The generated records leave rendering support unverified until the viewer supplies independent evidence.
+
 ## Routes
 
 The menu has 20 destinations. Each path works from the address bar and in shared links.

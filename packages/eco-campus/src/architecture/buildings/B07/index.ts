@@ -1,3 +1,4 @@
+import { floorMesh } from '../../outlines.js'
 import { requireSubspaceIdentity } from '../../../core/spaces.js'
 import { tagFacility, tagSpace, tagSubspace } from '../../../three/facility.js'
 import * as T from 'three'
@@ -24,6 +25,8 @@ export const domePlan = {
   seatRadius: 4.1,
   seatPitch: 0.285,
   aisle: 1.8,
+  pathInner: 5.16,
+  pathOuter: 6.86,
   // In the local frame the entry lies due south.
   yaw: entry + half,
 } as const
@@ -31,23 +34,35 @@ export const domePlan = {
 function auditorium(root: T.Group, detail: boolean) {
   const floor = group(root, 'B07 / Auditorium')
   tagSpace(floor, 'ECO-SPC-000090')
-  const { box: seam, finish: finishFloor } = kit()(floor)
+  const path = group(floor, 'B07 / Perimeter circulation')
+  tagSubspace(path, 'ECO-SUB-000052')
+  const { box: seam, finish: finishFloor } = kit()(path)
   const { stage, radius, seats, seatRadius } = domePlan
-  const disc = (r: number, z: number, h: number, tint: number) => {
-    const g = new T.CylinderGeometry(r, r, h, 96).rotateX(half)
-    const m = mesh(floor, g, new T.MeshLambertMaterial({ color: tint }))
-    m.position.z = z
-    if (r === stage) tagSubspace(m, 'ECO-SUB-000049')
-  }
-  disc(radius, -0.12, 0.24, stone)
-  disc(stage, 0.004, 0.008, 0xfffefa)
-  for (const r of [stage, stage + 0.12, 5.16, 6.86]) {
+  // Keep the auditorium's 96-sided perimeter and split the actual slab
+  // at the two path joints. The seams alone have no usable walking surface.
+  const { pathInner, pathOuter } = domePlan
+  const ring = (r: number) => Array.from({ length: 96 }, (_, i) => polar(0, 0, r, (TAU * i) / 96))
+  const inner = ring(pathInner),
+    outer = ring(pathOuter)
+  const disc = floorMesh(floor, [[ring(radius), outer], [inner]], stone, 0.24)
+  const walk = floorMesh(path, [[outer, inner]], stone, 0.24)
+  disc.castShadow = walk.castShadow = true
+  tagSubspace(walk, 'ECO-SUB-000052')
+  const platform = mesh(
+    floor,
+    new T.CylinderGeometry(stage, stage, 0.008, 96).rotateX(half),
+    new T.MeshLambertMaterial({ color: 0xfffefa }),
+  )
+  platform.position.z = 0.004
+  tagSubspace(platform, 'ECO-SUB-000049')
+  for (const r of [stage, stage + 0.12, pathInner, pathOuter]) {
     const m = mesh(
       floor,
       new T.RingGeometry(r - 0.022, r + 0.022, 128),
       new T.MeshLambertMaterial({ color: r === stage ? 0x7c9891 : trim }),
       false,
     )
+    if (r === pathInner || r === pathOuter) tagSubspace(m, 'ECO-SUB-000052')
     m.position.z = 0.012
   }
   for (let i = 0; i < 48; i++) {
@@ -58,14 +73,22 @@ function auditorium(root: T.Group, detail: boolean) {
   finishFloor()
   const seating = group(root, 'B07 / Seating')
   tagSpace(seating, 'ECO-SPC-000090')
-  seating.userData.subspaceIdentifiers = ['ECO-SUB-000050', 'ECO-SUB-000051'].map(
+  const seatIds = ['ECO-SUB-000050', 'ECO-SUB-000051'].map(
     (key) => requireSubspaceIdentity(key).identifier,
   )
-  const { box, add, finish } = kit()(seating)
+  seating.userData.subspaceIdentifiers = seatIds
+  const batch = kit()
+  const { add, finish } = batch(seating)
+  const banks = seatIds.map((id) => {
+    const side = group(seating, requireSubspaceIdentity(id).name)
+    tagSubspace(side, id)
+    return batch(side)
+  })
   const bank = seats / 2
   // Two banks facing the flush presentation disc, with open ends on the entry axis.
   for (let i = 0; i < seats; i++) {
     const a = ((i % bank) - (bank - 1) / 2) * domePlan.seatPitch + (i >= bank ? Math.PI : 0)
+    const { box } = banks[i < bank ? 0 : 1]
     const [x, y] = polar(0, 0, seatRadius, a)
     add('round', trim, x, y, 0.04, 0.58, 0.58, 0.08)
     add('round', trim, x, y, 0.24, 0.18, 0.18, 0.4)
@@ -81,6 +104,7 @@ function auditorium(root: T.Group, detail: boolean) {
     }
   }
   finish()
+  for (const side of banks) side.finish()
   return seating
 }
 

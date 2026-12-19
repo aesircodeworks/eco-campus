@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:view:1",
+  "description": "Version 1 View value. Store resolved parameters and one spatial UUID. Session inputs are excluded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entityIdentifier", "representation"],
+  "properties": {
+    "entityIdentifier": {
+      "$ref": "urn:aesircodeworks:eco-campus:spatial-identity:2026-12-18#/$defs/identifier"
+    },
+    "representation": {
+      "$ref": "urn:aesircodeworks:eco-campus:representation:1"
+    },
+    "framing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {
+          "const": "fit"
+        }
+      }
+    },
+    "visibility": {
+      "$ref": "urn:aesircodeworks:eco-campus:visibility:1"
+    },
+    "visualStyle": {
+      "const": "whiteModel"
+    }
+  }
+}

@@ -127,6 +127,41 @@ The `kind` on existing stops now matches the frozen role. A2 is a transfer. `spu
 
 Load `navigationSchemas` and `spatialIdentitySchema` from `@aesircodeworks/eco-campus/navigation/schemas` when validating external documents. Register the spatial schema and the 17 navigation schemas by their `$id` values in a Draft 2020-12 validator. Then resolve the reference against the live register. The host remains responsible for authorizing interior travel and individual grants. Published interior access groups describe the planned policy.
 
+## Representation and View v1
+
+A View references one Entity UUID and embeds resolved Representation parameters. Import the frozen contracts separately from the viewer. Register the complete offline schema set once with a JSON Schema 2020-12 validator. The example uses Ajv 8, which the host supplies.
+
+```ts
+import { Ajv2020 } from 'ajv/dist/2020.js'
+import { createViewValidator } from '@aesircodeworks/eco-campus/view'
+import {
+  viewSchemaSet, viewSchema, representationSchema, viewPresetSchema, defaultViewSchema,
+} from '@aesircodeworks/eco-campus/view/schemas'
+
+const ajv = new Ajv2020({ strict: true, ownProperties: true })
+for (const schema of viewSchemaSet) ajv.addSchema(schema)
+const views = createViewValidator({
+  view: ajv.getSchema(viewSchema.$id)!,
+  representation: ajv.getSchema(representationSchema.$id)!,
+  preset: ajv.getSchema(viewPresetSchema.$id)!,
+  defaultView: ajv.getSchema(defaultViewSchema.$id)!,
+})
+const result = views.validate({
+  entityIdentifier: '01a2877b-dd17-7034-a750-b72e96f5a049',
+  representation: { kind: 'plan', form: 'cut', cutElevationM: 11.2, upAzimuthDeg: 0 },
+  framing: { mode: 'fit' },
+  visualStyle: 'whiteModel',
+})
+```
+
+This Level 2 example passes shape and register checks. It returns `unverified` at the geometry stage until the host supplies evidence. Provide `geometry`, `supports` and, for Walkthrough, `movement` callbacks as the second argument of `validate`. Supply the current model's physical evidence, the application's capabilities and the result of evaluating navigation for the current actor and conditions. Never issue access from a View. Missing evidence, unsupported rendering, unavailable travel and invalid data have distinct results. Only `valid` passes all four stages.
+
+Use `defaultStart(entityIdentifier, navigationContext)` at authoring time only when no Endpoint was supplied. An absent exact rule yields `undefined`. Use `applyPreset` to merge parameters onto a View of the same Kind and validate the result. `validateDefaults` checks uniqueness by application and normalized Entity UUID.
+
+All positions use EC-LOCAL metres. Supply absolute Z for Cut Plan. Measure bearings clockwise from north toward the observer for inclined views and Elevation Drawings. The Section normal points toward the observer. `cuttingPlane` returns the normal and plane offset. The retained side satisfies `normal · point ≤ offset`. `explodedLevels` orders the Levels by physical Elevation and returns display-only offsets. The underlying Level register remains in Reference Code order. For an Isometric Preset use the exported `isometricInclinationDeg` value. The rounded drawing label is for display.
+
+From a repository checkout, run `npm run test:view-review` for the serial validation suite and `npm run --silent inspect:view-review -- --all` for every Entity's D15 evidence. See the [v1 dictionary and decisions](assets/view/v1.md). The package passes `viewDistanceToleranceM` (10⁻⁶ m) to the geometry callback `crosses(plane, toleranceM)`. Check for a connected component extending strictly beyond this distance on both sides. Area tests use their own units.
+
 ## Navigation for external agents
 
 Import `NavigationMesh`, `Polygon`, `Transition` and `BuildOptions` as types from `@aesircodeworks/eco-campus/navigation`. Build once after configuring the model. Rebuild after changing geometry, furniture or tree visibility. The default extent covers `B01`, terraces and both approach spawns. `includeSite: true` extends `L00` across the site and forum. The optional `body` uses radius and height in metres.
@@ -424,6 +459,8 @@ To reproduce the selection from `inmet_autoh_db.parquet`, filter `station_id` to
 | `/architecture`, `/landscape` | Frame, façade, tree, outdoor spaces and drainage |
 | `/interactions`, `/spatial` | Door and lift components, command/event types, collision map, destinations, floors and stairs |
 | `/physics` | Static and dynamic collision shapes, portals, landings, standing clearance (`clear`) and `Body`/`Box`/`Portal` types |
+| `/view` | Frozen View types, staged validator, exact defaults and camera conventions |
+| `/view/schemas` | Five frozen v1 schemas with offline spatial and Navigation v1 dependencies |
 | `/navigation/schemas` | The 17 frozen navigation schemas and their spatial identity dependency |
 | `/navigation` | Walkable mesh, polygon and transition types for destinations, door links and host occupancy queries |
 | `/systems` | Service shafts, plumbing and ventilation routes |

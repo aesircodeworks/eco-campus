@@ -56,6 +56,14 @@
       "types": "./dist/src/expansion/index.d.ts",
       "import": "./dist/src/expansion/index.js"
     },
+    "./view": {
+      "types": "./dist/src/view/index.d.ts",
+      "import": "./dist/src/view/index.js"
+    },
+    "./view/schemas": {
+      "types": "./dist/src/view/schemas.d.ts",
+      "import": "./dist/src/view/schemas.js"
+    },
     "./navigation/schemas": {
       "types": "./dist/src/navigation/schemas.d.ts",
       "import": "./dist/src/navigation/schemas.js"
@@ -154,6 +162,7 @@
     "dist/assets/identity/spaces.json",
     "dist/assets/identity/subspaces.json",
     "dist/assets/identity/spatial-identity.schema.json",
+    "dist/assets/view/*.schema.json",
     "dist/assets/navigation/*.schema.json"
   ],
   "dependencies": {

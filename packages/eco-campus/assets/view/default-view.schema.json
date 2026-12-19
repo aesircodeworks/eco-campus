@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aesircodeworks:eco-campus:default-view:1",
+  "description": "At most one per application and View Subject. Validate each embedded View independently.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["application", "view"],
+  "properties": {
+    "application": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "view": {
+      "$ref": "urn:aesircodeworks:eco-campus:view:1"
+    }
+  }
+}

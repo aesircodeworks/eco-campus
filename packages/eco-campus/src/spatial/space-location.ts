@@ -9,6 +9,12 @@ import {
   forumAisleHalfWidth,
   forumStage,
   homeTerraceEdge,
+  homes,
+  homePartition,
+  cropBeds,
+  cropRows,
+  focusBays,
+  gardenBeds,
 } from '../architecture/footprints.js'
 import { finishAt, onConcourse, solar, solarBanks } from '../architecture/facility-plans.js'
 import { withinSpace } from '../architecture/subspace-footprints.js'
@@ -83,54 +89,17 @@ function dome(x: number, y: number) {
     if (across >= 0 && across < TAU - opening) {
       const gap = across % step
       if (gap < 0.0085 || gap > step - 0.0085) return space('ECO-SPC-000091')
-      return part(
-        [
-          'ECO-SUB-000053',
-          'ECO-SUB-000054',
-          'ECO-SUB-000055',
-          'ECO-SUB-000056',
-          'ECO-SUB-000057',
-          'ECO-SUB-000058',
-          'ECO-SUB-000059',
-          'ECO-SUB-000060',
-        ][Math.floor(across / step)],
-      )
+      return part(gardenBeds[Math.floor(across / step)])
     }
   }
   if (r <= domePlan.stage) return part('ECO-SUB-000049')
-  if (r >= 5.16 && r <= 6.86) return part('ECO-SUB-000052')
+  if (r >= domePlan.pathInner && r <= domePlan.pathOuter) return part('ECO-SUB-000052')
   if (
     Math.abs(r - domePlan.seatRadius) <= 0.5 &&
     Math.abs(Math.sin(angle)) <= Math.sin((domePlan.seatPitch * domePlan.seats) / 4)
   )
     return part(Math.cos(angle) > 0 ? 'ECO-SUB-000050' : 'ECO-SUB-000051')
   return space('ECO-SPC-000090')
-}
-
-// Distinct UUIDs even though the homes use the same local drawing.
-// Columns are shared entrance, west bedroom, east bedroom, washroom, shaded terrace.
-const homes: Record<string, readonly string[]> = {
-  H01: ['ECO-SPC-000106', 'ECO-SPC-000107', 'ECO-SPC-000108', 'ECO-SPC-000109', 'ECO-SPC-000110'],
-  H02: ['ECO-SPC-000111', 'ECO-SPC-000112', 'ECO-SPC-000113', 'ECO-SPC-000114', 'ECO-SPC-000115'],
-  H03: ['ECO-SPC-000116', 'ECO-SPC-000117', 'ECO-SPC-000118', 'ECO-SPC-000119', 'ECO-SPC-000120'],
-  H04: ['ECO-SPC-000121', 'ECO-SPC-000122', 'ECO-SPC-000123', 'ECO-SPC-000124', 'ECO-SPC-000125'],
-  H05: ['ECO-SPC-000126', 'ECO-SPC-000127', 'ECO-SPC-000128', 'ECO-SPC-000129', 'ECO-SPC-000130'],
-  H06: ['ECO-SPC-000131', 'ECO-SPC-000132', 'ECO-SPC-000133', 'ECO-SPC-000134', 'ECO-SPC-000135'],
-  H07: ['ECO-SPC-000136', 'ECO-SPC-000137', 'ECO-SPC-000138', 'ECO-SPC-000139', 'ECO-SPC-000140'],
-  H08: ['ECO-SPC-000141', 'ECO-SPC-000142', 'ECO-SPC-000143', 'ECO-SPC-000144', 'ECO-SPC-000145'],
-  H09: ['ECO-SPC-000146', 'ECO-SPC-000147', 'ECO-SPC-000148', 'ECO-SPC-000149', 'ECO-SPC-000150'],
-  H10: ['ECO-SPC-000151', 'ECO-SPC-000152', 'ECO-SPC-000153', 'ECO-SPC-000154', 'ECO-SPC-000155'],
-  H11: ['ECO-SPC-000156', 'ECO-SPC-000157', 'ECO-SPC-000158', 'ECO-SPC-000159', 'ECO-SPC-000160'],
-  H12: ['ECO-SPC-000161', 'ECO-SPC-000162', 'ECO-SPC-000163', 'ECO-SPC-000164', 'ECO-SPC-000165'],
-  H13: ['ECO-SPC-000166', 'ECO-SPC-000167', 'ECO-SPC-000168', 'ECO-SPC-000169', 'ECO-SPC-000170'],
-  H14: ['ECO-SPC-000171', 'ECO-SPC-000172', 'ECO-SPC-000173', 'ECO-SPC-000174', 'ECO-SPC-000175'],
-  H15: ['ECO-SPC-000176', 'ECO-SPC-000177', 'ECO-SPC-000178', 'ECO-SPC-000179', 'ECO-SPC-000180'],
-  H16: ['ECO-SPC-000181', 'ECO-SPC-000182', 'ECO-SPC-000183', 'ECO-SPC-000184', 'ECO-SPC-000185'],
-  H17: ['ECO-SPC-000186', 'ECO-SPC-000187', 'ECO-SPC-000188', 'ECO-SPC-000189', 'ECO-SPC-000190'],
-}
-const cropBeds = {
-  F1: ['ECO-SUB-000067', 'ECO-SUB-000068', 'ECO-SUB-000069', 'ECO-SUB-000070'],
-  F2: ['ECO-SUB-000072', 'ECO-SUB-000073', 'ECO-SUB-000074', 'ECO-SUB-000075'],
 }
 
 // The gap in the sill has straight jambs. Include the whole threshold up to
@@ -181,20 +150,25 @@ export function spaceOnPlan(
   const x = east - centre.x,
     y = north - centre.y
   if (key in homes) {
-    const index = y < homeTerraceEdge ? 4 : Math.abs(x) < 1.38 ? (y >= 1.8 ? 3 : 0) : x < 0 ? 1 : 2
+    const index =
+      y < homeTerraceEdge
+        ? 4
+        : Math.abs(x) < homePartition.halfWidth
+          ? y >= homePartition.washroom
+            ? 3
+            : 0
+          : x < 0
+            ? 1
+            : 2
     return space(homes[key][index])
   }
   const finish = finishAt(key, x, y)
   if (finish) return withinSpace(finish, x, y)
   switch (key) {
     case 'B02': {
-      const bay = [-5, 0, 5].findIndex((px) => Math.abs(px - x) <= 1.84)
-      if (bay >= 0 && Math.abs(Math.abs(y) - 4.9 + 0.8) <= 1.42)
-        return part(
-          (y < 0
-            ? ['ECO-SUB-000040', 'ECO-SUB-000041', 'ECO-SUB-000042']
-            : ['ECO-SUB-000043', 'ECO-SUB-000044', 'ECO-SUB-000045'])[bay],
-        )
+      const bay = focusBays.x.findIndex((px) => Math.abs(px - x) <= focusBays.halfWidth)
+      if (bay >= 0 && Math.abs(Math.abs(y) - focusBays.y) <= focusBays.halfDepth)
+        return part((y < 0 ? focusBays.south : focusBays.north)[bay])
       return space('ECO-SPC-000081')
     }
     case 'B03':
@@ -231,9 +205,10 @@ export function spaceOnPlan(
       return space('ECO-SPC-000099')
     case 'F1':
     case 'F2': {
-      const i = [-10, -4, 4, 10].findIndex((px) => Math.abs(x - px) <= 2.25)
-      if (i >= 0 && Math.abs(y) <= 24.5) return part(cropBeds[key][i])
-      if (Math.abs(x) <= 1.75) return part(key === 'F1' ? 'ECO-SUB-000071' : 'ECO-SUB-000076')
+      const i = cropRows.x.findIndex((px) => Math.abs(x - px) <= cropRows.halfWidth)
+      if (i >= 0 && Math.abs(y) <= cropRows.halfDepth) return part(cropBeds[key][i])
+      if (Math.abs(x) <= cropRows.aisle)
+        return part(key === 'F1' ? 'ECO-SUB-000071' : 'ECO-SUB-000076')
       return space(key === 'F1' ? 'ECO-SPC-000191' : 'ECO-SPC-000192')
     }
     case 'F3':

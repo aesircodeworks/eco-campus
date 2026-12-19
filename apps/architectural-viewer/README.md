@@ -11,11 +11,36 @@ The [frozen contract](contracts/v1.md) covers VP-01–VP-07 and four JSON Schema
 - Short Form opens the current Default View. For example, `/e/ECO-LVL-000003` requests Tree Building Level 2 in Isometric SE.
 - Exact Form supplies a complete View. For example, `/e/ECO-LVL-000003?v=1&cutElevationM=11.2&form=cut&kind=plan&upAzimuthDeg=0` requests a Cut Plan at 11.2 m.
 - [The register](src/pages/register.ts) derives immediate relationships from the Spatial Address. [The resolver](src/pages/resolver.ts) accepts URLs or structured Page Addresses and evaluates the frozen View stages. Equivalent inputs replace the current history entry. Invalid inputs remain visible for diagnosis.
-- Direct URLs currently show Entity information and View status. The default resolver has no live geometry or verified renderer binding. A valid address alone cannot open a 3D scene or start movement.
+- Short Form and the matching Exact Form render the verified Isometric SE Default View. Other requests retain their own validation status. The viewer never substitutes a Default View for a different View or initiates movement.
 
-After `npm run build:package`, run `node --import tsx --test --test-concurrency=1 apps/architectural-viewer/tests/pages.test.mjs` from the repository root to compare the implementation with the frozen examples. The browser suite also checks direct loads, reloads, Back and Forward at mobile and desktop widths.
+### Isometric SE Default Views
 
-Run `npm run test:viewer-contracts` to verify the contract or `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. The generated records leave rendering support unverified until the viewer supplies independent evidence.
+Follow the Immersive Dome from Site to Subspace using these Page Addresses.
+
+| Rank | URL path |
+| --- | --- |
+| Site | `/e/ECO-SIT-000001` |
+| Zone | `/e/ECO-ZON-000001` |
+| Facility | `/e/ECO-FAC-000007` |
+| Level | `/e/ECO-LVL-000012` |
+| Space | `/e/ECO-SPC-000090` |
+| Subspace | `/e/ECO-SUB-000049` |
+
+[Geometry resolution](src/pages/geometry.ts) follows the Spatial Address on each mesh or its nearest tagged ancestor. The five Tree Building Level Views also isolate the physical plate so a Space that Spans Levels cannot bring its upper flights into a lower Level View. Opening that Space directly shows its full geometry. [Framing](src/pages/isometric.ts) fits the visible triangles, including instances, to the available canvas at the frozen SE angles. The white model redraws on resize and WebGL restoration.
+
+From the repository root after `npm ci`, run the following checks. The WebGL audit uses one headless Chrome instance. Set `CHROMIUM_PATH` to use a specific executable.
+
+```sh
+npm run build:package
+npm run test:viewer-contracts
+npm run test:isometric -w apps/architectural-viewer
+npm test -w apps/architectural-viewer
+npm run build:viewer
+```
+
+The [independent inventory](../../scripts/verification/viewer/inventory.mjs) supplies the 388 expected Views. The [audit](tests/verify-renderer.mjs) draws each subject and measures foreground pixels. The [verification record](verification/isometric.json) covers those exact parameter combinations only. Viewer source, configuration, contracts, lockfile and compiled model changes can invalidate the [build stamp](scripts/page-release.ts). When the stamp is stale, the resolver reports unverified. After an intentional change, rebuild the package and run `npm run test:isometric -w apps/architectural-viewer -- --record`. Review the updated record, rerun the tests and rebuild or restart Vite.
+
+The browser suite also checks direct loads, reloads, Back and Forward at mobile and desktop widths. Run `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. Those generated rules alone provide no evidence of rendering support.
 
 ## Routes
 

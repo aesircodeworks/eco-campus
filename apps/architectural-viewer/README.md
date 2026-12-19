@@ -6,7 +6,16 @@ From the repository root, run `npm ci` and `npm run dev`. Use a second terminal 
 
 ## Viewer Capability, Page and Page Address v1
 
-The [frozen contract](contracts/v1.md) covers VP-01–VP-07 and four JSON Schemas. The 29 URL paths below remain active. The `/e/` examples describe future routing. Run `npm run test:viewer-contracts` to verify the contract or `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. The generated records leave rendering support unverified until the viewer supplies independent evidence.
+The [frozen contract](contracts/v1.md) covers VP-01–VP-07 and four JSON Schemas. All 388 Pages have direct URLs alongside the 29 original paths. The menu still opens the original scenes. Serve `/e/*` through the same HTML entry point, preserving the query string.
+
+- Short Form opens the current Default View. For example, `/e/ECO-LVL-000003` requests Tree Building Level 2 in Isometric SE.
+- Exact Form supplies a complete View. For example, `/e/ECO-LVL-000003?v=1&cutElevationM=11.2&form=cut&kind=plan&upAzimuthDeg=0` requests a Cut Plan at 11.2 m.
+- [The register](src/pages/register.ts) derives immediate relationships from the Spatial Address. [The resolver](src/pages/resolver.ts) accepts URLs or structured Page Addresses and evaluates the frozen View stages. Equivalent inputs replace the current history entry. Invalid inputs remain visible for diagnosis.
+- Direct URLs currently show Entity information and View status. The default resolver has no live geometry or verified renderer binding. A valid address alone cannot open a 3D scene or start movement.
+
+After `npm run build:package`, run `node --import tsx --test --test-concurrency=1 apps/architectural-viewer/tests/pages.test.mjs` from the repository root to compare the implementation with the frozen examples. The browser suite also checks direct loads, reloads, Back and Forward at mobile and desktop widths.
+
+Run `npm run test:viewer-contracts` to verify the contract or `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. The generated records leave rendering support unverified until the viewer supplies independent evidence.
 
 ## Routes
 

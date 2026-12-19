@@ -106,7 +106,7 @@ function RelatedViews({ view }: { view: string }) {
   )
 }
 
-function Brand({ view }: { view: string }) {
+function Brand({ view, pageTitle }: { view: string; pageTitle?: string }) {
   return (
     <ViewLink
       view="home"
@@ -119,11 +119,13 @@ function Brand({ view }: { view: string }) {
         <h1>Eco Campus</h1>
         {view !== 'home' && (
           <div aria-live="polite" className="text-[12px] leading-tight font-semibold text-primary">
-            {nameOf(view)}
+            {pageTitle ?? nameOf(view)}
           </div>
         )}
       </div>
-      {view !== 'home' && <span className="revision">{revisions[view] ?? 'P03.11'}</span>}
+      {!pageTitle && view !== 'home' && (
+        <span className="revision">{revisions[view] ?? 'P03.11'}</span>
+      )}
     </ViewLink>
   )
 }
@@ -198,25 +200,29 @@ function Fullscreen({ compact }: { compact: boolean }) {
 }
 
 type HeaderActions = { onCapture: () => void; onExit: () => void; onMode: (mode: Mode) => void }
-export function ViewerHeader({
-  view,
-  mode,
-  onCapture,
-  onExit,
-  onMode,
-}: HeaderActions & { view: string; mode?: Mode }) {
+type HeaderProps =
+  | (HeaderActions & { view: string; mode?: Mode; pageTitle?: never })
+  | {
+      view: 'entity'
+      pageTitle: string
+      mode?: never
+      onCapture?: never
+      onExit?: never
+      onMode?: never
+    }
+export function ViewerHeader({ pageTitle, view, mode, onCapture, onExit, onMode }: HeaderProps) {
   const site = view === 'expansion' || view === 'terrain'
   const dedicated = Object.hasOwn(related, view)
-  const building = !site && !dedicated && view !== 'home'
+  const building = !pageTitle && !site && !dedicated && view !== 'home'
   const capture = site ? 'mp-capture' : 'capture'
   const active = cameras[view] ? 'interior' : view
   const walk = view === 'walk'
   const exit = walk ? 'Exit Walk' : 'Return to building'
   return (
     <>
-      <Brand view={view} />
+      <Brand view={view} pageTitle={pageTitle} />
       {dedicated && <RelatedViews view={view} />}
-      {(building || site) && <ViewSelector view={view} mode={mode} onMode={onMode} />}
+      {(building || site) && onMode && <ViewSelector view={view} mode={mode} onMode={onMode} />}
       <div className="actions">
         {(walk || Object.hasOwn(studies, view)) && (
           <Button
@@ -253,11 +259,11 @@ export function ViewerHeader({
           )}
           <Fullscreen compact={false} />
         </div>
-        {!site && !dedicated && <ViewerGuide view={view} name={nameOf(view)} />}
+        {!pageTitle && !site && !dedicated && <ViewerGuide view={view} name={nameOf(view)} />}
         <Picker
           id="studyMenu"
           title="Explore Eco Campus"
-          description={'Current view · ' + nameOf(view)}
+          description={'Current view · ' + (pageTitle ?? nameOf(view))}
           trigger={
             <Button id="studies" variant="secondary" className="gap-2 px-3">
               <Menu />

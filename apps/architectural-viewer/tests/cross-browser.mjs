@@ -70,7 +70,7 @@ try {
     await checkPageHistory(page, baseURL)
     assert.deepEqual(errors, [])
     await open('home')
-    assert.equal(await page.locator('.home-index a').count(), 4)
+    assert.equal(await page.locator('.home-index a').count(), 5)
     assert.equal(await page.locator('#climatePanel').count(), 0)
     await page.click('.home-open')
     await page.waitForSelector('#viewer[data-mode="campus"] #scene[data-ready=true]')

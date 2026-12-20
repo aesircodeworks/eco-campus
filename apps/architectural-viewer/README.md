@@ -13,6 +13,14 @@ The [frozen contract](contracts/v1.md) covers VP-01–VP-07 and four JSON Schema
 - [The register](src/pages/register.ts) derives immediate relationships from the Spatial Address. [The resolver](src/pages/resolver.ts) accepts URLs or structured Page Addresses and evaluates the frozen View stages. Equivalent inputs replace the current history entry. Invalid inputs remain visible for diagnosis.
 - Short Form and the matching Exact Form render the verified Isometric SE Default View. Other requests retain their own validation status. The viewer never substitutes a Default View for a different View or initiates movement.
 
+### Browsing Pages
+
+On Home, choose **Explore all Pages** to open the Site. Each Page lists its immediate children. Follow the names and Reference Codes from Site through Zone, Facility, Level and Space to Subspace. The list disappears when a Page has no children.
+
+- **Mobile** — Tap or swipe the sheet handle to expand or collapse it. Tap the parent name to go up one Rank.
+- **Desktop** — Use the arrows to page through the Level strip or the down chevron to show all children. The strip follows the current Rank. With an entry focused, use arrow keys, Home or End. Select an ancestor to return to its Page.
+- **Both** — The tag button toggles clickable labels anchored to the model. Search matches names and Reference Codes across all 388 Pages. Escape or the × button closes Search. Follow the Eco Campus mark to the Site, then select it again to return Home.
+
 ### Isometric SE Default Views
 
 Follow the Immersive Dome from Site to Subspace using these Page Addresses.

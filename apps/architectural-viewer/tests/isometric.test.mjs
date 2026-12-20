@@ -45,7 +45,7 @@ test('a reused package build matches a clean build after modules and JSON import
   assert.notEqual(modelRevision(base), clean)
 })
 
-test('only the measured build and the 388 exact Isometric SE defaults are authorized', () => {
+test('the measured build supports all 388 Isometric SE defaults and variable angles', () => {
   const resolver = defaultResolver(stamp)
   for (const page of pageRegister.pages) {
     const id = page.entityIdentifier
@@ -61,6 +61,8 @@ test('only the measured build and the 388 exact Isometric SE defaults are author
     assert.equal(resolver.resolveURL(exact.canonicalURL).assessment.status, 'valid')
     const custom = structuredClone(exact.address)
     custom.view.representation.observerInclinationDeg = 35.26438968
+    assert.equal(resolver.resolveAddress(custom).assessment.status, 'valid')
+    custom.view.representation.focus = { frame: 'EC-LOCAL', unit: 'm', x: 0, y: 0, z: 0 }
     assert.equal(resolver.resolveAddress(custom).assessment.status, 'unsupported')
   }
   for (const key of ['applicationBuild', 'modelRevision', 'renderingConfiguration', 'evidenceId']) {

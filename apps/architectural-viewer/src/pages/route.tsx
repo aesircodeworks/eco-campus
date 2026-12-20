@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { spatialIdentities } from '@aesircodeworks/eco-campus/core'
 import type { Representation } from '@aesircodeworks/eco-campus/view'
@@ -6,6 +6,7 @@ import { ViewerHeader } from '../components/ViewerHeader'
 import type { Resolution } from './resolver'
 import { defaultResolver } from './release'
 import type { activeBuild } from '../../scripts/page-release'
+import { startWalk, viewingVisit, walkBuilding, type Walk } from './walk'
 import { PageNavigation, type Preferences } from './PageNavigation'
 
 declare const __PAGE_BUILD__: ReturnType<typeof activeBuild>
@@ -86,7 +87,10 @@ export function Component() {
         </header>
       )}
       <PageBody
-        key={resolved?.canonicalURL ?? raw}
+        key={resolved?.assessment.status === 'valid' &&
+          ['axonometric', 'exploded'].includes(resolved.view.representation.kind)
+          ? resolved.entity.identifier + resolved.view.representation.kind
+          : resolved?.canonicalURL ?? raw}
         result={result}
         title={title}
         previous={previous}
@@ -106,10 +110,39 @@ function PageBody({ result, title, previous, preferences, change }: {
 }) {
   const [unavailable, setUnavailable] = useState(false)
   const entity = 'entity' in result ? result.entity : undefined
-  const resolved = result.kind === 'resolved' ? result : undefined
+  const initial = result.kind === 'resolved' ? result : undefined
+  const [walk, setWalk] = useState<Walk | null>()
+  const request = initial?.assessment.reason === 'Navigation evaluation' &&
+    initial.view.representation.kind === 'walkthrough' ? initial.view.representation : undefined
+  useEffect(() => {
+    if (!request) return
+    let building: ReturnType<typeof walkBuilding> | undefined
+    const frame = requestAnimationFrame(() => {
+      try {
+        building = walkBuilding()
+        setWalk(startWalk(building.model, building.mesh, request, viewingVisit()) ?? null)
+      } catch (error) {
+        console.error(error)
+        setUnavailable(true)
+      }
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      building?.model.dispose()
+    }
+  }, [request])
+  // Only the live runtime can promote a verified Walkthrough to available.
+  const resolved = useMemo(() => {
+    if (!initial || !request || walk === undefined) return initial
+    const live = defaultResolver(__PAGE_BUILD__, () => ({ available: !!walk }))
+      .resolveAddress(initial.address)
+    return live.kind === 'resolved' ? live : initial
+  }, [initial, request, walk])
   const notice = (
     <section className="m-auto w-full max-w-lg overflow-auto rounded-2xl bg-background p-6 shadow-sm sm:p-9">
-      <PageContent result={result} />
+      {request && walk === undefined && !unavailable
+        ? <p role="status">Checking walkable space…</p>
+        : <PageContent result={resolved ?? result} />}
     </section>
   )
   return (
@@ -122,11 +155,14 @@ function PageBody({ result, title, previous, preferences, change }: {
       data-status={unavailable ? 'unverified' : resolved?.assessment.status}
       data-stage={resolved?.assessment.stage}
       data-representation={resolved?.view.representation.kind}
+      data-form={resolved?.view.representation.kind === 'plan' ? resolved.view.representation.form : undefined}
       className={resolved ? 'page-viewer' : 'grid overflow-auto p-5 select-text'}
     >
       {resolved ? (
         <PageNavigation
           entity={resolved.entity}
+          view={resolved.view}
+          walk={walk ?? undefined}
           previous={previous}
           preferences={preferences}
           change={change}

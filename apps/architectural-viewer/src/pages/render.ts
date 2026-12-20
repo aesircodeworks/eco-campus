@@ -1,5 +1,8 @@
 import {
   Mesh,
+  type Object3D,
+  type OrthographicCamera,
+  type PerspectiveCamera,
   PlaneGeometry,
   Scene,
   ShadowMaterial,
@@ -16,8 +19,7 @@ import { studio } from '../rendering/studio'
 import type { Part } from './geometry'
 import { isometricCamera, type Extent } from './isometric'
 
-// A fixed white-model view redraws only on resize, a new selection or context
-// restoration. Keep the underlying mesh batches, normals and glazing intact.
+// Fit, interaction and the offline audit share one white-model lighting pass.
 export function createIsometricStage(canvas: HTMLCanvasElement) {
   const scene = new Scene()
   const light = studio(scene, canvas)
@@ -43,7 +45,7 @@ export function createIsometricStage(canvas: HTMLCanvasElement) {
   })
   let releaseSurface: (() => void) | undefined
 
-  function select(parts: readonly Part[], next: Extent) {
+  function select(parts: readonly Part[], next: Extent, overlay?: Object3D) {
     releaseSurface?.()
     releaseSurface = undefined
     subject.clear()
@@ -67,6 +69,7 @@ export function createIsometricStage(canvas: HTMLCanvasElement) {
         line.geometry.dispose()
       }
     }
+    if (overlay) subject.add(overlay)
     extent = next
     const { focus, size, bounds } = extent
     const radius = size.length() * 0.58
@@ -78,11 +81,16 @@ export function createIsometricStage(canvas: HTMLCanvasElement) {
     sun.shadow.camera.updateProjectionMatrix()
     light.relight()
   }
-  function draw(w: number, h: number) {
+  let previousWidth = 0, previousHeight = 0
+  function draw(w: number, h: number, requested?: OrthographicCamera | PerspectiveCamera) {
     if (!extent || w <= 0 || h <= 0) return
-    const camera = isometricCamera(extent, w, h)
+    const camera = requested ?? isometricCamera(extent, w, h)
     const radius = extent.size.length() * 0.58
-    light.resize(w, h)
+    if (previousWidth !== w || previousHeight !== h) {
+      light.resize(w, h)
+      previousWidth = w
+      previousHeight = h
+    }
     const resolution = Math.min(
       light.renderer.capabilities.maxTextureSize,
       Math.max(w, h) > 900 ? 2048 : 1024,

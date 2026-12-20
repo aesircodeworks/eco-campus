@@ -5,7 +5,6 @@ import type { Part } from './geometry'
 // Isometric SE is exactly equidistant along these three axes.
 const direction = new Vector3(1, 1, 1).normalize()
 const rotation = new Matrix4().lookAt(direction, new Vector3(), new Vector3(0, 1, 0))
-const toCamera = rotation.clone().transpose()
 
 // Bounds must come from actual drawable surfaces. Exclude unreferenced vertices,
 // zero-area faces and unused instance slots. Many batches share one primitive.
@@ -35,7 +34,8 @@ function vertices(g: BufferGeometry) {
   return result
 }
 
-export function measure(parts: readonly Part[]) {
+export function measure(parts: readonly Part[], orientation = rotation) {
+  const toCamera = orientation.clone().transpose()
   const image = new Box3(),
     bounds = new Box3()
   const point = new Vector3(),
@@ -58,7 +58,7 @@ export function measure(parts: readonly Part[]) {
   }
   const size = image.getSize(new Vector3())
   if (!Number.isFinite(size.length()) || size.x <= 0 || size.y <= 0) return
-  return { size, focus: image.getCenter(new Vector3()).applyMatrix4(rotation), bounds }
+  return { size, focus: image.getCenter(new Vector3()).applyMatrix4(orientation), bounds }
 }
 
 export type Extent = NonNullable<ReturnType<typeof measure>>

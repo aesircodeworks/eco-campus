@@ -1,6 +1,7 @@
 import { spatialIdentities, resolveSpatialIdentity } from '@aesircodeworks/eco-campus/core'
 import { architecture } from '../src/pages/geometry'
-import { measure } from '../src/pages/isometric'
+import { selectView } from '../src/pages/select'
+import { startWalk, viewingVisit, walkBuilding } from '../src/pages/walk'
 import { createIsometricStage } from '../src/pages/render'
 
 // One assembled model and one WebGL context for the entire offline audit.
@@ -14,12 +15,21 @@ export function start(width, height) {
   const model = architecture()
   const dome = resolveSpatialIdentity('ECO-SUB-000049').spatialAddress
   const ids = [...dome, ...Object.keys(spatialIdentities).filter((id) => !dome.includes(id))]
-  function draw(id, w = width, h = height) {
+  let selected
+  let building
+  function draw(view, w = width, h = height) {
+    const id = view.entityIdentifier
     const parts = model.select(id)
-    const extent = measure(parts)
-    if (!extent) throw Error('No surface for ' + id)
-    stage.select(parts, extent)
-    const camera = stage.draw(w, h)
+    selected?.dispose()
+    const r = view.representation
+    let walk
+    if (r.kind === 'walkthrough') {
+      building ??= walkBuilding()
+      walk = startWalk(building.model, building.mesh, r, viewingVisit())
+      if (!walk) throw Error('Unavailable arrival ' + spatialIdentities[id].referenceCode)
+    }
+    selected = selectView(stage, parts, view, walk)
+    const camera = selected.draw(w, h)
     if (!camera) throw Error('WebGL unavailable for ' + id)
     image.width = w
     image.height = h
@@ -37,12 +47,18 @@ export function start(width, height) {
       )
         changed++
     }
-    return { code: spatialIdentities[id].referenceCode, changed, parts: parts.length }
+    return {
+      code: spatialIdentities[id].referenceCode, changed, parts: selected.parts.length,
+      colors: new Set(new Uint32Array(pixels.buffer)).size,
+      perspective: !!camera.isPerspectiveCamera,
+    }
   }
   return {
     ids,
     draw,
     dispose() {
+      selected?.dispose()
+      building?.model.dispose()
       model.dispose()
       stage.dispose()
     },

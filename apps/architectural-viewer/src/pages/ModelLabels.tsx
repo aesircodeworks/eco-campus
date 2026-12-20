@@ -10,7 +10,8 @@ import { measure } from './isometric'
 export function labelAnchors(entity: SpatialIdentity, parts: readonly Part[]) {
   const byChild = new Map<string, Part[]>()
   for (const part of parts) {
-    const id = part.owner.spatialAddress[entity.spatialAddress.length]
+    const id = entity.spatialAddress.length === 3 && part.plate
+      ? part.plate : part.owner.spatialAddress[entity.spatialAddress.length]
     if (!id) continue
     let group = byChild.get(id)
     if (!group) byChild.set(id, (group = []))

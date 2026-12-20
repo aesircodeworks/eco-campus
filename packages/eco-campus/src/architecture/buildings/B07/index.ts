@@ -31,13 +31,24 @@ export const domePlan = {
   yaw: entry + half,
 } as const
 
+/** One register for the furniture, occupied plans and changeover inventory. */
+export const domeSeats = Array.from({ length: domePlan.seats }, (_, i) => {
+  const bank = domePlan.seats / 2
+  const angle = ((i % bank) - (bank - 1) / 2) * domePlan.seatPitch + (i >= bank ? Math.PI : 0)
+  return {
+    id: (i < bank ? 'E' : 'W') + (1 + (i % bank)),
+    angle,
+    at: polar(0, 0, domePlan.seatRadius, angle),
+  }
+})
+
 function auditorium(root: T.Group, detail: boolean) {
   const floor = group(root, 'B07 / Auditorium')
   tagSpace(floor, 'ECO-SPC-000090')
   const path = group(floor, 'B07 / Perimeter circulation')
   tagSubspace(path, 'ECO-SUB-000052')
   const { box: seam, finish: finishFloor } = kit()(path)
-  const { stage, radius, seats, seatRadius } = domePlan
+  const { stage, radius } = domePlan
   // Keep the auditorium's 96-sided perimeter and split the actual slab
   // at the two path joints. The seams alone have no usable walking surface.
   const { pathInner, pathOuter } = domePlan
@@ -71,25 +82,34 @@ function auditorium(root: T.Group, detail: boolean) {
     if (i % 2 === 0) seam(chalk, ...polar(0, 0, 5.31, a), 0.009, 0.085, 0.23, 0.016, a)
   }
   finishFloor()
+  return placeChairs(root, domeSeats, detail)
+}
+
+export function placeChairs(
+  root: T.Group,
+  chairs: typeof domeSeats,
+  detail = true,
+  register = true,
+) {
   const seating = group(root, 'B07 / Seating')
-  tagSpace(seating, 'ECO-SPC-000090')
+  if (register) tagSpace(seating, 'ECO-SPC-000090')
   const seatIds = ['ECO-SUB-000050', 'ECO-SUB-000051'].map(
     (key) => requireSubspaceIdentity(key).identifier,
   )
-  seating.userData.subspaceIdentifiers = seatIds
+  if (register) seating.userData.subspaceIdentifiers = seatIds
   const batch = kit()
   const { add, finish } = batch(seating)
   const banks = seatIds.map((id) => {
     const side = group(seating, requireSubspaceIdentity(id).name)
-    tagSubspace(side, id)
+    if (register) tagSubspace(side, id)
     return batch(side)
   })
-  const bank = seats / 2
-  // Two banks facing the flush presentation disc, with open ends on the entry axis.
-  for (let i = 0; i < seats; i++) {
-    const a = ((i % bank) - (bank - 1) / 2) * domePlan.seatPitch + (i >= bank ? Math.PI : 0)
-    const { box } = banks[i < bank ? 0 : 1]
-    const [x, y] = polar(0, 0, seatRadius, a)
+  for (const {
+    id,
+    at: [x, y],
+    angle: a,
+  } of chairs) {
+    const { box } = banks[id.startsWith('E') ? 0 : 1]
     add('round', trim, x, y, 0.04, 0.58, 0.58, 0.08)
     add('round', trim, x, y, 0.24, 0.18, 0.18, 0.4)
     box(chalk, x, y, 0.45, 0.67, 0.76, 0.15, a)

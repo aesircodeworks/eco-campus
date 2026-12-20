@@ -109,6 +109,18 @@ Open `/dome` or select **Facilities → ECO-FAC-000007 · Immersive Dome → Exp
 - **Presentation** starts *Flying rivers*. From 3D it opens the entrance view. In Plan or Inside it preserves the current viewpoint. Play, pause or replay the illustrated water cycle. Reduced motion starts paused.
 - **3D** offers a cutaway and full shell. **Plan** hides the canopy. **Inside** offers the entrance, an audience seat or the garden path. Drag to look around. With the canvas focused use the arrow keys, +, − and Home.
 - In **Campus review → Routes**, choose **Hosted dome visit** for the journey from the Arrival Pavilion to the center of the Immersive Dome.
+- **Access** opens the P12.1 drawing. Compare **Seated** and **Open floor** in Plan or 3D. E1 is the mobility-device position and E2 is the companion. Both count toward the 12 guests. Changeover tracks the 12 upright chairs through five steps. Use the arrows in reverse to restore the banks. The occupied plans are a removable study layer. The two original studies retain the original furniture switch.
+- Select a bank, display, the centre, garden loop or E1 docking. Green shows the swept route and amber marks the nearest physical constraint. Blue dashed circles show the 1.60 m turn. A failed turn at E1 requires reversing into the bay from the east bank. **Full route table** exports both directions as CSV. Interrupting playback through **Access** selects the return route. Closing E07 makes the connection unavailable in both directions.
+
+The 0.90 m diameter and 2.05 m height describe a model probe. The turning circle encloses a 0.90 × 1.30 m rectangle. The Dome sweep uses physical geometry above 20 mm and separate occupied envelopes. The exterior check measures clearance across all six path segments relative to the deck grade and records low details up to 100 mm separately. The graph permits a hosted, step-free route. Check the raised surfaces at T1, P01 and P12 and the absence of a second exit before any occupancy decision.
+
+From the workspace root, run the following checks individually. The exterior check compares the full campus model with the viewer's measured profile. Use `--record` on the second command to update it after reviewing model changes. The browser check uses an existing production build or a local `VIEWER_URL`.
+
+```sh
+node --import tsx --test --test-concurrency=1 packages/eco-campus/tests/dome*.test.ts
+node --import tsx scripts/verification/dome-approach.ts
+node apps/architectural-viewer/tests/dome-access.mjs
+```
 
 The projected sky and floor are procedural illustrations. The concept allows for 12 guests and two hosts. Seating changeover hardware, sightlines, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
 

@@ -15,6 +15,17 @@ export * from './session.js'
 export * from './site.js'
 export { domePlan, createPresentationDome } from '../architecture/buildings/B07/index.js'
 export {
+  domeLayout,
+  domeProbe,
+  changeover,
+  parking,
+  createDomeFitOut,
+  type DomeLayout,
+  type DomePosition,
+  type DomeArrangement,
+} from '../architecture/buildings/B07/layout.js'
+export * from './dome-access.js'
+export {
   exteriorContext,
   interiorContext,
   interiorGraph,

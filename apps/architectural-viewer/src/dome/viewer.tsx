@@ -2,14 +2,35 @@ import { requireFacilityIdentity } from '@aesircodeworks/eco-campus'
 import type { ReactNode } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { Box, Eye, Leaf, Map, Orbit, Pause, Play, Projector, RotateCcw } from 'lucide-react'
-import { createPresentationDome, domePlan } from '@aesircodeworks/eco-campus/destination'
+import {
+  Box,
+  Eye,
+  Leaf,
+  Map as PlanIcon,
+  Orbit,
+  Pause,
+  Play,
+  Projector,
+  RotateCcw,
+} from 'lucide-react'
+import {
+  changeover,
+  createDomeFitOut,
+  createPresentationDome,
+  domeLayout,
+  domePlan,
+  domeRouteTable,
+  studyDomeAccess,
+  type DomeLayout,
+  type DomeStudyResult,
+} from '@aesircodeworks/eco-campus/destination'
 import { StudyBoard, StudyStage } from '@/components/Study'
 import { Panel, Readout, type Controls } from '@/components/Controls'
 import { ViewLink } from '@/components/ViewLink'
 import { button, pair, rows, eyebrow } from '../coordination/ui'
 import { studio } from '../rendering/studio'
 import { projection } from './projection'
+import { AccessDrawing, AccessPanel, type AccessSelection } from './Access'
 import './dome.css'
 
 const facility = requireFacilityIdentity('B07')
@@ -25,18 +46,19 @@ export function DomeStudy({ children }: { children: ReactNode }) {
           <>
             {button('garden', 'Garden', true, undefined, Leaf)}
             {button('show', 'Presentation', false, undefined, Projector)}
+            {button('access', 'Access', false)}
           </>
         }
         footer={
           <>
-            <span>P12 · Concept study</span>
+            <span>P12.1 · Occupied layouts</span>
             <ViewLink view="campus-review">Campus review ↗</ViewLink>
           </>
         }
       >
-        <div className="dome-story" aria-live="polite">
+        <Panel id="domeStory" className="dome-story" aria-live="polite">
           <Readout name="story" />
-        </div>
+        </Panel>
         <Panel id="shellControls" className="sp-gates" role="group" aria-label="Dome shell">
           {button('cut', 'Cutaway', true)}
           {button('roof', 'Full shell', false)}
@@ -47,24 +69,30 @@ export function DomeStudy({ children }: { children: ReactNode }) {
         <div className="sp-gates" role="group" aria-label="Floor layout">
           {button('seated', 'Seated', true)}
           {button('clear', 'Open floor', false)}
+          <Panel as="span" id="moveControl" hidden>
+            {button('moveChairs', 'Changeover', false)}
+          </Panel>
         </div>
-        {pair('Diameter', domePlan.radius * 2 + ' m', 'Crown', domePlan.height + ' m')}
-        <div>
-          {eyebrow('Permanent garden')}
-          {rows({
-            'Curved beds': domePlan.garden.beds,
-            'Bed width': (domePlan.garden.outer - domePlan.garden.inner).toFixed(2) + ' m',
-            'Entry · E07': domePlan.portal + ' m',
-          })}
-        </div>
-        <div>
-          {eyebrow('Presentation floor')}
-          {rows({
-            'Stage diameter': domePlan.stage * 2 + ' m',
-            'Guest limit': domePlan.seats,
-            Hosts: domePlan.hosts,
-          })}
-        </div>
+        <Readout name="accessPanel" />
+        <Panel id="domeSummary">
+          {pair('Diameter', domePlan.radius * 2 + ' m', 'Crown', domePlan.height + ' m')}
+          <div>
+            {eyebrow('Permanent garden')}
+            {rows({
+              'Curved beds': domePlan.garden.beds,
+              'Bed width': (domePlan.garden.outer - domePlan.garden.inner).toFixed(2) + ' m',
+              'Entry · E07': domePlan.portal + ' m',
+            })}
+          </div>
+          <div>
+            {eyebrow('Presentation floor')}
+            {rows({
+              'Stage diameter': domePlan.stage * 2 + ' m',
+              'Guest limit': domePlan.seats,
+              Hosts: domePlan.hosts,
+            })}
+          </div>
+        </Panel>
       </StudyBoard>
       <StudyStage
         canvas={children}
@@ -72,14 +100,14 @@ export function DomeStudy({ children }: { children: ReactNode }) {
         camera={
           <>
             {button('orbit', '3D', true, '3D orbit', Box)}
-            {button('plan', 'Plan', false, undefined, Map)}
+            {button('plan', 'Plan', false, undefined, PlanIcon)}
             {button('inside', 'Inside', false, undefined, Eye)}
           </>
         }
       >
-        <div className="sp-float dome-rail">
+        <Panel id="domeRailControls" className="sp-float dome-rail">
           <Readout name="domeRail" />
-        </div>
+        </Panel>
       </StudyStage>
     </>
   )
@@ -109,6 +137,17 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   dome.root.rotation.set(-Math.PI / 2, 0, 0)
   scene.add(dome.root)
   const film = projection(dome)
+  let access = false
+  let layout: DomeLayout = 'seated'
+  let selection: AccessSelection = {
+    condition: 'normal',
+    target: 'Garden loop',
+    direction: 'outward',
+  }
+  const reports = new Map<DomeLayout, DomeStudyResult>()
+  let furniture: ReturnType<typeof createDomeFitOut> | undefined
+  let arrangementKey = ''
+  let planDrawing: ((scale: number) => ReactNode) | undefined
   const ortho = new T.OrthographicCamera(-12, 12, 12, -12, 0.1, 140)
   const eyes = new T.PerspectiveCamera(76, 1, 0.04, 65)
   const orbit = new OrbitControls(ortho, canvas)
@@ -137,6 +176,16 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       redraw()
     } else previous = 0
     light.draw(view === 'inside' ? eyes : ortho, true, 14)
+    if (planDrawing) {
+      const w = stage.clientWidth,
+        h = stage.clientHeight
+      ui.content(
+        'spHud',
+        <g transform={`translate(${w / 2} ${h / 2})`}>
+          {planDrawing((h * ortho.zoom) / (ortho.top - ortho.bottom))}
+        </g>,
+      )
+    }
     canvas.dataset.ready = 'true'
   }
   function redraw() {
@@ -166,7 +215,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   function fit() {
     if (view === 'inside') {
       const [x, y, z, a, b] = stations[station]
-      eyes.position.set(x, station === 'seat' && !dome.seating.visible ? 1.62 : y, z)
+      eyes.position.set(x, station === 'seat' && layout === 'open' ? 1.62 : y, z)
       eyes.fov = 76
       eyes.updateProjectionMatrix()
       yaw = a
@@ -192,8 +241,48 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     }
     redraw()
   }
+  function updateAccess() {
+    planDrawing = undefined
+    ui.content('spHud', null)
+    ui.show('domeStory', !access)
+    ui.show('domeSummary', !access)
+    ui.show('moveControl', access)
+    ui.show('inside', !access)
+    ui.show('domeRailControls', !access)
+    ui.pressed('access', access)
+    ui.pressed('moveChairs', selection.step !== undefined)
+    dome.seating.visible = !access && layout === 'seated'
+    const key = access ? layout + '-' + selection.step : ''
+    if (key !== arrangementKey) {
+      furniture?.dispose()
+      furniture = undefined
+      arrangementKey = key
+    }
+    if (!access) {
+      ui.content('accessPanel', null)
+      return
+    }
+    if (!reports.has(layout)) reports.set(layout, studyDomeAccess(layout))
+    const study = reports.get(layout)!
+    const { condition, step, direction, target } = selection
+    const arrangement = step === undefined ? study.arrangement : domeLayout(layout, step)
+    if (!furniture) {
+      furniture = createDomeFitOut(arrangement)
+      dome.root.add(furniture.root)
+    }
+    const data = domeRouteTable(study, condition)
+    const row = data.find((r) => r.stop.name === target && r.direction === direction)!
+    ui.set('previousStep', { disabled: step === 0 })
+    ui.set('nextStep', { disabled: step === changeover.length - 1 })
+    ui.content('accessPanel', <AccessPanel {...{ study, arrangement, row, data, selection }} />)
+    if (view === 'plan')
+      planDrawing = (scale) => (
+        <AccessDrawing {...{ arrangement, row, scale, step }} closed={condition === 'closed'} />
+      )
+  }
   function update() {
-    const seated = dome.seating.visible
+    updateAccess()
+    const seated = layout === 'seated'
     const inside = view === 'inside',
       plan = view === 'plan'
     orbit.enabled = !inside
@@ -204,8 +293,19 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     light.fill.intensity = show ? 1.27 : 1.87
     light.sun.intensity = show ? 0.32 : 2.05
     light.relight()
-    ui.content('spCode', facility.referenceCode + ' · P12')
-    ui.content('spName', show ? 'Flying rivers' : 'Botanical ring')
+    ui.content('spCode', access ? 'P12.1 · metres' : facility.referenceCode + ' · P12')
+    ui.content(
+      'spName',
+      access
+        ? selection.step !== undefined
+          ? 'Changeover'
+          : selection.condition === 'closed'
+            ? 'E07 closed'
+            : selection.target
+        : show
+          ? 'Flying rivers'
+          : 'Botanical ring',
+    )
     ui.content(
       'story',
       show ? (
@@ -257,7 +357,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
         button('enter', 'Look inside', undefined, undefined, Eye)
       ),
     )
-    ui.pressed('garden', !show)
+    ui.pressed('garden', !show && !access)
     ui.pressed('show', show)
     ui.pressed('orbit', view === 'orbit')
     ui.pressed('plan', plan)
@@ -266,21 +366,63 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ui.show('lookHint', inside)
     ui.pressed('cut', open)
     ui.pressed('roof', !open)
-    ui.pressed('seated', seated)
-    ui.pressed('clear', !seated)
+    ui.pressed('seated', seated && selection.step === undefined)
+    ui.pressed('clear', !seated && selection.step === undefined)
     redraw()
+  }
+  ui.actions.choose = (id, value) => {
+    if (id === 'domeStop') selection = { ...selection, target: value }
+    if (id === 'domeCondition')
+      selection = {
+        ...selection,
+        condition: value as AccessSelection['condition'],
+        direction: value === 'interrupted' ? 'returning' : selection.direction,
+      }
+    update()
   }
   ui.actions.run = (key) => {
     if (key === 'plus' || key === 'minus') return zoom(key === 'plus' ? 1.25 : 0.8)
     if (key === 'fit') return fit()
     if (key === 'cut' || key === 'roof') open = key === 'cut'
     if (key === 'seated' || key === 'clear') {
-      dome.seating.visible = key === 'seated'
+      layout = key === 'seated' ? 'seated' : 'open'
+      selection = { ...selection, step: undefined }
       if (view === 'inside' && station === 'seat')
-        eyes.position.y = dome.seating.visible ? stations.seat[1] : 1.62
+        eyes.position.y = layout === 'seated' ? stations.seat[1] : 1.62
+    }
+    if (key === 'access') {
+      selection = {
+        ...selection,
+        condition: show ? 'interrupted' : selection.condition,
+        direction: show ? 'returning' : selection.direction,
+      }
+      access = true
+      show = playing = false
+      view = 'plan'
+      fit()
+    }
+    if (key === 'outward' || key === 'returning') selection = { ...selection, direction: key }
+    if (key === 'moveChairs') {
+      selection = {
+        ...selection,
+        step: layout === 'open' ? changeover.length - 1 : 0,
+        condition: 'normal',
+      }
+      view = 'plan'
+      fit()
+    }
+    if (key === 'nextStep' || key === 'previousStep') {
+      const step = (selection.step ?? 0) + (key === 'nextStep' ? 1 : -1)
+      if (changeover[step]) selection = { ...selection, step }
+    }
+    if (key === 'finishChange') {
+      layout = domeLayout(layout, selection.step).open ? 'open' : 'seated'
+      selection = { ...selection, step: undefined }
     }
     if (key === 'garden' || key === 'show') {
-      if (show === (key === 'show')) return
+      if (!access && show === (key === 'show')) return
+      access = false
+      selection = { ...selection, step: undefined }
       show = key === 'show'
       if (show && view === 'orbit') {
         station = 'entry'
@@ -295,7 +437,9 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       playing = true
     }
     if (key === 'reset') {
-      dome.seating.visible = true
+      layout = 'seated'
+      access = false
+      selection = { condition: 'normal', target: 'Garden loop', direction: 'outward' }
       show = playing = false
       open = true
       station = 'entry'
@@ -413,6 +557,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     observer.disconnect()
     orbit.dispose()
     film.dispose()
+    furniture?.dispose()
     dome.dispose()
     light.dispose()
   }

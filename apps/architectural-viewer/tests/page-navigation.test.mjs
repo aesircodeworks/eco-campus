@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { siteIdentity } from '@aesircodeworks/eco-campus/core'
+import { siteIdentity, spatialIdentities } from '@aesircodeworks/eco-campus/core'
 import { pageRegister, rankOf } from '../src/pages/register.ts'
 import { decodePageAddress } from '../src/pages/address.ts'
 import {
@@ -37,18 +37,16 @@ test('the sheet and every strip width reach all Pages through immediate children
     assert.ok(items.every((child) => rankOf(child) === rankOf(items[0])))
     for (const columns of [3, 4, 5]) {
       const groups = []
-      for (let i = 0; i < items.length; i += columns) {
-        groups.push(...items.slice(i, i + columns))
-      }
-      assert.deepEqual(groups, items)
       for (const [i, child] of items.entries()) {
         const start = groupStart(i, columns)
+        if (start === i) groups.push(...items.slice(start, start + columns))
         assert.ok(items.slice(start, start + columns).includes(child))
       }
+      assert.deepEqual(groups, items)
     }
     for (const item of items) visit(item, [...path, entity])
   }
-  visit(siteIdentity, [])
+  visit(spatialIdentities[siteIdentity.identifier], [])
   assert.deepEqual(visited, new Set(pageRegister.pages.map((page) => page.entityIdentifier)))
   assert.equal(visited.size, 388)
   assert.equal(leaves, 267)

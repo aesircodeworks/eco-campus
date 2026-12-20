@@ -1,10 +1,13 @@
 import { tagSite } from '../three/facility.js'
 import * as T from 'three'
+import { union } from 'polyclip-ts'
+import { floorMesh, type Ring } from '../architecture/outlines.js'
+import { polar, TAU } from '../core/site.js'
 import { group } from '../three/primitives.js'
 import { retainResources } from '../three/resources.js'
 import { expansionPlan as plan, type FootprintId, type ZoneId } from '../expansion/plan.js'
 import { building, kit } from '../expansion/architecture.js'
-import { walkNetwork, levels, nearest } from './network.js'
+import { walkNetwork, levels, nearest, deckLevel } from './network.js'
 import { surface } from './landform.js'
 import { rainforest } from './forest.js'
 export * from './network.js'
@@ -14,11 +17,64 @@ type Builder = ReturnType<typeof kit>
 const ivory = 0xfffefa,
   limestone = 0xebe9e1,
   alloy = 0xb2bfba
+// T1 lies on a single north-sloping plane, including the turns. Pitching
+// individual boards along each span made their edges disagree at the bends.
+function arrivalDeck(paths: T.Group) {
+  const flights = walkNetwork.filter((s) => s.id === 'T1')
+  const strips = flights.map((s) => [s.vertices.map(([x, y]): [number, number] => [x, y])])
+  for (const { b, width } of flights.slice(0, -1))
+    strips.push([
+      Array.from({ length: 32 }, (_, i) => polar(b[0], b[1], width / 2, (TAU * i) / 32)),
+    ])
+  const grade = (x: number, y: number) => deckLevel('T1', y, x)
+  function surface(name: string, outline: Ring[][], level: (x: number, y: number) => number) {
+    const slab = floorMesh(paths, outline, ivory, 0.25)
+    slab.name = name
+    const p = slab.geometry.attributes.position
+    for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + level(p.getX(i), p.getY(i)))
+    slab.geometry.computeVertexNormals()
+  }
+  surface('T1 / continuous deck', union(strips[0], ...strips.slice(1)), grade)
+
+  // T2 starts on the T1 centreline. Start its physical floor at the
+  // outside edge instead. Fade the crossfall to zero over the next 2 m,
+  // keeping the spur centreline at its registered 0.82 m.
+  const spur = walkNetwork.find((s) => s.id === 'T2')!
+  const [x, y, z] = spur.a
+  const join = x - flights[0].width / 2,
+    flat = join - 2
+  const panels: Ring[][] = []
+  for (const dy of [-spur.width / 2, spur.width / 2])
+    panels.push([
+      [
+        [join, y],
+        [join, y + dy],
+        [flat, y + dy],
+        [flat, y],
+      ],
+    ])
+  surface('T2 / transition', panels, (u, v) => (u === join ? grade(u, v) : z))
+  surface(
+    'T2 / level deck',
+    [
+      [
+        [
+          [flat, y - spur.width / 2],
+          [flat, y + spur.width / 2],
+          [spur.b[0], y + spur.width / 2],
+          [spur.b[0], y - spur.width / 2],
+        ],
+      ],
+    ],
+    () => z,
+  )
+}
 function boardwalks(root: T.Group, batch: Builder, heightAt: (x: number, y: number) => number) {
   const paths = group(root, 'Decks, landings and rails'),
     canopies = group(root, 'Covered walks')
   const deck = batch(paths),
     roof = batch(canopies)
+  arrivalDeck(paths)
   const circulation = group(root, 'Circulation study')
   const strips: number[] = [],
     tints: number[] = []
@@ -66,7 +122,8 @@ function boardwalks(root: T.Group, batch: Builder, heightAt: (x: number, y: numb
       )
     }
     const physical = Math.hypot(length, b[2] - a[2])
-    if (!north || a[1] > 70) {
+    const arrival = id === 'T1' || id === 'T2'
+    if (!arrival && (!north || a[1] > 70)) {
       beam(deck, cart ? 0xc5cac5 : limestone, length / 2, 0, -0.116, physical, width, 0.25, true)
       if (!cart) {
         const n = Math.ceil(length / 0.6)
@@ -104,7 +161,17 @@ function boardwalks(root: T.Group, batch: Builder, heightAt: (x: number, y: numb
           (i) => walkNetwork[i].id === id && nearest(walkNetwork[i], p[0], p[1]).distance < 0.001,
         )
       ) {
-        deck.add('round', cart ? 0xc6c9c4 : limestone, p[0], p[1], p[2] - 0.125, width, width, 0.26)
+        if (!arrival)
+          deck.add(
+            'round',
+            cart ? 0xc6c9c4 : limestone,
+            p[0],
+            p[1],
+            p[2] - 0.125,
+            width,
+            width,
+            0.26,
+          )
         if (cover)
           roof.add('round', ivory, p[0], p[1], p[2] + 3.79, width + 0.56, width + 0.56, 0.22)
       }

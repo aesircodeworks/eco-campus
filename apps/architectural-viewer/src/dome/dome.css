@@ -1,6 +1,203 @@
 .dome-body .sp-title h2 {
   font-size: var(--t20);
 }
+.dome-body #domeSummary > * + * {
+  margin-top: var(--s16);
+}
+.dome-body .sp-tabs button,
+.dome-body #spPanel .sp-gates button {
+  padding-inline: var(--s4);
+}
+.dome-body #moveControl:not([hidden]) {
+  display: contents;
+}
+.dome-body .access-panel {
+  display: grid;
+  gap: var(--s12);
+  line-height: 1.45;
+  user-select: text;
+}
+.dome-body .transfer-controls,
+.dome-body .transfer-focus {
+  display: flex;
+  align-items: center;
+  gap: var(--s8);
+}
+.dome-body .transfer-controls button,
+.dome-body .transfer-focus button {
+  min-width: 44px;
+  padding: 0 var(--s8);
+  min-height: 44px;
+  color: var(--green);
+  background: #edf3ef;
+}
+.dome-body .transfer-focus button {
+  align-self: end;
+}
+.dome-body .transfer-controls #runSeats {
+  min-width: 78px;
+  background: var(--green);
+  color: var(--paper);
+}
+.dome-body .transfer-controls input,
+.dome-body .transfer-focus > div {
+  flex: 1;
+  min-width: 0;
+}
+.dome-body .transfer-controls input {
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.dome-body .transfer-panel tr[aria-current='true'] {
+  background: #edf3ef;
+  color: var(--green);
+}
+.dome-body .access-key {
+  display: grid;
+  padding-left: var(--s12);
+  border-left: 2px solid #95b5a5;
+  color: rgb(from var(--ink) r g b / 82%);
+}
+.dome-body .access-status,
+.dome-body .access-panel summary,
+.dome-body .access-panel a {
+  color: var(--green);
+  font-weight: 650;
+}
+.dome-body .access-step,
+.dome-body .access-panel a {
+  display: flex;
+  align-items: center;
+  gap: var(--s8);
+  min-height: 44px;
+}
+.dome-body .access-step {
+  justify-content: space-between;
+}
+.dome-body .access-step button {
+  width: 44px;
+  border: 1px solid #c9d6d1;
+}
+.dome-body .access-panel details {
+  border-top: 1px solid #dbe2de;
+}
+.dome-body .access-panel summary {
+  cursor: pointer;
+  padding: var(--s12) 0;
+}
+.dome-body .access-panel p + p {
+  margin-top: var(--s8);
+}
+.dome-body .access-panel table {
+  width: 100%;
+  font-size: var(--t12);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border-collapse: collapse;
+}
+.dome-body .access-panel th:first-child {
+  text-align: left;
+}
+.dome-body .access-panel tr {
+  height: 30px;
+  border-bottom: 1px solid #dbe2de;
+}
+.dome-body .access-plan {
+  font-family: DM, sans-serif;
+  letter-spacing: normal;
+}
+.dome-body
+  #spStage:has(.planting-drawing:is([data-drawing='section'], [data-drawing='service']))
+  #spTools {
+  display: none;
+}
+.dome-body .planting-panel .sp-gates button {
+  min-height: 44px;
+}
+.dome-body .planting-panel .access-key {
+  overflow-wrap: anywhere;
+}
+.dome-body .planting-panel details table {
+  margin-block: var(--s12);
+}
+.dome-body .bed-target:focus-visible,
+.dome-body .bed-target:hover {
+  stroke: var(--green);
+  stroke-width: 2px;
+  outline: none;
+}
+.dome-body .pipe-key {
+  display: flex;
+  gap: var(--s12);
+  font-size: var(--t12);
+  font-weight: 600;
+}
+.dome-body .pipe-key span:before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-top: 3px solid #247455;
+}
+.dome-body .pipe-key span:nth-child(2):before {
+  border-color: #236397;
+}
+.dome-body .pipe-key span:nth-child(3):before {
+  border-color: #ac520e;
+}
+.dome-body .planting-panel details dl {
+  margin-block: var(--s12);
+}
+.dome-body .media-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s8);
+}
+.dome-body .media-panel select {
+  width: 100%;
+  min-height: 44px;
+}
+.dome-body .media-panel .access-step button {
+  display: grid;
+  place-items: center;
+}
+.dome-body .media-panel .access-step svg {
+  width: 18px;
+}
+.dome-body .media-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s8);
+  font-size: var(--t12);
+}
+.dome-body .media-legend span::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 12px;
+  margin-right: 4px;
+  border-top: 3px solid #114e40;
+}
+.dome-body .media-legend span:nth-child(2)::before {
+  border-color: #ac670b;
+  border-top-style: dashed;
+}
+.dome-body .media-legend span:nth-child(3)::before {
+  border-color: #b43d26;
+}
+.dome-body .media-legend span:nth-child(4)::before {
+  border-color: #206894;
+}
+@media (max-width: 370px), (min-width: 631px) and (max-width: 1080px) {
+  .dome-body .sp-tabs svg {
+    display: none;
+  }
+  .dome-body .sp-footer {
+    font-size: 10px;
+  }
+}
 .dome-body .sp-title button {
   width: 36px;
 }
@@ -67,6 +264,14 @@
   cursor: grabbing;
 }
 @media (max-width: 800px) {
+  .dome-body #spStage:has(.media-drawing, .planting-drawing) #spTools {
+    flex-direction: row;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .dome-body .media-panel .sp-gates button {
+    min-height: 44px;
+  }
   .dome-body .dome-rail {
     bottom: 9px;
   }

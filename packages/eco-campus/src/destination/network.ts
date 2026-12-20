@@ -16,9 +16,10 @@ import { siteIdentity } from '../core/site-zones.js'
 import { zoneAt } from '../expansion/plan.js'
 import { requireFacilityIdentity } from '../core/facilities.js'
 import { domePlan } from '../architecture/buildings/B07/index.js'
+import { gardenExit } from '../architecture/buildings/B07/exit.js'
 import { site, type XYZ } from '../core/site.js'
 import { freezeData, type Frozen } from '../core/register.js'
-import { walkNetwork } from '../terrain/network.js'
+import { deckLevel, walkNetwork } from '../terrain/network.js'
 import {
   allowed,
   aircraft,
@@ -103,11 +104,11 @@ function path(
       dy = b[1] - a[1],
       d = Math.hypot(dx, dy)
     if (d < 0.00001) continue
-    const corner = ([x, y, z]: Readonly<XYZ>, s: number): XYZ => [
-      x - (s * dy * width) / (2 * d),
-      y + (s * dx * width) / (2 * d),
-      z,
-    ]
+    const corner = ([x, y, z]: Readonly<XYZ>, s: number): XYZ => {
+      const u = x - (s * dy * width) / (2 * d),
+        v = y + (s * dx * width) / (2 * d)
+      return [u, v, id === 'T1' ? deckLevel(id, v, u) : z]
+    }
     const ix =
       strips.push({
         id,
@@ -280,15 +281,30 @@ export type RouteOptions = {
   stepFree?: boolean
   blocked?: readonly NavigationInput[]
 }
-export function route(
-  from: NavigationInput,
+export function route(from: NavigationInput, to: NavigationInput, options: RouteOptions = {}) {
+  const a = resolveStop(from)
+  if (!a) return null
+  return trace(a, typeof from === 'string' ? from : a.id, to, options)
+}
+
+// The emergency walk is outbound only. Start the shared route search at
+// its P05 junction without adding a reversible entrance to the v1 register.
+export function domeExitConnection(diameter: number) {
+  return trace({ at: gardenExit.points.at(-1)!, access: 'Hosted' }, 'P05', 'A1', {
+    role: 'hosted',
+    diameter,
+    stepFree: true,
+    blocked: ['E07', 'P12'],
+  })
+}
+function trace(
+  a: Pick<Stop, 'at' | 'access'>,
+  from: string,
   to: NavigationInput,
-  { role = 'visitor', diameter = 0.64, stepFree = false, blocked = [] }: RouteOptions = {},
+  { role = 'visitor', diameter = 0.64, stepFree = false, blocked = [] }: RouteOptions,
 ) {
-  const a = resolveStop(from),
-    b = resolveStop(to)
+  const b = resolveStop(to)
   if (
-    !a ||
     !b ||
     !allowed(role, a.access) ||
     !allowed(role, b.access) ||
@@ -352,7 +368,7 @@ export function route(
   points.push([...a.at])
   indices.reverse()
   return {
-    from: typeof from === 'string' ? from : a.id,
+    from,
     to: typeof to === 'string' ? to : b.id,
     points: points.reverse(),
     indices,

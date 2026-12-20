@@ -194,6 +194,23 @@ test('Village spurs and field station connect at junctions, while the north lane
   assert.throws(() => stepOnDeck(0, 0, 0, 0, 100), RangeError)
 })
 
+test('T1 and its off-centre walking positions follow one plane through every bend', () => {
+  for (const [i, span] of walkNetwork.entries()) {
+    if (span.id !== 'T1') continue
+    for (const [x, y, z] of span.vertices) assert.equal(z, deckLevel('T1', y, x))
+    const x = (span.a[0] + span.b[0]) / 2,
+      y = (span.a[1] + span.b[1]) / 2
+    const pos = stepOnDeck(
+      i,
+      x,
+      y,
+      (-0.8 * (span.b[1] - span.a[1])) / span.length,
+      (0.8 * (span.b[0] - span.a[0])) / span.length,
+    )
+    assert.ok(Math.abs(pos.z - deckLevel('T1', pos.y, pos.x)) < 1e-6)
+  }
+})
+
 test('MP-X02 opens both D01 sills while retaining the curb outside the portals and in P01', () => {
   const cast = (open: boolean) => {
     const campus = createCampus({}, { openDomeSills: open })

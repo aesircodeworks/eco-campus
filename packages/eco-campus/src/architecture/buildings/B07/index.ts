@@ -31,13 +31,37 @@ export const domePlan = {
   yaw: entry + half,
 } as const
 
+/** One register for the furniture, occupied plans and changeover inventory. */
+export const domeSeats = Array.from({ length: domePlan.seats }, (_, i) => {
+  const bank = domePlan.seats / 2
+  const angle = ((i % bank) - (bank - 1) / 2) * domePlan.seatPitch + (i >= bank ? Math.PI : 0)
+  return {
+    id: (i < bank ? 'E' : 'W') + (1 + (i % bank)),
+    angle,
+    at: polar(0, 0, domePlan.seatRadius, angle),
+  }
+})
+
+// Dimensions include the inclined back and the outer faces of both arms.
+export const carrier = {
+  depth: 0.84,
+  width: 0.86,
+  height: 1.23,
+  postOffset: 0.07,
+  handlerDepth: 0.68,
+  handlerWidth: 0.64,
+  handlerOffset: 0.9,
+  bay: 0.9,
+  footTravel: 0.035,
+} as const
+
 function auditorium(root: T.Group, detail: boolean) {
   const floor = group(root, 'B07 / Auditorium')
   tagSpace(floor, 'ECO-SPC-000090')
   const path = group(floor, 'B07 / Perimeter circulation')
   tagSubspace(path, 'ECO-SUB-000052')
   const { box: seam, finish: finishFloor } = kit()(path)
-  const { stage, radius, seats, seatRadius } = domePlan
+  const { stage, radius } = domePlan
   // Keep the auditorium's 96-sided perimeter and split the actual slab
   // at the two path joints. The seams alone have no usable walking surface.
   const { pathInner, pathOuter } = domePlan
@@ -71,27 +95,60 @@ function auditorium(root: T.Group, detail: boolean) {
     if (i % 2 === 0) seam(chalk, ...polar(0, 0, 5.31, a), 0.009, 0.085, 0.23, 0.016, a)
   }
   finishFloor()
+  return placeChairs(root, domeSeats, detail)
+}
+
+export function placeChairs(
+  root: T.Group,
+  chairs: typeof domeSeats,
+  detail = true,
+  register = true,
+) {
   const seating = group(root, 'B07 / Seating')
-  tagSpace(seating, 'ECO-SPC-000090')
+  if (register) tagSpace(seating, 'ECO-SPC-000090')
   const seatIds = ['ECO-SUB-000050', 'ECO-SUB-000051'].map(
     (key) => requireSubspaceIdentity(key).identifier,
   )
-  seating.userData.subspaceIdentifiers = seatIds
+  if (register) seating.userData.subspaceIdentifiers = seatIds
   const batch = kit()
   const { add, finish } = batch(seating)
   const banks = seatIds.map((id) => {
     const side = group(seating, requireSubspaceIdentity(id).name)
-    tagSubspace(side, id)
-    return batch(side)
+    if (register) tagSubspace(side, id)
+    return {
+      frame: batch(side),
+      feet: batch(group(side, 'B07 / Foot lock')),
+      wheels: batch(group(side, 'B07 / Ball rollers')),
+    }
   })
-  const bank = seats / 2
-  // Two banks facing the flush presentation disc, with open ends on the entry axis.
-  for (let i = 0; i < seats; i++) {
-    const a = ((i % bank) - (bank - 1) / 2) * domePlan.seatPitch + (i >= bank ? Math.PI : 0)
-    const { box } = banks[i < bank ? 0 : 1]
-    const [x, y] = polar(0, 0, seatRadius, a)
-    add('round', trim, x, y, 0.04, 0.58, 0.58, 0.08)
-    add('round', trim, x, y, 0.24, 0.18, 0.18, 0.4)
+  for (const {
+    id,
+    at: [x, y],
+    angle: a,
+  } of chairs) {
+    const {
+      frame: { box },
+      feet,
+      wheels,
+    } = banks[id.startsWith('E') ? 0 : 1]
+    const at = (u: number, v: number) => polar(...polar(x, y, u, a), v, a + half)
+    add('round', trim, x, y, 0.169, 0.58, 0.58, 0.054)
+    add('round', trim, x, y, 0.287, 0.18, 0.18, 0.21)
+    // One manual carrier per pedestal. All four brake pads retract with the
+    // pedal. No anchors or tracks remain on the drawing when a seat moves.
+    for (const side of [-1, 1]) {
+      box(stone, ...at(0, 0.24 * side), 0.126, 0.61, 0.084, 0.05, a)
+      box(trim, ...at(0.225 * side, 0), 0.123, 0.085, 0.708, 0.055, a)
+      for (const s of [-1, 1]) {
+        const roller = at(0.225 * side, 0.299 * s)
+        wheels.add('crown', 0x70827b, ...roller, 0.05, 0.05, 0.05, 0.05)
+        const pad = at(0.225 * side, 0.197 * s)
+        feet.add('round', 0x576962, ...pad, 0.012, 0.075, 0.075, 0.024)
+        feet.add('round', trim, ...pad, 0.065, 0.035, 0.035, 0.09)
+      }
+    }
+    feet.box(0x58796b, ...at(-0.285, 0), 0.077, 0.12, 0.19, 0.024, a)
+    feet.box(trim, ...at(-0.235, 0), 0.062, 0.039, 0.408, 0.032, a)
     box(chalk, x, y, 0.45, 0.67, 0.76, 0.15, a)
     box(0xf8f5eb, ...polar(x, y, 0.31, a), 0.81, 0.14, 0.78, 0.82, a, 0, 0.17)
     if (!detail) continue
@@ -104,7 +161,11 @@ function auditorium(root: T.Group, detail: boolean) {
     }
   }
   finish()
-  for (const side of banks) side.finish()
+  for (const { frame, feet, wheels } of banks) {
+    frame.finish()
+    feet.finish()
+    wheels.finish()
+  }
   return seating
 }
 
@@ -154,9 +215,9 @@ function enclosure(root: T.Group, wet: boolean) {
       for (let j = 0; j < 8; j++) {
         const t = j === 0 ? 0 : spring + ((j - 1) * (half - spring)) / 7,
           u = spring + (j * (half - spring)) / 7
-        if (j === 0 && (i === 7 || i === 8)) {
+        if (j === 0 && (i % 16 === 7 || i % 16 === 8)) {
           beam(point(a, u), point(b, u), 0.085)
-          if (i === 7) beam(point(a, t), point(a, u), 0.085)
+          if (i % 16 === 7) beam(point(a, t), point(a, u), 0.085)
           continue
         }
         if (j === 0) beam(point(a, 0), point(b, 0), 0.15, trim)
@@ -164,7 +225,7 @@ function enclosure(root: T.Group, wet: boolean) {
         beam(point(a, t), point(a, u), i % 4 === 0 ? 0.11 : 0.066)
       }
     }
-    // Upper glass spans the whole half. Omit the two low panels at E07.
+    // Both openings interrupt the sill, low glass and radial frames.
     function glass(a: number, arc: number, t: number, start: number) {
       const g = new T.SphereGeometry(r, Math.round(arc / step) * 3, 14, a, arc, start, t).rotateX(
         half,
@@ -175,22 +236,28 @@ function enclosure(root: T.Group, wet: boolean) {
     }
     const a = first * step
     glass(a, Math.PI, half - spring, 0)
-    if (node === front) {
-      glass(0, 7 * step, spring, half - spring)
-      glass(9 * step, 7 * step, spring, half - spring)
-    } else glass(a, Math.PI, spring, half - spring)
+    glass(a, 7 * step, spring, half - spring)
+    glass(a + 9 * step, 7 * step, spring, half - spring)
     finish()
   }
-  const threshold = group(root, 'B07 / E07')
-  const { box, finish } = frame(threshold)
-  for (const sign of [-1, 1]) {
-    box(chalk, sign * (portal / 2 + 0.1), -9.4, 1.48, 0.2, 0.77, 2.96)
-    box(trim, sign * (portal / 2 + 0.1), -9.8, 1.43, 0.095, 0.026, 2.7)
-    box(0xa7b6b0, sign * 1.48, -8.27, 0.007, 0.045, 2.9, 0.014)
+  for (const exit of [false, true]) {
+    const threshold = group(root, exit ? 'B07 / Garden exit' : 'B07 / E07')
+    if (exit) threshold.rotation.z = Math.PI
+    const { box, finish } = frame(threshold)
+    for (const sign of [-1, 1]) {
+      box(chalk, sign * (portal / 2 + 0.1), -9.4, 1.48, 0.2, 0.77, 2.96)
+      box(trim, sign * (portal / 2 + 0.1), -9.8, 1.43, 0.095, 0.026, 2.7)
+      box(0xa7b6b0, sign * 1.48, -8.27, 0.007, 0.045, 2.9, 0.014)
+    }
+    box(chalk, 0, -9.4, 2.94, portal + 0.4, 0.8, 0.18)
+    box(trim, 0, -9.79, 2.92, portal, 0.04, 0.07)
+    if (exit) {
+      // Outbound wayfinding on the garden side of the lintel.
+      box(0x356452, 0, -8.98, 2.94, 0.76, 0.04, 0.18)
+      for (const s of [-1, 1]) box(chalk, 0.06 * s, -8.95, 2.94, 0.16, 0.018, 0.034, 0, 0, s * 0.61)
+    }
+    finish()
   }
-  box(chalk, 0, -9.4, 2.94, portal + 0.4, 0.8, 0.18)
-  box(trim, 0, -9.79, 2.92, portal, 0.04, 0.07)
-  finish()
   return { canopy, front, rear, pane }
 }
 

@@ -1,5 +1,9 @@
 import * as T from 'three'
-import { domePlan, type createPresentationDome } from '@aesircodeworks/eco-campus/destination'
+import {
+  domeImage,
+  domePlan,
+  type createPresentationDome,
+} from '@aesircodeworks/eco-campus/destination'
 
 // Flying rivers. Sample the dome direction in local space so the drawing stays registered
 // to the shell under a camera move. Periodic functions of x/y keep the seam invisible.
@@ -64,23 +68,20 @@ export function projection(dome: ReturnType<typeof createPresentationDome>) {
   const screen = material(sky, T.BackSide)
   const films = [dome.front, dome.rear].map((group, i) => {
     const shape = new T.SphereGeometry(
-      domePlan.radius - 0.32,
+      domeImage.shell,
       48,
       24,
       i * Math.PI,
       Math.PI,
       0,
-      Math.acos(0.32),
+      Math.acos(domeImage.spring),
     ).rotateX(Math.PI / 2)
     const film = new T.Mesh(shape, screen)
     group.add(film)
     return film
   })
-  const map = new T.Mesh(
-    new T.CircleGeometry(domePlan.stage - 0.06, 120),
-    material(floor, T.FrontSide),
-  )
-  map.position.z = 0.021
+  const map = new T.Mesh(new T.CircleGeometry(domeImage.floor, 120), material(floor, T.FrontSide))
+  map.position.z = domeImage.height
   dome.root.add(map)
   function show(on: boolean) {
     for (const film of films) film.visible = on

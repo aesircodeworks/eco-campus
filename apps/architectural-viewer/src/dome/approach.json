@@ -1,0 +1,135 @@
+[
+  {
+    "path": "T1",
+    "gradeErrorMm": 0,
+    "widthMm": 3710,
+    "widthLimit": "Covered walks / box",
+    "at": [
+      -6.22,
+      -148.76
+    ],
+    "overhead": {
+      "mm": 3430,
+      "part": "Covered walks / box",
+      "at": [
+        -1.85,
+        -151.03
+      ]
+    },
+    "detail": null
+  },
+  {
+    "path": "P01",
+    "gradeErrorMm": 0,
+    "widthMm": 4248,
+    "widthLimit": "Covered walks / box",
+    "at": [
+      0,
+      -90
+    ],
+    "overhead": {
+      "mm": 3690,
+      "part": "Covered walks / box",
+      "at": [
+        0,
+        -90
+      ]
+    },
+    "detail": null
+  },
+  {
+    "path": "P02",
+    "gradeErrorMm": 0,
+    "widthMm": 4000,
+    "widthLimit": "Path edge",
+    "at": [
+      0,
+      -62
+    ],
+    "overhead": {
+      "mm": 31351,
+      "part": "D01 / glazing",
+      "at": [
+        0,
+        -62
+      ]
+    },
+    "detail": null
+  },
+  {
+    "path": "P07",
+    "gradeErrorMm": 0,
+    "widthMm": 4000,
+    "widthLimit": "Path edge",
+    "at": [
+      18,
+      -43.51
+    ],
+    "overhead": {
+      "mm": 39618,
+      "part": "D01 / Structure / box",
+      "at": [
+        18,
+        -44
+      ]
+    },
+    "detail": null
+  },
+  {
+    "path": "P05",
+    "gradeErrorMm": 0,
+    "widthMm": 4000,
+    "widthLimit": "Path edge",
+    "at": [
+      30,
+      0
+    ],
+    "overhead": {
+      "mm": 40411,
+      "part": "D01 / glazing",
+      "at": [
+        24,
+        18
+      ]
+    },
+    "detail": null
+  },
+  {
+    "path": "P12",
+    "gradeErrorMm": 0,
+    "widthMm": 3000,
+    "widthLimit": "Path edge",
+    "at": [
+      24,
+      18
+    ],
+    "overhead": {
+      "mm": 2850,
+      "part": "B07 / E07 / box",
+      "at": [
+        28,
+        21
+      ]
+    },
+    "detail": null
+  },
+  {
+    "path": "Garden exit",
+    "gradeErrorMm": 0,
+    "widthMm": 2400,
+    "widthLimit": "Path edge",
+    "at": [
+      44,
+      33
+    ],
+    "overhead": {
+      "mm": 2850,
+      "part": "B07 / Garden exit / box",
+      "at": [
+        44,
+        33
+      ]
+    },
+    "detail": null
+  }
+]

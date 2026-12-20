@@ -109,8 +109,53 @@ Open `/dome` or select **Facilities → ECO-FAC-000007 · Immersive Dome → Exp
 - **Presentation** starts *Flying rivers*. From 3D it opens the entrance view. In Plan or Inside it preserves the current viewpoint. Play, pause or replay the illustrated water cycle. Reduced motion starts paused.
 - **3D** offers a cutaway and full shell. **Plan** hides the canopy. **Inside** offers the entrance, an audience seat or the garden path. Drag to look around. With the canvas focused use the arrow keys, +, − and Home.
 - In **Campus review → Routes**, choose **Hosted dome visit** for the journey from the Arrival Pavilion to the center of the Immersive Dome.
+- **Access** opens the P12.1 drawing. Compare **Seated** and **Open floor** in Plan or 3D. E1 is the mobility-device position and E2 is the companion. Both count toward the 12 guests. Changeover tracks the 12 upright chairs through five steps. Use the arrows in reverse to restore the banks. The occupied plans are a removable study layer. The two original studies retain the original furniture switch.
+- Select a bank, display, the centre, garden loop or E1 docking. Green shows the swept route and amber marks the nearest physical constraint. The blue dashed circle shows the 1.60 m turn. E1 can turn in place beside E2. **Full route table** exports both directions with Dome-local XY and exterior EC-LOCAL XYZ coordinates. Interrupting playback through **Access** selects the return route.
+- **E07 unavailable** suspends admission and shows the evacuation route between displays 4 and 5, through the opposite opening at (44, 33, 0). Its 2.40 m walk bypasses P12 and joins P05 at (28.191, 10.261, 0). From there the two routes share the existing return network. **Both exits unavailable** blocks every leg. The outbound walk is specific to the Dome study. It adds no ordinary two-way connections, registered stops or new spatial identities. In `domeApproach`, the exit-only spans have null register indices.
 
-The projected sky and floor are procedural illustrations. The concept allows for 12 guests and two hosts. Seating changeover hardware, sightlines, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
+The model probe is 0.90 m wide and 2.05 m high. E1 uses the full 1.60 m disc throughout travel to enclose a 0.90 × 1.30 m rectangle at every orientation. The measured clear diameter at E1 is 1.893 m seated and 2.097 m on the open floor. The Dome sweep uses physical geometry above 20 mm and separate occupied envelopes. T1 follows one sloping plane and meets the level T2 spur via a transition. Paving trim stops at the thresholds. The exterior check sweeps for protrusions and separately samples the supporting surface on five lines across 1.60 m at intervals up to 50 mm. A missing floor or grade deviation of 1 mm fails the check. These geometric checks leave occupancy, emergency hardware, lighting and evacuation capacity for specialist review.
+
+### P12.2 · Seating and changeover
+
+Open **Access → Changeover → Rehearse all 12 chair moves**. The full rehearsal begins with 12 empty chairs. The first move parks E1 for the occupied accessible arrangement. Play, pause, scrub or select a chair to inspect its pivot. **Base** shows the mechanism in 3D. **Restore** follows the same route in reverse. Returning to Changeover shows the last complete row, with E1 reserved for the mobility device.
+
+Each pedestal carries four ball rollers and four locking pads with 35 mm of travel. No tracks or fixings remain on the floor. The plan shows the full 1.66 × 0.86 m moving envelope, a conservative square for the pivot and the handler’s walk to and from E07. The CSV includes both move orders and rack centre coordinates in Dome-local metres. Its clearances are lower bounds from oriented rectangles and the inscribed radius of the 96-sided garden path. The 12 racks travel 102.36 m each way excluding rotation. Storage occupies 9.72 m² with a reserved height of 1.23 m.
+
+The design uses manual racks to preserve the slab and allow recovery of individual chairs. **Manual or retractable?** compares staffing, storage, drive power, recovery and estimated time with two powered banks. Playback is accelerated. The handling rate, spotter placement, 40 mm minimum gap between racks, steering, stability, lock and 8 mm disc edge need a physical trial. These are unoccupied geometric checks.
+
+### P12.3 · Presentation, light and sound
+
+Open **Presentation → Sightlines, light & sound** for the first frame of *Flying rivers*. Choose **Plan** for the ray paths, **Equipment** for the service plan, or cut the model through E07 or both seating banks. The sections project the selected rays onto the drawing, including points outside the cut plane. **Inside** places the camera at the selected eye. **Presentation** returns to playback.
+
+- Compare the twelve seats, accessible arrangement and standing floor. Each includes two hosts. The latter two keep E1 and E2 together. The visibility CSV records four shell and five floor samples per observer. Eye and projector rays are separate finite segments. The virtual shell radius is 9.68 m and the floor image radius is 2.19 m. Coordinates are Dome-local metres, Z up, E07 at negative Y.
+- Each of the 168 shell paths has a clear sightline and a clear beam. The hosts shadow both bank samples in all three layouts. E4 and H1 together shadow the upper river on the standing floor. Keep essential content on the shell. Unobstructed samples do not establish whole-image visibility.
+- The equipment CSV gives the centres, dimensions, orientation, mounting references, feeds and nominal aims. Six rib-mounted arms bring equipment over the walk. Close the walk for lift access, isolate power and check outreach over the planting. Carry heat back to the six return points. Size extraction and verify isolation of fan noise before specifying equipment.
+- Daylight, presentation, cleaning and power loss use illustrative light levels. Backup markers remain on. Glare candidates use a 30° field around the selected sightline, the studio daylight direction and nominal source cones. The speaker check counts direct paths within a 45° half-angle and estimates an ideal first floor reflection for the nearest clear speaker. Check shell focusing and the absorber strips below the image with acoustic modelling.
+
+Photometry, speech intelligibility, thermal performance and emergency lighting need specialist verification. Trial the optics, host blocking, blackout, planting clearance and servicing at full scale. The study adds a removable rig to the isolated Dome. It leaves the registered model and Page Views unchanged.
+
+### P12.4 · Permanent planting and water
+
+Open **Garden → Planting & water**. The study starts at Botanical Display 6. Pick a number on the plan or choose a display. **Inside** looks out from the walk. **3D** shows the selected tool reach. **Bed section** and **E07 detail** are schematics. **Pipes** shows the actual routes in plan. The three CSV exports list the eight linked Subspaces, 120 component checks and 24 routes in Dome-local metres.
+
+The existing triangles define **Current**. **Mature** increases foliage spread by 10%, plant height above the medium by 4% and trunk diameter by 20%. **Pruned** keeps the wider trunks, restores current height and limits spread to 3% above current. These are study assumptions. Plant groups, root allowances and light hours await horticultural review.
+
+- Display 6 has 92 mm to the path today and 19 mm at maturity. Display 3 narrows to 10 mm and Display 1 touches arm R6. The pruned case keeps at least 70 mm clear with no equipment contact. Close the service frontage before extending the tool at 1.45 m. The tool check covers the deployed pole and head. Operator movement and handling need a physical trial.
+- Checks cover projected triangles against the complete 96-sided walk and both opening strips. The shell gap uses the inscribed sphere of the physical canopy. The image check bounds the tessellated cap, measures the floor disc and traces the P12.3 sample paths. The equipment check uses the scheduled equipment boxes. These geometric bounds are separate from photometric and acoustic performance.
+- The 320 mm root medium and 80 mm drainage layer sit in a lined bed. Supply, gravity return and an independent overflow follow each half-ring to E07. Green identifies supply, blue recovery and amber overflow. The selected active route is solid. Drip isolation and cleanouts are local to each display.
+- The containment trial assumes one 3 mm dose with zero uptake and no retention. The bypass case starts at the overflow lip. Each side can direct its full 121.05 L trial to a separate 180 L recovery sump or 180 L reserve cell. The model closes supply for unavailable storage. Verify hydraulic capacity, backflow protection, controls and liner integrity before operation. Campus feed and pump-out are pending. P12.5 owns the operating balance.
+
+### Dome checks
+
+From the workspace root, run the following checks individually. The exterior check compares the full campus model with the viewer's measured profile. Use `--record` on the second command to update it after reviewing model changes. The browser check uses an existing production build or a local `VIEWER_URL`.
+
+```sh
+node --import tsx --test --test-concurrency=1 packages/eco-campus/tests/dome*.test.ts
+node --import tsx scripts/verification/dome-approach.ts
+node apps/architectural-viewer/tests/dome-access.mjs
+```
+
+The projected sky and floor are procedural illustrations. The concept allows for 12 guests and two hosts. Seating changeover hardware, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
 
 ## P03.15–P11 study views
 

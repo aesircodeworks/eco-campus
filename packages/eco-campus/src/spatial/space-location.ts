@@ -82,8 +82,10 @@ export function treeSpace(floor: number, x: number, y: number, zone?: string) {
 function dome(x: number, y: number) {
   const r = Math.hypot(x, y),
     angle = Math.atan2(y, x) - domePlan.yaw
-  const { inner, outer, beds, opening } = domePlan.garden
+  const { inner, outer, beds, opening, exitOpening } = domePlan.garden
   if (r >= inner && r <= outer) {
+    // The walk between displays 4 and 5 remains part of the Botanical Garden.
+    if (Math.sin(angle) > Math.cos(exitOpening / 2)) return space('ECO-SPC-000091')
     const across = ((angle + Math.PI / 2 + TAU) % TAU) - opening / 2
     const step = (TAU - opening) / beds
     if (across >= 0 && across < TAU - opening) {

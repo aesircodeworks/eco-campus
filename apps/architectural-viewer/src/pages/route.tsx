@@ -3,11 +3,10 @@ import { useLocation, useNavigate } from 'react-router'
 import { spatialIdentities } from '@aesircodeworks/eco-campus/core'
 import type { Representation } from '@aesircodeworks/eco-campus/view'
 import { ViewerHeader } from '../components/ViewerHeader'
-import { rankOf } from './register'
 import type { Resolution } from './resolver'
 import { defaultResolver } from './release'
 import type { activeBuild } from '../../scripts/page-release'
-import { DefaultViewScene } from './DefaultViewScene'
+import { PageNavigation, type Preferences } from './PageNavigation'
 
 declare const __PAGE_BUILD__: ReturnType<typeof activeBuild>
 const pageResolver = defaultResolver(__PAGE_BUILD__)
@@ -40,34 +39,24 @@ function PageContent({ result }: { result: Resolution }) {
         {'entity' in result && <p className="mt-2">{result.entity.name}</p>}
       </div>
     )
-  const { entity, view, assessment, address } = result
-  const ancestors = entity.spatialAddress.slice(0, -1).map((id) => spatialIdentities[id].name)
+  const { view, assessment, address } = result
   return (
-    <>
-      <div className="mb-3 text-sm font-semibold text-primary">
-        {rankOf(entity)} · {entity.referenceCode}
-      </div>
-      <h2 className="text-3xl leading-tight font-bold tracking-tight">{entity.name}</h2>
-      {ancestors.length > 0 && (
-        <p className="mt-2 leading-relaxed text-muted-foreground">{ancestors.join(' / ')}</p>
-      )}
-      <div className="mt-6 border-0 border-t border-solid border-[#dce5df] pt-5">
-        <p className="font-semibold">
-          {'view' in address ? 'Exact Form' : 'Default View'} ·{' '}
-          {representationName(view.representation)}
-        </p>
-        <p
-          role={assessment.status === 'invalid' ? 'alert' : 'status'}
-          className="mt-2 leading-relaxed text-muted-foreground"
-        >
-          {assessment.status === 'unverified'
-            ? assessment.stage === 'geometry'
-              ? 'This viewer can identify the Page. Drawing the requested View still requires geometry verification.'
-              : 'Rendering or movement is awaiting verification.'
-            : assessment.status + ' · ' + assessment.reason}
-        </p>
-      </div>
-    </>
+    <div>
+      <p className="font-semibold">
+        {'view' in address ? 'Exact Form' : 'Default View'} ·{' '}
+        {representationName(view.representation)}
+      </p>
+      <p
+        role={assessment.status === 'invalid' ? 'alert' : 'status'}
+        className="mt-2 leading-relaxed text-muted-foreground"
+      >
+        {assessment.status === 'unverified'
+          ? assessment.stage === 'geometry'
+            ? 'This viewer can identify the Page. Drawing the requested View still requires geometry verification.'
+            : 'Rendering or movement is awaiting verification.'
+          : assessment.status + ' · ' + assessment.reason}
+      </p>
+    </div>
   )
 }
 
@@ -80,6 +69,9 @@ export function Component() {
   const result = useMemo(() => pageResolver.resolveURL(raw), [raw])
   const entity = 'entity' in result ? result.entity : undefined
   const resolved = result.kind === 'resolved' ? result : undefined
+  const [preferences, change] = useState<Preferences>({ expanded: true, labels: true })
+  const [previous, setPrevious] = useState<typeof entity>()
+  useLayoutEffect(() => setPrevious(entity), [entity])
   const title = entity?.name ?? 'Page Address'
   useLayoutEffect(() => {
     document.title = 'Eco Campus · ' + title
@@ -88,19 +80,38 @@ export function Component() {
   }, [navigate, raw, resolved, title])
   return (
     <>
-      <header data-page="entity">
-        <ViewerHeader view="entity" pageTitle={entity?.referenceCode ?? 'Page Address'} />
-      </header>
-      <PageBody key={resolved?.canonicalURL ?? raw} result={result} title={title} />
+      {!resolved && (
+        <header data-page="entity">
+          <ViewerHeader view="entity" pageTitle={entity?.referenceCode ?? 'Page Address'} />
+        </header>
+      )}
+      <PageBody
+        key={resolved?.canonicalURL ?? raw}
+        result={result}
+        title={title}
+        previous={previous}
+        preferences={preferences}
+        change={change}
+      />
     </>
   )
 }
 
-function PageBody({ result, title }: { result: Resolution; title: string }) {
+function PageBody({ result, title, previous, preferences, change }: {
+  result: Resolution
+  title: string
+  previous?: (typeof spatialIdentities)[string]
+  preferences: Preferences
+  change: (value: Preferences) => void
+}) {
   const [unavailable, setUnavailable] = useState(false)
   const entity = 'entity' in result ? result.entity : undefined
   const resolved = result.kind === 'resolved' ? result : undefined
-  const renderable = resolved?.assessment.status === 'valid'
+  const notice = (
+    <section className="m-auto w-full max-w-lg overflow-auto rounded-2xl bg-background p-6 shadow-sm sm:p-9">
+      <PageContent result={result} />
+    </section>
+  )
   return (
     <main
       id="viewer"
@@ -111,15 +122,19 @@ function PageBody({ result, title }: { result: Resolution; title: string }) {
       data-status={unavailable ? 'unverified' : resolved?.assessment.status}
       data-stage={resolved?.assessment.stage}
       data-representation={resolved?.view.representation.kind}
-      className={renderable ? 'flex flex-col bg-[#e8ecea]' : 'grid overflow-auto p-5 select-text'}
+      className={resolved ? 'page-viewer' : 'grid overflow-auto p-5 select-text'}
     >
-      {renderable ? (
-        <DefaultViewScene onUnavailable={setUnavailable} entity={resolved.entity} />
-      ) : (
-        <section className="m-auto w-full max-w-lg rounded-2xl bg-background p-6 shadow-sm sm:p-9">
-          <PageContent result={result} />
-        </section>
-      )}
+      {resolved ? (
+        <PageNavigation
+          entity={resolved.entity}
+          previous={previous}
+          preferences={preferences}
+          change={change}
+          onUnavailable={setUnavailable}
+        >
+          {resolved.assessment.status === 'valid' ? null : notice}
+        </PageNavigation>
+      ) : notice}
     </main>
   )
 }

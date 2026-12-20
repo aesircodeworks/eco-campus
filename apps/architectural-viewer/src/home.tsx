@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { siteIdentity } from '@aesircodeworks/eco-campus/core'
 import { ViewLink } from '@/components/ViewLink'
 import { Button } from '@/components/ui/button'
 import { type ReactNode } from 'react'
@@ -11,6 +13,7 @@ import {
   ChevronRight,
   Globe,
   Map,
+  Layers,
   Mountain,
   Orbit,
   RotateCcw,
@@ -56,6 +59,14 @@ export function Overview({ children }: { children: ReactNode; view: string }) {
             </ViewLink>
           </Button>
           <nav className="home-places grid" aria-label="Explore places">
+            <Link className="home-pages" to={'/e/' + siteIdentity.referenceCode}>
+              <Layers />
+              <span>
+                <strong>Explore all Pages</strong>
+                <small>Browse the Site, Zones and Facilities</small>
+              </span>
+              <ChevronRight />
+            </Link>
             {destination('interior', Building2, 'Tree building', 'Rooms, terraces and roof garden')}
             {destination('expansion', Map, 'Master plan', 'Eight zones and four journeys')}
             {destination('terrain', Mountain, 'Terrain', 'Forest walks and water levels')}

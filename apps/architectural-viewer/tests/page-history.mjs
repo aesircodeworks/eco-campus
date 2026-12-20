@@ -70,6 +70,28 @@ export async function checkPageHistory(page, baseURL) {
     await check(path)
   }
   const platform = '/e/ECO-SUB-000049'
+  const earlier = page.getByRole('button', { name: 'Earlier ancestors' })
+  const dome = page.locator('.page-more a[href="/e/ECO-FAC-000007"]')
+  await earlier.click()
+  await dome.focus()
+  await page.keyboard.press('Escape')
+  assert.equal(await earlier.getAttribute('aria-expanded'), 'false')
+  assert.ok(await earlier.evaluate((button) => document.activeElement === button))
+
+  // A keyboard-activated link would miss WebKit blurring the toggle on mouse down.
+  await earlier.click()
+  await dome.hover()
+  await page.mouse.down()
+  try {
+    assert.ok(await dome.isVisible(), 'ancestor link disappeared before mouseup')
+  } finally {
+    await page.mouse.up()
+  }
+  await check('/e/ECO-FAC-000007')
+  await page.goBack()
+  await check(platform)
+  console.log('PASS Earlier ancestors pointer navigation, Escape and Back')
+
   const share =
     platform +
     '?v=1&framing=%7B%22mode%22%3A%22fit%22%7D&kind=axonometric&observerAzimuthDeg=135&observerInclinationDeg=35.264389682754654&visualStyle=whiteModel'

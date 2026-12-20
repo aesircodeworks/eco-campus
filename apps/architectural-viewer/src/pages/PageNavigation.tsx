@@ -125,6 +125,11 @@ function Crumbs({ path, columns }: { path: SpatialIdentity[]; columns: number })
       {hidden.length > 0 && (
         <div
           className="page-more"
+          onMouseDown={(event) => {
+            // Safari can blur the toggle with no relatedTarget before a link's
+            // click. Keep focus inside until activation, preserving keyboard Tab.
+            if (event.button === 0) event.preventDefault()
+          }}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
           }}

@@ -1,9 +1,9 @@
 {
   "application": "@aesircodeworks/architectural-viewer",
-  "applicationBuild": "08c346c1a31902f9aa20d9ffca935be26e211137ff04970d061c90c79139ef4e",
+  "applicationBuild": "645559c97f9ba615f4900f5aed8eb6eed5f263489e7df085f064029ef24af5ba",
   "modelRevision": "147d259305ffb1e0b1023d423a7a6f4407ddd299a8be0524665ecb1b168764cf",
   "renderingConfiguration": "webgl2-white-model-views-2",
-  "evidenceId": "views-c31fcef3ad786dec547cd59afb953faa5addb82171aeca213200b27e2aad196a",
+  "evidenceId": "views-888c75d2258ce462dbaa1dd02b2bff9392268afee34afbe94cbb641c1ad647bd",
   "subjects": 388,
   "isolatedSubjects": [
     "01a2877b-dd17-7034-a750-b72cde17e91d",

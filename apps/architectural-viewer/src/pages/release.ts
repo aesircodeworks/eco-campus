@@ -1,41 +1,59 @@
-import { spatialIdentities } from '@aesircodeworks/eco-campus/core'
-import { application, pageRegister } from './register'
+import { levelsForFacility, spatialIdentities } from '@aesircodeworks/eco-campus/core'
+import { viewDistanceToleranceM, type Environment, type View } from '@aesircodeworks/eco-campus/view'
+import { application } from './register'
+import { declaredRules } from './views'
 import { createPageResolver } from './resolver'
-import evidence from '../../verification/isometric.json' with { type: 'json' }
+import record from '../../verification/isometric.json' with { type: 'json' }
 import type { activeBuild } from '../../scripts/page-release'
 
-// The browser audit stores two exact parameter profiles and their partition
-// of the measured model. Expand that record independently of the live defaults.
-export function defaultResolver(active: ReturnType<typeof activeBuild>) {
-  const { standard, isolated, isolatedSubjects, subjects, ...stamp } = evidence
+type Audit = ReturnType<typeof activeBuild> & {
+  subjects: number
+  isolatedSubjects: string[]
+  standard: Omit<View, 'entityIdentifier'>
+  isolated: Omit<View, 'entityIdentifier'>
+  north: View['representation']
+  angles: string[]
+  additional: typeof declaredRules
+}
+
+// Independent profiles measured in the offline browser, including the exact
+// exception list. Never infer evidence from which buttons the viewer displays.
+export function defaultResolver(active: ReturnType<typeof activeBuild>, movement?: Environment['movement']) {
+  const { standard, isolated, isolatedSubjects, subjects, north, angles, additional, ...stamp } =
+    record as unknown as Audit
   const identities = Object.values(spatialIdentities)
-  const matches =
-    subjects === identities.length &&
-    stamp.applicationBuild === active.applicationBuild &&
-    stamp.modelRevision === active.modelRevision &&
-    stamp.renderingConfiguration === active.renderingConfiguration &&
-    stamp.evidenceId === active.evidenceId
-  if (!matches) return createPageResolver()
-  const verified = identities.map(({ identifier: entityIdentifier }) => ({
-    application,
-    view: {
-      entityIdentifier,
-      ...(isolatedSubjects.includes(entityIdentifier) ? isolated : standard),
-    },
-    variableParameters: [],
-  }))
-  const rules = pageRegister.pages.map((page) => ({
-    ...pageRegister.defaultView(page)!,
-    variableParameters: [],
-  }))
+  if (subjects !== identities.length || !north || !angles || !additional ||
+    stamp.applicationBuild !== active.applicationBuild ||
+    stamp.modelRevision !== active.modelRevision ||
+    stamp.renderingConfiguration !== active.renderingConfiguration ||
+    stamp.evidenceId !== active.evidenceId) return createPageResolver()
+
+  const verified = identities.flatMap(({ identifier: entityIdentifier }) => {
+    const view = { entityIdentifier, ...(isolatedSubjects.includes(entityIdentifier) ? isolated : standard) }
+    return [
+      { application, view, variableParameters: angles },
+      { application, view: { ...view, representation: north }, variableParameters: [] },
+    ]
+  }).concat(additional)
+  const split = new Set<string>()
+  const cuts = new Map<string, number>()
+  for (const { view: { entityIdentifier, representation: r } } of additional) {
+    if (r.kind === 'exploded') split.add(entityIdentifier)
+    if (r.kind === 'plan' && r.form === 'cut') cuts.set(entityIdentifier, r.cutElevationM)
+  }
   return createPageResolver({
-    // Every measured subject in this exact model passed the physical surface
-    // test. No evidence is implied for arbitrary cuts, silhouettes or openings.
-    geometry: ({ entityIdentifier }) =>
-      spatialIdentities[entityIdentifier] ? { nonempty: true } : undefined,
+    geometry: ({ entityIdentifier: id }) => ({
+      nonempty: true,
+      footprint: true,
+      separableLevels: split.has(id) ? levelsForFacility(id).map((l) => l.identifier) : undefined,
+      crosses: (plane, tolerance) =>
+        plane.normal[2] === 1 && cuts.get(id) === plane.offset && tolerance === viewDistanceToleranceM
+          ? true : undefined,
+    }),
+    movement,
     release: {
       active,
-      ruleSet: { ...active, complete: true, rules },
+      ruleSet: { ...active, complete: true, rules: declaredRules },
       currentEvidence: { ...stamp, complete: true, rules: verified },
     },
   })

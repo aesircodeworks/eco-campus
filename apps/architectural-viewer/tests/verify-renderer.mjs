@@ -11,7 +11,12 @@ import { activeBuild } from '../scripts/page-release.ts'
 import { inventory } from '../../../scripts/verification/viewer/inventory.mjs'
 
 const stamp = activeBuild()
-const { defaults, existingPaths } = inventory()
+const { defaults, existingPaths, rules } = inventory()
+const additional = rules.filter(({ view: { representation: r } }) =>
+  r.kind !== 'axonometric' && !(r.kind === 'plan' && r.form === 'surface' && r.upAzimuthDeg === 0))
+assert.equal(additional.length, 12)
+const angles = rules.find((rule) => rule.view.representation.kind === 'axonometric').variableParameters
+const north = rules.find((rule) => rule.view.representation.kind === 'plan').view.representation
 assert.equal(defaults.length, 388)
 assert.equal(existingPaths.length, 29)
 const profiles = new Map()
@@ -62,11 +67,24 @@ try {
   })
   assert.deepEqual(new Set(ids), new Set(defaults.map((d) => d.view.entityIdentifier)))
   let smallest = Infinity
-  for (const [i, id] of ids.entries()) {
-    const r = await page.evaluate((id) => window.audit.draw(id), id)
+  const ordered = ids.flatMap((id) => rules.filter((r) => r.view.entityIdentifier === id))
+  const rotated = ordered.filter((r) => r.variableParameters.length).map(({ view }) => ({
+    view: {
+      ...view, representation: {
+        ...view.representation, observerAzimuthDeg: 302, observerInclinationDeg: 42,
+      },
+    },
+  }))
+  assert.equal(ordered.length, 788)
+  assert.equal(rotated.length, 390)
+  for (const [i, { view }] of [...ordered, ...rotated].entries()) {
+    const r = await page.evaluate((view) => window.audit.draw(view), view)
+    const kind = view.representation.kind
+    const interior = kind === 'perspective' || kind === 'walkthrough'
+    assert.equal(r.perspective, interior)
     assert.ok(
-      r.changed > 30 && r.changed < 192 * 164 * 0.95,
-      r.code + ' produced ' + r.changed + ' foreground pixels',
+      r.changed > 30 && r.colors > 4 && (interior || r.changed < 192 * 164 * 0.95),
+      r.code + ' ' + kind + ' produced ' + r.changed + ' foreground pixels and ' + r.colors + ' colors',
     )
     assert.deepEqual(errors, [])
     smallest = Math.min(smallest, r.changed)
@@ -84,14 +102,15 @@ try {
           'ECO-SPC-000173',
         ].includes(r.code))
     ) {
-      await page.evaluate((id) => window.audit.draw(id, 600, 460), id)
+      await page.evaluate((v) => window.audit.draw(v, 600, 460), view)
       await page
         .locator('canvas')
-        .screenshot({ path: process.env.ISOMETRIC_PREVIEWS + '/' + r.code + '.png' })
+        .screenshot({ path: process.env.ISOMETRIC_PREVIEWS + '/' + r.code + '-' + i + '.png' })
     }
   }
   await page.evaluate(() => window.audit.dispose())
-  console.log('All', ids.length, 'WebGL frames passed. Minimum foreground pixels', smallest)
+  console.log('All', ordered.length, 'Views and', rotated.length,
+    'alternate angles passed WebGL across', ids.length, 'Pages. Minimum foreground pixels', smallest)
 } finally {
   await browser.close()
 }
@@ -101,6 +120,9 @@ const record = {
   subjects: defaults.length,
   isolatedSubjects,
   ...Object.fromEntries(profiles),
+  angles,
+  north,
+  additional,
 }
 const path = new URL('../verification/isometric.json', import.meta.url)
 if (process.argv.includes('--record')) writeFileSync(path, JSON.stringify(record, null, 2) + '\n')

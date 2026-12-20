@@ -1,9 +1,9 @@
 {
   "application": "@aesircodeworks/architectural-viewer",
-  "applicationBuild": "ac03a8d134db501d403c4dd57262afb6ad48e35fffb60754dff5c43fca7bb427",
+  "applicationBuild": "d201dbb2c3372ce99cd50054f0ec61230f1d2b518cc6d5b7ee07be723d8ba07f",
   "modelRevision": "147d259305ffb1e0b1023d423a7a6f4407ddd299a8be0524665ecb1b168764cf",
-  "renderingConfiguration": "webgl2-white-model-isometric-se-1",
-  "evidenceId": "iso-e29efefd15228655f9c833f30293fd6b444fc16b04157e20f545f81f3c1e84c9",
+  "renderingConfiguration": "webgl2-white-model-views-2",
+  "evidenceId": "views-55c865de052e6dd114c6bb2d3a3eadb1e914c1f42a4b123ba9a9a5f711426b5b",
   "subjects": 388,
   "isolatedSubjects": [
     "01a2877b-dd17-7034-a750-b72cde17e91d",
@@ -39,5 +39,267 @@
       ]
     },
     "visualStyle": "whiteModel"
-  }
+  },
+  "angles": [
+    "observerAzimuthDeg",
+    "observerInclinationDeg"
+  ],
+  "north": {
+    "kind": "plan",
+    "form": "surface",
+    "upAzimuthDeg": 0
+  },
+  "additional": [
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25",
+        "representation": {
+          "kind": "exploded",
+          "separationM": 8,
+          "observerAzimuthDeg": 146,
+          "observerInclinationDeg": 22
+        },
+        "framing": {
+          "mode": "fit"
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": [
+        "observerAzimuthDeg",
+        "observerInclinationDeg"
+      ]
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2873e-bc9c-764c-80b2-10759e68ae2d",
+        "representation": {
+          "kind": "exploded",
+          "separationM": 8,
+          "observerAzimuthDeg": 146,
+          "observerInclinationDeg": 22
+        },
+        "framing": {
+          "mode": "fit"
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": [
+        "observerAzimuthDeg",
+        "observerInclinationDeg"
+      ]
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+        "representation": {
+          "kind": "plan",
+          "form": "surface",
+          "upAzimuthDeg": 53.13010235415598
+        },
+        "framing": {
+          "mode": "fit"
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+        "representation": {
+          "kind": "perspective",
+          "viewpoint": {
+            "frame": "EC-LOCAL",
+            "unit": "m",
+            "x": 28.92,
+            "y": 21.69,
+            "z": 1.62
+          },
+          "focus": {
+            "frame": "EC-LOCAL",
+            "unit": "m",
+            "x": 29.71217279697011,
+            "y": 22.28412959772758,
+            "z": 1.7595431146442366
+          },
+          "verticalFieldOfViewDeg": 76
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+        "representation": {
+          "kind": "perspective",
+          "viewpoint": {
+            "frame": "EC-LOCAL",
+            "unit": "m",
+            "x": 38.90088529756824,
+            "y": 24.102610745800202,
+            "z": 1.24
+          },
+          "focus": {
+            "frame": "EC-LOCAL",
+            "unit": "m",
+            "x": 38.33523249825123,
+            "y": 24.85681447822288,
+            "z": 1.5734870921408144
+          },
+          "verticalFieldOfViewDeg": 76
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2873e-bc9c-764c-80b2-1076b7334037",
+        "representation": {
+          "kind": "perspective",
+          "viewpoint": {
+            "frame": "EC-LOCAL",
+            "unit": "m",
+            "x": 32.412,
+            "y": 31.784,
+            "z": 1.62
+          },
+          "focus": {
+            "frame": "EC-LOCAL",
+            "unit": "m",
+            "x": 31.812269979750607,
+            "y": 32.58364002699919,
+            "z": 1.6499955002024957
+          },
+          "verticalFieldOfViewDeg": 76
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d",
+        "representation": {
+          "kind": "walkthrough",
+          "movementMethod": "free",
+          "navigationContext": {
+            "graph": "interior",
+            "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25"
+          },
+          "start": {
+            "kind": "level",
+            "levelIdentifier": "01a2877b-dd17-7034-a750-b72cde17e91d"
+          }
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b",
+        "representation": {
+          "kind": "walkthrough",
+          "movementMethod": "free",
+          "navigationContext": {
+            "graph": "interior",
+            "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25"
+          },
+          "start": {
+            "kind": "level",
+            "levelIdentifier": "01a2877b-dd17-7034-a750-b72d033c523b"
+          }
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+        "representation": {
+          "kind": "walkthrough",
+          "movementMethod": "free",
+          "navigationContext": {
+            "graph": "interior",
+            "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25"
+          },
+          "start": {
+            "kind": "level",
+            "levelIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049"
+          }
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2877b-dd17-7034-a750-b72e96f5a049",
+        "representation": {
+          "kind": "plan",
+          "form": "cut",
+          "upAzimuthDeg": 0,
+          "cutElevationM": 11.2
+        },
+        "framing": {
+          "mode": "fit"
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2877b-dd17-7034-a750-b72f33415717",
+        "representation": {
+          "kind": "walkthrough",
+          "movementMethod": "free",
+          "navigationContext": {
+            "graph": "interior",
+            "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25"
+          },
+          "start": {
+            "kind": "level",
+            "levelIdentifier": "01a2877b-dd17-7034-a750-b72f33415717"
+          }
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    },
+    {
+      "application": "@aesircodeworks/architectural-viewer",
+      "view": {
+        "entityIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e",
+        "representation": {
+          "kind": "walkthrough",
+          "movementMethod": "free",
+          "navigationContext": {
+            "graph": "interior",
+            "facilityIdentifier": "01a2873e-bc9c-764c-80b2-107000ef8e25"
+          },
+          "start": {
+            "kind": "level",
+            "levelIdentifier": "01a2877b-dd17-7034-a750-b7309a8e568e"
+          }
+        },
+        "visualStyle": "whiteModel"
+      },
+      "variableParameters": []
+    }
+  ]
 }

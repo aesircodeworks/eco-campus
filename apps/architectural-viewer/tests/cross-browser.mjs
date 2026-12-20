@@ -1,3 +1,4 @@
+import { checkViewControls } from './view-controls.mjs'
 // Run from the repository root after npm run build. The test starts a temporary HTTP server.
 import { checkRequests, serveViewer } from './preview.mjs'
 import assert from 'node:assert/strict'
@@ -68,6 +69,8 @@ try {
 
   try {
     await checkPageHistory(page, baseURL)
+    assert.deepEqual(errors, [])
+    await checkViewControls(page, baseURL, engine)
     assert.deepEqual(errors, [])
     await open('home')
     assert.equal(await page.locator('.home-index a').count(), 5)

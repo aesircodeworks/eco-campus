@@ -211,3 +211,43 @@ test('the measured model reaches the runtime stage for all 1,176 requests', () =
   }
   assert.equal(pending, 5)
 })
+
+test('the selector declares the independent 788 rules and each Exact Form round trips', async () => {
+  const { declaredRules, viewChoices, selectedChoice, viewURL } = await import('../src/pages/views.ts')
+  const { activeBuild } = await import('../scripts/page-release.ts')
+  const { defaultResolver } = await import('../src/pages/release.ts')
+  const measured = defaultResolver(activeBuild())
+  const blocked = defaultResolver(activeBuild(), () => ({ available: false }))
+  const ready = defaultResolver(activeBuild(), () => ({ available: true }))
+  assert.deepEqual(declaredRules, bundle.plannedRuleSet.rules)
+  assert.equal(declaredRules.length, 788)
+  for (const page of register.pages) {
+    const choices = viewChoices(page.entityIdentifier)
+    assert.equal(choices[0].name, 'Axonometric')
+    assert.equal(choices[1].name, 'Surface Plan')
+    assert.equal(new Set(choices.map(({ name }) => name)).size, choices.length)
+    for (const option of choices) {
+      const url = viewURL(option.view)
+      const result = measured.resolveURL(url)
+      assert.equal(result.canonicalURL, url)
+      assert.equal(selectedChoice(result.view), option)
+      if (option.view.representation.kind === 'walkthrough') {
+        assert.equal(result.assessment.status, 'unverified')
+        assert.equal(blocked.resolveURL(url).assessment.status, 'unavailable')
+        assert.equal(ready.resolveURL(url).assessment.status, 'valid')
+      } else assert.equal(result.assessment.status, 'valid', url)
+      if (option.variableParameters.length) {
+        const view = structuredClone(option.view)
+        view.representation.observerAzimuthDeg = 359.875
+        view.representation.observerInclinationDeg = 80
+        assert.equal(measured.resolveURL(viewURL(view)).assessment.status, 'valid')
+      }
+    }
+  }
+  const cut = structuredClone(viewChoices(example.entity.identifier).find((o) => o.name.startsWith('Cut')).view)
+  cut.representation.cutElevationM = 11.3
+  assert.equal(measured.resolveURL(viewURL(cut)).assessment.stage, 'geometry')
+  const unknown = structuredClone(viewChoices(example.entity.identifier)[1].view)
+  unknown.representation.upAzimuthDeg = 12
+  assert.equal(measured.resolveURL(viewURL(unknown)).assessment.status, 'unsupported')
+})

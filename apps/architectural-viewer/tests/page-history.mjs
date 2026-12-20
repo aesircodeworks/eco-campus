@@ -10,8 +10,7 @@ export async function checkPageHistory(page, baseURL) {
     '?v=1&cutElevationM=11.2&form=cut&framing=%7B%22mode%22%3A%22fit%22%7D&kind=plan&upAzimuthDeg=0&visualStyle=whiteModel'
   const check = async (path, kind = 'axonometric') => {
     const code = path.split('?')[0].slice(3)
-    const rendered = kind === 'axonometric'
-    const status = rendered ? 'valid' : 'unverified'
+    const status = 'valid'
     await page
       .locator(
         '#viewer[data-code="' +
@@ -28,7 +27,7 @@ export async function checkPageHistory(page, baseURL) {
     assert.equal(entity.referenceCode, code)
     assert.equal(await page.textContent('main h2'), entity.name)
     assert.equal(await page.title(), 'Eco Campus · ' + entity.name)
-    if (rendered) {
+    {
       await page.locator('#scene[data-ready=true]').waitFor({ timeout: 60000 })
       const painted = await page.locator('#scene').evaluate((canvas) => {
         const sample = document.createElement('canvas')
@@ -39,7 +38,7 @@ export async function checkPageHistory(page, baseURL) {
         return new Set(new Uint32Array(pixels.buffer)).size
       })
       assert.ok(painted > 4, code + ' empty render')
-    } else assert.equal(await page.locator('#scene').count(), 0)
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
   }
   for (const width of [320, 1280]) {
@@ -124,9 +123,15 @@ export async function checkPageHistory(page, baseURL) {
   }
   const authored = share.replaceAll('observerAzimuthDeg=135', 'observerAzimuthDeg=45')
   await page.goto(baseURL + authored)
+  await check(authored)
+  const unsupported = share.replace('visualStyle=whiteModel', 'visibility=%7B%22scope%22%3A%22viewSubject%22%7D&visualStyle=whiteModel')
+  await page.goto(baseURL + unsupported)
   await page.locator('main[data-status=unsupported]').waitFor()
   assert.equal(await page.locator('#scene').count(), 0)
-  assert.equal(page.url(), baseURL + authored)
+  assert.equal(page.url(), baseURL + unsupported)
+  await page.goto(baseURL + exact.replace('11.2', '11.3'))
+  await page.locator('main[data-status=unverified][data-stage=geometry]').waitFor()
+  assert.equal(await page.locator('#scene').count(), 0)
   const invalid =
     level +
     '?v=1&kind=exploded&observerAzimuthDeg=135&observerInclinationDeg=35&separationM=8&utm_medium=test'

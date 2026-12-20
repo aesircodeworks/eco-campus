@@ -9,8 +9,11 @@ import {
   type ReactNode,
 } from 'react'
 import { Link } from 'react-router'
-import { ChevronDown, ChevronLeft, ChevronRight, Delete, Ellipsis, Search, Tag, X } from 'lucide-react'
-import { siteIdentity, type SpatialIdentity } from '@aesircodeworks/eco-campus/core'
+import { Layers, ChevronDown, ChevronLeft, ChevronRight, Delete, Ellipsis, Search, Tag, X } from 'lucide-react'
+import { levelIdentities, levelsForFacility, siteIdentity, type SpatialIdentity } from '@aesircodeworks/eco-campus/core'
+import type { View } from '@aesircodeworks/eco-campus/view'
+import { selectedChoice, viewChoices, viewURL } from './views'
+import type { Walk } from './walk'
 import { Logo } from '../components/Logo'
 import { DefaultViewScene } from './DefaultViewScene'
 import { PageList } from './PageList'
@@ -100,6 +103,55 @@ function PageSearch({ close }: { close: () => void }) {
             )}
           </Link>
         ))}
+      </PageList>
+    </div>
+  )
+}
+
+function ViewPicker({ view, close }: { view: View; close: () => void }) {
+  const options = viewChoices(view.entityIdentifier)
+  const choice = selectedChoice(view)
+  const entity = levelIdentities[view.entityIdentifier]
+  const levels = entity ? levelsForFacility(entity.facilityIdentifier) : []
+  const r = view.representation
+  return (
+    <div className="page-search view-picker">
+      <div className="view-title">
+        <strong>Representation</strong>
+        <button autoFocus aria-label="Close representations" onClick={close}><X /></button>
+      </div>
+      <PageList label="Representations">
+        {options.map((option) => (
+          <Link
+            key={option.name}
+            to={viewURL(option.view)}
+            aria-current={option === choice ? 'true' : undefined}
+            onClick={close}
+          >
+            {option.name}
+          </Link>
+        ))}
+        {levels.length > 1 && levels.some((level) => level.identifier !== view.entityIdentifier &&
+          viewChoices(level.identifier).some((item) => item.name === choice?.name)) && (
+          <>
+            <div className="page-kicker">Switch Level</div>
+            {levels.map((level) => {
+              const options = viewChoices(level.identifier)
+              const match = options.find((item) => item.name === choice?.name)
+              // Never carry a cutting elevation or a Walkthrough endpoint
+              // into another Level. Use only that Level's own validated View.
+              if (!match) return null
+              const next = r.kind === 'axonometric'
+                ? { ...match.view, representation: r } : match.view
+              return (
+                <Link key={level.identifier} to={viewURL(next)} onClick={close}
+                  aria-current={level.identifier === view.entityIdentifier ? 'page' : undefined}>
+                  {level.name}<span className="page-code">{level.referenceCode}</span>
+                </Link>
+              )
+            })}
+          </>
+        )}
       </PageList>
     </div>
   )
@@ -199,6 +251,8 @@ export type Preferences = { expanded: boolean; labels: boolean }
 
 export function PageNavigation({
   entity,
+  view,
+  walk,
   previous,
   preferences,
   change,
@@ -206,6 +260,8 @@ export function PageNavigation({
   children,
 }: {
   entity: SpatialIdentity
+  view: View
+  walk?: Walk
   previous?: SpatialIdentity
   preferences: Preferences
   change: (value: Preferences) => void
@@ -218,7 +274,9 @@ export function PageNavigation({
   const columns = useSyncExternalStore(subscribe, stripColumns)
   const [index, setIndex] = useState(() => Math.max(0, items.findIndex((e) => e.identifier === recent)))
   const [all, setAll] = useState(false)
-  const [search, setSearch] = useState(false)
+  const [panel, setPanel] = useState<'search' | 'views' | null>(null)
+  const search = panel !== null
+  const picker = useRef<HTMLButtonElement>(null)
   const [hot, setHot] = useState('')
   const [visible, setVisible] = useState<string[]>([])
   const updateVisible = useCallback((ids: string[]) => {
@@ -240,8 +298,9 @@ export function PageNavigation({
   const onScreen = items.filter((item) => visible.includes(item.identifier))
   const labelled = columns && !grid ? shown : onScreen.length ? onScreen : items.slice(0, 3)
   const close = () => {
-    setSearch(false)
-    requestAnimationFrame(() => opener.current?.focus())
+    const button = panel === 'views' ? picker : opener
+    setPanel(null)
+    requestAnimationFrame(() => button.current?.focus())
   }
 
   useLayoutEffect(() => {
@@ -308,7 +367,16 @@ export function PageNavigation({
               <span className="page-code">{entity.referenceCode}</span>
             </div>
             <div className="page-tools">
-              {rank && hasModel && (
+              <button
+                ref={picker}
+                aria-label="Choose representation"
+                aria-expanded={panel === 'views'}
+                title={selectedChoice(view)?.name ?? 'Choose representation'}
+                onClick={() => setPanel('views')}
+              >
+                <Layers />
+              </button>
+              {rank && hasModel && !walk && view.representation.kind !== 'perspective' && (
                 <button
                   aria-label="Model labels"
                   title="Model labels"
@@ -318,7 +386,7 @@ export function PageNavigation({
                   <Tag />
                 </button>
               )}
-              <button ref={opener} aria-label="Search all Pages" title="Search all Pages" onClick={() => setSearch(true)}>
+              <button ref={opener} aria-label="Search all Pages" title="Search all Pages" onClick={() => setPanel('search')}>
                 <Search />
               </button>
             </div>
@@ -384,11 +452,15 @@ export function PageNavigation({
             </div>
           )}
         </div>
-        {search && <PageSearch close={close} />}
+        {panel === 'views' && <ViewPicker view={view} close={close} />}
+        {panel === 'search' && <PageSearch close={close} />}
       </div>
       {children ?? (
         <DefaultViewScene
           entity={entity}
+          view={view}
+          walk={walk}
+          panelOpen={search}
           onUnavailable={onUnavailable}
           labelled={labels && !search ? labelled : []}
           hot={hot}

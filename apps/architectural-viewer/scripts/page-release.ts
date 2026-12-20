@@ -65,10 +65,10 @@ export function activeBuild() {
       '../../package-lock.json',
     ]),
     modelRevision: modelRevision(model),
-    renderingConfiguration: 'webgl2-white-model-isometric-se-1',
+    renderingConfiguration: 'webgl2-white-model-views-2',
   }
   return {
     ...fields,
-    evidenceId: 'iso-' + createHash('sha256').update(JSON.stringify(fields)).digest('hex'),
+    evidenceId: 'views-' + createHash('sha256').update(JSON.stringify(fields)).digest('hex'),
   }
 }

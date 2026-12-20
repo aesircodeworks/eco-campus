@@ -34,8 +34,20 @@ function PageSearch({ close }: { close: () => void }) {
   const results = searchPages(query)
   const input = useRef<HTMLInputElement>(null)
   const hasQuery = !!query.trim()
+  const panel = useRef<HTMLDivElement>(null)
+
+  // Phone keyboards can shrink the visual viewport without resizing the page.
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const element = panel.current!
+    const fit = () => element.style.setProperty('--search-height', viewport.height + 'px')
+    fit()
+    viewport.addEventListener('resize', fit)
+    return () => viewport.removeEventListener('resize', fit)
+  }, [])
   return (
-    <div className="page-search" role="search" aria-label="Pages">
+    <div ref={panel} className="page-search" role="search" aria-label="Pages">
       <div className="page-query">
         <div className="page-field">
           <Search size={20} />

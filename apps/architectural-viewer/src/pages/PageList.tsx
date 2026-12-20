@@ -40,7 +40,13 @@ export function PageList({
         onVisible(ids)
       }
     }
-    const observer = new ResizeObserver(sync)
+    // Showing the rail changes the available text width, which can reflow
+    // both observed boxes. Never resize them during observer delivery.
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(sync)
+    })
     observer.observe(list)
     observer.observe(content)
     list.addEventListener('scroll', sync)
@@ -48,6 +54,7 @@ export function PageList({
     return () => {
       list.removeEventListener('scroll', sync)
       observer.disconnect()
+      cancelAnimationFrame(frame)
     }
   }, [onVisible])
 

@@ -269,6 +269,9 @@
   box-shadow: var(--shadow);
   background: var(--paper);
 }
+.page-mobile .page-search {
+  bottom: max(0px, calc(100dvh - var(--search-height, 100dvh)));
+}
 .page-mobile[data-search='true'] .page-panel,
 .page-mobile[data-search='true'] ~ .page-model {
   visibility: hidden;

@@ -9,9 +9,9 @@ From the repository root, run `npm ci` and `npm run dev`. Use a second terminal 
 The [frozen contract](contracts/v1.md) covers VP-01–VP-07 and four JSON Schemas. All 388 Pages have direct URLs alongside the 29 original paths. The menu still opens the original scenes. Serve `/e/*` through the same HTML entry point, preserving the query string.
 
 - Short Form opens the current Default View. For example, `/e/ECO-LVL-000003` requests Tree Building Level 2 in Isometric SE.
-- Exact Form supplies a complete View. For example, `/e/ECO-LVL-000003?v=1&cutElevationM=11.2&form=cut&kind=plan&upAzimuthDeg=0` requests a Cut Plan at 11.2 m.
+- Exact Form supplies a complete View. For example, `/e/ECO-LVL-000003?v=1&cutElevationM=11.2&form=cut&framing=%7B%22mode%22%3A%22fit%22%7D&kind=plan&upAzimuthDeg=0&visualStyle=whiteModel` requests a Cut Plan at 11.2 m.
 - [The register](src/pages/register.ts) derives immediate relationships from the Spatial Address. [The resolver](src/pages/resolver.ts) accepts URLs or structured Page Addresses and evaluates the frozen View stages. Equivalent inputs replace the current history entry. Invalid inputs remain visible for diagnosis.
-- Short Form and the matching Exact Form render the verified Isometric SE Default View. Other requests retain their own validation status. The viewer never substitutes a Default View for a different View or initiates movement.
+- Short Form opens Isometric SE. Exact Form identifies the requested View, including its Representation and any saved angles. If validation or rendering fails, the viewer shows the result without substituting a different View. Opening a Walkthrough sets a starting position and waits for input.
 
 ### Browsing Pages
 
@@ -21,7 +21,25 @@ On Home, choose **Explore all Pages** to open the Site. Each Page lists its imme
 - **Desktop** — Use the arrows to page through the Level strip or the down chevron to show all children. The strip follows the current Rank. With an entry focused, use arrow keys, Home or End. Select an ancestor to return to its Page.
 - **Both** — The tag button toggles clickable labels anchored to the model. Search matches names and Reference Codes across all 388 Pages. Escape or the × button closes Search. Follow the Eco Campus mark to the Site, then select it again to return Home.
 
-### Isometric SE Default Views
+### Choosing a Representation
+
+Open **Choose representation** (the layers icon beside the Page name). Each choice stays on the same Page. On a Level, **Switch Level** lists other Levels with a matching choice. Axonometric Views keep the observer angles. Walkthroughs start at the selected Level’s own Navigation Reference.
+
+| Page | Choices |
+| --- | --- |
+| All 388 Pages | Axonometric, initially Isometric SE, and a north-up Surface Plan |
+| Tree Building and Circular Forum Facilities | Also Exploded, with 8 m of additional separation per Level |
+| Immersive Dome Facility | Also an entrance-down Surface Plan and three fixed Perspective Views at Entry, Seat and Path |
+| Five Tree Building Levels | Also a Walkthrough on each Level, including the roof garden |
+| Tree Building Level 2 | Also a Cut Plan at EC-LOCAL Elevation 11.2 m, 1.2 m above the Level |
+
+Drag to orbit an Axonometric or Exploded View. Drag a Plan to pan. Use two fingers or Shift-drag to pan, and pinch, scroll or press the zoom buttons to zoom. With the canvas focused, use the arrow keys to rotate or pan, WASD to pan, and + or − to zoom. **Reset view** or Home restores the starting camera for the selected Representation. Fixed Perspective Views use their registered viewpoints and field of view.
+
+In a Walkthrough, drag or use the arrow keys to look around. Hold the direction buttons or use WASD to move. The [viewer visit](src/pages/walk.ts) uses the pedestrian body, the hosted Actor Role, dry conditions and no Individual Grants. Movement checks the live mesh, open passages and collision geometry on the current Level. Use **Switch Level** to start on another Level. **Reset view** returns to the start.
+
+Changing the Representation or Level creates a history entry. Finishing an orbit updates the angles in the current Page Address. Pan, zoom and movement during a Walkthrough are temporary. Sharing a Walkthrough opens its registered start.
+
+### Geometry and verification
 
 Follow the Immersive Dome from Site to Subspace using these Page Addresses.
 
@@ -34,7 +52,7 @@ Follow the Immersive Dome from Site to Subspace using these Page Addresses.
 | Space | `/e/ECO-SPC-000090` |
 | Subspace | `/e/ECO-SUB-000049` |
 
-[Geometry resolution](src/pages/geometry.ts) follows the Spatial Address on each mesh or its nearest tagged ancestor. The five Tree Building Level Views also isolate the physical plate so a Space that Spans Levels cannot bring its upper flights into a lower Level View. Opening that Space directly shows its full geometry. [Framing](src/pages/isometric.ts) fits the visible triangles, including instances, to the available canvas at the frozen SE angles. The white model redraws on resize and WebGL restoration.
+[Geometry resolution](src/pages/geometry.ts) follows the Spatial Address on each mesh or its nearest tagged ancestor. The five Tree Building Level Views also isolate the physical plate so a Space that Spans Levels cannot bring its upper flights into a lower Level View. Opening that Space directly shows its full geometry. [Framing](src/pages/isometric.ts) fits the visible triangles, including instances, to the available canvas at the selected angles. [Display geometry](src/pages/presentation.ts) keeps Exploded offsets and Cut Plan intersections separate from the physical model. The white model redraws on resize and WebGL restoration.
 
 From the repository root after `npm ci`, run the following checks. The WebGL audit uses one headless Chrome instance. Set `CHROMIUM_PATH` to use a specific executable.
 
@@ -46,9 +64,9 @@ npm test -w apps/architectural-viewer
 npm run build:viewer
 ```
 
-The [independent inventory](../../scripts/verification/viewer/inventory.mjs) supplies the 388 expected Views. The [audit](tests/verify-renderer.mjs) draws each subject and measures foreground pixels. The [verification record](verification/isometric.json) covers those exact parameter combinations only. Viewer source, configuration, contracts, lockfile and compiled model changes can invalidate the [build stamp](scripts/page-release.ts). The model revision hashes the compiled JavaScript for current package sources and the JSON files they import or re-export. Outputs left behind by removed modules or imports do not affect it. When the stamp is stale, the resolver reports unverified. After an intentional change, rebuild the package and run `npm run test:isometric -w apps/architectural-viewer -- --record`. Review the updated record, rerun the tests and rebuild or restart Vite. The Chromium job on GitHub Actions repeats the audit from a clean checkout and compares the generated record with the committed one.
+The [independent inventory](../../scripts/verification/viewer/inventory.mjs) supplies 788 planned Capability Rules. The [audit](tests/verify-renderer.mjs) renders all 788 Views and one alternate angle for each of the 390 variable-angle rules. It checks the camera type and measures foreground pixels for each frame. The [verification record](verification/isometric.json) covers those rules and their declared variable parameters. Viewer source, configuration, contracts, lockfile and compiled model changes can invalidate the [build stamp](scripts/page-release.ts). The model revision hashes the compiled JavaScript for current package sources and the JSON files they import or re-export. Outputs left behind by removed modules or imports do not affect it. When the stamp is stale, the resolver reports unverified. After an intentional change, rebuild the package and run `npm run test:isometric -w apps/architectural-viewer -- --record`. Review the updated record, rerun the tests and rebuild or restart Vite. The Chromium job on GitHub Actions repeats the audit from a clean checkout and compares the generated record with the committed one.
 
-The browser suite also checks direct loads, reloads, Back and Forward at mobile and desktop widths. Run `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. Those generated rules alone provide no evidence of rendering support.
+The browser suite checks direct loads, reloads, Back and Forward, [camera controls and the Representation picker](tests/view-controls.mjs) at mobile and desktop widths. Run `npm run --silent inspect:viewer-contracts -- ./release/viewer-v1` to regenerate the Page map and planned rules in a new directory. Those generated rules alone provide no evidence of rendering support.
 
 ## Routes
 

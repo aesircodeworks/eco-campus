@@ -14,11 +14,12 @@ import { pageURL } from './navigation'
 import type { Walk } from './walk'
 
 export function DefaultViewScene({
-  entity, view, walk, onUnavailable, ...labels
+  entity, view, walk, panelOpen, onUnavailable, ...labels
 }: LabelOptions & {
   entity: SpatialIdentity
   view: View
   walk?: Walk
+  panelOpen: boolean
   onUnavailable: (lost: boolean) => void
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -158,7 +159,7 @@ export function DefaultViewScene({
     : r.kind === 'plan' ? 'Drag to pan. Pinch or scroll to zoom.'
     : 'Drag to orbit. Pinch or scroll to zoom. Shift-drag or use two fingers to pan.'
   return (
-    <div className="page-model" data-walking={!!walk}>
+    <div className="page-model" data-walking={!!walk} inert={panelOpen}>
       <canvas
         ref={ref}
         id="scene"
@@ -187,9 +188,14 @@ export function DefaultViewScene({
             <button
               key={code} aria-label={name} title={name}
               onPointerDown={(e) => {
+                // Keep focus on the canvas so its blur handler cannot cancel
+                // movement as soon as a directional button is pressed.
+                e.preventDefault()
                 e.currentTarget.setPointerCapture(e.pointerId)
                 input.current?.hold(code, true)
               }}
+              onPointerUp={() => input.current?.hold(code, false)}
+              onPointerCancel={() => input.current?.hold(code, false)}
               onLostPointerCapture={() => input.current?.hold(code, false)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') input.current?.hold(code, true)

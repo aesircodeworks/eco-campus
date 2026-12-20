@@ -59,14 +59,20 @@ export function controls(
     if (held.size) frame = requestAnimationFrame(tick)
   }
   function hold(code: string, down: boolean) {
-    if (down && !held.size) {
-      last = performance.now()
-      frame = requestAnimationFrame(tick)
+    if (down) {
+      held.add(code)
+      if (!frame) {
+        // A tap may begin and end before the first animation frame.
+        const now = performance.now()
+        last = now - 1000 / 60
+        tick(now)
+      }
+      return
     }
-    if (down) held.add(code)
-    else held.delete(code)
+    held.delete(code)
     if (!held.size) {
       cancelAnimationFrame(frame)
+      frame = 0
       if (!pointers.size) finish()
     }
   }
@@ -74,6 +80,7 @@ export function controls(
     pointers.clear()
     held.clear()
     cancelAnimationFrame(frame)
+    frame = 0
     finish()
   }
   canvas.addEventListener('keydown', (event) => {

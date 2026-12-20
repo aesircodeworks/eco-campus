@@ -42,7 +42,10 @@ export function ModelLabels({
 }: LabelOptions & { entity: SpatialIdentity; projection: Projection }) {
   const { width, height, points } = projection
   const siblings = childPages(entity)
-  const rows = Math.floor((height - 12) / 66)
+  // The 44 px camera buttons sit 12 px above the lower edge of the canvas.
+  // Reserve their row even when a short sheet leaves room for very few pins.
+  const labelHeight = height - 64
+  const rows = Math.floor((labelHeight - 12) / 66)
   if (!rows || !labelled.length) return null
   const pins = labelled.flatMap((item) => {
     const point = points.get(item.identifier)
@@ -61,7 +64,7 @@ export function ModelLabels({
     side.sort((a, b) => a.y - b.y).map((pin, j) => ({
       ...pin,
       right: i === 1,
-      top: (height * (j + 0.5)) / side.length,
+      top: (labelHeight * (j + 0.5)) / side.length,
     })),
   )
   return (

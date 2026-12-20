@@ -460,6 +460,7 @@ export function PageNavigation({
           entity={entity}
           view={view}
           walk={walk}
+          panelOpen={search}
           onUnavailable={onUnavailable}
           labelled={labels && !search ? labelled : []}
           hot={hot}

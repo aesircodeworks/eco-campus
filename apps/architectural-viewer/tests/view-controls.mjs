@@ -25,6 +25,7 @@ export async function checkViewControls(page, base, engine) {
   }
   const pick = async (name) => {
     await choose.click()
+    assert.equal(await page.locator('.page-model').getAttribute('inert'), '')
     const link = page.locator('.view-picker').getByRole('link', { name, exact: true })
     const address = await link.getAttribute('href')
     await link.click()
@@ -48,6 +49,14 @@ export async function checkViewControls(page, base, engine) {
   await page.setViewportSize({ width: 393, height: 852 })
   await open('LVL-000003')
   const original = await snapshot()
+  await page.locator('.page-pin').first().waitFor()
+  assert.ok(await page.evaluate(() => {
+    const camera = document.querySelector('.view-actions').getBoundingClientRect()
+    return [...document.querySelectorAll('.page-pin')].every((pin) => {
+      const box = pin.getBoundingClientRect()
+      return box.bottom <= camera.top || box.right <= camera.left
+    })
+  }), 'model labels must leave the camera controls clear')
   const before = await page.locator('.page-labels line').first().getAttribute('x2')
   await drag()
   await page.waitForURL((url) => url.searchParams.get('kind') === 'axonometric')
@@ -140,11 +149,12 @@ export async function checkViewControls(page, base, engine) {
     await reset.click()
     assert.equal(await snapshot(), initial)
     await canvas.focus()
-    await page.keyboard.down('ArrowRight')
-    await page.waitForTimeout(260)
-    await page.keyboard.up('ArrowRight')
+    // A short press should work even if released before the next frame.
+    await page.keyboard.press('ArrowRight')
     assert.notEqual(await snapshot(), initial)
     await reset.click()
+    // Pressing the pad while the canvas has focus must not cancel the hold.
+    await canvas.focus()
     let moved = false
     for (const name of ['Move forward', 'Move backward', 'Move left', 'Move right']) {
       const button = page.getByRole('button', { name, exact: true })

@@ -24,7 +24,7 @@ function clip(vertices: XYZ[], height: number) {
 
 // Minimum XY separation between a complete segment and a convex projected
 // face. Include edge crossings, face interiors and vertical (degenerate) faces.
-function nearest(a: Point, b: Point, vertices: XYZ[], max: number): Hit | null {
+export function nearest(a: Point, b: Point, vertices: XYZ[], max: number): Hit | null {
   let best = max * max,
     hit: Hit | null = null
   const dx = b[0] - a[0],

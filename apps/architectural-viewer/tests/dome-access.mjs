@@ -279,6 +279,89 @@ try {
   assert.equal(await page.locator('.media-panel').count(), 0)
   assert.equal(await page.getAttribute('#orbit', 'aria-pressed'), 'true')
   console.log('PASS presentation, sections, 42 observers, equipment, lighting, sound and exports')
+  await click('plantingStudy')
+  const drawing = async (name) =>
+    page.waitForSelector('.planting-drawing[data-drawing=' + name + ']')
+  await drawing('ring')
+  assert.equal(await page.inputValue('#bedChoice'), '5')
+  await page.getByText('92 mm · Leaf to walk').waitFor()
+  assert.equal((await exportRows('Planting')).length, 8)
+  assert.equal((await exportRows('Clearances')).length, 120)
+  assert.equal((await exportRows('Water')).length, 24)
+  await capture('garden-mobile')
+  await page.getByRole('button', { name: 'Botanical Display 3', exact: true }).click()
+  assert.equal(await page.inputValue('#bedChoice'), '2')
+  await page.getByRole('button', { name: 'Botanical Display 6', exact: true }).press('Enter')
+  assert.equal(await page.inputValue('#bedChoice'), '5')
+  await click('mature')
+  await page.getByText('19 mm · Leaf to walk').waitFor()
+  for (let i = 7; i >= 0; i--) {
+    await page.selectOption('#bedChoice', String(i))
+    assert.equal(
+      await page.getAttribute('.planting-panel a:not([download])', 'href'),
+      '/e/ECO-SUB-0000' + (53 + i),
+    )
+  }
+  await page.getByText(/Contact with R6/).waitFor()
+  await click('maintained')
+  await page.getByText('No equipment contact').waitFor()
+  await page.selectOption('#bedChoice', '5')
+  await page.getByText('70 mm · Leaf to walk').waitFor()
+  await click('bedCut')
+  await drawing('section')
+  await capture('bed-mobile')
+  await click('serviceCut')
+  await drawing('service')
+  await page.selectOption('#waterCase', 'blocked')
+  await page.getByText(/Clear CO-6/).waitFor()
+  await capture('service-mobile')
+  await click('waterPlan')
+  await drawing('water')
+  await capture('water-mobile')
+  for (const width of [320, 393, 1024, 1440]) {
+    await page.setViewportSize({ width, height: width < 500 ? 852 : 940 })
+    assert.ok(
+      await page.locator('.sp-board').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    )
+  }
+  await capture('water')
+  await click('serviceCut')
+  await capture('service')
+  for (const [key, expected] of Object.entries({
+    dry: 'Supply lost',
+    offline: 'High-level bypass',
+    full: 'High level',
+    isolated: 'Valve closed',
+    normal: 'Gravity drain',
+  })) {
+    await page.selectOption('#waterCase', key)
+    assert.ok((await page.locator('.planting-panel [role=status]').innerText()).includes(expected))
+  }
+  await click('bedCut')
+  await capture('bed')
+  await click('plan')
+  await click('current')
+  await capture('garden')
+  await click('inside')
+  await capture('garden-inside')
+  await click('orbit')
+  await capture('garden-fit')
+  await click('garden')
+  assert.equal(await page.locator('.planting-panel').count(), 0)
+  await click('plantingStudy')
+  await click('access')
+  await page.waitForSelector('.access-plan:not(.planting-drawing)')
+  await click('garden')
+  await click('plantingStudy')
+  await click('show')
+  await click('avStudy')
+  await page.waitForSelector('.media-drawing')
+  await click('reset')
+  assert.equal(await page.locator('.planting-panel').count(), 0)
+  assert.equal(await page.getAttribute('#garden', 'aria-pressed'), 'true')
+  console.log(
+    'PASS botanical display links, growth and clearance cases, bed and E07 sections, water failures and restoration',
+  )
   assert.deepEqual(errors, [])
   console.log(
     'PASS occupied plans, responsive fit, 12-chair playback, storage, restoration, closure, interruption and reset',

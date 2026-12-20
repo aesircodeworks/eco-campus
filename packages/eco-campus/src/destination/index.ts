@@ -35,6 +35,14 @@ export {
 export * from './dome-access.js'
 export * from '../architecture/buildings/B07/rig.js'
 export * from '../architecture/buildings/B07/presentation.js'
+export * from '../architecture/buildings/B07/planting.js'
+export * from '../architecture/buildings/B07/planting-model.js'
+export * from '../architecture/buildings/B07/planting-clearance.js'
+export {
+  matureFactors,
+  maintainedFactors,
+  type GardenGrowth,
+} from '../architecture/buildings/B07/garden.js'
 export {
   exteriorContext,
   interiorContext,

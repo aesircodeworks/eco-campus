@@ -107,6 +107,49 @@
   font-family: DM, sans-serif;
   letter-spacing: normal;
 }
+.dome-body
+  #spStage:has(.planting-drawing:is([data-drawing='section'], [data-drawing='service']))
+  #spTools {
+  display: none;
+}
+.dome-body .planting-panel .sp-gates button {
+  min-height: 44px;
+}
+.dome-body .planting-panel .access-key {
+  overflow-wrap: anywhere;
+}
+.dome-body .planting-panel details table {
+  margin-block: var(--s12);
+}
+.dome-body .bed-target:focus-visible,
+.dome-body .bed-target:hover {
+  stroke: var(--green);
+  stroke-width: 2px;
+  outline: none;
+}
+.dome-body .pipe-key {
+  display: flex;
+  gap: var(--s12);
+  font-size: var(--t12);
+  font-weight: 600;
+}
+.dome-body .pipe-key span:before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-top: 3px solid #247455;
+}
+.dome-body .pipe-key span:nth-child(2):before {
+  border-color: #236397;
+}
+.dome-body .pipe-key span:nth-child(3):before {
+  border-color: #ac520e;
+}
+.dome-body .planting-panel details dl {
+  margin-block: var(--s12);
+}
 .dome-body .media-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -221,7 +264,7 @@
   cursor: grabbing;
 }
 @media (max-width: 800px) {
-  .dome-body #spStage:has(.media-drawing) #spTools {
+  .dome-body #spStage:has(.media-drawing, .planting-drawing) #spTools {
     flex-direction: row;
     right: 50%;
     transform: translateX(50%);

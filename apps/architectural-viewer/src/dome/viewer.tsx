@@ -17,6 +17,9 @@ import {
   changeover,
   createDomeFitOut,
   createDomeRig,
+  createDomePlanting,
+  studyDomePlanting,
+  gardenSchedule,
   domeAudience,
   domeScenes,
   studyDomePresentation,
@@ -41,6 +44,8 @@ import { AccessDrawing, AccessPanel, type AccessSelection } from './Access'
 import { TransferDrawing, TransferPanel } from './Transfers'
 import { MediaPanel, mediaExports, startMedia, type MediaSelection, type Section } from './Media'
 import { MediaDrawing } from './MediaDrawing'
+import { PlantingPanel, plantingFiles, startPlanting, type PlantingSelection } from './Planting'
+import { PlantingDrawing } from './PlantingDrawing'
 import './dome.css'
 
 const facility = requireFacilityIdentity('B07')
@@ -61,7 +66,7 @@ export function DomeStudy({ children }: { children: ReactNode }) {
         }
         footer={
           <>
-            <span>P12.3 · Presentation</span>
+            <span>P12.4 · Garden</span>
             <ViewLink view="campus-review">Campus review ↗</ViewLink>
           </>
         }
@@ -147,6 +152,11 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   dome.root.rotation.set(-Math.PI / 2, 0, 0)
   scene.add(dome.root)
   const film = projection(dome)
+  const gardenModel = dome.root.getObjectByName('B07 / Botanical garden')!
+  let beds: PlantingSelection | undefined
+  let planting: ReturnType<typeof createDomePlanting> | undefined
+  let plantingReport: ReturnType<typeof studyDomePlanting> | undefined
+  let bedFiles: ReturnType<typeof plantingFiles> | undefined
   let media: MediaSelection | undefined
   let section: Section | undefined
   let rig: ReturnType<typeof createDomeRig> | undefined
@@ -270,6 +280,12 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       eyes.updateProjectionMatrix()
       yaw = a
       pitch = b
+      if (beds) {
+        const angle = gardenSchedule[beds.index].mid
+        eyes.position.set(5.64 * Math.cos(angle), 1.62, -5.64 * Math.sin(angle))
+        yaw = Math.PI / 2 - angle
+        pitch = -0.14
+      }
       if (media) {
         const o = selected(media)
         const [u, v, w] = o.eye
@@ -336,12 +352,12 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   function updateAccess() {
     planDrawing = undefined
     ui.content('spHud', null)
-    ui.show('domeStory', !access && !media)
-    ui.show('domeSummary', !access && !media)
-    ui.show('floorControls', !media)
+    ui.show('domeStory', !access && !media && !beds)
+    ui.show('domeSummary', !access && !media && !beds)
+    ui.show('floorControls', !media && !beds)
     ui.show('moveControl', access)
     ui.show('inside', !access)
-    ui.show('domeRailControls', !access && !media)
+    ui.show('domeRailControls', !access && !media && !beds)
     ui.pressed('access', access)
     ui.pressed('moveChairs', selection.step !== undefined)
     dome.seating.visible = !access && !media && layout === 'seated'
@@ -354,6 +370,36 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       furniture?.dispose()
       furniture = undefined
       arrangementKey = key
+    }
+    if (beds) {
+      const current = beds
+      if (!planting) {
+        planting = createDomePlanting(current.growth)
+        dome.root.add(planting.root)
+      }
+      planting.pipes.visible = current.drawing === 'water' || view === 'orbit'
+      for (const { bed, parts } of planting.displays)
+        parts.Tool.visible = bed.index === current.index && view === 'orbit'
+      ui.content(
+        'accessPanel',
+        <PlantingPanel
+          selection={current}
+          report={plantingReport!}
+          files={bedFiles!}
+          plan={view === 'plan'}
+        />,
+      )
+      if (view === 'plan')
+        planDrawing = (scale) => (
+          <PlantingDrawing
+            selection={current}
+            report={plantingReport!}
+            scale={scale}
+            width={stage.clientWidth}
+            height={stage.clientHeight}
+          />
+        )
+      return
     }
     if (media) {
       const current = media
@@ -407,7 +453,8 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     const seated = layout === 'seated'
     const inside = view === 'inside',
       plan = view === 'plan'
-    orbit.enabled = !inside
+    const detail = beds && (beds.drawing === 'section' || beds.drawing === 'service')
+    orbit.enabled = !inside && !detail
     orbit.enableRotate = !plan
     dome.canopy.visible = !plan || !!section
     dome.front.visible = inside || !open || !!section
@@ -419,33 +466,37 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     light.relight()
     ui.content(
       'spCode',
-      media
-        ? 'P12.3 · ' + domeScenes[media.scene].name
-        : access
-          ? (selection.step === undefined ? 'P12.1' : 'P12.2') + ' · metres'
-          : facility.referenceCode + ' · P12',
+      beds
+        ? 'P12.4 · ' + gardenSchedule[beds.index].zone
+        : media
+          ? 'P12.3 · ' + domeScenes[media.scene].name
+          : access
+            ? (selection.step === undefined ? 'P12.1' : 'P12.2') + ' · metres'
+            : facility.referenceCode + ' · P12',
     )
     ui.content(
       'spName',
-      media
-        ? media.equipment
-          ? 'Equipment plan'
-          : section === 'entry'
-            ? 'E07 section'
-            : section
-              ? 'Banks section'
-              : media.person + ' · ' + selected(media).rays[media.sample].sample.name
-        : access
-          ? selection.step !== undefined
-            ? 'Changeover'
-            : selection.condition === 'bothClosed'
-              ? 'Exits closed'
-              : selection.condition === 'closed'
-                ? 'E07 closed'
-                : selection.target
-          : show
-            ? 'Flying rivers'
-            : 'Botanical ring',
+      beds
+        ? 'Display ' + (beds.index + 1)
+        : media
+          ? media.equipment
+            ? 'Equipment plan'
+            : section === 'entry'
+              ? 'E07 section'
+              : section
+                ? 'Banks section'
+                : media.person + ' · ' + selected(media).rays[media.sample].sample.name
+          : access
+            ? selection.step !== undefined
+              ? 'Changeover'
+              : selection.condition === 'bothClosed'
+                ? 'Exits closed'
+                : selection.condition === 'closed'
+                  ? 'E07 closed'
+                  : selection.target
+            : show
+              ? 'Flying rivers'
+              : 'Botanical ring',
     )
     ui.content(
       'story',
@@ -486,6 +537,9 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
               Eye,
             )}
           </div>
+          <div className="dome-play">
+            {button('plantingStudy', 'Planting & water', undefined, undefined, Leaf)}
+          </div>
         </>
       ),
     )
@@ -504,7 +558,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ui.pressed('garden', !show && !access)
     ui.pressed('show', show)
     ui.pressed('orbit', view === 'orbit')
-    ui.pressed('plan', plan && !section && !media?.equipment)
+    ui.pressed('plan', plan && !section && !media?.equipment && (!beds || beds.drawing === 'ring'))
     ui.pressed('inside', inside)
     ui.show('shellControls', view === 'orbit')
     ui.show('lookHint', inside)
@@ -516,6 +570,20 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     redraw()
   }
   ui.actions.choose = (id, value) => {
+    if (beds) {
+      if (id === 'bedChoice') {
+        beds.index = Number(value)
+        if (view === 'inside') fit()
+      }
+      if (id === 'waterCase') {
+        beds.condition = value as PlantingSelection['condition']
+        if (beds.drawing !== 'service') {
+          beds.drawing = 'water'
+          view = 'plan'
+          fit()
+        }
+      }
+    }
     if (media) {
       if (id === 'avLayout') media.layout = value as MediaSelection['layout']
       if (id === 'avPerson') media.person = value
@@ -537,6 +605,45 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     update()
   }
   ui.actions.run = (key) => {
+    if (key === 'plantingStudy') {
+      plantingReport ??= studyDomePlanting()
+      bedFiles ??= plantingFiles(plantingReport)
+      beds = startPlanting()
+      gardenModel.visible = false
+      rig = createDomeRig()
+      rig.setScene('daylight')
+      dome.root.add(rig.root)
+      view = 'plan'
+      fit()
+    }
+    if (beds && ['show', 'garden', 'access', 'reset', 'closeBeds'].includes(key)) {
+      beds = undefined
+      planting?.dispose()
+      planting = undefined
+      rig?.dispose()
+      rig = undefined
+      gardenModel.visible = true
+      view = 'orbit'
+      fit()
+      if (key === 'garden') key = 'closeBeds'
+    }
+    if (beds && (key === 'current' || key === 'mature' || key === 'maintained')) {
+      if (beds.growth !== key) {
+        planting?.dispose()
+        planting = undefined
+        beds.growth = key
+      }
+      if (beds.drawing === 'service' || beds.drawing === 'water') {
+        beds.drawing = 'ring'
+        view = 'plan'
+        fit()
+      }
+    }
+    if (beds && ['bedCut', 'serviceCut', 'waterPlan'].includes(key)) {
+      beds.drawing = key === 'bedCut' ? 'section' : key === 'serviceCut' ? 'service' : 'water'
+      view = 'plan'
+      fit()
+    }
     if (key === 'avStudy') {
       playing = false
       film.seconds.value = 0
@@ -706,6 +813,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ) {
       view = key === 'orbit' || key === 'plan' ? key : 'inside'
       if (media) media.equipment = false
+      if (beds) beds.drawing = 'ring'
       section = undefined
       if (Object.hasOwn(stations, key)) station = key as Position
       if (key === 'visit' || (key === 'enter' && show)) station = 'seat'
@@ -810,6 +918,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     observer.disconnect()
     orbit.dispose()
     film.dispose()
+    planting?.dispose()
     rig?.dispose()
     transfer?.model.dispose()
     furniture?.dispose()

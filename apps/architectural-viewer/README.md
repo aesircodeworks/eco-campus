@@ -134,6 +134,17 @@ Open **Presentation → Sightlines, light & sound** for the first frame of *Flyi
 
 Photometry, speech intelligibility, thermal performance and emergency lighting need specialist verification. Trial the optics, host blocking, blackout, planting clearance and servicing at full scale. The study adds a removable rig to the isolated Dome. It leaves the registered model and Page Views unchanged.
 
+### P12.4 · Permanent planting and water
+
+Open **Garden → Planting & water**. The study starts at Botanical Display 6. Pick a number on the plan or choose a display. **Inside** looks out from the walk. **3D** shows the selected tool reach. **Bed section** and **E07 detail** are schematics. **Pipes** shows the actual routes in plan. The three CSV exports list the eight linked Subspaces, 120 component checks and 24 routes in Dome-local metres.
+
+The existing triangles define **Current**. **Mature** increases foliage spread by 10%, plant height above the medium by 4% and trunk diameter by 20%. **Pruned** keeps the wider trunks, restores current height and limits spread to 3% above current. These are study assumptions. Plant groups, root allowances and light hours await horticultural review.
+
+- Display 6 has 92 mm to the path today and 19 mm at maturity. Display 3 narrows to 10 mm and Display 1 touches arm R6. The pruned case keeps at least 70 mm clear with no equipment contact. Close the service frontage before extending the tool at 1.45 m. The tool check covers the deployed pole and head. Operator movement and handling need a physical trial.
+- Checks cover projected triangles against the complete 96-sided walk and both opening strips. The shell gap uses the inscribed sphere of the physical canopy. The image check bounds the tessellated cap, measures the floor disc and traces the P12.3 sample paths. The equipment check uses the scheduled equipment boxes. These geometric bounds are separate from photometric and acoustic performance.
+- The 320 mm root medium and 80 mm drainage layer sit in a lined bed. Supply, gravity return and an independent overflow follow each half-ring to E07. Green identifies supply, blue recovery and amber overflow. The selected active route is solid. Drip isolation and cleanouts are local to each display.
+- The containment trial assumes one 3 mm dose with zero uptake and no retention. The bypass case starts at the overflow lip. Each side can direct its full 121.05 L trial to a separate 180 L recovery sump or 180 L reserve cell. The model closes supply for unavailable storage. Verify hydraulic capacity, backflow protection, controls and liner integrity before operation. Campus feed and pump-out are pending. P12.5 owns the operating balance.
+
 ### Dome checks
 
 From the workspace root, run the following checks individually. The exterior check compares the full campus model with the viewer's measured profile. Use `--record` on the second command to update it after reviewing model changes. The browser check uses an existing production build or a local `VIEWER_URL`.

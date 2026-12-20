@@ -22,7 +22,18 @@ export function displayArc(i: number) {
   return { start, end, mid: (start + end) / 2, span: end - start - 0.017 }
 }
 
-export function botanicalRing(parent: T.Group, detail: boolean) {
+export type GardenGrowth = 'current' | 'mature' | 'maintained'
+// Geometric allowance around each existing root, pending horticultural review.
+export const matureFactors = { spread: 1.1, height: 1.04, trunk: 1.2 }
+export const maintainedFactors = { spread: 1.03, height: 1, trunk: 1.2 }
+
+export function botanicalRing(parent: T.Group, detail: boolean, study?: GardenGrowth) {
+  const growth =
+    study === 'mature'
+      ? matureFactors
+      : study === 'maintained'
+        ? maintainedFactors
+        : { spread: 1, height: 1, trunk: 1 }
   const node = group(parent, 'B07 / Botanical garden')
   tagSpace(node, 'ECO-SPC-000091')
   const batch = kit()
@@ -43,10 +54,10 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
     const [x, y, z] = at
     const point = (t: number, sign: number): XYZ => {
       const w = width * Math.sin(Math.PI * t)
-      const p = polar(x, y, length * t, a)
+      const p = polar(x, y, length * t * growth.spread, a)
       return [
-        ...polar(...p, sign * w, a + Math.PI / 2),
-        z + height * t + curl * Math.sin(Math.PI * t) - Math.abs(sign) * w * 0.48,
+        ...polar(...p, sign * w * growth.spread, a + Math.PI / 2),
+        z + (height * t + curl * Math.sin(Math.PI * t) - Math.abs(sign) * w * 0.48) * growth.height,
       ]
     }
     for (let i = 0; i < 6; i++) {
@@ -127,21 +138,25 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
     }
     for (const side of [-1, 1]) {
       const [x, y] = polar(0, 0, 8.03, mid + side * Math.min(0.16, span * 0.2))
-      const h = 1.15 + 0.76 * (0.5 + 0.5 * Math.cos(2.31 * i + side))
-      add('trunk', 0xc7c5b6, x, y, 0.46 + h * 0.5, 0.24, 0.24, h)
+      const h = (1.15 + 0.76 * (0.5 + 0.5 * Math.cos(2.31 * i + side))) * growth.height
+      add('trunk', 0xc7c5b6, x, y, 0.46 + h * 0.5, 0.24 * growth.trunk, 0.24 * growth.trunk, h)
       rosette(x, y, h + 0.46, 1.06, i * 8 + (side + 1), true)
     }
     finish()
+    if (study) finishFronds(bed)
   }
-  if (vertices.length) {
+  if (vertices.length) finishFronds(node)
+  function finishFronds(parent: T.Group) {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
     geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
     geometry.computeVertexNormals()
     mesh(
-      node,
+      parent,
       geometry,
       new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
     ).name = 'B07 / Fronds'
+    vertices.length = colors.length = 0
   }
+  return node
 }

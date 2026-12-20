@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3 } from 'three'
+import { BoxGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 import { levelsForFacility, resolveSpatialIdentity } from '@aesircodeworks/eco-campus/core'
 import { bearing, explodedLevels } from '@aesircodeworks/eco-campus/view'
 import { orientation, poseFor, scenePoint, viewCamera } from '../src/pages/camera.ts'
@@ -89,6 +89,59 @@ test('Level 2 cut retains the floor, clips intersecting triangles and traces 11.
   } finally {
     display.dispose()
     model.dispose()
+  }
+})
+
+test('the Level 2 cut excludes terrace door hit planes and keeps the original glazing', () => {
+  const level = entity('LVL-000003')
+  const model = architecture(level)
+  const { view } = options('LVL-000003').find((item) => item.name.startsWith('Cut'))
+  try {
+    const parts = model.select(level.identifier)
+    const hidden = parts.filter(({ mesh }) => mesh.material.visible === false)
+    assert.deepEqual(hidden.map(({ mesh }) => mesh.parent.name).sort(), ['D21', 'D22', 'D23'])
+    const hitPlanes = presentation(hidden, view)
+    try {
+      assert.equal(hitPlanes.parts.length, 0)
+      assert.equal(hitPlanes.edges.geometry.getAttribute('position').count, 0)
+    } finally { hitPlanes.dispose() }
+
+    const panes = parts.filter(({ mesh }) => mesh.parent.name === 'glass' && mesh.material.transparent)
+    const materials = new Set(panes.map(({ mesh }) => mesh.material))
+    const glass = presentation(panes, view)
+    try {
+      assert.ok(glass.parts.length > 0)
+      assert.ok(glass.edges.geometry.getAttribute('position').count > 0)
+      for (const { mesh } of glass.parts) {
+        assert.ok(materials.has(mesh.material))
+        assert.ok(mesh.material.opacity < 1 && !mesh.material.depthWrite)
+      }
+    } finally { glass.dispose() }
+  } finally { model.dispose() }
+})
+
+test('a cut respects hidden groups and the draw range of a multi-material mesh', () => {
+  const { view } = options('LVL-000003').find((item) => item.name.startsWith('Cut'))
+  const geometry = new BoxGeometry(2, 2, 2)
+  const hidden = new MeshBasicMaterial({ visible: false })
+  const glass = new MeshBasicMaterial({ transparent: true, opacity: 0.4 })
+  // Draw the +X and -X faces only. Hide -X and exclude the four remaining faces.
+  geometry.setDrawRange(0, 12)
+  const mesh = new Mesh(geometry, [glass, hidden, glass, glass, glass, glass])
+  mesh.position.y = 11.2
+  mesh.updateMatrixWorld()
+  const display = presentation([{ mesh, owner: entity('LVL-000003') }], view)
+  try {
+    assert.equal(display.parts.length, 1)
+    assert.equal(display.parts[0].mesh.material, glass)
+    const lines = display.edges.geometry.getAttribute('position')
+    assert.equal(lines.count, 4)
+    for (let i = 0; i < lines.count; i++) assert.equal(lines.getX(i), 1)
+  } finally {
+    display.dispose()
+    geometry.dispose()
+    hidden.dispose()
+    glass.dispose()
   }
 })
 

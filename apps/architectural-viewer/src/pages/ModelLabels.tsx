@@ -46,7 +46,7 @@ export function ModelLabels({
   // Reserve their row even when a short sheet leaves room for very few pins.
   const labelHeight = height - 64
   const rows = Math.floor((labelHeight - 12) / 66)
-  if (!rows || !labelled.length) return null
+  if (rows <= 0 || !labelled.length) return null
   const pins = labelled.flatMap((item) => {
     const point = points.get(item.identifier)
     if (!point) return []

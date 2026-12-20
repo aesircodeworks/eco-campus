@@ -92,10 +92,12 @@ export async function checkViewControls(page, base, engine) {
       type, touchPoints: points.map((offset, id) => ({ id, x: x + offset, y })),
     })
     try {
+      const beforePinch = page.url()
       await touch('touchStart', [-36, 36])
       await touch('touchMove', [-66, 66])
       await touch('touchEnd', [])
       assert.notEqual(await snapshot(), fit)
+      assert.equal(page.url(), beforePinch)
       await touch('touchStart', [0])
       await touch('touchMove', [48])
       await touch('touchEnd', [])

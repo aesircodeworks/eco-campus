@@ -16,6 +16,7 @@ export function controls(
   let frame = 0
   let last = 0
   let orbiting = false
+  let multiTouch = false
   const abort = new AbortController()
   const signal = abort.signal
 
@@ -39,6 +40,7 @@ export function controls(
     paint()
   }
   function finish() {
+    multiTouch = false
     if (orbiting) commit()
     orbiting = false
   }
@@ -109,6 +111,7 @@ export function controls(
     canvas.focus({ preventScroll: true })
     canvas.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.size > 1) multiTouch = true
   }, { signal })
   canvas.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId)
@@ -121,6 +124,8 @@ export function controls(
       pan(dx / 2, dy / 2)
       if (distance(p, other) > 2) zoom(distance(q, other) / distance(p, other))
     } else if (pointers.size === 1) {
+      // Lifting one finger after a pinch must not start an orbit or change the URL.
+      if (multiTouch && pose.angles) return
       if (!walk && (e.shiftKey || e.buttons & 6)) pan(dx, dy)
       else turn(dx, dy)
     }

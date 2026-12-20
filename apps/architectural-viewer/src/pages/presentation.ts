@@ -5,6 +5,29 @@ import {
 import { explodedLevels, viewDistanceToleranceM, type View } from '@aesircodeworks/eco-campus/view'
 import type { Part } from './geometry'
 
+// Match Three.js draw ranges and material groups before generating any
+// section lines. Invisible picking planes have geometry but no visible surface.
+function* visibleSurfaces(parts: readonly Part[]) {
+  for (const part of parts) {
+    const { geometry, material } = part.mesh
+    const { start, count } = geometry.drawRange
+    const end = Math.min(geometry.index?.count ?? geometry.getAttribute('position').count, start + count)
+    if (!Array.isArray(material)) {
+      if (material.visible) yield { part, material, start, end }
+      continue
+    }
+    for (const group of geometry.groups) {
+      const source = material[group.materialIndex ?? 0]
+      if (!source?.visible) continue
+      yield {
+        part, material: source,
+        start: Math.max(start, group.start),
+        end: Math.min(end, group.start + group.count),
+      }
+    }
+  }
+}
+
 // Intersect the actual drawable triangles, including replicated furniture.
 // Clipping here also keeps the discarded geometry out of bounds and shadows.
 function cut(parts: readonly Part[], z: number) {
@@ -13,11 +36,10 @@ function cut(parts: readonly Part[], z: number) {
   const result: Part[] = []
   const world = new Matrix4()
   const tolerance = viewDistanceToleranceM
-  for (const part of parts) {
+  for (const { part, material, start, end } of visibleSurfaces(parts)) {
     const { mesh } = part
     const g = mesh.geometry
     const attr = g.getAttribute('position')
-    const end = Math.min(g.index?.count ?? attr.count, g.drawRange.start + g.drawRange.count)
     const faces: number[] = []
     const vertex = (index: number) => {
       const v = new Vector3().fromBufferAttribute(attr, g.index?.getX(index) ?? index).applyMatrix4(world)
@@ -30,7 +52,7 @@ function cut(parts: readonly Part[], z: number) {
         mesh.getMatrixAt(i, world)
         world.premultiply(mesh.matrixWorld)
       } else world.copy(mesh.matrixWorld)
-      for (let k = g.drawRange.start; k + 2 < end; k += 3) {
+      for (let k = start; k + 2 < end; k += 3) {
         const triangle = [vertex(k), vertex(k + 1), vertex(k + 2)]
         const polygon: Vector3[] = []
         const intersections: Vector3[] = []
@@ -57,7 +79,8 @@ function cut(parts: readonly Part[], z: number) {
     const geometry = new BufferGeometry()
     geometry.setAttribute('position', new Float32BufferAttribute(faces, 3))
     geometry.computeVertexNormals()
-    const clipped = new Mesh(geometry, clay)
+    // Borrow glazing from the model. Only the cut geometry and clay belong to this View.
+    const clipped = new Mesh(geometry, material.transparent ? material : clay)
     clipped.castShadow = mesh.castShadow
     clipped.receiveShadow = mesh.receiveShadow
     result.push({ ...part, mesh: clipped })

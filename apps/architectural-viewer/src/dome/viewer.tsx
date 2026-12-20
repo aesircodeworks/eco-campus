@@ -16,6 +16,10 @@ import {
 import {
   changeover,
   createDomeFitOut,
+  createDomeRig,
+  domeAudience,
+  domeScenes,
+  studyDomePresentation,
   createDomeTransport,
   createPresentationDome,
   domeLayout,
@@ -35,6 +39,8 @@ import { studio } from '../rendering/studio'
 import { projection } from './projection'
 import { AccessDrawing, AccessPanel, type AccessSelection } from './Access'
 import { TransferDrawing, TransferPanel } from './Transfers'
+import { MediaPanel, mediaExports, startMedia, type MediaSelection, type Section } from './Media'
+import { MediaDrawing } from './MediaDrawing'
 import './dome.css'
 
 const facility = requireFacilityIdentity('B07')
@@ -55,7 +61,7 @@ export function DomeStudy({ children }: { children: ReactNode }) {
         }
         footer={
           <>
-            <span>P12.2 · Seating</span>
+            <span>P12.3 · Presentation</span>
             <ViewLink view="campus-review">Campus review ↗</ViewLink>
           </>
         }
@@ -70,13 +76,13 @@ export function DomeStudy({ children }: { children: ReactNode }) {
         <Panel id="lookHint" className="sp-sub" hidden>
           Drag to look around or focus the view and use the arrow keys.
         </Panel>
-        <div className="sp-gates" role="group" aria-label="Floor layout">
+        <Panel id="floorControls" className="sp-gates" role="group" aria-label="Floor layout">
           {button('seated', 'Seated', true)}
           {button('clear', 'Open floor', false)}
           <Panel as="span" id="moveControl" hidden>
             {button('moveChairs', 'Changeover', false)}
           </Panel>
-        </div>
+        </Panel>
         <Readout name="accessPanel" />
         <Panel id="domeSummary">
           {pair('Diameter', domePlan.radius * 2 + ' m', 'Crown', domePlan.height + ' m')}
@@ -141,6 +147,14 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   dome.root.rotation.set(-Math.PI / 2, 0, 0)
   scene.add(dome.root)
   const film = projection(dome)
+  let media: MediaSelection | undefined
+  let section: Section | undefined
+  let rig: ReturnType<typeof createDomeRig> | undefined
+  let evidence: ReturnType<typeof studyDomePresentation> | undefined
+  let files: ReturnType<typeof mediaExports> | undefined
+  function selected(s: MediaSelection) {
+    return evidence!.find((r) => r.layout === s.layout && r.id === s.person)!
+  }
   let access = false
   let layout: DomeLayout = 'seated'
   let selection: AccessSelection = {
@@ -237,7 +251,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   observer.observe(stage)
   orbit.addEventListener('change', redraw)
   function look() {
-    pitch = T.MathUtils.clamp(pitch, -1.38, 1.48)
+    pitch = T.MathUtils.clamp(pitch, media ? -Math.PI / 2 : -1.38, media ? Math.PI / 2 : 1.48)
     eyes.rotation.set(pitch, -yaw, 0, 'YXZ')
     redraw()
   }
@@ -248,6 +262,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       drawTransfer()
     }
     orbit.maxZoom = 6
+    ortho.near = section ? 37.99 : 0.1
     if (view === 'inside') {
       const [x, y, z, a, b] = stations[station]
       eyes.position.set(x, station === 'seat' && layout === 'open' ? 1.62 : y, z)
@@ -255,13 +270,25 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       eyes.updateProjectionMatrix()
       yaw = a
       pitch = b
+      if (media) {
+        const o = selected(media)
+        const [u, v, w] = o.eye
+        const [dx, dy, dz] = o.rays[media.sample].sample.at.map((n, i) => n - o.eye[i])
+        eyes.position.set(u, w, -v)
+        yaw = Math.atan2(dx, dy)
+        pitch = Math.atan2(dz, Math.hypot(dx, dy))
+      }
       look()
     } else {
       ortho.zoom = 1
       ortho.updateProjectionMatrix()
       orbit.target.set(0, view === 'plan' ? 0 : 2.4, 0)
-      if (view === 'plan') ortho.position.set(0, 38, 0.001)
+      if (section) {
+        orbit.target.set(0, 4.7, 0)
+        ortho.position.set(section === 'entry' ? 38 : 0, 4.7, section === 'banks' ? 38 : 0)
+      } else if (view === 'plan') ortho.position.set(0, 38, 0.001)
       else ortho.position.set(-14, 23, 30)
+      orbit.maxPolarAngle = section ? Math.PI / 2 : 1.48
       orbit.update()
       redraw()
     }
@@ -309,19 +336,50 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   function updateAccess() {
     planDrawing = undefined
     ui.content('spHud', null)
-    ui.show('domeStory', !access)
-    ui.show('domeSummary', !access)
+    ui.show('domeStory', !access && !media)
+    ui.show('domeSummary', !access && !media)
+    ui.show('floorControls', !media)
     ui.show('moveControl', access)
     ui.show('inside', !access)
-    ui.show('domeRailControls', !access)
+    ui.show('domeRailControls', !access && !media)
     ui.pressed('access', access)
     ui.pressed('moveChairs', selection.step !== undefined)
-    dome.seating.visible = !access && layout === 'seated'
-    const key = access && !transfer ? layout + '-' + selection.step : ''
+    dome.seating.visible = !access && !media && layout === 'seated'
+    const key = media
+      ? 'media-' + media.layout
+      : access && !transfer
+        ? layout + '-' + selection.step
+        : ''
     if (key !== arrangementKey) {
       furniture?.dispose()
       furniture = undefined
       arrangementKey = key
+    }
+    if (media) {
+      const current = media
+      const observer = selected(current)
+      if (!furniture) {
+        furniture = createDomeFitOut(domeAudience(current.layout), true)
+        dome.root.add(furniture.root)
+      }
+      for (const node of furniture.root.children)
+        node.visible = view !== 'inside' || node.name !== observer.id
+      rig!.setScene(current.scene)
+      ui.content(
+        'accessPanel',
+        <MediaPanel
+          selection={current}
+          observer={observer}
+          section={section}
+          all={evidence!}
+          files={files!}
+        />,
+      )
+      if (view === 'plan')
+        planDrawing = (scale) => (
+          <MediaDrawing selection={current} observer={observer} section={section} scale={scale} />
+        )
+      return
     }
     if (!access) {
       ui.content('accessPanel', null)
@@ -351,31 +409,43 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       plan = view === 'plan'
     orbit.enabled = !inside
     orbit.enableRotate = !plan
-    dome.canopy.visible = !plan
-    dome.front.visible = inside || !open
-    film.show(show)
-    light.fill.intensity = show ? 1.27 : 1.87
-    light.sun.intensity = show ? 0.32 : 2.05
+    dome.canopy.visible = !plan || !!section
+    dome.front.visible = inside || !open || !!section
+    const lighting = media && domeScenes[media.scene]
+    film.show(lighting?.film ?? show)
+    light.fill.intensity = lighting?.fill ?? (show ? 1.27 : 1.87)
+    light.sun.intensity = lighting?.sun ?? (show ? 0.32 : 2.05)
+    ;(scene.background as T.Color).set(media?.scene === 'loss' ? 0x283335 : 0xe8ecea)
     light.relight()
     ui.content(
       'spCode',
-      access
-        ? (selection.step === undefined ? 'P12.1' : 'P12.2') + ' · metres'
-        : facility.referenceCode + ' · P12',
+      media
+        ? 'P12.3 · ' + domeScenes[media.scene].name
+        : access
+          ? (selection.step === undefined ? 'P12.1' : 'P12.2') + ' · metres'
+          : facility.referenceCode + ' · P12',
     )
     ui.content(
       'spName',
-      access
-        ? selection.step !== undefined
-          ? 'Changeover'
-          : selection.condition === 'bothClosed'
-            ? 'Exits closed'
-            : selection.condition === 'closed'
-              ? 'E07 closed'
-              : selection.target
-        : show
-          ? 'Flying rivers'
-          : 'Botanical ring',
+      media
+        ? media.equipment
+          ? 'Equipment plan'
+          : section === 'entry'
+            ? 'E07 section'
+            : section
+              ? 'Banks section'
+              : media.person + ' · ' + selected(media).rays[media.sample].sample.name
+        : access
+          ? selection.step !== undefined
+            ? 'Changeover'
+            : selection.condition === 'bothClosed'
+              ? 'Exits closed'
+              : selection.condition === 'closed'
+                ? 'E07 closed'
+                : selection.target
+          : show
+            ? 'Flying rivers'
+            : 'Botanical ring',
     )
     ui.content(
       'story',
@@ -395,6 +465,9 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
               playing ? Pause : Play,
             )}
             {button('restart', 'Replay', undefined, undefined, RotateCcw)}
+          </div>
+          <div className="dome-play">
+            {button('avStudy', 'Sightlines, light & sound', undefined, undefined, Projector)}
           </div>
         </>
       ) : (
@@ -431,7 +504,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ui.pressed('garden', !show && !access)
     ui.pressed('show', show)
     ui.pressed('orbit', view === 'orbit')
-    ui.pressed('plan', plan)
+    ui.pressed('plan', plan && !section && !media?.equipment)
     ui.pressed('inside', inside)
     ui.show('shellControls', view === 'orbit')
     ui.show('lookHint', inside)
@@ -443,6 +516,13 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     redraw()
   }
   ui.actions.choose = (id, value) => {
+    if (media) {
+      if (id === 'avLayout') media.layout = value as MediaSelection['layout']
+      if (id === 'avPerson') media.person = value
+      if (id === 'avSample') media.sample = Number(value)
+      if (id === 'avScene') media.scene = value as MediaSelection['scene']
+      if (view === 'inside' && id !== 'avScene') fit()
+    }
     if (transfer && (id === 'chairProgress' || id === 'chairChoice')) {
       transfer.playing = false
       transfer.position = id === 'chairProgress' ? Number(value) / 100 : Number(value) + 0.48
@@ -457,6 +537,37 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     update()
   }
   ui.actions.run = (key) => {
+    if (key === 'avStudy') {
+      playing = false
+      film.seconds.value = 0
+      const sun = light.sun.position
+      evidence ??= studyDomePresentation([sun.x, -sun.z, sun.y])
+      files ??= mediaExports(evidence)
+      rig = createDomeRig()
+      dome.root.add(rig.root)
+      media = startMedia()
+      if (layout === 'open') media.layout = 'standing'
+      view = 'plan'
+      fit()
+    }
+    if (media && ['show', 'closeMedia', 'access', 'garden', 'reset'].includes(key)) {
+      rig?.dispose()
+      rig = undefined
+      media = undefined
+      section = undefined
+      view = 'orbit'
+      fit()
+      if (key === 'show' || key === 'closeMedia') {
+        show = false
+        key = 'show'
+      }
+    }
+    if (media && (key === 'entrySection' || key === 'bankSection' || key === 'rigPlan')) {
+      media.equipment = key === 'rigPlan'
+      section = key === 'entrySection' ? 'entry' : key === 'bankSection' ? 'banks' : undefined
+      view = 'plan'
+      fit()
+    }
     if (key === 'plus' || key === 'minus') return zoom(key === 'plus' ? 1.25 : 0.8)
     if (key === 'fit') return fit()
     if (key === 'closeTransfers' && transfer) {
@@ -594,6 +705,8 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       Object.hasOwn(stations, key)
     ) {
       view = key === 'orbit' || key === 'plan' ? key : 'inside'
+      if (media) media.equipment = false
+      section = undefined
       if (Object.hasOwn(stations, key)) station = key as Position
       if (key === 'visit' || (key === 'enter' && show)) station = 'seat'
       fit()
@@ -697,6 +810,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     observer.disconnect()
     orbit.dispose()
     film.dispose()
+    rig?.dispose()
     transfer?.model.dispose()
     furniture?.dispose()
     dome.dispose()

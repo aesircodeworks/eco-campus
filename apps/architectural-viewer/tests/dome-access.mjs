@@ -1,5 +1,6 @@
 // One disposable browser and page. VIEWER_URL can point at an idle preview.
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { chromeOptions, serveViewer, checkRequests } from './preview.mjs'
 
@@ -198,6 +199,86 @@ try {
   await click('seat')
   await click('clear')
   assert.equal(await page.textContent('#seat'), 'Floor')
+  await click('avStudy')
+  await page.waitForSelector('.media-drawing[data-section=plan]')
+  assert.equal(await page.inputValue('#avLayout'), 'standing')
+  assert.equal(await page.locator('#avPerson option').count(), 14)
+  assert.equal(await page.locator('#avSample option').count(), 9)
+  const exportRows = async (name) => {
+    const file = 'B07-' + name + '.csv'
+    const href = await page.getAttribute('[download="' + file + '"]', 'href')
+    const contents = decodeURIComponent(href.slice(href.indexOf(',') + 1))
+    if (process.env.DOME_PREVIEWS) await writeFile(process.env.DOME_PREVIEWS + '/' + file, contents)
+    return contents.split('\r\n').slice(1)
+  }
+  const matrix = await exportRows('visibility')
+  assert.equal(matrix.length, 378)
+  assert.equal((await exportRows('equipment')).length, 162)
+  assert.equal(matrix.filter((v) => v.includes('"Full shadow"')).length, 98)
+  await page.selectOption('#avLayout', 'accessible')
+  await capture('media')
+  await click('entrySection')
+  await page.waitForSelector('[data-section=entry]')
+  await capture('section')
+  await click('bankSection')
+  await page.waitForSelector('[data-section=banks]')
+  await capture('banks-section')
+  await click('inside')
+  assert.equal(await page.locator('.media-drawing').count(), 0)
+  await capture('audience')
+  await page.selectOption('#avPerson', 'H1')
+  await page.selectOption('#avSample', '6')
+  await page.selectOption('#avLayout', 'standing')
+  await page.getByText(/Full shadow/).waitFor()
+  await click('plan')
+  await capture('shadow')
+  await page.selectOption('#avLayout', 'banks')
+  await page.selectOption('#avPerson', 'W2')
+  for (const scene of ['daylight', 'cleaning', 'loss']) {
+    await page.selectOption('#avScene', scene)
+    await page.waitForSelector('.media-drawing[data-scene=' + scene + ']')
+    await page.getByText('Projection off').waitFor()
+    await capture(scene)
+  }
+  await click('orbit')
+  await page.selectOption('#avScene', 'daylight')
+  await capture('equipment')
+  await click('rigPlan')
+  await page.waitForSelector('[data-section=equipment]')
+  await capture('rig')
+  assert.equal(await page.locator('.media-drawing text').count(), 28)
+  await page.selectOption('#avScene', 'presentation')
+  await click('entrySection')
+  for (const width of [320, 393]) {
+    await page.setViewportSize({ width, height: 852 })
+    await capture('media-' + width)
+    const tools = await page.locator('#spTools').boundingBox()
+    const label = await page
+      .locator('.media-drawing')
+      .getByText('Garden exit', { exact: true })
+      .boundingBox()
+    assert.ok(tools.y > label.y + label.height)
+    assert.ok(
+      await page.locator('.sp-board').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    )
+  }
+  await click('rigPlan')
+  await capture('mobile-rig')
+  await click('plan')
+  await capture('mobile-plan')
+  await click('closeMedia')
+  assert.equal(await page.locator('.media-panel').count(), 0)
+  await click('avStudy')
+  await click('bankSection')
+  await click('access')
+  assert.equal(await page.inputValue('#domeCondition'), 'interrupted')
+  await page.waitForSelector('.access-plan:not(.media-drawing)')
+  await click('show')
+  await click('avStudy')
+  await click('reset')
+  assert.equal(await page.locator('.media-panel').count(), 0)
+  assert.equal(await page.getAttribute('#orbit', 'aria-pressed'), 'true')
+  console.log('PASS presentation, sections, 42 observers, equipment, lighting, sound and exports')
   assert.deepEqual(errors, [])
   console.log(
     'PASS occupied plans, responsive fit, 12-chair playback, storage, restoration, closure, interruption and reset',

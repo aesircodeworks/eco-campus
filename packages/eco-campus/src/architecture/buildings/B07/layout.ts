@@ -99,12 +99,19 @@ export type DomeArrangement = ReturnType<typeof domeLayout>
 
 // Removable study layer in Dome-local metres. No changes to the registered
 // Facility or the default drawing. Figures are scale models, without agents.
-export function createDomeFitOut(arrangement: DomeArrangement) {
+export function createDomeFitOut(arrangement: DomeArrangement, individualFigures = false) {
   const root = new Group()
   root.name = 'B07 / Occupied layout'
   const seating = placeChairs(root, arrangement.chairs, true, false)
-  const { add, box, finish } = kit()(root)
+  const batch = kit()
+  const combined = batch(root)
   for (const person of arrangement.people) {
+    const figure = individualFigures ? new Group() : root
+    if (individualFigures) {
+      figure.name = person.id
+      root.add(figure)
+    }
+    const { add, box, finish } = individualFigures ? batch(figure) : combined
     const { kind, angle, sitting, at } = person
     const device = kind === 'device'
     const tint = kind === 'host' ? 0x688e80 : device || kind === 'companion' ? 0x94b4c4 : 0xd3dad4
@@ -147,7 +154,8 @@ export function createDomeFitOut(arrangement: DomeArrangement) {
         )
       }
     }
+    if (individualFigures) finish()
   }
-  finish()
+  combined.finish()
   return { root, seating, dispose: retainResources(root) }
 }

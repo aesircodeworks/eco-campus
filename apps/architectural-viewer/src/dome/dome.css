@@ -107,6 +107,46 @@
   font-family: DM, sans-serif;
   letter-spacing: normal;
 }
+.dome-body .media-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s8);
+}
+.dome-body .media-panel select {
+  width: 100%;
+  min-height: 44px;
+}
+.dome-body .media-panel .access-step button {
+  display: grid;
+  place-items: center;
+}
+.dome-body .media-panel .access-step svg {
+  width: 18px;
+}
+.dome-body .media-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s8);
+  font-size: var(--t12);
+}
+.dome-body .media-legend span::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 12px;
+  margin-right: 4px;
+  border-top: 3px solid #114e40;
+}
+.dome-body .media-legend span:nth-child(2)::before {
+  border-color: #ac670b;
+  border-top-style: dashed;
+}
+.dome-body .media-legend span:nth-child(3)::before {
+  border-color: #b43d26;
+}
+.dome-body .media-legend span:nth-child(4)::before {
+  border-color: #206894;
+}
 @media (max-width: 370px), (min-width: 631px) and (max-width: 1080px) {
   .dome-body .sp-tabs svg {
     display: none;
@@ -181,6 +221,14 @@
   cursor: grabbing;
 }
 @media (max-width: 800px) {
+  .dome-body #spStage:has(.media-drawing) #spTools {
+    flex-direction: row;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .dome-body .media-panel .sp-gates button {
+    min-height: 44px;
+  }
   .dome-body .dome-rail {
     bottom: 9px;
   }

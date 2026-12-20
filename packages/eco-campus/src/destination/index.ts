@@ -33,6 +33,8 @@ export {
   type DomeArrangement,
 } from '../architecture/buildings/B07/layout.js'
 export * from './dome-access.js'
+export * from '../architecture/buildings/B07/rig.js'
+export * from '../architecture/buildings/B07/presentation.js'
 export {
   exteriorContext,
   interiorContext,

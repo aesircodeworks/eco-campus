@@ -123,6 +123,19 @@ Each pedestal carries four ball rollers and four locking pads with 35 mm of trav
 
 The design uses manual racks to preserve the slab and allow recovery of individual chairs. **Manual or retractable?** compares staffing, storage, drive power, recovery and estimated time with two powered banks. Playback is accelerated. The handling rate, spotter placement, 40 mm minimum gap between racks, steering, stability, lock and 8 mm disc edge need a physical trial. These are unoccupied geometric checks.
 
+### P12.3 · Presentation, light and sound
+
+Open **Presentation → Sightlines, light & sound** for the first frame of *Flying rivers*. Choose **Plan** for the ray paths, **Equipment** for the service plan, or cut the model through E07 or both seating banks. The sections project the selected rays onto the drawing, including points outside the cut plane. **Inside** places the camera at the selected eye. **Presentation** returns to playback.
+
+- Compare the twelve seats, accessible arrangement and standing floor. Each includes two hosts. The latter two keep E1 and E2 together. The visibility CSV records four shell and five floor samples per observer. Eye and projector rays are separate finite segments. The virtual shell radius is 9.68 m and the floor image radius is 2.19 m. Coordinates are Dome-local metres, Z up, E07 at negative Y.
+- Each of the 168 shell paths has a clear sightline and a clear beam. The hosts shadow both bank samples in all three layouts. E4 and H1 together shadow the upper river on the standing floor. Keep essential content on the shell. Unobstructed samples do not establish whole-image visibility.
+- The equipment CSV gives the centres, dimensions, orientation, mounting references, feeds and nominal aims. Six rib-mounted arms bring equipment over the walk. Close the walk for lift access, isolate power and check outreach over the planting. Carry heat back to the six return points. Size extraction and verify isolation of fan noise before specifying equipment.
+- Daylight, presentation, cleaning and power loss use illustrative light levels. Backup markers remain on. Glare candidates use a 30° field around the selected sightline, the studio daylight direction and nominal source cones. The speaker check counts direct paths within a 45° half-angle and estimates an ideal first floor reflection for the nearest clear speaker. Check shell focusing and the absorber strips below the image with acoustic modelling.
+
+Photometry, speech intelligibility, thermal performance and emergency lighting need specialist verification. Trial the optics, host blocking, blackout, planting clearance and servicing at full scale. The study adds a removable rig to the isolated Dome. It leaves the registered model and Page Views unchanged.
+
+### Dome checks
+
 From the workspace root, run the following checks individually. The exterior check compares the full campus model with the viewer's measured profile. Use `--record` on the second command to update it after reviewing model changes. The browser check uses an existing production build or a local `VIEWER_URL`.
 
 ```sh
@@ -131,7 +144,7 @@ node --import tsx scripts/verification/dome-approach.ts
 node apps/architectural-viewer/tests/dome-access.mjs
 ```
 
-The projected sky and floor are procedural illustrations. The concept allows for 12 guests and two hosts. Seating changeover hardware, sightlines, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
+The projected sky and floor are procedural illustrations. The concept allows for 12 guests and two hosts. Seating changeover hardware, egress, acoustic performance, light levels and the garden water and power loads still need review. P11 remains available at its frozen tag.
 
 ## P03.15–P11 study views
 

@@ -128,11 +128,11 @@ function makeNetwork() {
         y + dy * s,
         deckLevel(id, y + dy * s, x + dx * s),
       ]
-      const corner = ([px, py, z]: XYZ, side: number): XYZ => [
-        px - (dy * side * width) / 2,
-        py + (dx * side * width) / 2,
-        z,
-      ]
+      const corner = ([px, py, z]: XYZ, side: number): XYZ => {
+        const u = px - (dy * side * width) / 2,
+          v = py + (dx * side * width) / 2
+        return [u, v, id === 'T1' ? deckLevel(id, v, u) : z]
+      }
       for (let k = 1; k < chain.length; k++) {
         const len = chain[k] - chain[k - 1]
         if (len < 1e-6) continue
@@ -224,7 +224,7 @@ export function stepOnDeck(
         sx = a
         sy = b
         hit = n
-        z = p.a[2] + s * p.grade
+        z = p.id === 'T1' ? deckLevel('T1', b, a) : p.a[2] + s * p.grade
       }
     }
     if (!Number.isFinite(best)) throw new RangeError('Insufficient deck width')

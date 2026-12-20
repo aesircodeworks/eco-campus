@@ -100,6 +100,7 @@ export function sweepIndex(bound = 1.6) {
       near: (box: Box3) => boolean
       grade: (x: number, y: number) => number
       gradeDetails: (name: string, tri: XYZ[]) => void
+      floorFace?: (tri: XYZ[]) => void
     },
   ) {
     object.updateWorldMatrix(true, true)
@@ -130,8 +131,11 @@ export function sweepIndex(bound = 1.6) {
           const tri = [at(i), at(i + 1), at(i + 2)]
           const label = name ?? (node.name || node.parent?.name || 'Mesh')
           if (corridor) {
-            if (tri.every((v) => v[2] <= 0.02) || !corridor.near(bounds.setFromArray(tri.flat())))
-              continue
+            if (!corridor.near(bounds.setFromArray(tri.flat()))) continue
+            // Include the finished deck in the support test even when
+            // it lies below the interior floor-finish exclusion band.
+            if (tri.every((v) => Math.abs(v[2]) <= 0.1)) corridor.floorFace?.(tri)
+            if (tri.every((v) => v[2] <= 0.0001)) continue
             if (tri.every((v) => v[2] <= 0.1)) {
               corridor.gradeDetails(label, tri)
               continue

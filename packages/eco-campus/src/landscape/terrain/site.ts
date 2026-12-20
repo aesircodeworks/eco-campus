@@ -1,4 +1,7 @@
 import { domeGate } from '../../architecture/footprints.js'
+import { gardenExit } from '../../architecture/buildings/B07/exit.js'
+import { union, difference } from 'polyclip-ts'
+import { floorMesh, type Ring } from '../../architecture/outlines.js'
 import * as T from 'three'
 import {
   site,
@@ -44,6 +47,49 @@ function rectangle(x1: number, y1: number, x2: number, y2: number) {
 function outline(points: number[][]) {
   return points.map(([x, y]) => new T.Vector2(x, y))
 }
+function pavingRings() {
+  // The return walk joins the existing slab, with rounded corners and no
+  // raised crossing at P05. Both B07 thresholds meet the circular floor.
+  const { width, points } = gardenExit
+  const strips: Ring[][] = []
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1],
+      [u, v] = points[i]
+    const normal = Math.atan2(v - y, u - x) + Math.PI / 2
+    const l = width / 2
+    strips.push([
+      [
+        polar(x, y, l, normal),
+        polar(u, v, l, normal),
+        polar(u, v, -l, normal),
+        polar(x, y, -l, normal),
+      ],
+    ])
+    if (i < points.length - 1)
+      strips.push([Array.from({ length: 24 }, (_, j) => polar(u, v, l, (j * TAU) / 24))])
+  }
+  const { x, y, radius, entry } = site.allocations.B07
+  const yaw = Math.atan2(entry[1] - y, entry[0] - x) + Math.PI / 2
+  // Fill both threshold joints up to the actual 96-sided edge. Stopping
+  // at the tangent alone would leave crescent-shaped gaps at the sides.
+  for (const [a, b] of [entry, points[0]]) {
+    strips.push([
+      [
+        [-1.5, -0.25],
+        [1.5, -0.25],
+        [1.5, 0.25],
+        [-1.5, 0.25],
+      ].map(([u, v]) => polar(...polar(a, b, u, yaw), v, yaw + Math.PI / 2)),
+    ])
+  }
+  const edge = Array.from({ length: 96 }, (_, i) => polar(x, y, radius, yaw + (i * TAU) / 96))
+  const joined = difference(union(site.paving_xy_rings as Ring[], ...strips), [edge])
+  if (joined.length !== 1) throw Error('Garden exit must connect to the existing paving')
+  // The P01 drawing retains its own measured paving area. Only add
+  // the new return walk and joint infill outside its original polygons.
+  return { trim: joined[0], addition: difference(joined, site.paving_xy_rings as Ring[]) }
+}
+let groundRings: ReturnType<typeof pavingRings> | undefined
 export function makeGround(parent: T.Group, includeDome = true, openSills = false) {
   const base = group(parent, 'Site')
   const lawn = rectangle(west, south, east, north)
@@ -70,9 +116,19 @@ export function makeGround(parent: T.Group, includeDome = true, openSills = fals
   )
   paving.name = 'United paving'
   paving.position.z = -0.07
+  const { trim, addition } = (groundRings ??= pavingRings())
+  floorMesh(base, addition, clay.color.getHex(), 0.07).name =
+    'B07 / Garden walk and threshold joints'
   const paths = new Batch(base)
-  for (const r of site.paving_xy_rings)
+  const thresholds = [site.allocations.B07.entry, gardenExit.points[0]]
+  for (const r of trim)
     for (let i = 1; i < r.length; i++) {
+      const [x, y] = r[i - 1],
+        [u, v] = r[i]
+      // Stop the raised perimeter trim at the jambs, including the full
+      // end of P01 where the canopy walk arrives.
+      if (y === -90 && v === -90) continue
+      if (thresholds.some(([a, b]) => Math.hypot((x + u) / 2 - a, (y + v) / 2 - b) < 1.55)) continue
       paths.rod(stone, [r[i - 1][0], r[i - 1][1], -0.005], [r[i][0], r[i][1], -0.005], 0.038)
     }
   if (includeDome)

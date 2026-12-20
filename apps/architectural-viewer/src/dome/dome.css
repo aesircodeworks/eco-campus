@@ -17,6 +17,42 @@
   line-height: 1.45;
   user-select: text;
 }
+.dome-body .transfer-controls,
+.dome-body .transfer-focus {
+  display: flex;
+  align-items: center;
+  gap: var(--s8);
+}
+.dome-body .transfer-controls button,
+.dome-body .transfer-focus button {
+  min-width: 44px;
+  padding: 0 var(--s8);
+  min-height: 44px;
+  color: var(--green);
+  background: #edf3ef;
+}
+.dome-body .transfer-focus button {
+  align-self: end;
+}
+.dome-body .transfer-controls #runSeats {
+  min-width: 78px;
+  background: var(--green);
+  color: var(--paper);
+}
+.dome-body .transfer-controls input,
+.dome-body .transfer-focus > div {
+  flex: 1;
+  min-width: 0;
+}
+.dome-body .transfer-controls input {
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.dome-body .transfer-panel tr[aria-current='true'] {
+  background: #edf3ef;
+  color: var(--green);
+}
 .dome-body .access-key {
   display: grid;
   padding-left: var(--s12);

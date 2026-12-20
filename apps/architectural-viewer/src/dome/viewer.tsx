@@ -16,10 +16,13 @@ import {
 import {
   changeover,
   createDomeFitOut,
+  createDomeTransport,
   createPresentationDome,
   domeLayout,
   domePlan,
   domeRouteTable,
+  seatTransfers,
+  transferFrame,
   studyDomeAccess,
   type DomeLayout,
   type DomeStudyResult,
@@ -31,6 +34,7 @@ import { button, pair, rows, eyebrow } from '../coordination/ui'
 import { studio } from '../rendering/studio'
 import { projection } from './projection'
 import { AccessDrawing, AccessPanel, type AccessSelection } from './Access'
+import { TransferDrawing, TransferPanel } from './Transfers'
 import './dome.css'
 
 const facility = requireFacilityIdentity('B07')
@@ -51,7 +55,7 @@ export function DomeStudy({ children }: { children: ReactNode }) {
         }
         footer={
           <>
-            <span>P12.1 · Occupied layouts</span>
+            <span>P12.2 · Seating</span>
             <ViewLink view="campus-review">Campus review ↗</ViewLink>
           </>
         }
@@ -145,6 +149,15 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     direction: 'outward',
   }
   const reports = new Map<DomeLayout, DomeStudyResult>()
+  let transfer:
+    | {
+        model: ReturnType<typeof createDomeTransport>
+        position: number
+        playing: boolean
+        reverse: boolean
+        last: number
+      }
+    | undefined
   let furniture: ReturnType<typeof createDomeFitOut> | undefined
   let arrangementKey = ''
   let planDrawing: ((scale: number) => ReactNode) | undefined
@@ -159,6 +172,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
   const { signal } = events
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let view: View = 'orbit',
+    inspectBase = false,
     station: Position = 'entry',
     show = false,
     open = true,
@@ -175,6 +189,21 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       previous = time
       redraw()
     } else previous = 0
+    if (transfer?.playing && !document.hidden) {
+      // Limit shadow and plan updates during the rehearsal on fast displays.
+      if (transfer.last && time - transfer.last < 1000 / 30) return redraw()
+      const dt = transfer.last ? Math.min(0.1, (time - transfer.last) / 1000) : 0
+      transfer.last = time
+      transfer.position = T.MathUtils.clamp(
+        transfer.position + ((transfer.reverse ? -1 : 1) * dt) / 3,
+        0,
+        seatTransfers.length,
+      )
+      if (transfer.position === (transfer.reverse ? 0 : seatTransfers.length))
+        transfer.playing = false
+      drawTransfer()
+      if (transfer.playing) redraw()
+    }
     light.draw(view === 'inside' ? eyes : ortho, true, 14)
     if (planDrawing) {
       const w = stage.clientWidth,
@@ -213,6 +242,12 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     redraw()
   }
   function fit() {
+    if (inspectBase) {
+      inspectBase = false
+      ortho.near = 0.1
+      drawTransfer()
+    }
+    orbit.maxZoom = 6
     if (view === 'inside') {
       const [x, y, z, a, b] = stations[station]
       eyes.position.set(x, station === 'seat' && layout === 'open' ? 1.62 : y, z)
@@ -241,6 +276,36 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     }
     redraw()
   }
+  function drawTransfer() {
+    if (!transfer) return
+    const { position, reverse, playing, model } = transfer
+    const frame = transferFrame(position, reverse)
+    model.setFrame(frame, inspectBase)
+    if (inspectBase) {
+      // Keep the active pedal in frame while scrubbing. Cut the foreground
+      // just before the carrier so planting never obscures the hardware.
+      const {
+        center: [x, y],
+        angle,
+      } = frame.active
+      orbit.target.set(x, 0.25, -y)
+      ortho.position.set(x - 8 * Math.cos(angle - 0.55), 2.25, -y + 8 * Math.sin(angle - 0.55))
+      ortho.near = ortho.position.distanceTo(orbit.target) - 0.85
+      ortho.updateProjectionMatrix()
+      orbit.update()
+    }
+    ui.content('accessPanel', <TransferPanel {...{ frame, playing, reverse }} />)
+    ui.content('spName', 'Chair ' + frame.move.id)
+    planDrawing = view === 'plan' ? (scale) => <TransferDrawing {...{ frame, scale }} /> : undefined
+    light.relight()
+  }
+  function stopTransfer() {
+    if (!transfer) return
+    transfer.model.dispose()
+    transfer = undefined
+    orbit.maxZoom = 6
+    fit()
+  }
   function updateAccess() {
     planDrawing = undefined
     ui.content('spHud', null)
@@ -252,7 +317,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ui.pressed('access', access)
     ui.pressed('moveChairs', selection.step !== undefined)
     dome.seating.visible = !access && layout === 'seated'
-    const key = access ? layout + '-' + selection.step : ''
+    const key = access && !transfer ? layout + '-' + selection.step : ''
     if (key !== arrangementKey) {
       furniture?.dispose()
       furniture = undefined
@@ -262,6 +327,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
       ui.content('accessPanel', null)
       return
     }
+    if (transfer) return
     if (!reports.has(layout)) reports.set(layout, studyDomeAccess(layout))
     const study = reports.get(layout)!
     const { condition, step, direction, target } = selection
@@ -276,9 +342,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ui.set('nextStep', { disabled: step === changeover.length - 1 })
     ui.content('accessPanel', <AccessPanel {...{ study, arrangement, row, data, selection }} />)
     if (view === 'plan')
-      planDrawing = (scale) => (
-        <AccessDrawing {...{ arrangement, row, scale, step }} closed={condition === 'closed'} />
-      )
+      planDrawing = (scale) => <AccessDrawing {...{ arrangement, row, scale, step, condition }} />
   }
   function update() {
     updateAccess()
@@ -293,15 +357,22 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     light.fill.intensity = show ? 1.27 : 1.87
     light.sun.intensity = show ? 0.32 : 2.05
     light.relight()
-    ui.content('spCode', access ? 'P12.1 · metres' : facility.referenceCode + ' · P12')
+    ui.content(
+      'spCode',
+      access
+        ? (selection.step === undefined ? 'P12.1' : 'P12.2') + ' · metres'
+        : facility.referenceCode + ' · P12',
+    )
     ui.content(
       'spName',
       access
         ? selection.step !== undefined
           ? 'Changeover'
-          : selection.condition === 'closed'
-            ? 'E07 closed'
-            : selection.target
+          : selection.condition === 'bothClosed'
+            ? 'Exits closed'
+            : selection.condition === 'closed'
+              ? 'E07 closed'
+              : selection.target
         : show
           ? 'Flying rivers'
           : 'Botanical ring',
@@ -368,21 +439,88 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     ui.pressed('roof', !open)
     ui.pressed('seated', seated && selection.step === undefined)
     ui.pressed('clear', !seated && selection.step === undefined)
+    drawTransfer()
     redraw()
   }
   ui.actions.choose = (id, value) => {
+    if (transfer && (id === 'chairProgress' || id === 'chairChoice')) {
+      transfer.playing = false
+      transfer.position = id === 'chairProgress' ? Number(value) / 100 : Number(value) + 0.48
+    }
     if (id === 'domeStop') selection = { ...selection, target: value }
     if (id === 'domeCondition')
       selection = {
         ...selection,
         condition: value as AccessSelection['condition'],
-        direction: value === 'interrupted' ? 'returning' : selection.direction,
+        direction: value === 'normal' ? selection.direction : 'returning',
       }
     update()
   }
   ui.actions.run = (key) => {
     if (key === 'plus' || key === 'minus') return zoom(key === 'plus' ? 1.25 : 0.8)
     if (key === 'fit') return fit()
+    if (key === 'closeTransfers' && transfer) {
+      // Return to the last complete row, before any guests re-enter.
+      const position = transfer.position
+      selection = {
+        ...selection,
+        step: changeover
+          .slice(0, -1)
+          .reduce((step, _, i) => (domeLayout(layout, i).parked.length <= position ? i : step), 0),
+      }
+      view = 'plan'
+    }
+    if (
+      [
+        'access',
+        'show',
+        'garden',
+        'reset',
+        'seated',
+        'clear',
+        'moveChairs',
+        'closeTransfers',
+      ].includes(key)
+    )
+      stopTransfer()
+    if (key === 'rehearse' && selection.step !== undefined && !transfer) {
+      const reverse = selection.step >= changeover.length - 2
+      const position = selection.step === 0 ? 0 : domeLayout(layout, selection.step).parked.length
+      transfer = { model: createDomeTransport(), position, playing: false, reverse, last: 0 }
+      dome.root.add(transfer.model.root)
+      view = 'plan'
+      fit()
+    }
+    if (transfer) {
+      const t = transfer
+      const start = () => (t.reverse ? seatTransfers.length : 0)
+      if (key === 'parkSeats' || key === 'restoreSeats') {
+        t.reverse = key === 'restoreSeats'
+        t.playing = false
+      }
+      if (key === 'rewindSeats') {
+        t.playing = false
+        t.position = start()
+      }
+      if (key === 'runSeats') {
+        if (t.position === (t.reverse ? 0 : seatTransfers.length)) t.reverse = !t.reverse
+        t.last = 0
+        t.playing = !t.playing
+      }
+      if (key === 'inspectRack') {
+        t.playing = false
+        view = 'orbit'
+        open = true
+        inspectBase = true
+        orbit.maxZoom = 32
+        ortho.zoom = Math.min(32, Math.min(ortho.top, ortho.right) / 0.77)
+      } else if (
+        inspectBase &&
+        ['runSeats', 'rewindSeats', 'plan', 'orbit', 'roof'].includes(key)
+      ) {
+        fit()
+      }
+    }
     if (key === 'cut' || key === 'roof') open = key === 'cut'
     if (key === 'seated' || key === 'clear') {
       layout = key === 'seated' ? 'seated' : 'open'
@@ -533,6 +671,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     'visibilitychange',
     () => {
       previous = 0
+      if (transfer) transfer.last = 0
       redraw()
     },
     { signal },
@@ -542,6 +681,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     () => {
       if (reduce.matches) {
         playing = false
+        if (transfer) transfer.playing = false
         update()
       }
     },
@@ -557,6 +697,7 @@ export function domeViewer(ui: Controls, canvas: HTMLCanvasElement) {
     observer.disconnect()
     orbit.dispose()
     film.dispose()
+    transfer?.model.dispose()
     furniture?.dispose()
     dome.dispose()
     light.dispose()

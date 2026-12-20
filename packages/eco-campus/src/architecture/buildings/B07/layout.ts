@@ -2,7 +2,7 @@ import { Group } from 'three'
 import { polar, type Point } from '../../../core/site.js'
 import { kit } from '../../../expansion/architecture.js'
 import { retainResources } from '../../../three/resources.js'
-import { domePlan, domeSeats, placeChairs } from './index.js'
+import { carrier, domePlan, domeSeats, placeChairs } from './index.js'
 
 export type DomeLayout = 'seated' | 'open'
 export type DomePosition = {
@@ -29,7 +29,7 @@ export const parking = rows.flatMap((row, i) =>
   row.map((id, j) => ({
     id,
     row: i,
-    at: [(j - (row.length - 1) / 2) * 0.9, 4.51 - 0.9 * i] as Point,
+    at: [(j - (row.length - 1) / 2) * carrier.bay, 4.51 - carrier.bay * i] as Point,
   })),
 )
 
@@ -37,7 +37,7 @@ export const changeover = [
   'Clear the room. Leave E1 in its bay and check that the aisle is empty.',
   'Complete the back row with W6 and E2 beside E1.',
   'Fill the middle row with W5, W4, E3 and E4.',
-  'Park W3, W2, W1, E6 and E5 in front. Check the disc, loop and E07 before admission.',
+  'Park W1, E6, W2, E5 and W3 in front. Check the disc, loop and E07 before admission.',
   'Admit the group to the open floor. To reset, clear the room and reverse the rows.',
 ]
 
@@ -50,7 +50,11 @@ export function domeLayout(layout: DomeLayout, step?: number) {
   const chairs = domeSeats.map((seat) => {
     const slot = parked.find(({ id }) => seat.id === id)
     return slot
-      ? { id: seat.id, at: [slot.at[0], slot.at[1] - 0.07] as Point, angle: Math.PI / 2 }
+      ? {
+          id: seat.id,
+          at: [slot.at[0], slot.at[1] - carrier.postOffset] as Point,
+          angle: Math.PI / 2,
+        }
       : { ...seat, at: [...seat.at] as Point }
   })
   const people: DomePosition[] = []
@@ -60,14 +64,17 @@ export function domeLayout(layout: DomeLayout, step?: number) {
       const device = seat.id === 'E1'
       const sitting = device || !open
       const radius = open ? 3.85 : domePlan.seatRadius
+      // E1 faces the centre at a vertex of the perimeter walk, farther
+      // from E2 while still in the same bank.
+      const angle = device ? -Math.PI / 4 : seat.angle
       // Allow for legs forward of the seat pan, with arms and backs measured
       // separately on the chair triangles. E1 always counts as one guest.
       people.push({
         kind: device ? 'device' : seat.id === 'E2' ? 'companion' : 'guest',
         id: seat.id,
-        angle: seat.angle,
+        angle,
         sitting,
-        at: polar(0, 0, radius - (!open && !device ? 0.3 : 0), seat.angle),
+        at: polar(0, 0, device ? 3.85 : radius - (open ? 0 : 0.3), angle),
         depth: device ? 1.3 : sitting ? 1.1 : 0.6,
         width: device ? 0.9 : 0.6,
         height: sitting ? 1.46 : 1.85,

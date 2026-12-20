@@ -5,15 +5,28 @@ import { polar, TAU, type XYZ } from '../../../core/site.js'
 import { group, mesh } from '../../../three/primitives.js'
 import { kit } from '../../../expansion/architecture.js'
 
-// The local -Y axis points at E07. Leave a single, generous opening in the planting.
-export const garden = { inner: 7.1, outer: 9.35, beds: 8, opening: 0.52 } as const
+// In the Dome drawing -Y faces E07. Only the ends of displays 4 and 5
+// facing +Y are set back for the opposing passage.
+export const garden = {
+  inner: 7.1,
+  outer: 9.35,
+  beds: 8,
+  opening: 0.52,
+  exitOpening: 0.48,
+} as const
+export function displayArc(i: number) {
+  const step = (TAU - garden.opening) / garden.beds
+  const from = -Math.PI / 2 + garden.opening / 2 + i * step
+  const start = from + (i === 4 ? garden.exitOpening / 2 : 0)
+  const end = from + step - (i === 3 ? garden.exitOpening / 2 : 0)
+  return { start, end, mid: (start + end) / 2, span: end - start - 0.017 }
+}
 
 export function botanicalRing(parent: T.Group, detail: boolean) {
   const node = group(parent, 'B07 / Botanical garden')
   tagSpace(node, 'ECO-SPC-000091')
   const batch = kit()
-  const { inner, outer, beds, opening } = garden
-  const step = (TAU - opening) / beds
+  const { inner, outer, beds } = garden
   const vertices: number[] = [],
     colors: number[] = []
   const palette = [0xc6d5bf, 0xe0e8d7, 0xa9c2b0, 0x91afa0, 0xb6cbb6].map((c) => new T.Color(c))
@@ -70,9 +83,7 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
     const bed = group(node, gardenBeds[i])
     tagSubspace(bed, gardenBeds[i])
     const { box, add, finish } = batch(bed)
-    const start = -Math.PI / 2 + opening / 2 + i * step
-    const mid = start + step / 2
-    const span = step - 0.017
+    const { mid, span } = displayArc(i)
     const radius = (inner + outer) / 2
     for (let j = 0; j < 18; j++) {
       const a = mid + span * ((j + 0.5) / 18 - 0.5)
@@ -88,7 +99,16 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
     }
     if (!detail) {
       for (let j = -2; j <= 2; j++)
-        add('crown', 0xbbcdb8, ...polar(0, 0, radius, mid + j * 0.126), 0.7, 0.81, 0.74, 0.63, mid)
+        add(
+          'crown',
+          0xbbcdb8,
+          ...polar(0, 0, radius, mid + j * Math.min(0.126, span * 0.14)),
+          0.7,
+          0.81,
+          0.74,
+          0.63,
+          mid,
+        )
       finish()
       continue
     }
@@ -106,7 +126,7 @@ export function botanicalRing(parent: T.Group, detail: boolean) {
       )
     }
     for (const side of [-1, 1]) {
-      const [x, y] = polar(0, 0, 8.03, mid + side * 0.16)
+      const [x, y] = polar(0, 0, 8.03, mid + side * Math.min(0.16, span * 0.2))
       const h = 1.15 + 0.76 * (0.5 + 0.5 * Math.cos(2.31 * i + side))
       add('trunk', 0xc7c5b6, x, y, 0.46 + h * 0.5, 0.24, 0.24, h)
       rosette(x, y, h + 0.46, 1.06, i * 8 + (side + 1), true)

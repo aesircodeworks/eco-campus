@@ -61,20 +61,110 @@ try {
   await click('plan')
   await click('seated')
   await page.selectOption('#domeStop', 'E1 docking')
-  await page.getByText(/reverse into E1/).waitFor()
+  await page.getByText(/Turn in place at E1 · Ø 1.893 m/).waitFor()
   await capture('docking')
-  await click('returning')
-  await page.selectOption('#domeStop', 'Display 6')
-  await page.selectOption('#domeCondition', 'closed')
-  await page.getByText(/No route in either direction/).waitFor()
-  await capture('blocked')
   const csv = async () =>
     decodeURIComponent(await page.getAttribute('.access-panel a[download]', 'href'))
       .split('\r\n')
       .slice(1)
+  await page.selectOption('#domeCondition', 'closed')
+  await page.getByText(/via Garden exit/).waitFor()
+  assert.equal(await page.getAttribute('#returning', 'aria-pressed'), 'true')
+  const exits = await csv()
+  assert.equal(exits.filter((r) => r.split(',')[3] === 'true').length, 13)
+  assert.ok(
+    exits
+      .filter((r) => r.split(',')[2] === 'returning')
+      .every((r) => r.includes('Garden exit / P05') && !r.includes('P12')),
+  )
+  await capture('exit')
+  await page.setViewportSize({ width: 393, height: 852 })
+  await capture('exit-mobile')
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await click('outward')
+  await page.getByText(/garden exit is outbound only/).waitFor()
+  await click('returning')
+  await click('clear')
+  await page.getByText(/Turn in place at E1 · Ø 2.097 m/).waitFor()
+  await page.getByText(/via Garden exit/).waitFor()
+  await capture('exit-open')
+  await click('seated')
+  await page.selectOption('#domeStop', 'Display 6')
+  await page.selectOption('#domeCondition', 'bothClosed')
+  await page.getByText(/No route in either direction/).waitFor()
+  await capture('blocked')
   assert.equal((await csv()).length, 26)
   assert.ok((await csv()).every((r) => r.split(',')[3] === 'false'))
   await click('moveChairs')
+  await click('rehearse')
+  const progress = page.locator('#chairProgress')
+  const inventory = async (banks, moving, stored) => {
+    assert.equal(
+      await page.textContent('.transfer-panel [role=status] span'),
+      banks + ' in banks · ' + moving + ' moving · ' + stored + ' stored',
+    )
+    assert.equal(await page.locator('.transfer-panel tr[aria-current=true]').count(), 1)
+    assert.equal(
+      await page.locator('.transfer-plan').getAttribute('data-chair'),
+      await page.textContent('.transfer-panel tr[aria-current=true] th'),
+    )
+  }
+  const records = await csv()
+  assert.equal(records.length, 12)
+  assert.equal(new Set(records.map((row) => row.split(',')[2])).size, 12)
+  assert.ok(
+    records.every(
+      (row, i) => row.startsWith(i + 1 + ',' + (12 - i) + ',') && row.endsWith(',true'),
+    ),
+  )
+  await inventory(12, 0, 0)
+  await capture('banks')
+  await click('runSeats')
+  await page.waitForFunction(() => Number(document.querySelector('#chairProgress').value) > 2)
+  await click('runSeats')
+  assert.equal(await page.textContent('#runSeats'), 'Play')
+  await page.selectOption('#chairChoice', '1')
+  await inventory(10, 1, 1)
+  assert.equal(await progress.inputValue(), '148')
+  await click('inspectRack')
+  await capture('rack')
+  await click('plan')
+  await progress.fill('835')
+  await inventory(3, 1, 8)
+  await capture('sweep')
+  for (const width of [320, 393]) {
+    await page.setViewportSize({ width, height: 852 })
+    assert.ok(await page.locator('#spPanel').evaluate((el) => el.scrollWidth - el.clientWidth < 2))
+  }
+  await capture('mobile-transfer')
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await progress.fill('1197')
+  await click('runSeats')
+  await page.waitForFunction(
+    () =>
+      document.querySelector('#chairProgress').value === '1200' &&
+      document.querySelector('#runSeats').textContent === 'Play',
+  )
+  await inventory(0, 0, 12)
+  await capture('parked')
+  await click('closeTransfers')
+  assert.equal(await page.textContent('.access-step strong'), 'Step 4 of 5')
+  await click('rehearse')
+  assert.equal(await page.getAttribute('#restoreSeats', 'aria-pressed'), 'true')
+  await progress.fill('975')
+  await inventory(2, 1, 9)
+  await click('rewindSeats')
+  await inventory(0, 0, 12)
+  await progress.fill('3')
+  await click('runSeats')
+  await page.waitForFunction(
+    () =>
+      document.querySelector('#chairProgress').value === '0' &&
+      document.querySelector('#runSeats').textContent === 'Play',
+  )
+  await inventory(12, 0, 0)
+  await click('closeTransfers')
+  assert.equal(await page.locator('.transfer-plan').count(), 0)
   for (const [i, count] of [1, 3, 7, 12, 12].entries()) {
     if (i) await click('nextStep')
     assert.equal(await page.locator('.access-panel dd').nth(1).textContent(), String(count))
@@ -109,7 +199,9 @@ try {
   await click('clear')
   assert.equal(await page.textContent('#seat'), 'Floor')
   assert.deepEqual(errors, [])
-  console.log('PASS occupied plans, responsive fit, changeover, closure, interruption and reset')
+  console.log(
+    'PASS occupied plans, responsive fit, 12-chair playback, storage, restoration, closure, interruption and reset',
+  )
 } finally {
   await browser.close()
 }

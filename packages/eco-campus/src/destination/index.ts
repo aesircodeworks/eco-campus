@@ -13,7 +13,15 @@ export * from './model.js'
 export * from './balance.js'
 export * from './session.js'
 export * from './site.js'
-export { domePlan, createPresentationDome } from '../architecture/buildings/B07/index.js'
+export { domePlan, createPresentationDome, carrier } from '../architecture/buildings/B07/index.js'
+export {
+  seatTransfers,
+  transferDistance,
+  storageArea,
+  transferFrame,
+  type TransferFrame,
+} from '../architecture/buildings/B07/transport.js'
+export { createDomeTransport } from '../architecture/buildings/B07/transport-model.js'
 export {
   domeLayout,
   domeProbe,

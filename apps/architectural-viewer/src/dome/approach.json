@@ -1,6 +1,7 @@
 [
   {
     "path": "T1",
+    "gradeErrorMm": 0,
     "widthMm": 3710,
     "widthLimit": "Covered walks / box",
     "at": [
@@ -15,17 +16,11 @@
         -151.03
       ]
     },
-    "detail": {
-      "mm": 50,
-      "part": "Decks, landings and rails / box",
-      "at": [
-        -23.01,
-        -129.84
-      ]
-    }
+    "detail": null
   },
   {
     "path": "P01",
+    "gradeErrorMm": 0,
     "widthMm": 4248,
     "widthLimit": "Covered walks / box",
     "at": [
@@ -40,17 +35,11 @@
         -90
       ]
     },
-    "detail": {
-      "mm": 33,
-      "part": "Site",
-      "at": [
-        0,
-        -90
-      ]
-    }
+    "detail": null
   },
   {
     "path": "P02",
+    "gradeErrorMm": 0,
     "widthMm": 4000,
     "widthLimit": "Path edge",
     "at": [
@@ -69,6 +58,7 @@
   },
   {
     "path": "P07",
+    "gradeErrorMm": 0,
     "widthMm": 4000,
     "widthLimit": "Path edge",
     "at": [
@@ -87,6 +77,7 @@
   },
   {
     "path": "P05",
+    "gradeErrorMm": 0,
     "widthMm": 4000,
     "widthLimit": "Path edge",
     "at": [
@@ -105,6 +96,7 @@
   },
   {
     "path": "P12",
+    "gradeErrorMm": 0,
     "widthMm": 3000,
     "widthLimit": "Path edge",
     "at": [
@@ -119,13 +111,25 @@
         21
       ]
     },
-    "detail": {
-      "mm": 33,
-      "part": "Site",
+    "detail": null
+  },
+  {
+    "path": "Garden exit",
+    "gradeErrorMm": 0,
+    "widthMm": 2400,
+    "widthLimit": "Path edge",
+    "at": [
+      44,
+      33
+    ],
+    "overhead": {
+      "mm": 2850,
+      "part": "B07 / Garden exit / box",
       "at": [
-        28.27,
-        20.65
+        44,
+        33
       ]
-    }
+    },
+    "detail": null
   }
 ]

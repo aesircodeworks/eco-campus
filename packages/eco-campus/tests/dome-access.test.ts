@@ -1,9 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { InstancedMesh, Matrix4, Vector3 } from 'three'
+import { InstancedMesh, Matrix4, Vector3, Raycaster } from 'three'
+import { createCampus } from '../src/index.js'
 import {
   changeover,
   createDomeFitOut,
+  createPresentationDome,
   domeLayout,
   domePlan,
   domeProbe,
@@ -11,6 +13,33 @@ import {
   studyDomeAccess,
 } from '../src/destination/index.js'
 import { sweepIndex } from '../src/architecture/buildings/B07/sweep.js'
+
+test('Garden exit opens through the glazing between displays 4 and 5 and keeps the frozen addresses', (t) => {
+  const campus = createCampus({ people: false })
+  const dome = createPresentationDome()
+  t.after(() => {
+    campus.dispose()
+    dome.dispose()
+  })
+  dome.root.updateMatrixWorld(true)
+  const direction = new Vector3(0, 1, 0).applyQuaternion(dome.root.quaternion)
+  const at = (x: number, y: number, z = 0) => dome.root.localToWorld(new Vector3(x, y, z))
+  assert.ok(at(0, 10).distanceTo(new Vector3(44, 33, 0)) < 1e-6)
+  const passage = campus.spatial.locate(at(0, 8))
+  assert.equal(passage.subspaceIdentifier, undefined)
+  assert.equal(
+    passage.spaceIdentifier,
+    dome.root.getObjectByName('B07 / Botanical garden')!.userData.spaceIdentifier,
+  )
+  for (const x of [-0.8, 0, 0.8])
+    for (const h of [0.1, 1.2, 2.05]) {
+      const hits = new Raycaster(at(x, 6, h), direction, 0, 4.1).intersectObject(dome.root)
+      assert.deepEqual(
+        hits.map((hit) => hit.object.name),
+        [],
+      )
+    }
+})
 
 test('P12.1 · account for every guest, host and chair through the five steps', () => {
   const seats = domeLayout('seated')
@@ -84,7 +113,8 @@ test('P12.1 · each upright chair fits one dedicated bay outside the disc and in
         }
       }
     })
-    assert.equal(parts, 120)
+    // Ten original chair parts and eighteen carrier parts on each seat.
+    assert.equal(parts, 28 * domePlan.seats)
   } finally {
     fit.dispose()
   }
@@ -109,10 +139,15 @@ for (const layout of ['seated', 'open'] as const)
     assert.equal(gardenGap.component, 'Foliage')
     assert.equal(Math.round(gardenGap.distance * 1000), 92)
     assert.equal(Math.round(study.pathWidth * 1000), 1699)
-    assert.ok(docking.clear && !docking.turns)
+    assert.ok(docking.clear && docking.turns)
     assert.equal(docking.side.component, 'E2')
-    assert.equal(Math.round(docking.width * 1000), layout === 'seated' ? 1252 : 1420)
-    assert.deepEqual(docking.points[2], routes[1].points.at(-1))
+    assert.equal(Math.round(docking.width * 1000), layout === 'seated' ? 1715 : 1800)
+    assert.equal(
+      Math.round(docking.turning.side.distance * 2000),
+      layout === 'seated' ? 1893 : 2097,
+    )
+    assert.deepEqual(docking.points, [[0, -10], [0, 0], study.arrangement.people[0].at])
+    assert.ok(docking.width >= domeProbe.turn)
     const table = domeRouteTable(study, 'normal')
     assert.equal(table.length, 26)
     assert.deepEqual(domeRouteTable(study, 'interrupted'), table)
@@ -126,8 +161,34 @@ for (const layout of ['seated', 'open'] as const)
       assert.deepEqual([...outbound.points].reverse(), inbound.points)
       assert.ok(Math.abs(inbound.distance! - outbound.distance!) < 1e-6)
     }
+    const closed = domeRouteTable(study, 'closed')
+    assert.equal(closed.length, 26)
+    for (const row of closed) {
+      if (row.direction === 'outward') {
+        assert.ok(!row.available && !row.leg && row.distance === null)
+        continue
+      }
+      assert.ok(row.alternate && row.available && row.leg && row.stop.turns && row.stop.clear)
+      assert.deepEqual(
+        row.points[0],
+        table.find((t) => t.stop.name === row.stop.name)!.stop.points.at(-1),
+      )
+      assert.deepEqual(row.points.at(-1), [0, 10])
+      assert.ok(row.points.every(([, y]) => y >= -domePlan.pathOuter))
+      assert.equal(row.stop.overhead?.component, 'Garden exit frame')
+      assert.ok(row.stop.width >= domeProbe.turn)
+      assert.deepEqual(row.leg.points[0], [44, 33, 0])
+      assert.deepEqual(row.leg.points.at(-1), [0, -166, 1.52])
+      assert.deepEqual(row.leg.paths, ['Garden exit', 'P05', 'P07', 'P02', 'P01', 'T1'])
+      assert.equal(row.leg.width, 2.4)
+      assert.equal(row.leg.spans.length, row.leg.points.length - 1)
+      assert.ok(!row.leg.points.some(([x, y]) => x === 28 && y === 21))
+      assert.equal(row.distance, row.stop.length + row.leg.length)
+    }
     assert.ok(
-      domeRouteTable(study, 'closed').every((r) => !r.available && !r.leg && r.distance === null),
+      domeRouteTable(study, 'bothClosed').every(
+        (r) => !r.available && !r.leg && r.distance === null,
+      ),
     )
   })
 

@@ -10,7 +10,12 @@ import {
 } from '@aesircodeworks/eco-campus/destination'
 import { ArrowLeft, ArrowRight, Download } from 'lucide-react'
 import { button, eyebrow, opts, rows } from '../coordination/ui'
-import exterior from './approach.json'
+import measurements from './approach.json'
+
+// A clean run can have null in every detail field.
+const exterior: (Omit<(typeof measurements)[number], 'detail'> & {
+  detail: { mm: number; at: number[] } | null
+})[] = measurements
 
 type Row = ReturnType<typeof domeRouteTable>[number]
 type Point = [number, number]
@@ -27,15 +32,16 @@ const labels = {
   normal: 'Hosted visit',
   interrupted: 'Presentation interrupted',
   closed: 'E07 unavailable',
+  bothClosed: 'Both exits unavailable',
 }
-const turnAt = (r: Row) => (r.stop.name === 'E1 docking' ? 'Turn at east bank' : 'Blocked')
+const profile = (leg: Row['leg']) => exterior.filter((section) => leg?.paths.includes(section.path))
 
 function routeCSV(data: Row[], condition: DomeCondition) {
   const header = [
     'Condition',
     'Approach',
     'Direction',
-    'Hosted graph and Dome sweep',
+    'Route available',
     'Total m',
     'Exterior m',
     'Exterior width m',
@@ -65,10 +71,14 @@ function routeCSV(data: Row[], condition: DomeCondition) {
     'Surface review (path mm east north)',
     'Dome turn diameter m',
     'Exterior headroom (path mm east north)',
+    'Opening',
+    'Exterior waypoints EC-LOCAL XYZ m',
+    'Maximum sampled grade error mm',
+    'Turn clear diameter m',
   ]
   const csv = [
     header,
-    ...data.map(({ stop: s, direction, available, leg, distance, points }) => [
+    ...data.map(({ stop: s, direction, available, leg, distance, points, alternate }) => [
       labels[condition],
       s.name,
       direction,
@@ -93,15 +103,19 @@ function routeCSV(data: Row[], condition: DomeCondition) {
       s.turning.side.component,
       ...s.turning.side.at,
       points.map((p) => p.join(' ')).join(' | '),
-      exterior
+      profile(leg)
         .flatMap(({ path, detail }) => (detail ? [[path, detail.mm, ...detail.at].join(' ')] : []))
         .join(' | '),
       domeProbe.turn,
-      exterior
+      profile(leg)
         .flatMap(({ path, overhead }) =>
           overhead ? [[path, overhead.mm, ...overhead.at].join(' ')] : [],
         )
         .join(' | '),
+      available ? (alternate ? 'Garden exit' : 'E07') : '',
+      leg?.points.map((p) => p.join(' ')).join(' | '),
+      leg ? Math.max(...profile(leg).map((p) => p.gradeErrorMm)) : '',
+      s.turning.side.distance * 2,
     ]),
   ]
     .map((line) => line.map((n) => (typeof n === 'number' ? n.toFixed(5) : n)).join(','))
@@ -123,11 +137,11 @@ export function AccessPanel({
   row: Row
 }) {
   const { condition, step } = selection
-  const { stop: s, leg, distance, available } = row
+  const { stop: s, leg, distance, available, alternate } = row
   const { parked } = arrangement
   const { side, overhead } = s
   const changing = step !== undefined
-  const closed = condition === 'closed'
+  const gate = alternate ? 'Garden exit' : 'E07'
   return (
     <div className="access-panel">
       {changing ? (
@@ -139,6 +153,7 @@ export function AccessPanel({
             </strong>
             {button('nextStep', '', undefined, 'Next step', ArrowRight)}
           </div>
+          <div className="dome-play">{button('rehearse', 'Rehearse all 12 chair moves')}</div>
           <p>{changeover[step]}</p>
           {rows({
             'In banks': domePlan.seats - parked.length,
@@ -146,8 +161,8 @@ export function AccessPanel({
             Guests: arrangement.people.length ? 12 : 0,
           })}
           <p>
-            Each bay is 0.90 × 0.90 m. Chairs stand upright behind the disc. P12.2 will check
-            release hardware, moving clearance and handling space.
+            Each manual rack fits a 0.90 × 0.90 m bay. E1 is already parked for the accessible
+            layout. The full rehearsal includes E1 and shows each lock and handling path.
           </p>
           <div className="sp-gates">{button('finishChange', 'Return to occupied plan')}</div>
         </>
@@ -166,11 +181,13 @@ export function AccessPanel({
             {button('returning', 'To Arrival', row.direction === 'returning')}
           </div>
           {opts('domeCondition', 'Operating case', labels, condition)}
-          {closed || !available ? (
+          {!available ? (
             <div className="sp-note" role="status">
-              {closed
-                ? 'E07 unavailable. No route in either direction. The Dome has no independent exit. Suspend admission and review an alternate exit.'
-                : 'Route unavailable. Check the approach clearance.'}
+              {condition === 'bothClosed'
+                ? 'Both exits unavailable. No route in either direction.'
+                : condition === 'closed' && row.direction === 'outward'
+                  ? 'Admission suspended. The garden exit is outbound only.'
+                  : 'Route unavailable. Check the approach clearance.'}
             </div>
           ) : (
             <>
@@ -181,8 +198,14 @@ export function AccessPanel({
                 </div>
               )}
               <div className="access-status" role="status">
-                {distance!.toFixed(2)} m via E07 · Dome probe clear
+                {distance!.toFixed(2)} m via {gate} · Dome probe clear
               </div>
+              {alternate && (
+                <p>
+                  Leave between displays 4 and 5. The 2.40 m garden walk rejoins P05 without
+                  crossing E07 or P12. Admission is suspended.
+                </p>
+              )}
             </>
           )}
           <div className="access-key">
@@ -191,10 +214,10 @@ export function AccessPanel({
             <span>E1 · mobility device &nbsp; E2 · companion</span>
             <span>H1, H2 · hosts &nbsp; 1–8 · displays</span>
           </div>
-          {leg && (
-            <div className="sp-sub">
-              Review the deck and paving at T1, P01 and E07 before confirming step-free access.
-            </div>
+          {s.name === 'E1 docking' && s.turns && (
+            <p className="access-status">
+              Turn in place at E1 · Ø {m(2 * s.turning.side.distance)} clear
+            </p>
           )}
           <div>
             {eyebrow('Dome · local metres')}
@@ -207,23 +230,18 @@ export function AccessPanel({
               Headroom: overhead ? m(overhead.distance) : 'Open',
               Overhead: overhead?.component ?? '—',
               'Overhead X, Y': overhead ? xy(overhead.at) : '—',
-              'Turn · Ø 1.60 m': s.turns ? 'Clear' : turnAt(row),
+              'Turn · Ø 1.60 m': s.turns ? 'Clear' : 'Blocked',
             })}
-            {!s.turns && (
-              <p>
-                {s === study.docking
-                  ? 'Turn at the east bank and reverse into E1. Leave facing the centre.'
-                  : 'Turning circle obstructed.'}{' '}
-                Limit · {s.turning.side.component}.
-              </p>
-            )}
+            {!s.turns && <p>Turning circle obstructed. Limit · {s.turning.side.component}.</p>}
           </div>
           {leg && (
             <details>
-              <summary>Arrival Pavilion ↔ E07</summary>
+              <summary>
+                {alternate ? 'Garden exit → Arrival Pavilion' : 'Arrival Pavilion ↔ E07'}
+              </summary>
               <p>{leg.paths.join(' → ')}</p>
               {rows({
-                'Graph distance': leg.length.toFixed(2) + ' m',
+                'Exterior distance': leg.length.toFixed(2) + ' m',
                 'Minimum width': m(leg.width!),
                 Path: leg.limit,
               })}
@@ -248,8 +266,12 @@ export function AccessPanel({
                   })}
                 </tbody>
               </table>
-              <p>Low details above the route datum, in EC-LOCAL metres</p>
-              {exterior.map(
+              <p>
+                Sampled surface deviation from grade ·{' '}
+                {Math.max(...profile(leg).map((p) => p.gradeErrorMm))} mm rounded. Checked across
+                1.60 m at intervals up to 50 mm.
+              </p>
+              {profile(leg).map(
                 ({ path, detail }) =>
                   detail && (
                     <p key={path}>
@@ -273,17 +295,21 @@ export function AccessPanel({
               <tbody>
                 {data
                   .filter((r) => r.direction === 'outward')
-                  .map((r) => (
-                    <tr key={r.stop.name}>
-                      <th>{r.stop.name}</th>
-                      {[r, data.find((t) => t.stop === r.stop && t.direction === 'returning')!].map(
-                        (t) => (
+                  .map((r) => {
+                    const back = data.find(
+                      (t) => t.direction === 'returning' && t.stop.name === r.stop.name,
+                    )!
+                    const open = r.available ? r : back
+                    return (
+                      <tr key={r.stop.name}>
+                        <th>{r.stop.name}</th>
+                        {[r, back].map((t) => (
                           <td key={t.direction}>{t.distance?.toFixed(1) ?? '—'}</td>
-                        ),
-                      )}
-                      <td>{r.stop.width.toFixed(3)}</td>
-                    </tr>
-                  ))}
+                        ))}
+                        <td>{open.available ? open.stop.width.toFixed(3) : '—'}</td>
+                      </tr>
+                    )
+                  })}
               </tbody>
             </table>
             <a
@@ -306,9 +332,10 @@ export function AccessPanel({
               measures {m(study.pathWidth)} across its flats.
             </p>
             <p>
-              E07 is the sole connection. Independent egress needs design review before occupancy.
-              The probe excludes floor details up to 20 mm, including the 8 mm disc. Verify
-              thresholds, lighting and evacuation separately.
+              E07 serves arrivals and departures. The opposite garden exit is for evacuation only.
+              E1 uses the full 1.60 m disc throughout travel. The interior sweep excludes floor
+              details up to 20 mm, including the 8 mm disc. Verify hardware, lighting and evacuation
+              before occupancy.
             </p>
           </details>
         </>
@@ -324,15 +351,16 @@ export function AccessDrawing({
   row,
   scale,
   step,
-  closed,
+  condition,
 }: {
   arrangement: DomeArrangement
   row: Row
   scale: number
   step?: number
-  closed: boolean
+  condition: DomeCondition
 }) {
-  const colour = closed || !row.available ? '#a44f13' : '#176849'
+  const closed = condition === 'closed' || condition === 'bothClosed'
+  const colour = !row.available ? '#a44f13' : '#176849'
   const ink = '#184c3c',
     blue = '#19658a',
     amber = '#a44f13'
@@ -381,26 +409,26 @@ export function AccessDrawing({
             points={points(row.points)}
             fill="none"
             stroke={colour}
-            strokeWidth={domeProbe.diameter}
+            strokeWidth={s.name === 'E1 docking' ? domeProbe.turn : domeProbe.diameter}
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity={closed ? 0.09 : 0.17}
+            opacity={row.available ? 0.17 : 0.09}
           />
           <polyline
             points={points(row.points)}
             fill="none"
             stroke={colour}
             strokeWidth={0.075}
-            strokeDasharray={closed ? '.18 .20' : undefined}
+            strokeDasharray={row.available ? undefined : '.18 .20'}
             strokeLinejoin="round"
           />
-          {!closed && row.available && (
+          {row.available && (
             <path
               d="M-.23 .12L0 -.16L.23 .12"
               fill="none"
               stroke={colour}
               strokeWidth=".1"
-              transform={`translate(0 7.7) rotate(${row.direction === 'returning' ? 180 : 0})`}
+              transform={`translate(0 ${row.alternate ? -7.7 : 7.7}) rotate(${row.direction === 'returning' && !row.alternate ? 180 : 0})`}
             />
           )}
           <circle
@@ -412,17 +440,6 @@ export function AccessDrawing({
             strokeWidth={0.055}
             strokeDasharray=".17 .1"
           />
-          {s.name === 'E1 docking' && (
-            <circle
-              cx={s.points[2][0]}
-              cy={-s.points[2][1]}
-              r={domeProbe.turn / 2}
-              fill="none"
-              stroke={blue}
-              strokeWidth=".055"
-              strokeDasharray=".17 .1"
-            />
-          )}
           <path
             d={`M${side.at[0]} ${-side.at[1]} L${side.obstacle[0]} ${-side.obstacle[1]}`}
             stroke={amber}
@@ -494,6 +511,12 @@ export function AccessDrawing({
       {dimension(-domePlan.portal / 2, -10.15, domePlan.portal, '3.00')}
       {label([0, -10.68], closed ? 'E07 ×' : 'E07', closed ? amber : ink)}
       {closed && <path d="M-1.5 9.35h3" stroke={amber} strokeWidth=".25" />}
+      {label(
+        [0, 10.62],
+        condition === 'bothClosed' ? 'Garden exit ×' : 'Garden exit',
+        condition === 'bothClosed' ? amber : ink,
+      )}
+      {condition === 'bothClosed' && <path d="M-1.5 -9.35h3" stroke={amber} strokeWidth=".25" />}
     </g>
   )
 }

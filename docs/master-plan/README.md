@@ -12,6 +12,8 @@ Open [the drawing set](EC-P01-Master-Plan.pdf) or [the plan preview](EC-P01-Plan
 
 This issue preserves the P01 layout, nominal levels, routes and coordinate frame. It corrects the section, adds the missing service threshold to the register, and updates CAD conventions and verification. Keep the exchange files together. The JSON identifies this issue with `revision = P01` and `correction = 1`.
 
+The [original check log](EC-P01-Check-log.txt) records the P01 design stage. Later design work is tracked in [the model roadmap](../roadmap.md). The current sheets retain the original dimensions with an updated program note.
+
 The [expanded Amazon master plan](expansion/README.md) adds a separate 30 ha concept overlay around this fixed P01 reference.
 
 ## Shared coordinates
@@ -28,7 +30,7 @@ The [expanded Amazon master plan](expansion/README.md) adds a separate 30 ha con
 
 1. Link [the site plan](EC-P01-Site.dxf) and [the height wireframe](EC-P01-Heights-3D.dxf) at 1:1 in metres with zero translation and rotation. Disable automatic centering. Plan entities stay at Z = 0, including upper outlines. CAD layers `S-GRID`, `A-UPPER`, `A-DIM` and `A-TEXT` control drafting overlays.
 2. Check the control triangle, J10 opening and J09 apex axis before adding geometry. Multiply **all three components** by 1,000 once for millimetres. Z-up CAD and Blender may retain XYZ. For a right-handed Y-up scene, use `(X, Y, Z) → (X, Z, −Y)`. The forum floor center becomes (0, −1.50, 44) and the apex becomes (0, 48, 10).
-3. Preserve the local origin when survey control becomes available. Document the translation, rotation and vertical offset separately and check an independent third point. There is no geographic CRS, surveyed boundary, true-north tie, terrain or sea-level reference.
+3. Preserve the local origin when survey control becomes available. Document the translation, rotation and vertical offset separately and check an independent third point. P01 has no geographic CRS, surveyed boundary, true-north tie, terrain or sea-level reference. The [later Site assumptions](../systems.md#regional-weather-and-annual-comparison) support weather studies only.
 
 ## Exchange files and corrections
 
@@ -51,14 +53,14 @@ An independent site subtraction using 96 straight segments per quadrant yields *
 
 The nearest B01 façade-to-basin gap at grade measures **0.578 m** on the polygon model and **0.5768 m** between analytic circles. The plate elevations give nominal separations above Z = 0. Usable headroom depends on slab depth, supports, services and drainage. The crown has 8.57 m of geometric space to the shell at its north edge before framing and services.
 
-**P02 coordination** should resolve the two overhangs, root protection, basin edges, runoff, structural loads, shell openings, enclosure and climate strategy, access and gradients. The forum still needs a step-free internal route, exits and drainage. The wireframe illustrates design envelopes only. P01 carries no survey, engineering, regulatory or construction approval.
+**P01 design questions** included the two overhangs, root protection, basin edges, runoff, structural loads, shell openings, enclosure and climate strategy, access and gradients. The [later Forum study](../P11.md) adds a ramp and steps. The wireframe illustrates design envelopes only. P01 carries no survey, engineering, regulatory or construction approval.
 
 ## Design provenance
 
 These local records summarize the visual references behind P01. The original images are outside the package. No image supplied calibrated lengths or elevations. All dimensions above are proposed working assumptions.
 
-- **CB-01 · Campus panorama.** Arrange work pavilions around a shared planted interior, with a south arrival, sunken circular forum, central tree building, north service route and a transparent enclosing dome. Leave the secondary dome program open.
-- **CB-02 · Tree building.** Offset the stepped terraces around a continuous central opening. Keep the tree on the origin, with two water features on the approach side. The separate Neon Haven rooftop study has no campus allocation.
+- **CB-01 · Campus panorama.** Arrange work pavilions around a shared planted interior, with a south arrival, sunken circular forum, central tree building, north service route and a transparent enclosing dome. P01 left the secondary dome program open. [P12](../architecture/immersive-dome.md) establishes its use.
+- **CB-02 · Tree building.** Offset the stepped terraces around a continuous central opening. Keep the tree on the origin, with two water features on the approach side.
 
 ## Rebuild and verify
 
@@ -80,8 +82,6 @@ With no folder argument, the [verifier](../../scripts/verification/verify_plan.p
 
 Use a new or empty output directory for each build. Generated files stay under the ignored `build/` directory. Regeneration leaves the reference drawings, the package geometry and historical releases untouched.
 
-The [P01 workflow](../../.github/workflows/p01.yml) runs on Linux for every push, including tags, and every pull request. It checks the workspace, compares two independent builds, compares the PDF and JSON with the reference files and runs the regression suite.
+The [P01 workflow](../../.github/workflows/p01.yml) runs on Linux for pushes to `main` and pull requests. It checks the workspace, compares two independent builds, compares the PDF and JSON with the reference files and runs the regression suite.
 
-[Platform compatibility](../../.github/workflows/p01-platforms.yml) repeats these checks on macOS and Windows for branch pushes and pull requests that change the P01 generation tools, fonts, Python dependencies, verifier or regression tests. The independent MP-X01 overlay generator is excluded. You can also run the compatibility workflow manually from Actions.
-
-The [viewer workflow](../../.github/workflows/check.yml) runs Chromium on Linux for pull requests and pushes to `main`. Manual runs can also include Firefox, WebKit or both. Each browser opens the Home, Master plan and Terrain routes and exercises the climate clock, plan view, wetland controls and mobile walk. Failed views are available as screenshots for seven days.
+[Platform compatibility](../../.github/workflows/p01-platforms.yml) repeats these checks on macOS and Windows for pushes to `main` and pull requests that change the P01 generation tools, fonts, Python dependencies, verifier or regression tests. The independent MP-X01 overlay generator is excluded. You can also run the compatibility workflow manually from Actions.

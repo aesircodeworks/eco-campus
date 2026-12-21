@@ -1,26 +1,35 @@
 # Eco Campus roadmap
 
-P03.11–14, MP-X01 and MP-X02 are frozen reference points. The [frozen P11 milestone](milestones/P11/README.md) covers P03.15–18 through P11.7 and records the earlier B07 conservatory proposal. P12 begins with the approved immersive presentation dome and its permanent perimeter garden. P11 ends at the package boundary. Aesir Continuum supplies the external engine.
+**Current work at `f80d8bb` is P12.** [P11](milestones/P11/README.md) is the latest architectural freeze. P12.1–P12.4 have merged. The next model work is P12.5. P13–P20 are proposed in sequence. Their evidence requirements describe future work.
 
-| Milestone | Scope |
-| --- | --- |
-| P03.12 | Safety layer, accessibility and evacuation |
-| P03.13 | Electrical distribution, equipment, controls and Electrical layer |
-| P03.14 | Extreme weather, overflow and climate resilience |
-| P03.15 | Structural refinement and 3D coordination of structure and services |
-| P03.16 | Occupancy simulation and circulation with people and furniture in use |
-| P03.17 | Annual environmental performance and sustainability dashboard |
-| P03.18 | Final B01 coordination, verification and documentation |
-| P04 | D01 main dome |
-| P05 | B02 Focus Zone |
-| P06 | B03 Innovation Hub |
-| P07 | B04 Connect Lounge and B05 Design Table |
-| P08 | B06 Circular Forum |
-| P09 | B07 Secondary Dome |
-| P10.1–3 | Landscape and basins, service lanes, arrival and transfers |
-| P10.4–6 | Forest village, field station and food production |
-| P10.7–9 | Utilities, seasonal performance and campus coordination |
-| P11.1–3 | Spatial registry, navigation and restorable controls |
-| P11.4–5 | Access, capacity and aircraft transfer interface |
-| P11.6–7 | Performance, isolated consumer and release candidate |
-| P12 | [B07 immersive presentation dome and perimeter garden](../apps/architectural-viewer/README.md#p12--immersive-dome) |
+## P12 · Immersive Dome
+
+| Work | Status | Evidence or remaining decision |
+| --- | --- | --- |
+| P12.1 · Occupied access | Implemented study | Seated and open layouts, E1 turn, threshold corrections and an alternative exit. Resolve egress hardware and capacity. |
+| P12.2 · Seating | Implemented study | All 12 chairs have paths and storage. Manual handling and locking remain untested physically. |
+| P12.3 · Presentation | Implemented study | Eye and projector rays, rig, light and sound. Floor shadows persist. Verify optics, acoustics and heat. |
+| P12.4 · Permanent planting | Implemented study | Eight displays and three growth cases. Mature foliage conflicts with arm R6. Water tests cover local containment. |
+| P12.5 · Services | Open | Locate equipment, reconcile existing demand and compare incremental electrical and water loads. |
+| P12.6 · Acceptance | Open | Verify registration, movement, failure cases, unchanged identities and reproducible evidence before freeze review. |
+
+[Design specification and acceptance cases](architecture/immersive-dome.md) · [Evidence required for unresolved tasks](open-tasks.md)
+
+## Proposed phases
+
+| Phase | Design work | Completion evidence |
+| --- | --- | --- |
+| P13 · Tree Building | Coordinate structure, openings, roots, occupied furniture and service access on five Levels. | Locate and disposition 16 slab intersections, 10 junctions and 16 workspace flags. Compare assemblies and repeat the route checks. |
+| P14 · Central Campus | Detail D01 and B02–B06 together. Check PV supports, vents, entries, catchments and exits. | Six Facility comparisons, an outlet register, and dry and wet routes with obstructions and missing receivers marked. |
+| P15 · Air Arrival | Check both apron transfer positions, the Arrival Pavilion, passenger, baggage and cargo movement through to the covered walk. | Dimensioned interfaces and clearance reports for arrival and departure. Identify any missing aircraft measurements. |
+| P16 · Forest Village | Furnish one Paired home. Check privacy, terrace access, shared meals, care and laundry. | Reviewed prototype, tests at all 17 placements and 34 beds, shared-building access and service findings. |
+| P17 · Research and food | Trace a sample from the Rain Field Station to the Innovation Hub and a harvest through washing, cold storage and dispatch. | Two measured workflows including equipment, shared paths and utilities. Distinguish modeled yield from measured production. |
+| P18 · Utilities and logistics | Resolve receiving, workshop, power, treatment, retention and recovery interfaces. Include updated B07 and P13–P17 demands. | Equipment connections, cart movements, material destinations and resource balances identifying capacity and shortfalls. |
+| P19 · Terrain and water | Coordinate grade, forest, crossings, basins, roof collection, underground utilities and storage from P14 and P18. | Integrated Site, route profiles, root and utility conflicts, water balance and unresolved receivers. |
+| P20 · Movement and interaction | Check entrances, physical interactions, interior and exterior transitions, collision and access policy across the Site. | Coverage matrix for all 41 Facilities and 46 Levels, repeatable tests, deliberate exclusions and a reproducible package handoff. |
+
+## How work advances
+
+Keep EC-LOCAL, the white model and [frozen contracts](spatial.md) intact. Record the revision, scenario inputs, measurements, changes in behavior, unresolved issues and evidence for each closed task. Review the model and obtain Marco’s approval before freezing a milestone. A passing geometric comparison does not close specialist design questions.
+
+Expansion work follows this P sequence. The retired MP-X03–MP-X10 planning labels were folded into P06, P10 and the earlier electrical, weather and coordination studies. Use [history](../CHANGELOG.md) and [baseline tags](milestones/README.md) to locate earlier work.

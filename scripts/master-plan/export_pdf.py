@@ -1107,7 +1107,7 @@ def export_pdf(plan: Plan, out: Path):
         para(
             439,
             292,
-            "<b>Program</b>     The secondary dome reserves an unassigned space. The separate Neon Haven rooftop study has no site allocation.",
+            "<b>Program</b>     P01 reserves the secondary dome footprint. Its interior program is unassigned in this issue.",
             141,
             3.52,
             4.93,

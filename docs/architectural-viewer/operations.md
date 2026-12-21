@@ -16,11 +16,11 @@ Serve `apps/architectural-viewer/dist/` at the origin root with its assets and l
 [Cloudflare configuration](../../cloudflare.config.ts) selects Workers Static Assets with single-page routing. The pull request job stages the distribution, compares the staged assets and checks the generated Worker configuration. Rehearse without uploading using the same CLI version as the workflow.
 
 ```sh
-npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run
-npx --offline cf@1.1.0 deploy --prebuilt --dry-run
+npx cf deploy apps/architectural-viewer/dist --dry-run
+npx cf deploy --prebuilt --dry-run
 ```
 
-On pushes to `main` in the configured repository, publication waits for verification and Chromium. The deployment job rebuilds the distribution and checks that the commit still heads `main` before uploading. The publish step uses GitHub Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A successful local build proves neither upload nor live routing.
+On pushes to `main` in the configured repository, publication waits for verification and Chromium. The deployment job rebuilds the distribution and checks that the commit still heads `main` before uploading. The publish step uses the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets of the `production` environment, which only `main` may use. A successful local build proves neither upload nor live routing.
 
 ## Recording circulation
 

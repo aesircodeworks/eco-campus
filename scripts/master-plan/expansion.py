@@ -444,7 +444,7 @@ def build(OUT):
 
     def page(i, title, subtitle):
         rect(0, 0, 420, 297, paper)
-        txt(16, 282, "AESIR  /  CONTINUUM      +      ECO CAMPUS      /      AMAZONAS", 9, "mono", teal)
+        txt(16, 282, "ECO CAMPUS      /      AMAZONAS", 9, "mono", teal)
         txt(16, 267, title, 28, "serif")
         txt(404, 280, "MP-X01    /    0" + str(i) + "    OF    03", 10, "mono", ink, "r")
         txt(404, 268, subtitle, 10, "bold", quiet, "r")

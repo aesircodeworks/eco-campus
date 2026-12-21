@@ -30,11 +30,11 @@ jobs:
       - name: Check Cloudflare assets and routing without publishing
         if: github.event_name == 'pull_request'
         run: &prepare-viewer |
-          npx --yes cf@1.1.0 deploy apps/architectural-viewer/dist --dry-run
+          node_modules/.bin/cf deploy apps/architectural-viewer/dist --dry-run
           worker=.cloudflare/output/v1/workers/default
           diff -qr apps/architectural-viewer/dist "$worker/assets"
           jq -e '.name == "eco-campus-viewer" and .assets.notFoundHandling == "single-page-application"' "$worker/worker.config.json"
-          npx --offline cf@1.1.0 deploy --prebuilt --dry-run
+          node_modules/.bin/cf deploy --prebuilt --dry-run
       - run: npm run test:package
       - run: npm run check:routes
       - run: npm run schedule
@@ -101,6 +101,8 @@ jobs:
     needs: [verify, chromium]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The Cloudflare secrets belong to this environment, which only main may use.
+    environment: production
     # A slower check on an older push must not displace the latest pending deploy.
     concurrency:
       group: eco-campus-viewer-production
@@ -133,4 +135,4 @@ jobs:
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID Actions secret}"
           : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN Actions secret}"
-          npx --offline cf@1.1.0 deploy --prebuilt --message "main $GITHUB_SHA"
+          node_modules/.bin/cf deploy --prebuilt --message "main $GITHUB_SHA"

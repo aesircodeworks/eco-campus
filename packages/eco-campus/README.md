@@ -19,7 +19,7 @@ Pick the assembly that matches your scene or workflow:
 | Optional 30 ha concept massing or terrain & boardwalk deck study                   | `createExpansion`, `createTerrainSite`                                   | `/expansion`, `/terrain`                 |
 
 > [!WARNING]
-> Mount only **one** site assembly per Three.js scene. Combining `createCampus`, `createDestination`, `/expansion`, and `/terrain` in the same scene duplicates terrain, roofs, and pavilions.
+> Do not mount overlapping site assemblies together. `createDestination()` is standalone — do not combine it with `createCampus()`, `/expansion`, or `/terrain`. When using `createCampus()`, you may mount **at most one** sibling extension (`createExpansion()` or `createTerrainSite()`, which are mutually exclusive because `/terrain` already includes the expansion footprints).
 
 ## Installation
 
@@ -70,7 +70,7 @@ function unload() {
 
 - **1 unit = 1 metre.** The central tree axis at nominal paving is the origin `(0, 0, 0)`.
 - **Model space (`EC-LOCAL`)** is right-handed with `+X` east, `+Y` north, and `+Z` up. All spatial queries, collision shapes, navigation meshes, and positions use EC-LOCAL metres at the walker's feet.
-- **Three.js space** is Y-up `(x, z, -y)`. `campus.root` and `createDestination().root` are already rotated into Three.js space. Import `world(x, y, z)` and `local(vector)` from `@aesircodeworks/eco-campus/three` to convert between the two at the rendering boundary.
+- **Three.js space** is Y-up `(x, z, -y)`. `campus.root` carries that rotation directly; `createDestination().root` is an unrotated `THREE.Group` wrapping its already-rotated `core.root` and `layer.root` children (so overlays attached directly to `destination.root` must already be in Three.js Y-up coordinates). Import `world(x, y, z)` and `local(vector)` from `@aesircodeworks/eco-campus/three` to convert once at the rendering boundary.
 
 ## Core capabilities
 

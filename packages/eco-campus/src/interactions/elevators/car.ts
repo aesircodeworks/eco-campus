@@ -189,6 +189,7 @@ export function liftModel(root: T.Group, levels: T.Group[]) {
   b.finish()
   const slide = doors(car, x + 0.849)
   function sync(showCar: boolean) {
+    const changed = car.visible !== showCar
     car.visible = showCar
     car.position.z = elevator.z
     slide(elevator.door)
@@ -199,6 +200,7 @@ export function liftModel(root: T.Group, levels: T.Group[]) {
       update(elevator.openingAt(i), i === elevator.stop && elevator.phase !== 'travel')
       buttons[i].material = i === elevator.target ? lit : inset
     })
+    return changed
   }
   sync(true)
   function pick(camera: T.Camera, uv: T.Vector2) {

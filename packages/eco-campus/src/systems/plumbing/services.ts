@@ -371,28 +371,38 @@ export function buildServices(levels: T.Group[], layout: Layout) {
     filter = value
   }
   function sync(split: boolean, amount: number) {
+    let changed = false
+    const vis = (obj: T.Object3D, next: boolean) => {
+      if (obj.visible !== next) {
+        obj.visible = next
+        changed = true
+      }
+    }
     const active = filter !== 'off'
     const schematic = active && split
     for (const [i, { networks, cell, casing }] of systemsAt.entries()) {
       const { base, deck } = decks[i]
-      deck.visible = schematic
+      vis(deck, schematic)
       // Undo only the exploded cutaway. Ordinary layers are then applied by model.sync.
       if (schematic || deck.userData.masked) {
-        for (const c of base) c.visible = !schematic
+        for (const c of base) vis(c, !schematic)
         deck.userData.masked = schematic
       }
-      casing.visible = !active
-      cell.visible = active
+      vis(casing, !active)
+      vis(cell, active)
       for (const { key, collection, bridge } of networks) {
         const plumbing = ['water', 'waste', 'vent'].includes(key)
-        collection.visible =
+        vis(
+          collection,
           filter === 'all' ||
-          filter === key ||
-          (plumbing ? filter === 'plumbing' : filter === 'air')
-        bridge.visible = schematic && amount > 0
+            filter === key ||
+            (plumbing ? filter === 'plumbing' : filter === 'air'),
+        )
+        vis(bridge, schematic && amount > 0)
         bridge.scale.z = Math.max(0.001, amount)
       }
     }
+    return changed
   }
   return {
     set,

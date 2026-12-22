@@ -175,7 +175,10 @@ export function syncDestination(core: ReturnType<typeof campus>, distant = false
 }
 /** The integrated Site returned by `createDestination`. */
 export interface Destination {
-  /** Scene group containing `core` and `layer`. Already rotated into Three.js Y-up space. */
+  /**
+   * Unrotated Three.js Y-up container holding the already-rotated `core.root` and `layer.root`
+   * groups. Convert EC-LOCAL overlays once with `world()` before attaching them directly here.
+   */
   root: T.Group
   /** Terrain, paths and the Facilities outside the Tree Building. */
   layer: ReturnType<typeof destinationSite>

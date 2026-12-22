@@ -24,18 +24,26 @@ export function outdoorStudy(levels: T.Group[], layout: Layout) {
     })
   const zones = layout.zones.filter((z) => outside.has(z.id))
   function sync(mode: Mode, layers: LayerState, schematic: boolean) {
+    let changed = false
+    const vis = (obj: T.Object3D, next: boolean) => {
+      if (obj.visible !== next) {
+        obj.visible = next
+        changed = true
+      }
+    }
     const active = mode === 'landscape'
     for (const part of groups) {
-      if (part.name === 'Raised bed') part.visible = !schematic && (!active || state.beds)
+      if (part.name === 'Raised bed') vis(part, !schematic && (!active || state.beds))
       else if (part.name === 'Bench slats')
-        part.visible = !schematic && (active ? state.beds && state.furniture : layers.furniture)
-      else part.visible = !schematic && (active ? state.beds && state.planting : layers.trees)
+        vis(part, !schematic && (active ? state.beds && state.furniture : layers.furniture))
+      else vis(part, !schematic && (active ? state.beds && state.planting : layers.trees))
     }
     for (const w of water) {
-      w.node.visible = !schematic
-      w.drain.visible = active && state.drainage
-      w.irrigation.visible = active && state.irrigation
+      vis(w.node, !schematic)
+      vis(w.drain, active && state.drainage)
+      vis(w.irrigation, active && state.irrigation)
     }
+    return changed
   }
   function viewpoint(i: number, angle: number) {
     const radius = i === 4 ? (Math.cos(angle) > 0.8 ? 11.26 : 10.14) : facadeRadius(i, angle) + 1.06

@@ -68,14 +68,23 @@ export function openingView(
   backdrop.material.stencilFunc = T.NotEqualStencilFunc
 
   function sync(enabled: boolean, index: number, trees: boolean) {
+    let changed = false
+    const vis = (obj: T.Object3D, next: boolean) => {
+      if (obj.visible !== next) {
+        obj.visible = next
+        changed = true
+      }
+    }
     // Lighting can install a per-campus material after this view is constructed.
-    view.visible = backdrop.material.stencilWrite = enabled
-    if (!enabled) return
+    vis(view, enabled)
+    backdrop.material.stencilWrite = enabled
+    if (!enabled) return changed
     mask.position.z = plates[index].z
     flight.position.z = plates[index - 1].z
-    tree.visible = trees
-    tree.children.forEach((segment, i) => (segment.visible = i < index))
-    rims.forEach((rim, i) => (rim.visible = i < index))
+    vis(tree, trees)
+    tree.children.forEach((segment, i) => vis(segment, i < index))
+    rims.forEach((rim, i) => vis(rim, i < index))
+    return changed
   }
   return { sync }
 }

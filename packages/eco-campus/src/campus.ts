@@ -260,7 +260,7 @@ export function campus(
     selectedPlate = -1,
     showShaft = true
   function syncCar() {
-    shaft.sync(showShaft && (!isolated || shaft.elevator.stop === active))
+    return shaft.sync(showShaft && (!isolated || shaft.elevator.stop === active))
   }
   const { api: visibility, proxies, proxyIds } = rendering(root, exterior, levels, renderOptions)
   const activeLayers = { ...normalLayers, ...options }
@@ -273,7 +273,13 @@ export function campus(
     { stairStudy = false, seeBelow = false }: { stairStudy?: boolean; seeBelow?: boolean } = {},
   ) {
     const single = singleLevel(mode, index, amount, heading)
-    const visibilityChanged = visibility.reset()
+    let changed = visibility.reset()
+    const vis = (obj: T.Object3D, next: boolean) => {
+      if (obj.visible !== next) {
+        obj.visible = next
+        changed = true
+      }
+    }
     Object.assign(activeLayers, layers)
     active = index
     split = mode === 'exploded'
@@ -289,87 +295,82 @@ export function campus(
       isolated &&
       !frame.state.active &&
       services.filter === 'off'
-    openings.sync(through, index, garden || layers.trees)
-    landingCuts.forEach(
-      (cut, i) =>
-        (cut.visible = i === index && stairStudy && mode === 'orbit' && !frame.state.active),
+    if (openings.sync(through, index, garden || layers.trees)) changed = true
+    landingCuts.forEach((cut, i) =>
+      vis(cut, i === index && stairStudy && mode === 'orbit' && !frame.state.active),
     )
-    frame.sync(mode, index, amount)
+    if (frame.sync(mode, index, amount)) changed = true
     showShaft = !botanical && !frame.state.active && !split
-    syncCar()
+    if (syncCar()) changed = true
     if (frame.state.active) {
-      exterior.visible =
-        tree.visible =
-        dome.visible =
-        slice.visible =
-        island.visible =
-        contour.visible =
-          false
-      levels.forEach((l) => (l.visible = false))
-      studio.visible = true
+      for (const obj of [exterior, tree, dome, slice, island, contour]) vis(obj, false)
+      levels.forEach((l) => vis(l, false))
+      vis(studio, true)
       studio.position.z = isolated && index > 0 ? plates[index - 1].z - 0.06 : -1.46
-      return visibilityChanged
+      return changed
     }
-    exterior.visible = context
-    studio.visible = !context
+    vis(exterior, context)
+    vis(studio, !context)
     studio.position.z = botanical ? -0.33 : isolated ? plates[index].z - 0.83 : -1
-    tree.visible =
-      (botanical && !baseStudy) || (study ? envelope.state.tree : layers.trees && context)
-    leaves.visible = !botanical || botany.foliage
-    buttresses.visible = !botanical || botany.roots
-    sectionRoots.visible = buttresses.visible
-    slice.visible = baseStudy || ((garden || layers.trees) && isolated)
+    vis(tree, (botanical && !baseStudy) || (study ? envelope.state.tree : layers.trees && context))
+    vis(leaves, !botanical || botany.foliage)
+    vis(buttresses, !botanical || botany.roots)
+    vis(sectionRoots, buttresses.visible)
+    vis(slice, baseStudy || ((garden || layers.trees) && isolated))
     // Reuse the world-space stem below each section. The opaque studio floor
     // masks the depth unless the opening stencil is active.
     slice.children.forEach((g, i) => {
-      g.visible = baseStudy ? i === 0 : i === index || (!through && i === index - 1)
-      caps[i].visible = baseStudy ? i === 0 : i === index
+      vis(g, baseStudy ? i === 0 : i === index || (!through && i === index - 1))
+      vis(caps[i], baseStudy ? i === 0 : i === index)
     })
-    island.visible = botanical || study || context || (isolated && index === 0)
-    dome.visible = layers.dome && context
-    trees.visible = layers.trees
-    people.visible = layers.people
+    vis(island, botanical || study || context || (isolated && index === 0))
+    vis(dome, layers.dome && context)
+    vis(trees, layers.trees)
+    vis(people, layers.people)
     levels.forEach((l, i) => {
-      l.visible = !botanical && (!isolated || index === i)
+      vis(l, !botanical && (!isolated || index === i))
       l.position.z = floorZ(i, amount)
       if (selectedPlate === i) contour.position.z = l.position.z + 0.12
     })
-    services.sync(split, amount)
+    if (services.sync(split, amount)) changed = true
     const schematic = split && services.filter !== 'off'
-    outdoor.sync(mode, layers, schematic)
-    let changed = envelope.sync(
-      garden && outdoor.state.plan ? 'plan' : mode,
-      heading,
-      garden || layers.facade,
-      schematic,
+    if (outdoor.sync(mode, layers, schematic)) changed = true
+    if (
+      envelope.sync(
+        garden && outdoor.state.plan ? 'plan' : mode,
+        heading,
+        garden || layers.facade,
+        schematic,
+      )
     )
+      changed = true
     for (const p of parts) {
-      const old = p.visible
+      let next = p.visible
       switch (p.name) {
         case 'figures':
-          p.visible = layers.people
+          next = layers.people
           break
         case 'greenery':
-          p.visible =
+          next =
             p === planting && botanical
               ? botany.planting
               : (p === planting && study) || layers.trees
           break
         case 'furniture':
-          p.visible = layers.furniture
+          next = layers.furniture
           break
         case 'overhead':
-          p.visible = context || study
+          next = context || study
           break
       }
       if (garden && p.name === 'furniture')
-        p.visible = !!p.parent?.userData.outdoor && outdoor.state.furniture
-      if (garden && p.name === 'greenery') p.visible = !!p.parent && p.parent.name === 'atrium'
-      if (garden && p.name === 'figures') p.visible = !!p.parent?.userData.outdoor
-      if (split && services.filter !== 'off') p.visible = false
-      if (old !== p.visible) changed = true
+        next = !!p.parent?.userData.outdoor && outdoor.state.furniture
+      if (garden && p.name === 'greenery') next = !!p.parent && p.parent.name === 'atrium'
+      if (garden && p.name === 'figures') next = !!p.parent?.userData.outdoor
+      if (split && services.filter !== 'off') next = false
+      vis(p, next)
     }
-    return changed || visibilityChanged
+    return changed
   }
   function highlight(item?: Entry) {
     selectedPlate = plates.findIndex((p) => p.id === item?.id)

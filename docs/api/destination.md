@@ -6,7 +6,7 @@ For architectural context and P11/P12 study boundaries, see [docs/P11.md](../P11
 
 ## Quick walkthrough
 
-`createDestination()` combines the core Tree Building (`core`), the 40 surrounding Facility models (`layer`), and the stateful exterior/interior coordinator (`session`) under a single Three.js Y-up `root`.
+`createDestination()` combines the core Tree Building (`core`), the 40 surrounding Facility models (`layer`), and the stateful exterior/interior coordinator (`session`) under a single unrotated `THREE.Group` (`root`) whose `core.root` and `layer.root` children are already rotated into Three.js Y-up space. Attach any custom overlays to `campus.root` in Three.js Y-up coordinates (convert EC-LOCAL once via `world()`).
 
 ```ts
 import { Scene } from 'three'

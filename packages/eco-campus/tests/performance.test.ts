@@ -89,6 +89,14 @@ test('Focus reports net visibility, keeps shadows and rejects invalid distances 
     assert.equal(c.sync('campus', normalLayers, 0), true)
     assert.ok(!proxy.visible)
     assert.equal(c.sync('campus', normalLayers, 0), false)
+    assert.equal(c.sync('campus', { ...normalLayers, dome: true }, 0), true)
+    assert.equal(c.sync('campus', { ...normalLayers, dome: true }, 0), false)
+    assert.equal(c.sync('plan', normalLayers, 0, 1), true)
+    assert.equal(c.sync('plan', normalLayers, 0, 1), false)
+    assert.equal(c.sync('plan', normalLayers, 0, 2), true)
+    assert.equal(c.sync('plan', normalLayers, 0, 2), false)
+    assert.equal(c.sync('plan', normalLayers, 0, 2, 0, { seeBelow: true }), true)
+    assert.equal(c.sync('plan', normalLayers, 0, 2, 0, { seeBelow: true }), false)
   } finally {
     c.dispose()
   }

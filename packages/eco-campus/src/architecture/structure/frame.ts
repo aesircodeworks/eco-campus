@@ -191,32 +191,39 @@ export function buildStudy(root: T.Group, levels: T.Group[]) {
   const ray = new T.Raycaster()
   let visible: T.Mesh[] = []
   function sync(mode: Mode, i: number, explosion: number) {
+    let changed = false
+    const vis = (obj: T.Object3D, next: boolean) => {
+      if (obj.visible !== next) {
+        obj.visible = next
+        changed = true
+      }
+    }
     const single = singleLevel(mode, i, explosion)
-    study.visible = state.active
-    if (!state.active) return
+    vis(study, state.active)
+    if (!state.active) return changed
     bearings.forEach((marks, j) => {
-      for (const disk of marks) disk.visible = state.trace === traces[j]
+      for (const disk of marks) vis(disk, state.trace === traces[j])
     })
     decks.forEach((level, k) => {
-      level.visible = !single || k === i
+      vis(level, !single || k === i)
       level.position.z = floorZ(k, explosion)
     })
     visible = []
     const plan = mode === 'plan'
     const finish = plan ? drawing : palette
     for (const { body, m, mark } of items) {
-      body.visible = state.isolate ? state.isolate === m.family : enabled.has(m.family)
+      vis(body, state.isolate ? state.isolate === m.family : enabled.has(m.family))
       if (!body.visible || !decks[m.i].visible) continue
       if (state.trace) {
         const traced = state.trace.ids.has(m.id)
         body.material = traced ? tracedMat : contextMat
         body.castShadow = traced
-        if (mark) mark.visible = false
+        if (mark) vis(mark, false)
         if (traced) visible.push(body)
         continue
       }
       const solid = m.family === 'slabs' && (state.solid || state.isolate === 'slabs')
-      if (mark) mark.visible = plan && !state.isolate && enabled.has('rings')
+      if (mark) vis(mark, plan && !state.isolate && enabled.has('rings'))
       body.material = state.selected === m.id ? selectedMat : solid ? porcelain : finish[m.family]
       body.castShadow = !body.material.transparent
       visible.push(body)
@@ -225,6 +232,7 @@ export function buildStudy(root: T.Group, levels: T.Group[]) {
         visible.push(mark)
       }
     }
+    return changed
   }
   function pick(camera: T.Camera, ndc: T.Vector2) {
     ray.setFromCamera(ndc, camera)

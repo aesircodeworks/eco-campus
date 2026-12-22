@@ -1,6 +1,6 @@
 # Eco Campus npm release checklist
 
-The [library](../packages/eco-campus/package.json) is the only publishable workspace. Its version is `0.7.0`. The description still names P03.11. Identify the tested archive by commit and digest. The workflows do not publish to npm.
+The [library](../packages/eco-campus/package.json) is the only publishable workspace. Its version is `0.7.0`. Identify the tested archive by commit and digest. The workflows do not publish to npm.
 
 ## Prepare the candidate locally
 
@@ -27,7 +27,7 @@ Run in a subshell from the repository root. The dry run uses the archive directl
 )
 ```
 
-Review the name, version, target registry, access, tag and file list. Expect JavaScript, declarations, both geometry registers, five identity registers, the spatial schema, 17 navigation schemas, five View schemas, the manifest, README and MIT license. Preserve [weather data attribution](../packages/eco-campus/README.md#site-and-hourly-weather).
+Review the name, version, target registry, access, tag and file list. Expect JavaScript, declarations, both geometry registers, five identity registers, the spatial schema, 17 navigation schemas, five View schemas, the manifest, README and MIT license. Preserve [weather data attribution](../packages/eco-campus/README.md#license-and-data-attribution) (extraction details in [docs/api/studies.md](api/studies.md#site-and-hourly-weather)).
 
 ## Before authorizing publication
 

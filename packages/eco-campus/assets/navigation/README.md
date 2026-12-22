@@ -4,7 +4,7 @@
 
 [The dictionary and relationship model](v1.md) and [checksum manifest](baseline-v1.json) define the v1 baseline. Changes require Marco’s approval. The frozen spatial hierarchy and its 388 Entities remain the source of all Subject identifiers.
 
-Both session resolvers use the [production register](../../src/navigation/register.ts) and [explicit allocations](../../src/navigation/allocation.ts). The [package guide](../../README.md#navigation-v1) shows the TypeScript API. [Migration tests](../../tests/navigation-review/migration.ts) compare the complete live document with the independent review fixtures and the pre-migration fingerprint, including record order. They also verify the 17 schema exports.
+Both session resolvers use the [production register](../../src/navigation/register.ts) and [explicit allocations](../../src/navigation/allocation.ts). The [navigation API guide](../../../../docs/api/navigation.md) shows the TypeScript API. [Migration tests](../../tests/navigation-review/migration.ts) compare the complete live document with the independent review fixtures and the pre-migration fingerprint, including record order. They also verify the 17 schema exports.
 
 ## Reproduce
 
@@ -21,10 +21,10 @@ The first command uses one Node test worker and exits nonzero on failure. The se
 npm run --silent inspect:navigation-review | jq '.value.graphs[] | {context, points: (.points|length), connections: (.connections|length), defaults: (.defaults|length), compatibility: (.compatibility|length)}'
 ```
 
-| Graph | Points | Connections | Default Resolutions | Compatibility inputs |
-| --- | ---: | ---: | ---: | ---: |
-| Exterior | 97 | 1,010 path segments | 130 | 432 |
-| Tree Building interior | 70 | 34 Transitions | 75 | 249 |
+| Graph                  | Points |         Connections | Default Resolutions | Compatibility inputs |
+| ---------------------- | -----: | ------------------: | ------------------: | -------------------: |
+| Exterior               |     97 | 1,010 path segments |                 130 |                  432 |
+| Tree Building interior |     70 |      34 Transitions |                  75 |                  249 |
 
 The snapshot lists registered paths and Transitions. The interior mesh supplies walkable Regions and Approaches at query time. Its temporary polygon and Region numbers never identify a spatial Entity.
 
@@ -41,14 +41,14 @@ The snapshot lists registered paths and Transitions. The interior mesh supplies 
 
 Start with the [register](navigation-register.schema.json) and [reference](navigation-reference.schema.json). Each schema has its own Draft 2020-12 `$id`. Both top-level documents carry the namespace, version, type and value. Nested records reuse the same definitions.
 
-| Files ending in `.schema.json` | Contract |
-| --- | --- |
-| `navigation-register`, `navigation-context` | Graph scope, Site or Facility and the four record collections |
+| Files ending in `.schema.json`                                  | Contract                                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `navigation-register`, `navigation-context`                     | Graph scope, Site or Facility and the four record collections                                             |
 | `navigation-reference`, `navigation-point`, `physical-position` | Explicit Subject UUIDv7, purpose, optional discriminator, EC-LOCAL Target in metres and Containing Entity |
-| `endpoint`, `default-resolution`, `compatibility` | Point, Transition Side or Level, scoped defaults and exact Legacy Keys |
-| `connection`, `transition`, `approach`, `movement-profile` | Physical links, two named sides, mesh selections and movement constraints |
-| `access-policy`, `individual-grant` | Class, roles, grant requirement and host-supplied permission |
-| `route-request`, `route`, `route-evaluation` | Endpoints, actor, profile, ordered links, authorization, availability and traversability |
+| `endpoint`, `default-resolution`, `compatibility`               | Point, Transition Side or Level, scoped defaults and exact Legacy Keys                                    |
+| `connection`, `transition`, `approach`, `movement-profile`      | Physical links, two named sides, mesh selections and movement constraints                                 |
+| `access-policy`, `individual-grant`                             | Class, roles, grant requirement and host-supplied permission                                              |
+| `route-request`, `route`, `route-evaluation`                    | Endpoints, actor, profile, ordered links, authorization, availability and traversability                  |
 
 The first shape check accepts the same UUIDv7 spelling as the [frozen spatial schema](../identity/spatial-identity.schema.json). Canonical UUIDs are lowercase. Normalize before matching or enforcing uniqueness. Legacy Keys remain exact, including case, punctuation and leading zeros. A code is required only for a repeated Subject and role. Omission always means the uncoded reference. Site-specific combinations belong in the registry.
 

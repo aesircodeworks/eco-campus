@@ -2,14 +2,14 @@
 
 Frozen at Git tag `P03.12` (`b70b3d3`). Verify [SHA256SUMS](SHA256SUMS) at that tag using the [baseline procedure](../README.md).
 
-[Use the safety option](../../../packages/eco-campus/README.md#p0312-safety-study-in-the-workspace) to select the revised layout. It resolves the six original modeled clearance findings. The base geometry remains available for comparison. Subsequent Space targets changed. Use [current tests](../../../packages/eco-campus/tests/safety.test.ts) for current results.
+[Use the safety option](../../api/studies.md#safety-study) to select the revised layout. It resolves the six original modeled clearance findings. The base geometry remains available for comparison. Subsequent Space targets changed. Use [current tests](../../../packages/eco-campus/tests/safety.test.ts) for current results.
 
-| Original finding | Design change | Revised result |
-| --- | --- | --- |
-| L01 East terrace | Moved the centre table and its four chairs 0.13 m outward | 1.66 m diameter |
-| L02 Materials and L03 Archive | Shifted the shelves south and shortened them from 3.15 m to 2.12 m | 1.65 m at each turning pad |
-| L02 Studio storage and L03 Records storage | Reduced shelf and bin depth by 21% while retaining six tiers | 1.57 m at both points |
-| L02 D21 | Moved the Design studio 2 planter away from the inside approach | Both 0.80 × 1.20 m rectangles fit |
+| Original finding                           | Design change                                                      | Revised result                    |
+| ------------------------------------------ | ------------------------------------------------------------------ | --------------------------------- |
+| L01 East terrace                           | Moved the centre table and its four chairs 0.13 m outward          | 1.66 m diameter                   |
+| L02 Materials and L03 Archive              | Shifted the shelves south and shortened them from 3.15 m to 2.12 m | 1.65 m at each turning pad        |
+| L02 Studio storage and L03 Records storage | Reduced shelf and bin depth by 21% while retaining six tiers       | 1.57 m at both points             |
+| L02 D21                                    | Moved the Design studio 2 planter away from the inside approach    | Both 0.80 × 1.20 m rectangles fit |
 
 The lift shaft prevents full turns at the original Materials and Archive points. A 0.48 m approach to the north reaches each adjacent turning pad. Record the storage trade-off when reviewing the shorter shelves.
 

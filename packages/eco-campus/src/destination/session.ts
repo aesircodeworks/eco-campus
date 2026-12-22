@@ -17,9 +17,12 @@ export const devices = [
   'E2.backup',
   'W1.treatment',
 ] as const
-type Device = (typeof devices)[number]
-type Reservation = { actor: string; place: string; role: Role; count: number }
-type Transfer = {
+/** Equipment a session can switch on or off. */
+export type Device = (typeof devices)[number]
+/** A booking held by one person or party. `place` is a Facility UUID. */
+export type Reservation = { actor: string; place: string; role: Role; count: number }
+/** An aircraft arrival or departure recorded for one person, party or load. */
+export type Transfer = {
   actor: string
   kind: keyof typeof aircraft
   phase: 'arrived' | 'departed'
@@ -36,7 +39,8 @@ export type Snapshot = {
 }
 /** Original snapshots stored P12 register keys in reservations[].place. */
 export type LegacySnapshot = Omit<Snapshot, 'schema'> & { schema: 'EC-P11/1' }
-type Change = {
+/** A completed session change. `id` names the actor, device, weather or snapshot format. */
+export type Change = {
   action: 'control' | 'reserve' | 'release' | 'arrive' | 'depart' | 'restore' | 'weather'
   id: string
 }
@@ -119,8 +123,97 @@ function validate(list: Reservation[], trips: Transfer[], wet: boolean) {
   }
   return true
 }
+/**
+ * Live state for the whole Site: weather, equipment, reservations, transfers and routes.
+ *
+ * The session trusts the roles and actor IDs it receives. The host must check who may act. Other
+ * methods throw after `dispose`. Methods that change state also throw when called inside a listener.
+ */
+export interface DestinationSession {
+  /** Tree Building model supplied by the caller, who also disposes it. */
+  core: Campus
+  /** Returns a detached JSON snapshot, including the core model's state. */
+  snapshot(): Snapshot
+  /**
+   * Replaces the live state with a snapshot. Accepts the original `EC-P11/1` format too.
+   *
+   * An invalid snapshot throws a `RangeError` and leaves the session unchanged.
+   */
+  restore(input: Snapshot | LegacySnapshot): void
+  /**
+   * Records whether a piece of equipment should run.
+   *
+   * @param device - Equipment ID, such as `W1.treatment`.
+   * @param on - Requested state.
+   * @param role - Must be `service`.
+   * @returns `false` if the role or device is not accepted, or if it would open the crown vents in
+   * the rain.
+   */
+  control(device: Device, on: boolean, role: Role): boolean
+  /**
+   * Sets rain or dry weather. Rain closes the crown vents, cancels bookings at B05 and B06 and
+   * blocks travel there. Dry weather does not reopen the vents or restore bookings.
+   */
+  weather(raining: boolean): boolean
+  /**
+   * Books places at a Facility for one person or party.
+   *
+   * @param actor - Host's ID for the person or party. Each can hold one booking.
+   * @param place - Facility UUID, reference code or legacy key.
+   * @param role - Role asserted by the host.
+   * @param count - Number of places. Defaults to 1.
+   * @returns `false` if the Facility is unknown, full, closed by rain or not open to the role. Also
+   * `false` if the actor already has a booking, or if the count or role differs from their arrival.
+   */
+  reserve(actor: string, place: string, role: Role, count?: number): boolean
+  /** Cancels a booking. Returns `false` if the actor has none. */
+  release(actor: string): boolean
+  /**
+   * Records an aircraft arrival or departure. It does not move an aircraft.
+   *
+   * @param action - `arrive` starts a trip and `depart` closes it.
+   * @param actor - Host's ID for the person, party or load.
+   * @param kind - `passenger` or `cargo`.
+   * @param destination - Site identifier of the other end of the trip.
+   * @param count - Up to 12 passengers or one cargo load. Defaults to 1.
+   * @returns `false` if the departure does not match its arrival, the actor has already arrived or
+   * still holds a booking, or the Site already has 12 passengers or one cargo load.
+   */
+  transfer(
+    action: 'arrive' | 'depart',
+    actor: string,
+    kind: Transfer['kind'],
+    destination: string,
+    count?: number,
+  ): boolean
+  /**
+   * Finds an exterior route using current weather and doors. Doors must be fully open.
+   *
+   * @returns The route, or `null` when none is available.
+   */
+  travel(
+    from: NavigationInput,
+    to: NavigationInput,
+    options?: RouteOptions,
+  ): ReturnType<typeof route>
+  /**
+   * Finds a route inside the Tree Building. It does not check roles.
+   *
+   * @param from - Entrance, Level, Space or navigation reference.
+   * @param to - Entrance, Level, Space or navigation reference.
+   * @param stepFree - Excludes stairs when `true`. Defaults to `false`.
+   * @returns Door, stair and elevator link IDs in order, or `null` when no route is available. The
+   * list is empty when both ends share a walkable area.
+   */
+  interior(from: NavigationInput, to: NavigationInput, stepFree?: boolean): string[] | null
+  /** Subscribes to completed changes. Call the returned function to unsubscribe. */
+  on(fn: (e: Change) => void): () => boolean
+  /** Ends the session and removes its listeners. The core model stays alive. */
+  dispose(): void
+}
+
 /** Lightweight destination state. The caller retains ownership of the supplied B01. */
-export function destinationSession(core: Campus) {
+export function destinationSession(core: Campus): DestinationSession {
   const listeners = new Set<(event: Change) => void>()
   let disposed = false,
     emitting = false,

@@ -1,8 +1,8 @@
 import { tagSite } from '../three/facility.js'
 import * as T from 'three'
-import { campus } from '../campus.js'
+import { campus, type Campus } from '../campus.js'
 import { normalLayers } from '../spatial/collision/layout.js'
-import { destinationSession } from './session.js'
+import { destinationSession, type DestinationSession } from './session.js'
 import { createTerrainSite } from '../terrain/index.js'
 import { retainResources } from '../three/resources.js'
 import { sceneCost } from '../three/rendering.js'
@@ -173,8 +173,33 @@ export function syncDestination(core: ReturnType<typeof campus>, distant = false
     if (obj?.visible) hidden.push(obj)
   for (const obj of hidden) obj.visible = false
 }
+/** The integrated Site returned by `createDestination`. */
+export interface Destination {
+  /** Scene group containing `core` and `layer`. Already rotated into Three.js Y-up space. */
+  root: T.Group
+  /** Terrain, paths and the Facilities outside the Tree Building. */
+  layer: ReturnType<typeof destinationSite>
+  /** Weather, equipment, reservations, transfers and routes. */
+  session: DestinationSession
+  /** Tree Building model, built with the revised access layout. */
+  core: Campus
+  /** Counts visible meshes, instances, triangles, materials and buffer bytes. */
+  cost(): ReturnType<typeof sceneCost>
+  /**
+   * Selects which Facilities show full detail. Invalid values throw a `RangeError`.
+   *
+   * @param point - Observer position in EC-LOCAL metres.
+   * @param distance - Detail radius in metres. Defaults to 70. The canopy is simplified at 60 or
+   * less.
+   * @param covered - Shows roofs. Defaults to `true`.
+   */
+  focus(point: Readonly<XYZ>, distance?: number, covered?: boolean): void
+  /** Ends the session and releases every model it created. Safe to call twice. */
+  dispose(): void
+}
+
 /** One disposable Three.js group and a state adapter. No renderer or simulation loop. */
-export function createDestination() {
+export function createDestination(): Destination {
   const core = campus(
     { people: false, labels: false },
     { safetyStudy: true, omit: ['groves', 'people', 'pavilions', 'dome'] },

@@ -4,14 +4,16 @@ import { resolveFacilityIdentity, requireFacilityIdentity } from './core/facilit
 import { eastBay } from './safety/escape.js'
 import { navigation } from './navigation/index.js'
 import { rendering, type RenderOptions } from './three/rendering.js'
-import { persistence } from './state/index.js'
+import { persistence, type CampusState } from './state/index.js'
 import { commands } from './interactions/commands.js'
+import type { Action, CampusEvent, Controls, EventType } from './interactions/commands.js'
 import { collisionData } from './physics/index.js'
-import { worldMetadata } from './spatial/world.js'
+import { worldMetadata, type Entity, type Position, type Spawn } from './spatial/world.js'
 import { retainResources } from './three/resources.js'
 import { assertStep } from './core/validation.js'
 import { singleLevel } from './core/view.js'
 import type { Slide } from './interactions/doors/entrances.js'
+import type { Elevator } from './interactions/elevators/elevator.js'
 import { outdoorStudy } from './landscape/gardens/terraces.js'
 import { buildEnvelope } from './architecture/envelope/facade.js'
 import { openingView } from './architecture/structure/openings.js'
@@ -40,7 +42,161 @@ import { drawTreePlans } from './architecture/buildings/B01/plan.js'
 import { furnish } from './architecture/interiors/furnish.js'
 import { matte, mesh, group } from './three/primitives.js'
 
-export function campus(options: Partial<LayerState> = {}, renderOptions: RenderOptions = {}) {
+/**
+ * The assembled campus model returned by `createCampus`.
+ *
+ * Positions are EC-LOCAL metres (x east, y north, z up) unless noted. The host owns the renderer,
+ * camera, lights and clock.
+ */
+export interface Campus {
+  /** Scene group to add to the host scene. Already rotated into Three.js Y-up space. */
+  root: T.Group
+  /**
+   * Advances requested door and elevator movement. Call it from the host's render loop.
+   *
+   * @param seconds - Elapsed time since the last call. Negative or non-finite values throw a
+   * `RangeError` before anything moves.
+   * @returns `true` if a door or the elevator changed.
+   */
+  update(seconds: number): boolean
+  /**
+   * Advances doors only, for hosts that drive the elevator on their own timeline.
+   *
+   * @param seconds - Elapsed time since the last call.
+   * @param mode - Current view mode.
+   * @param feet - Walker position used for automatic doors.
+   * @returns `true` if a door changed.
+   */
+  updateDoors(seconds: number, mode: Mode, feet?: { x: number; y: number; z: number }): boolean
+  /** Detaches `root` and releases the model's own render resources. Safe to call twice. */
+  dispose(): void
+
+  /** Door controllers by ID, such as `E01`, `D11` or `zone-54`. */
+  doors: Map<string, Slide>
+  /** Elevator controller. It serves L00 through L03. The roof is reached by stairs only. */
+  elevator: Elevator
+  /** Lists the actions an entity accepts, at any distance. */
+  actions(id: string): Action[]
+  /**
+   * Requests an action, such as `interact('E01', 'open')`. Advance `update` to complete it.
+   *
+   * @returns `false` if the action was rejected. The host decides reach and line of sight.
+   */
+  interact(id: string, action: Action): boolean
+  /**
+   * Lists entities that accept actions near a position.
+   *
+   * @param at - Position to search from.
+   * @param range - Distance to each entity's anchor in metres. Defaults to 2.5.
+   */
+  nearby(at: Position, range?: number): { entity: Entity; actions: Action[] }[]
+  /** Door, elevator and control events. */
+  events: {
+    /** Subscribes to one event type. Call the returned function to unsubscribe. */
+    on(type: EventType, listener: (e: CampusEvent) => void): () => void
+  }
+  /** Changes study inputs and emits `controls:changed` when a value differs. */
+  configure(patch: Partial<Controls>): void
+  /** Returns a copy of the current study inputs. */
+  controls(): Controls
+
+  /** Returns a detached JSON snapshot of doors, elevator, study inputs and climate. */
+  getState(): CampusState
+  /**
+   * Restores a snapshot without emitting past events. Refresh host panels from `controls()`
+   * afterwards.
+   *
+   * An invalid snapshot throws a `RangeError`. Calling it inside an event listener also throws.
+   */
+  restoreState(input: CampusState): void
+  /**
+   * Advances the P03.11 climate study separately from door and elevator movement.
+   *
+   * @param seconds - Study time to add, up to seven days per call.
+   * @returns A copy of the updated climate state.
+   */
+  advanceEnvironment(seconds: number): CampusState['climate']
+
+  /** Buildings, floors, rooms, doors and other registered entities by ID. */
+  entities: ReadonlyMap<string, Entity>
+  /** Starting positions by ID, such as `south-entrance`. Headings are radians from east. */
+  spawns: ReadonlyMap<string, Spawn>
+  /** Lookups by key, radius and position, plus movement across walkable surfaces. */
+  spatial: ReturnType<typeof worldMetadata>['spatial']
+  /** Simplified collision shapes and standing-clearance checks for a host physics engine. */
+  physics: ReturnType<typeof collisionData>
+  /** Walkable mesh and occupancy counts. Rebuild the mesh after geometry changes. */
+  navigation: ReturnType<typeof navigation>
+  /** Walking surfaces and obstacles behind `spatial.move`. */
+  layout: ReturnType<typeof collisionMap>
+
+  /** Distance culling and scene cost. Call `focus` again after every `sync`. */
+  rendering: ReturnType<typeof rendering>['api']
+  /**
+   * Applies a view mode and its visible layers.
+   *
+   * @param mode - View to show, such as `campus`, `plan` or `exploded`.
+   * @param layers - Layer visibility.
+   * @param amount - Separation between Levels, from 0 to 1.
+   * @param index - Level index from 0 (L00) to 4 (RF). Defaults to 0.
+   * @param heading - Camera heading in radians. Defaults to 0.
+   * @param options - `seeBelow` shows lower floors through modeled openings and needs a stencil
+   * buffer. `stairStudy` shows the cut stair landing.
+   * @returns `true` if visibility changed.
+   */
+  sync(
+    mode: Mode,
+    layers: LayerState,
+    amount: number,
+    index?: number,
+    heading?: number,
+    options?: { stairStudy?: boolean; seeBelow?: boolean },
+  ): boolean
+  /**
+   * Finds the selectable object under a pointer.
+   *
+   * @param camera - Camera used to render the scene.
+   * @param coords - Pointer position in normalized device coordinates.
+   * @returns The object's ID, or `null` when nothing is hit.
+   */
+  pick(camera: T.Camera, coords: T.Vector2): string | null
+  /** Outlines an entry on the ground, or clears the outline when called without one. */
+  highlight(item?: Entry): void
+  /** Objects that `pick` can return, by ID. */
+  selectable: Map<string, T.Group>
+
+  /** Tree Building Levels in order from L00 to RF. */
+  levels: T.Group[]
+  /** Terrain and paths of the central campus. */
+  ground: T.Group
+  /** Main Dome shell. Hidden by default. */
+  dome: T.Group
+  /** Central tree. */
+  tree: ReturnType<typeof centralTree>['tree']
+  /** Display switches for the tree study. Apply them with `sync`. */
+  botany: { section: boolean; foliage: boolean; roots: boolean; planting: boolean }
+  /** Campus groves. */
+  trees: T.Group
+  /** Scale figures. */
+  people: T.Group
+  /** Structural frame study. */
+  frame: ReturnType<typeof buildStudy>
+  /** Terraces, planting and drainage study. */
+  outdoor: ReturnType<typeof outdoorStudy>
+  /** Façade, entrances and shading. */
+  envelope: ReturnType<typeof buildEnvelope>
+  /** Support-room doors. Prefer `doors` for opening and closing them. */
+  roomDoors: ReturnType<typeof furnish>
+  /** Elevator shaft and car. Prefer `elevator` for control. */
+  shaft: ReturnType<typeof liftModel>
+  /** Plumbing and ventilation routes. */
+  services: ReturnType<typeof buildServices>
+}
+
+export function campus(
+  options: Partial<LayerState> = {},
+  renderOptions: RenderOptions = {},
+): Campus {
   const root = new T.Group()
   root.name = 'Eco Campus'
   tagSite(root)

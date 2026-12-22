@@ -15,6 +15,20 @@
         "--strictPort"
       ],
       "port": 5199
+    },
+    {
+      "name": "api-reference",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5198",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build/api"
+      ],
+      "port": 5198
     }
   ]
 }

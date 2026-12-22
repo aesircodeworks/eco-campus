@@ -2,14 +2,14 @@
 
 These are design studies with different time bases, model boundaries and input assumptions. The proposed systems vocabulary has no separate approved hierarchy. Use the [spatial hierarchy](spatial.md) for location. A System may serve multiple Entities. A pump has a physical position, connects to equipment and serves a demand. Those relationships do not change its enclosing Space.
 
-| Question | Module | Interpretation |
-| --- | --- | --- |
-| How does the Tree Building respond over two days? | [Climate](../packages/eco-campus/src/systems/climate/climate.ts) | P03.11 synthetic weather, six steps per hour, linked heat, daylight, electricity and water |
-| How do changes affect one subsystem? | [Lighting](../packages/eco-campus/src/systems/lighting/), [energy](../packages/eco-campus/src/systems/energy/energy.ts), [irrigation](../packages/eco-campus/src/systems/irrigation/water.ts) | Standalone inputs and starting conditions |
-| What happens if a circuit fails? | [Electrical](../packages/eco-campus/src/systems/electrical/) | One illustrative day or an outage snapshot |
-| Can storage contain two storms? | [Stormwater](../packages/eco-campus/src/systems/stormwater/) | P03.14, 48 h including first flush, recovery and conditional transfer |
-| How does the choice of enclosure affect annual demand? | [Annual](../packages/eco-campus/src/coordination/annual.ts) | 2024 Manaus station replay, automatic and fixed operation |
-| Does supply meet Site demand? | [Campus balance](../packages/eco-campus/src/destination/balance.ts) | 34 residents plus up to 12 visitors, shared storage, farms, utilities and standby |
+| Question                                               | Module                                                                                                                                                                                        | Interpretation                                                                             |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| How does the Tree Building respond over two days?      | [Climate](../packages/eco-campus/src/systems/climate/climate.ts)                                                                                                                              | P03.11 synthetic weather, six steps per hour, linked heat, daylight, electricity and water |
+| How do changes affect one subsystem?                   | [Lighting](../packages/eco-campus/src/systems/lighting/), [energy](../packages/eco-campus/src/systems/energy/energy.ts), [irrigation](../packages/eco-campus/src/systems/irrigation/water.ts) | Standalone inputs and starting conditions                                                  |
+| What happens if a circuit fails?                       | [Electrical](../packages/eco-campus/src/systems/electrical/)                                                                                                                                  | One illustrative day or an outage snapshot                                                 |
+| Can storage contain two storms?                        | [Stormwater](../packages/eco-campus/src/systems/stormwater/)                                                                                                                                  | P03.14, 48 h including first flush, recovery and conditional transfer                      |
+| How does the choice of enclosure affect annual demand? | [Annual](../packages/eco-campus/src/coordination/annual.ts)                                                                                                                                   | 2024 Manaus station replay, automatic and fixed operation                                  |
+| Does supply meet Site demand?                          | [Campus balance](../packages/eco-campus/src/destination/balance.ts)                                                                                                                           | 34 residents plus up to 12 visitors, shared storage, farms, utilities and standby          |
 
 ## Building climate
 
@@ -41,11 +41,11 @@ The first 1 mm of runoff per event goes to a proposed 5 m³ chamber at the exist
 
 The [storage geometry](../packages/eco-campus/src/systems/irrigation/water.ts) uses EC-LOCAL metres. The gallery holds water only in its voids.
 
-| Store | Centre X, Y | Base Z | Width × depth × working height | Usable volume |
-| --- | --- | ---: | --- | ---: |
-| Cistern | −10, 27 | −3.25 | 8 × 4 × 1.5 | 48 m³ |
-| Gallery | −22, 29.1 | −3.15 | 6 × 4 × 1 at 35% voids | 8.4 m³ |
-| Vault | −16.8, 34.5 | −4.25 | 10 × 6 × 1.6 | 96 m³ |
+| Store   | Centre X, Y | Base Z | Width × depth × working height | Usable volume |
+| ------- | ----------- | -----: | ------------------------------ | ------------: |
+| Cistern | −10, 27     |  −3.25 | 8 × 4 × 1.5                    |         48 m³ |
+| Gallery | −22, 29.1   |  −3.15 | 6 × 4 × 1 at 35% voids         |        8.4 m³ |
+| Vault   | −16.8, 34.5 |  −4.25 | 10 × 6 × 1.6                   |         96 m³ |
 
 A full [irrigation cycle](milestones/P03.11/EC-P03.11-Water-Zones.csv) requests 294.3 L for 16 RF beds, 157.2 L for seven L01 beds and 454.1 L for 15 L02 beds. These figures exclude the permanent planting in B07.
 
@@ -53,13 +53,13 @@ A full [irrigation cycle](milestones/P03.11/EC-P03.11-Water-Zones.csv) requests 
 
 The table uses a vented dome, a 40% full cistern, empty local reserves and W2 disconnected. Station cases are selected observations from [INMET A101 via Possantti and Barbedo](https://doi.org/10.5281/zenodo.14925215). Peak rates for these cases are hourly averages.
 
-| 48-hour case | Rain (mm) | Peak (mm/h) | Harvest (m³) | Spill (m³) |
-| --- | ---: | ---: | ---: | ---: |
-| 11–12 April 2024 | 91.6 | 28.2 | 91.22 | 0.00 |
-| 1–2 August 2024 | 0.0 | 0.0 | 0.00 | 0.00 |
-| 6–7 May 2024 | 106.0 | 45.2 | 106.02 | 0.00 |
-| P03.11 two 60 mm storms | 120 | 42 | 120.41 | 0.00 |
-| P03.11 two 100 mm storms | 200 | 70 | 202.64 | 67.62 |
+| 48-hour case             | Rain (mm) | Peak (mm/h) | Harvest (m³) | Spill (m³) |
+| ------------------------ | --------: | ----------: | -----------: | ---------: |
+| 11–12 April 2024         |      91.6 |        28.2 |        91.22 |       0.00 |
+| 1–2 August 2024          |       0.0 |         0.0 |         0.00 |       0.00 |
+| 6–7 May 2024             |     106.0 |        45.2 |       106.02 |       0.00 |
+| P03.11 two 60 mm storms  |       120 |          42 |       120.41 |       0.00 |
+| P03.11 two 100 mm storms |       200 |          70 |       202.64 |      67.62 |
 
 The two synthetic storms run from 15:00 to 17:00 each day. First flush removes 2.937 m³ before harvest. The remaining balance is 19.200 m³ initially stored + 202.635 m³ harvested − 1.811 m³ irrigated − 152.400 m³ held locally = **67.624 m³** uncontained. The first spill starts in the interval beginning at 15:40 on day two. Transfers between local stores cancel in this balance. Prior occupancy matters even in measured rain. With all local stores initially full, the May case spills 105.11 m³.
 
@@ -69,6 +69,6 @@ The optional W2 trial moves water from the vault only in dry intervals after loc
 
 ## Regional weather and annual comparison
 
-The [site basis](master-plan/expansion/README.md) is fictional at 2.60° S, 60.55° W and nominal 85 m, aligned to true north for this study. The [regional station](../packages/eco-campus/README.md#site-and-hourly-weather) is INMET A101 in Manaus. Preserve UTC−04 hour-end timestamps, the distinction between observed and synthetic rain and the data credit. The storm samples spread an hourly depth over six equal intervals. Their peaks cannot be read as measured ten-minute intensities.
+The [site basis](master-plan/expansion/README.md) is fictional at 2.60° S, 60.55° W and nominal 85 m, aligned to true north for this study. The [regional station](api/studies.md#site-and-hourly-weather) is INMET A101 in Manaus. Preserve UTC−04 hour-end timestamps, the distinction between observed and synthetic rain and the data credit. The storm samples spread an hourly depth over six equal intervals. Their peaks cannot be read as measured ten-minute intensities.
 
 The [annual comparison](P11.md#b01-coordination) fills gaps separately. The [Site reference](P11.md#site-resource-assumptions) uses 600 kWh shared storage and includes the field array. It takes B01 demand before local dispatch. Do not add the P03.11 battery again. The separate [B07 garden trial](architecture/immersive-dome.md) has no reconciled annual service balance yet.

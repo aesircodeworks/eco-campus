@@ -56,7 +56,7 @@ The [roadmap](roadmap.md) sequences the work. This register keeps the original i
 ## Climate and energy
 
 - [ ] **CLM-01** Choose a vented, closed or hybrid D01 strategy. Define the conditioned boundary, collection surfaces, air paths and PV supports.
-- [x] **CLM-02** [MP-X01 and P03.14](../packages/eco-campus/README.md#site-and-hourly-weather) set the fictional sky at 2.60° S, 60.55° W and +Y true north. The P03.11 comparison retains 23.5° S.
+- [x] **CLM-02** [MP-X01 and P03.14](api/studies.md#site-and-hourly-weather) set the fictional sky at 2.60° S, 60.55° W and +Y true north. The P03.11 comparison retains 23.5° S.
 - [ ] **CLM-03** P03.14 adds three 48-hour Manaus A101 series. Check canopy conditions, sub-hourly rainfall and long-term spacing before calibrating the wider climate model.
 - [ ] **CLM-04** Set comfort and ventilation targets. Check airflow around the tree, through partitions and across occupied floors.
 - [ ] **CLM-05** Incorporate humidity, leakage, glazing properties and actual material performance into the thermal model.

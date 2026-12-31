@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run docs:check
+        timeout-minutes: 5
       - run: npm run build:viewer
       - name: Check Cloudflare assets and routing without publishing
         if: github.event_name == 'pull_request'

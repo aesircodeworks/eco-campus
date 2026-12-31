@@ -35,6 +35,7 @@ const result = views.validate({
   framing: { mode: 'fit' },
   visualStyle: 'whiteModel',
 })
+console.log(result.stage, result.status) // 'geometry', 'unverified'
 ```
 
 ## Four validation stages

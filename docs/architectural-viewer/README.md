@@ -4,26 +4,26 @@ The [private React application](../../apps/architectural-viewer/package.json) co
 
 ## Where to go from Home
 
-| Task | Entry | What opens |
-| --- | --- | --- |
-| Inspect a spatial Entity | **Explore all Pages** → browse or search | Site Page at `/e/ECO-SIT-000001` and 387 descendants |
-| See the Immersive Dome architecture | **Explore all Pages** → search `ECO-FAC-000007` | [Facility Page](pages.md) with Axonometric, two Surface Plans and three Perspective Presets |
-| Inspect seating, routes, planting or presentation | **Menu → Immersive Dome** or `/dome` | [Dedicated Dome study](dome.md) with **Access**, **Garden** and **Presentation** controls |
-| Review the Tree Building | **Tree building** or `/interior` | Floor controls, room selection and connected building scenes |
-| Compare the frame, annual conditions or campus supply | **Menu → Coordination** or **Campus review** | [Study controls and exports](studies.md) |
+| Task                                                  | Entry                                           | What opens                                                                                  |
+| ----------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Inspect a spatial Entity                              | **Explore all Pages** → browse or search        | Site Page at `/e/ECO-SIT-000001` and 387 descendants                                        |
+| See the Immersive Dome architecture                   | **Explore all Pages** → search `ECO-FAC-000007` | [Facility Page](pages.md) with Axonometric, two Surface Plans and three Perspective Presets |
+| Inspect seating, routes, planting or presentation     | **Menu → Immersive Dome** or `/dome`            | [Dedicated Dome study](dome.md) with **Access**, **Garden** and **Presentation** controls   |
+| Review the Tree Building                              | **Tree building** or `/interior`                | Floor controls, room selection and connected building scenes                                |
+| Compare the frame, annual conditions or campus supply | **Menu → Coordination** or **Campus review**    | [Study controls and exports](studies.md)                                                    |
 
-**Integration gap at `f80d8bb`.** [Home](../../apps/architectural-viewer/src/home.tsx) has no dedicated Dome card. The [menu](../../apps/architectural-viewer/src/components/ViewerHeader.tsx) links to the study. The Facility Page has no link to its study controls. Going through the spatial hierarchy therefore leaves those controls undiscoverable. Return to Home using the brand mark via the Site Page, then use the menu. The shell switch on Home changes the Main Dome preview.
+**Integration gap.** [Home](../../apps/architectural-viewer/src/home.tsx) has no dedicated Dome card. The [menu](../../apps/architectural-viewer/src/components/ViewerHeader.tsx) links to the study. The Facility Page has no link to its study controls. Going through the spatial hierarchy therefore leaves those controls undiscoverable. Return to Home using the brand mark via the Site Page, then use the menu. The shell switch on Home changes the Main Dome preview.
 
 ## Routes
 
 The menu has 20 entries. Each path works from the address bar and in shared links.
 
-| Group | Paths |
-| --- | --- |
-| Places | `/` (Home), `/campus`, `/interior`, `/dome`, `/expansion`, `/terrain` |
+| Group                     | Paths                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Places                    | `/` (Home), `/campus`, `/interior`, `/dome`, `/expansion`, `/terrain`                                       |
 | Building and site studies | `/climate`, `/energy`, `/water`, `/lighting`, `/landscape`, `/envelope`, `/tree`, `/structure`, `/services` |
-| Engineering studies | `/safety`, `/stormwater`, `/electrical` |
-| Reviews | `/coordination`, `/campus-review` |
+| Engineering studies       | `/safety`, `/stormwater`, `/electrical`                                                                     |
+| Reviews                   | `/coordination`, `/campus-review`                                                                           |
 
 The Tree Building also supports `/walk`, `/plan`, `/exploded`, `/stairs` and `/elevator`. Review tabs have direct paths at `/occupancy`, `/annual`, `/building-review` and `/handoff`. Together these are the 29 original paths.
 
@@ -43,7 +43,3 @@ The [router](../../apps/architectural-viewer/src/router.ts) loads `/e/*` separat
 - [Inspection and direct-link controls](studies.md) · [Immersive Dome studies](dome.md) · [Build, regression and deployment](operations.md)
 
 ![Climate study](viewer-preview.png)
-
-## Development record
-
-The React study scenes were consolidated in `5a5147a`. The frozen Page contract followed in `7b3b591`, routing in `b49e07a`, default rendering in `e053fb2`, the mobile sheet and desktop Level strip in `507b71a`, and interactive Views in `81fc77f`. The P12.1–P12.4 study interfaces merged separately in `f80d8bb`. The two navigation paths still require separate verification.

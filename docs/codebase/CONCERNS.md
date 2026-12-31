@@ -15,7 +15,7 @@ Reviewed against `f80d8bb`. These distinctions affect what an integration can re
 
 ## How mesh resolution changes reachability
 
-Build the [Tree Building mesh](../../packages/eco-campus/src/navigation/mesh.ts) with the default pedestrian profile. For each entrance spawn (`south-entrance`, `north-entrance`), start at the Region returned by `mesh.at(spawn.position)`. Traverse both directions of every link in `mesh.available({ allowClosedDoors: true })`, including stairs. Count destinations without an `access` anchor separately from those whose anchor lies in an unreachable Region. Both entrances gave the same results.
+Build the [Tree Building mesh](../../packages/eco-campus/src/navigation/mesh.ts) with the default pedestrian profile. For each entrance spawn (`south-entrance`, `north-entrance`), start at the `region` of the polygon returned by `mesh.at(spawn.position)`. Traverse both directions of every link in `mesh.available({ allowClosedDoors: true })`, including stairs. Count destinations without an `access` anchor separately from those whose anchor lies in an unreachable Region. Both entrances gave the same results.
 
 | Cell size | `safetyStudy` | No anchor | Disconnected | Reachable |
 | --------- | ------------- | --------: | -----------: | --------: |

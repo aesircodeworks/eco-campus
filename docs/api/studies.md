@@ -107,6 +107,7 @@ const powerLoss = electricalDay(undefined, {
 const atNoon = powerLoss.frames[72]
 const csv = electricalCSV(powerLoss, 72)
 
+// `schedule` has 50 branches, which hold the 534 items.
 console.log(schedule.length, day.peak.kW, atNoon.essentialGapKW, csv.length)
 ```
 
@@ -141,7 +142,7 @@ const csv = stormCSV(trial)
 | `fault`                           | `'normal'`, `'outage'`, `'reuse'`, `'recovery'`, `'transfer'`  | Applies a fault condition for the entire 48-hour run.                                                                                    |
 
 - Each frame begins at elapsed hour `t`; water volumes (m³) and cumulative balances are reported at interval end.
-- `water.excess` and `dirtyExcess` are incremental per interval; `uncontained` is cumulative; `error` is the mass-balance residual; `firstSpill` is absent when the run is fully contained.
+- `water.excess` and `dirtyExcess` are incremental per interval; `uncontained` is cumulative; `error` is the mass-balance residual; `firstSpill` is `undefined` when the run is fully contained.
 
 ## Building climate, water, energy, and lighting
 
@@ -181,4 +182,4 @@ This weather data retains its CC BY 4.0 license independently of the MIT-license
 ### Reproducing the extracts
 
 - **48-hour stormwater excerpts (`inmet_autoh_db.parquet`):** Filter `station_id` to `A101`, convert UTC `datetime` to `UTC−04`, and keep 2024 local timestamps. Round hourly precipitation `p` (mm), dry-bulb temperature `temp_db` (°C), relative humidity `rm` (%), wind speed `ws` (m/s), and direction from true north `wd` (°) to one decimal. Require all five fields finite within `0–400`, `0–55`, `0–100`, `0–90`, and `0–360` respectively with no gap filling (8,702 distinct hours). Require complete 48-hour pairs from `01:00` day one through `00:00` following day two (262 complete pairs). Select the wettest pair in April, the first rain-free pair in August, and the wettest pair across the screened year. `stormRun` spreads each hourly rainfall total across six equal 10-minute steps and holds other end samples constant; `stormCSV` includes source timestamps, station, credit, and link. Synthetic comparisons (`twin`, `stress`) retain the P03.11 solar clock without assigning dated observations.
-- **Annual 2024 replay:** Selects Manaus 2024, converts UTC hour ends to local time (`UTC−04`), rounds to tenths, flags gaps, and estimates missing hours from the nearest available day at the same hour (see [scripts/verification/weather_year.py](../../scripts/verification/weather_year.py)).
+- **Annual 2024 replay:** Selects Manaus 2024, converts UTC hour ends to local time (`UTC−04`), rounds to tenths, and leaves gaps empty (see [weather_year.py](../../scripts/verification/weather_year.py)). At run time, [annual.ts](../../packages/eco-campus/src/coordination/annual.ts) estimates each missing hour from the nearest available day at the same hour.

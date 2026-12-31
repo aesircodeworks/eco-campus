@@ -16,29 +16,29 @@ The proposal fits a private village, a visitor arrival and working infrastructur
 
 ## Land ledger
 
-| Code | Role | Width × depth in m | Area in ha |
-| --- | --- | ---: | ---: |
-| C | Original core, all P01 allocations included | 180 × 160 | 2.8800 |
-| A | VTOL interface and dry waiting space | 140 × 72 | 1.0080 |
-| B | Rain demonstration deck and instruments | 92 × 56 | 0.5152 |
-| V | Village, common room and care | 168 × 118 | 1.9824 |
-| F | Two growing houses and harvest station | 98 × 78 | 0.7644 |
-| S | Receiving, stores and workshop | 78 × 62 | 0.4836 |
-| E | Solar, electrical storage and controls study | 76 × 78 | 0.5928 |
-| W | Water, storm hold and material recovery studies | 76 × 88 | 0.6688 |
-| | Route strips outside all zones | | 0.4113 |
-| | Forest held from development | | 20.6935 |
-| | **Total** | **600 × 500** | **30.0000** |
+| Code | Role                                            | Width × depth in m |  Area in ha |
+| ---- | ----------------------------------------------- | -----------------: | ----------: |
+| C    | Original core, all P01 allocations included     |          180 × 160 |      2.8800 |
+| A    | VTOL interface and dry waiting space            |           140 × 72 |      1.0080 |
+| B    | Rain demonstration deck and instruments         |            92 × 56 |      0.5152 |
+| V    | Village, common room and care                   |          168 × 118 |      1.9824 |
+| F    | Two growing houses and harvest station          |            98 × 78 |      0.7644 |
+| S    | Receiving, stores and workshop                  |            78 × 62 |      0.4836 |
+| E    | Solar, electrical storage and controls study    |            76 × 78 |      0.5928 |
+| W    | Water, storm hold and material recovery studies |            76 × 88 |      0.6688 |
+|      | Route strips outside all zones                  |                    |      0.4113 |
+|      | Forest held from development                    |                    |     20.6935 |
+|      | **Total**                                       |      **600 × 500** | **30.0000** |
 
 The eight rectangles total 88,952 m². Buffer the paths by half width with flat ends and mitred corners, merge their intersections, then subtract the rectangles. This adds 4,113.239 m². The remaining 206,934.761 m² includes an uninterrupted 48 m strip on the west and 30 m strip on the north. The forest figure measures unallocated land. Confirm actual canopy, root protection, habitat, seasonal drainage and earthworks before siting buildings. Relocate expansion zones first where those constraints conflict.
 
 ## Three journeys
 
-| Journey | Route and checks | Distance |
-| --- | --- | ---: |
-| Visitor | A1 north door (0, −166), T1, G01, G02, south tangent, east half of P02, P03, E01 (0, −22) | 189.3 m |
-| Resident | V1 east door (−90, 153), R1, J1, G04, G03, P13 to E08 (0, 22) | 208.1 m |
-| Freight | A1 east handoff (28, −178), S3 via receiving, S4, J1, G04, G03, P13 to E08 | 778.0 m |
+| Journey  | Route and checks                                                                          | Distance |
+| -------- | ----------------------------------------------------------------------------------------- | -------: |
+| Visitor  | A1 north door (0, −166), T1, G01, G02, south tangent, east half of P02, P03, E01 (0, −22) |  189.3 m |
+| Resident | V1 east door (−90, 153), R1, J1, G04, G03, P13 to E08 (0, 22)                             |  208.1 m |
+| Freight  | A1 east handoff (28, −178), S3 via receiving, S4, J1, G04, G03, P13 to E08                |  778.0 m |
 
 **Visiting.** Keep T1 covered for its 100.775 m run. At (−23, −131) a visitor can read the rain gauge independently or accompany a host to B1. The 73 m spur adds 146 m round trip. At Y −62, take either half of the 18 m radius forum loop to Y −26. P04 to E06 is an optional 6 m spur each way. The through route stays clear of the sunken bowl. Provide the research demonstration at L00 for anyone unable to reach the stairs-only roof. The lift ends at L03. Validate grades, thresholds, clear widths and emergency movement before treating any path as accessible.
 
@@ -51,7 +51,7 @@ The eight rectangles total 88,952 m². Buffer the paths by half width with flat 
 The [Manaus III study, table 50](https://www.ipaam.am.gov.br/wp-content/uploads/2024/03/EIA-MANAUS-III-site.pdf#page=157) reports 1991–2020 regional normals. April averages 331.0 mm of rain, 26.7 °C and 85.6% relative humidity. August averages 56.1 mm, 28.2 °C and 74.6%. The table's monthly mean wind speeds span 0.8–1.0 m/s. The JSON preserves the monthly values. Wind direction and conditions beneath a forest canopy need local checks. Monthly totals cannot size drains or determine storm spacing.
 
 1. **Weather.** The [subsequent weather studies](../../systems.md) use regional INMET observations. Record station, height, time standard, gaps and quality flags. Compare wet April and drier August sequences, high humidity, calm periods and consecutive storms. Retain the 23.5° S illustrative baseline for comparison. Use the site solar paths for glazing, shading and PV studies.
-2. **Water.** Study treatment at W1 and temporary detention at W2. Keep roof harvest, first flush, waste streams and clean water separate. The [P03.11 stress case](../../open-tasks.md#water) left 67.62 m³ uncontained after two 100 mm storms over 48 hours. It supplies neither peak flow nor required capacity. Survey levels, test storage recovery, establish a permitted receiver and coordinate pipes around roots, foundations and buried stores. No forest discharge is assumed.
+2. **Water.** Study treatment at W1 and temporary detention at W2. Keep roof harvest, first flush, waste streams and clean water separate. The [P03.11 stress case](../../systems.md#what-the-scenarios-show) left 67.62 m³ uncontained after two 100 mm storms over 48 hours. It supplies neither peak flow nor required capacity. Survey levels, test storage recovery, establish a permitted receiver and coordinate pipes around roots, foundations and buried stores. No forest discharge is assumed.
 3. **Power and food.** Test E1/E2 against hourly demand for the core, village, terminal, pumps, workshop and growing houses. Retain the baseline grid imports in the comparison. Establish a critical load, autonomy duration and backup plan before claiming independence. At F1/F2 quantify crop yield, water demand and cold storage against 46 people. Track food imports, replacement parts and outbound material separately.
 4. **Logistics.** Study clean and return trips from S1/S2 and W3 via the east spine. Plan separation of waste, goods and potable water with the service design. Field and utility footprints are provisional. No underground alignment is approved by this plan.
 

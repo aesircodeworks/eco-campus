@@ -37,6 +37,8 @@ campus.layout.advance(feet, 0, 3, normalLayers)
 const cameraPosition = world(feet.x, feet.y, feet.z + 1.66)
 ```
 
+`layout.advance` changes `feet` in place and returns nothing. To get a new point instead, use [`spatial.move`](core-campus.md#spatial-queries).
+
 The example advances one second as a single step; interactive hosts pass elapsed seconds each frame. Coordinates supplied to the walking map are EC-LOCAL metres, including the previous elevation (`z: 0` starts at grade).
 
 ### Inspect a level in plan view

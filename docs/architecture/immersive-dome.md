@@ -6,14 +6,14 @@
 
 All lengths are metres unless marked otherwise. [The assembly](../../packages/eco-campus/src/architecture/buildings/B07/index.ts) translates to the Facility centre and rotates about Z so Dome-local negative Y meets E07. Dimensions use the local frame. Exterior points use EC-LOCAL. The ideal path centreline has radius 6.01 m. Use the modeled 96-sided walk for clearances.
 
-| Element | Current geometry | What to protect |
-| --- | --- | --- |
-| Immersive Dome | Centre (36, 27, 0). Diameter 20.00. Crown at +10.00. | Preserve the P01 footprint and alignment. |
-| E07 | (28, 21, 0). Portal 3.00 wide. | Maintain the 10.00 route to the centre and the 1.80 nominal aisle. |
-| Immersive Presentation | Diameter 4.50, about 15.90 m². | Keep the disc free of fixed seating and storage. Check the modeled 8 mm rise and adjacent details. |
-| Audience Seating | Two banks of six at radius 4.10. Angular pitch 0.285 radians. | Check actual chair backs, arms, occupied legs, approach and host positions. |
-| Perimeter Circulation | Inner radius 5.16, outer radius 6.86. Nominal width 1.70. | Keep a continuous loop in both layouts. The central aisle is a separate measurement. |
-| Botanical Garden | Eight beds between radii 7.10 and 9.35 m. E07 opening 0.52 radians. Garden exit opening 0.48 radians. | Keep all eight displays. Displays 4 and 5 end on either side of the evacuation passage. |
+| Element                | Current geometry                                                                                      | What to protect                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Immersive Dome         | Centre (36, 27, 0). Diameter 20.00. Crown at +10.00.                                                  | Preserve the P01 footprint and alignment.                                                          |
+| E07                    | (28, 21, 0). Portal 3.00 wide.                                                                        | Maintain the 10.00 route to the centre and the 1.80 nominal aisle.                                 |
+| Immersive Presentation | Diameter 4.50, about 15.90 m².                                                                        | Keep the disc free of fixed seating and storage. Check the modeled 8 mm rise and adjacent details. |
+| Audience Seating       | Two banks of six at radius 4.10. Angular pitch 0.285 radians.                                         | Check actual chair backs, arms, occupied legs, approach and host positions.                        |
+| Perimeter Circulation  | Inner radius 5.16, outer radius 6.86. Nominal width 1.70.                                             | Keep a continuous loop in both layouts. The central aisle is a separate measurement.               |
+| Botanical Garden       | Eight beds between radii 7.10 and 9.35 m. E07 opening 0.52 radians. Garden exit opening 0.48 radians. | Keep all eight displays. Displays 4 and 5 end on either side of the evacuation passage.            |
 
 The 16 [registered Entities](../spatial.md) comprise Facility `ECO-FAC-000007`, Ground Level `ECO-LVL-000012`, Auditorium and Botanical Garden (`ECO-SPC-000090` and `000091`), and 12 Subspaces. The first four (`ECO-SUB-000049` through `000052`) record the presentation disc, east and west seating and perimeter circulation. The remaining eight (`000053` through `000060`) identify the displays. Layout, growth and playback never allocate new Entities.
 
@@ -23,7 +23,7 @@ The 16 [registered Entities](../spatial.md) comprise Facility `ECO-FAC-000007`, 
 
 The ordinary hosted route reaches the centre from A1 via E07. Test each seating bank, all display fronts, the loop, centre and docking path in both directions. E1 is the mobility-device position, E2 the companion. Both count toward the 12 guests. The occupied seated layout parks E1’s chair. The nominal 12-chair setup is a different case.
 
-The model probe is 0.90 m wide and 2.05 m high. E1 uses the full 1.60 m disc throughout travel to enclose a 0.90 × 1.30 m rectangle at every orientation. The narrowest docking widths are 1.715 m seated and 1.800 m open, limited by E2. The measured clear diameter at E1 is 1.893 m seated and 2.097 m on the open floor. The Dome sweep uses physical geometry above 20 mm and separate occupied envelopes. T1 follows one sloping plane and meets the level T2 spur via a transition. Paving trim stops at the thresholds. The exterior check sweeps for protrusions and separately samples the supporting surface on five lines across 1.60 m at intervals up to 50 mm. A missing floor or grade deviation of 1 mm fails the check. These geometric checks leave occupancy, emergency hardware, lighting and evacuation capacity for specialist review.
+The model probe is 0.90 m wide and 2.05 m high. E1 uses the full 1.60 m disc throughout travel to enclose a 0.90 × 1.30 m rectangle at every orientation. On the E07 route the narrowest docking widths are 1.715 m seated, limited by E2, and 1.800 m open, the full nominal aisle. With E07 unavailable, docking uses the 1.699 m perimeter lane. The measured clear diameter at E1 is 1.893 m seated and 2.097 m on the open floor. The Dome sweep uses physical geometry above 20 mm and separate occupied envelopes. T1 follows one sloping plane and meets the level T2 spur via a transition. Paving trim stops at the thresholds. The exterior check sweeps for protrusions and separately samples the supporting surface on five lines across 1.60 m at intervals up to 50 mm. A missing floor or grade deviation of 1 mm fails the check. These geometric checks leave occupancy, emergency hardware, lighting and evacuation capacity for specialist review.
 
 With E07 unavailable, admission stops. The alternative leaves between displays 4 and 5 at (44, 33, 0). Its 2.40 m walk joins P05 at approximately (28.191, 10.261, 0). The two return paths share infrastructure beyond this junction. This exit-only geometry has no ordinary two-way stop or new identity. When both exits close, no route is available. Interruption alone changes no physical geometry. A second modeled opening leaves hardware, lighting, capacity and the shared return path subject to review.
 
@@ -41,7 +41,7 @@ Each pedestal has four ball rollers and four locking pads with 35 mm travel. The
 
 Three arrangements give 42 observer positions including the hosts. Each tests four points on the 9.68 m radius virtual shell and five on the 2.19 m radius floor image. Trace eye and beam paths separately. All 168 shell samples clear both tests. Hosts shadow bank samples. On the standing floor E4 and H1 shadow the upper river. Put essential content on the shell. These samples cannot establish visibility everywhere.
 
-Six rib-mounted arms bring equipment over the walk. Confirm physical servicing reach over the garden, shutdown isolation, heat removal and fan noise. The glare screen uses a 30° field and illustrative light scenes. Sound checks use direct paths within a 45° half-angle and an ideal first floor reflection. Whole-shell focusing, speech intelligibility, blackout, emergency lighting and photometry remain unverified.
+Six rib-mounted arms bring equipment over the walk. Confirm physical servicing reach over the garden, shutdown isolation, heat removal and fan noise. The glare screen covers 30° on each side of the sightline and uses illustrative light scenes. Sound checks use direct paths within a 45° half-angle and an ideal first floor reflection. Whole-shell focusing, speech intelligibility, blackout, emergency lighting and photometry remain unverified.
 
 ## P12.4 · Permanent planting and water
 

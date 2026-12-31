@@ -34,7 +34,7 @@ function unload() {
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `campus.doors`                               | Map of door controllers keyed by ID: entrances (`E01`, `E08`), six terrace doors (`D11`–`D13`, `D21`–`D23`), and sixteen support-room doors (`zone-54`–`zone-69`). Call `open()` or `close()`, advance time, and read `state` or `fraction`.   |
 | `campus.elevator`                            | Call `elevator.call('L00')` to request a stop. Once open, call `elevator.go('L03')` to board and travel, then `elevator.leave()` on arrival. Requests return a boolean. `RF` is stairs-only. `elevator.floor` reports the last completed stop. |
-| `campus.layout.advance(feet, dx, dy, flags)` | Moves an EC-LOCAL point against walkable surfaces and moving doors. Start with `normalLayers` from `@aesircodeworks/eco-campus/spatial`, and match the `furniture` and `trees` flags passed to `createCampus`.                                 |
+| `campus.layout.advance(feet, dx, dy, flags)` | Moves an EC-LOCAL point in place against walkable surfaces and moving doors, and returns nothing. Start with `normalLayers` from `@aesircodeworks/eco-campus/spatial`, and match the `furniture` and `trees` flags passed to `createCampus`.   |
 | `campus.update(seconds)`                     | Advances requested door and lift motion. Use a single clock per mechanism. `seconds` must be finite and non-negative; invalid steps throw `RangeError` before advancing anything.                                                              |
 
 ## Commands, events, and controls
@@ -82,9 +82,12 @@ const location = campus.spatial.locate(feet)
 | `spatial.queryRadius(pos, radius, kind?)` | Measures 3D distance to entity anchors. Pass `Infinity` to return every match sorted by distance. Floor anchors sit at plate centers and can lie inside the atrium.                                                                                                                                                                                                                                                                                                            |
 | `spatial.locate(feet)`                    | Returns the enclosing Site, Zone, Building, Floor, Room, Zone key, and Space/Subspace identifiers. Between floors, preserves `B01` membership without assigning a floor or room. `room` matches oriented partitions (including shifted walls); `zone` identifies the room or open bay; use `spaceIdentifier` for all registered Spaces (including circulation galleries). `siteIdentifier` and `zoneIdentifier` are reported separately from the historical indoor `zone` key. |
 | `spatial.surface(at)`                     | Accepts a `Position` object (`{ x, y, z }`) and returns a walkable point near `at.z` or `null`, accounting for moving obstructions. Returns `null` for non-finite coordinates.                                                                                                                                                                                                                                                                                                 |
-| `spatial.ground(x, y)`                    | Returns walking grade (with steps in the `B06` Circular Forum and `0` elsewhere). For water basin beds, read the `W01` and `W02` entity elevations.                                                                                                                                                                                                                                                                                                                            |
+| `spatial.ground(x, y)`                    | Returns walking grade (with steps in the `B06` Circular Forum and `0` elsewhere). The `W01` and `W02` entity elevations give the water surface. The model does not expose basin bed elevations.                                                                                                                                                                                                                                                                                |
 | `spatial.move(feet, dx, dy)`              | Returns a new point, honoring `furniture` and `trees` settings. Rejects displacements longer than the site diagonal and throws `RangeError` for non-finite coordinates. Set a validated position directly for teleports.                                                                                                                                                                                                                                                       |
 | `spatial.resolveEntity(key)`              | Resolves central model entities directly (including outdoor drawing labels).                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+> [!NOTE]
+> The Tree Building boundary starts outside its door line. With `E01` closed, a person stopped at the door already gets `B01`, `L00` and Circulation Gallery from `spatial.locate()`. To confirm that someone went in, compare their position with the door entity. For the straight walk above, `feet.y > door.position.y` is enough. The door sits at a slight angle, so away from its center use the `yaw` of its entry in `campus.physics.portals`. The door center is at `y ≈ -20.52`. The `E01` point at `y = -22` in the [P01 drawings](../master-plan/README.md) is on the building boundary, outside the door.
 
 ## Collision data
 
@@ -93,12 +96,12 @@ Import types and defaults (`Body`, `Box`, `Portal`, `CollisionData`, `pedestrian
 - `campus.physics.staticShapes()` exports simplified EC-LOCAL movement proxies:
   - `ceilings` — support-room ceiling and luminaire boxes
   - `boxes` — plan obstacle boxes (full sizes, yaw in radians, nominal heights)
-  - `footprints` — building footprint discs
+  - `footprints` — discs for `B02`, `B03`, `B04`, `B07` and the `W01` and `W02` basins (`B01`, `B05` and `B06` are not included)
   - `trunks` — tree trunks (when `trees` layer is visible)
   - `slabs` — floor plates with openings (centers are top surfaces; undersides give ceiling bounds; stair and atrium cuts use the tree axis)
   - `treads` — radial stair sectors
   - Rebuild after changing layer visibility.
-- `campus.physics.dynamicShapes()` samples current sliding door barriers (paired barriers for multi-track doors) and the elevator platform. Call after `campus.update()`.
+- `campus.physics.dynamicShapes()` samples current sliding door barriers (two per door, one on each side of the opening) and the elevator platform. Call after `campus.update()`.
 - `campus.physics.clear(feet, { radius: 0.3, height: 1.8 }, ignoreDoors?)` checks standing clearance near a walking surface. Pass `true` as the third argument to assume fully open doors.
 - `campus.physics.portals` and `campus.physics.landings` expose opening widths and thresholds. The lift shaft remains excluded from walking.
 

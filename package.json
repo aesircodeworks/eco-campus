@@ -32,6 +32,7 @@
     "study:destination": "node scripts/verification/destination.mjs",
     "docs:api": "node scripts/docs/api.mjs",
     "docs:lint": "node scripts/docs/api.mjs --lint",
+    "docs:check": "node scripts/docs/check.mjs",
     "test:package": "node scripts/verification/consumer.mjs",
     "example": "npm run build:package && vite examples/basic-scene",
     "watch:package": "tsc -p packages/eco-campus --watch",

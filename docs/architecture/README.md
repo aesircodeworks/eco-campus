@@ -10,13 +10,13 @@ The Main Dome (D01) is a 140 m diameter upper half-ellipsoid centred 10 m south 
 
 [Plate register](../milestones/P03.11/EC-P03.11-Floors.csv) · [Envelope](../milestones/P03.11/EC-P03.11-Envelope.csv) · [Vertical circulation](../milestones/P03.11/EC-P03.11-Vertical.csv)
 
-| Level | Outer centre X, Y | Elevation | Diameter | Primary use |
-| --- | --- | ---: | ---: | --- |
-| L00 | 0, 0 | 0 m | 44 m | Lobby and café |
-| L01 | 4, 0 | 5 m | 44 m | Coworking |
-| L02 | −3, −2 | 10 m | 44 m | Design studios |
-| L03 | 0, 0 | 15 m | 32 m | Offices and meetings |
-| RF | 0, 0 | 20 m | 34 m | Roof garden |
+| Level | Outer centre X, Y | Elevation | Diameter | Primary use          |
+| ----- | ----------------- | --------: | -------: | -------------------- |
+| L00   | 0, 0              |       0 m |     44 m | Lobby and café       |
+| L01   | 4, 0              |       5 m |     44 m | Coworking            |
+| L02   | −3, −2            |      10 m |     44 m | Design studios       |
+| L03   | 0, 0              |      15 m |     32 m | Offices and meetings |
+| RF    | 0, 0              |      20 m |     34 m | Roof garden          |
 
 Every plate retains the 16 m central opening on the tree axis. The offsets create terraces and the 7.28 m maximum L02 projection past L01. Review [structure](structure.md) before changing a centre or radius. Four glazed storeys follow the overlaps between adjacent plates. The 24 door Transitions include the south E01 and north E08 thresholds.
 
@@ -24,12 +24,13 @@ The [east stair](../../packages/eco-campus/src/architecture/buildings/B01/stairs
 
 The [tree register](../milestones/P03.11/EC-P03.11-Tree.csv) and original model use a root reserve of radius 8 m and a crown envelope of radius 16 m at +22 to +36 m. These are working clearances. Growth, species, soil and wind are unresolved.
 
-| Feature | Maximum radius | Reference radius | Radial margin |
-| --- | ---: | ---: | ---: |
-| Roots | 7.21 m | 8.00 m | 0.79 m |
-| Understory | 7.73 m | 8.00 m | 0.27 m |
-| Trunk and limbs from the roof at +20 m to the crown at +22 m | 6.17 m | 8.00 m | 1.83 m |
-| Foliage up to +36 m | 15.72 m | 16.00 m | 0.28 m |
+| Feature                                                      | Maximum radius | Reference radius | Radial margin |
+| ------------------------------------------------------------ | -------------: | ---------------: | ------------: |
+| Roots                                                        |         7.21 m |           8.00 m |        0.79 m |
+| Understory                                                   |         7.73 m |           8.00 m |        0.27 m |
+| Garden bed                                                   |         7.90 m |           8.00 m |        0.10 m |
+| Trunk and limbs from the roof at +20 m to the crown at +22 m |         6.17 m |           8.00 m |        1.83 m |
+| Foliage up to +36 m                                          |        15.72 m |          16.00 m |        0.28 m |
 
 The [landscape register](../milestones/P03.11/EC-P03.11-Landscape.csv) covers 38 beds on L01, L02 and RF, totaling 301.86 m². Ten storm outlets and three supply points feed the [water studies](../systems.md). The [service shafts](services.md) take separate plate openings. The [coordination report](../P11.md) tests full routes and working space.
 

@@ -51,13 +51,13 @@ campus.dispose()
 
 - **`createDestination()`** is the preferred entry point for the integrated Site.
 - **`destinationSession(core)`** attaches a standalone session to a caller-owned `core`; dispose the session and `core` separately.
-- **`destinationSite()`** creates the Three.js sibling layer for a `core` built with `{ omit: ['groves', 'people', 'pavilions', 'dome'] }` and paired with `syncDestination(core)` (which hides the original `B06`).
+- **`destinationSite()`** creates the Three.js sibling layer for a `core` built with `{ safetyStudy: true, omit: ['groves', 'people', 'pavilions', 'dome'] }` and paired with `syncDestination(core)` (which hides the original `B06`).
 - **`placeModel(facilityKey, options?)`** builds a single EC-LOCAL Facility group (except `B01`, which uses `createCampus`).
 
 ## Routing and door state
 
 - **Read-only registers:** `facilities` (occupancy briefs), `stops` (named locations), and `surfaces` (EC-LOCAL polygon strips) are frozen. Copy stop coordinates with `[...stop.at]` before transforming, or edit the fresh points returned by `route()`.
-- **Static vs live routing:** `route()` queries static path connectivity. `session.travel(from, to, options?)` checks live exterior gates, access roles, and rain closures. Missing or forbidden connections return `null`.
+- **Static vs live routing:** `route()` queries static path connectivity for a `role` (default `'visitor'`), avoids anything listed in `blocked`, and ignores live gates and rain. `session.travel(from, to, options?)` also checks live exterior gates and rain closures. Missing or forbidden connections return `null`.
 - **Corridor widths:** A zero-segment route has length `0` and `width: null`. Strips represent nominal clear corridors; allow `0.12` m on either side of the stated probe, and handle furniture sweeps and agent avoidance separately.
 - **Interior transitions:** `session.interior(from, to, stepFree?)` returns `B01` transition IDs between an open entrance and a Level, or between Levels, using all eligible stair and lift landings. Pass `true` for step-free links (`L03` is the highest lift stop). Use `core.navigation.build()` for detailed polygons and `core.physics` for collision checks.
 - **Strict open-door rule:** Both `session.travel()` and `session.interior()` require a door to be fully `Open` to use it as an endpoint or cross it, in both directions (including after `restore()`). This is stricter than `mesh.available()`, which checks physical gap clearance.

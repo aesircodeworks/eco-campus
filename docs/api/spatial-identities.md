@@ -26,15 +26,15 @@ Every identity record in `spatialIdentities` carries the four frozen schema fiel
 
 All core identity exports are available from `@aesircodeworks/eco-campus`, `/core`, `/spatial`, and `/destination`.
 
-| Rank     | Record map (UUID-keyed) | Non-throwing lookup                    | Throwing lookup                        | Child / spatial helpers                                                                                |
-| -------- | ----------------------- | -------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Any      | `spatialIdentities`     | `resolveSpatialIdentity(idOrCode)`     | —                                      | —                                                                                                      |
-| Site     | `siteIdentity`          | `resolveSiteIdentity(key)`             | —                                      | `siteAt(x, y)` (`/expansion`, `/destination`)                                                          |
-| Zone     | `zoneIdentities`        | `resolveZoneIdentity(key)`             | `requireZoneIdentity(key)`             | `siteZones`, `resolveZone`, `findZonesByName`, `zoneAt(x, y)`, `facilitiesInZone(id)` (`/destination`) |
-| Facility | `facilityIdentities`    | `resolveFacilityIdentity(key)`         | `requireFacilityIdentity(key)`         | `facilities`, `resolveFacility`, `requireFacility`, `findFacilitiesByName` (`/destination`)            |
-| Level    | `levelIdentities`       | `resolveLevelIdentity(key, facility?)` | `requireLevelIdentity(key, facility?)` | `levelsForFacility(key)`, `levelAtElevation(facility, z)`                                              |
-| Space    | `spaceIdentities`       | `resolveSpaceIdentity(key, level?)`    | `requireSpaceIdentity(key, level?)`    | `spacesForLevel(key)`                                                                                  |
-| Subspace | `subspaceIdentities`    | `resolveSubspaceIdentity(key, space?)` | `requireSubspaceIdentity(key, space?)` | `subspacesForSpace(key)`                                                                               |
+| Rank     | Record map (UUID-keyed)        | Non-throwing lookup                    | Throwing lookup                        | Child / spatial helpers                                                                                |
+| -------- | ------------------------------ | -------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Any      | `spatialIdentities`            | `resolveSpatialIdentity(idOrCode)`     | —                                      | —                                                                                                      |
+| Site     | `siteIdentity` (single record) | `resolveSiteIdentity(key)`             | —                                      | `siteAt(x, y)` (`/expansion`, `/destination`)                                                          |
+| Zone     | `zoneIdentities`               | `resolveZoneIdentity(key)`             | `requireZoneIdentity(key)`             | `siteZones`, `resolveZone`, `findZonesByName`, `zoneAt(x, y)`, `facilitiesInZone(id)` (`/destination`) |
+| Facility | `facilityIdentities`           | `resolveFacilityIdentity(key)`         | `requireFacilityIdentity(key)`         | `facilities`, `resolveFacility`, `requireFacility`, `findFacilitiesByName` (`/destination`)            |
+| Level    | `levelIdentities`              | `resolveLevelIdentity(key, facility?)` | `requireLevelIdentity(key, facility?)` | `levelsForFacility(key)`, `levelAtElevation(facility, z)`                                              |
+| Space    | `spaceIdentities`              | `resolveSpaceIdentity(key, level?)`    | `requireSpaceIdentity(key, level?)`    | `spacesForLevel(key)`                                                                                  |
+| Subspace | `subspaceIdentities`           | `resolveSubspaceIdentity(key, space?)` | `requireSubspaceIdentity(key, space?)` | `subspacesForSpace(key)`                                                                               |
 
 ### Resolution rules
 
@@ -89,7 +89,7 @@ console.log(resolveStop(id)?.at) // EC-LOCAL entrance coordinates
 - `findFacilitiesByName` searches both approved and historical names and returns every match.
 - `placeModel`, `session.reserve`, `route`, `session.travel`, and route exclusions accept UUIDs, Reference Codes, or legacy Facility keys. `resolveStop` also handles activity suffixes such as `.inside`.
 - `A2` (passenger) and `cargo` stops share the Aircraft Transfer Apron Facility UUID while keeping distinct coordinates.
-- Each Facility record carries `zoneIdentifier` (parent UUID), `zoneKey`/`zone` (compatibility), `spatialAddress`, and `levelIdentifiers` (immediate children).
+- Each Facility record carries `zoneIdentifier` (parent UUID), `zoneKey` (compatibility), and `spatialAddress`. Records in `facilities` add `zone` (compatibility) and `levelIdentifiers` (immediate children).
 - Use `campus.spatial.resolveEntity` for central model entities and `expansion.resolveFootprint` for expansion footprints.
 
 ### Levels
@@ -141,6 +141,6 @@ console.log(resolveSpaceIdentity('atrium')?.spans.length) // 5
 
 ## Three.js scene tagging
 
-Three.js groups built by `createCampus`, `createDestination`, and `placeModel` expose spatial metadata in `object.userData` (`siteIdentifier`, `zoneIdentifier`, `facilityIdentifier`, `referenceCode`, `spaceIdentifier`, `spatialAddress`) matching `campus.spatial.locate()` at the Level datum.
+Three.js groups built by `createCampus`, `createDestination`, and `placeModel` expose spatial metadata in `object.userData` (`siteIdentifier`, `zoneIdentifier`, `facilityIdentifier`, `referenceCode`, `spaceIdentifier`, `spatialAddress`). At the Level datum the identifiers match `campus.spatial.locate()` for a point inside that Entity. `locate()` returns the address of the most specific Entity, so its `spatialAddress` can be longer than the group's. It does not return `referenceCode`. A Space that spans several Levels, such as an atrium or stairwell, is tagged with the Level it is registered under, while `locate()` reports the Level at the point, or none in a void.
 
 In a workspace checkout, run `node scripts/verification/destination.mjs <output-dir>` after building to export `EC-Spaces.csv` and `EC-Subspaces.csv` with full UUID addresses and parent links.

@@ -14,7 +14,7 @@ The Menu groups the structure, services, tree, landscape, envelope and environme
 
 ## P03.15–P11 study views
 
-Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other Facilities, change the roof and weather, or follow a journey. The arrow controls move through Facilities or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, gates, roles, equipment, transfers and a snapshot held in memory until you leave the view.
+Use **Menu → Coordination** to compare the frame, inspect crossing pairs, test furniture layouts or replay the 2024 weather series. Select **Campus review** for other Facilities, change the roof and weather, or follow a journey. The arrow controls move through Facilities or ten equal intervals along the chosen route. A blocked route hides the line. Select **Systems** to compare resource assumptions. **Handoff** lets you test endpoints, the `E01` gate, roles, equipment, transfers and a snapshot held in memory until you leave the view or reset the study.
 
 The CSV button exports the current study. See [the study guide](../P11.md) for the reproducible reports, assumptions and limitations.
 
@@ -43,7 +43,7 @@ Choose **Menu → Safety** or visit `/safety`. Use **3D** or **Plan**, drag to o
 - **Assisted** displays the 0.90 m approach to the turning pad beside a reserved bay. Compare the east gallery with the west lobby. Select the call point to inspect the transfer. No alarm or external call is sent.
 - **Access** uses the ordinary lift through L03. Pick a circle, door rectangle or list entry to inspect it. **Lift boarding** shows an aligned car. **6 resolved** opens the changed locations. RF remains stairs-only.
 - **Stairs** selects an east flight by its lower floor. Inspect the extended landing, rail offsets and 252 headroom samples per flight. The 2.10 m headroom height and 0.50 m walking and 0.90 m rolling diameters are study assumptions.
-- **CSV** exports both east alternatives for each viewpoint plus 24 door and four boarding checks. The two origin rows repeat the same west and assisted distances where applicable. The export always covers both stairs regardless of the on-screen availability filter. All coordinates and distances use EC-LOCAL metres. The dashed arrival segments show the last four metres of the MP-X02 approach and the lateral transfer at the north apron.
+- **CSV** exports both east alternatives for each viewpoint plus 24 door and four boarding checks. The two origin rows repeat the same west and assisted distances where applicable. The export always covers both stairs regardless of the on-screen availability filter. Distances are in metres. The export has no coordinates. The dashed arrival segments show the last four metres of the MP-X02 approach and the lateral transfer at the north apron.
 
 ## Terrain, rainforest and circulation · MP-X02
 
@@ -51,12 +51,12 @@ Visit `/terrain`. The central campus and 33 expansion footprints use the origina
 
 - **Site layers** controls 2 m contours, upper canopy, palms and understory, seasonal water and circulation. Choose **Forest wetland** to compare low and high water against the same banks. **North approach** highlights the two proposed lanes.
 - In **Journeys**, select a route. The chart shows deck height along the route and the steepest grade. Distances follow the plan. **Walk route** defaults to visitor arrival, with a 1.64 m eye height. Play or scrub to move, then drag to look around.
-- **Free walk** uses WASD or the directional buttons on the connected decks. An access label describes the intended use of a path. The viewer does not enforce staff permissions or simulate traffic. **Back to route** returns to the last guided position. Press Escape or choose Orbit to leave Walk.
+- **Free walk** uses WASD or the directional buttons on the connected decks. The viewer does not enforce staff permissions or simulate traffic. **Back to route** returns to the last guided position. Press Escape or choose Orbit to leave Walk.
 - After building, run `npm run test:terrain -w apps/architectural-viewer` from the repository root. The browser check opens `/terrain`, exercises desktop and mobile controls and checks links to other views.
 
 ## Expanded site · MP-X01
 
-Visit `/expansion`. Choose **Menu → Tree building** to open the P03.11 interior. On mobile, **Places & journeys** opens the site index. Select **Eco Campus** to return home and choose **Master plan** to reopen the site.
+Visit `/expansion`. Choose **Menu → Tree Building** to open the P03.11 interior. On mobile, **Places & journeys** opens the site index. Select **Eco Campus** to return home and choose **Master plan** to reopen the site.
 
 - In **Places**, choose a zone, select a building or tap its label to inspect the footprint. Drag to orbit, right-drag to pan and scroll or pinch to zoom. **Plan** looks down with north up. Press **R** to fit the selection and **Esc** to go back.
 - In **Journeys**, pick visitor arrival, the resident commute, freight or the hosted field visit. Play or scrub the path. The focus button follows its marker. The progress line is a plan projection. It can show through roofs. Lengths follow the issued centrelines and the P02 forum arc.
